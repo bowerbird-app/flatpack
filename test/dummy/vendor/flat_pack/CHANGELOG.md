@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A host `labels.formatter` still runs for the labels that stay. A blank label does not.
 - A host `tooltip.x.formatter` still wins. Omit it and the tooltip title is the raw category.
 - Reload kit JavaScript. Do not rebuild Tailwind. Do not rerun the install generator.
+- The lockfiles move `websocket-driver` from 0.8.2 to 0.9.1 and `websocket-extensions` from 0.1.5 to 0.3.0. That covers GHSA-pf93-24xc-xgxc. The gem does not depend on websocket-driver. Hosts do not need to change it.
 
 ## [0.2.4] - 2026-11-30
 
