@@ -1,12 +1,27 @@
 # frozen_string_literal: true
 
-# setup-chrome installs a pinned browser under the tool cache. Selenium
-# otherwise launches the image's newer Chrome, which is not that pin.
-pinned_chrome = Dir["/opt/hostedtoolcache/setup-chrome/chromium/*/x64/chrome"]
-  .select { |path| File.executable?(path) }
-  .max
-if pinned_chrome
-  Selenium::WebDriver::Chrome.path = pinned_chrome
+# setup-chrome installs a pinned browser under the tool cache. The runner
+# image also has a newer Chrome, and Selenium Manager pairs that with a
+# matching driver. Point the options binary at the pin before Rails preloads
+# the driver, or the session is the image Chrome with the wrong driver.
+module FlatPack
+  PINNED_CHROME = Dir["/opt/hostedtoolcache/setup-chrome/chromium/*/x64/chrome"]
+    .select { |path| File.executable?(path) }
+    .max
+
+  module PinnedChromeOptions
+    def default_chrome_options
+      options = super
+      options.binary = PINNED_CHROME if PINNED_CHROME
+      options
+    end
+  end
+end
+
+if FlatPack::PINNED_CHROME
+  Selenium::WebDriver::Chrome.path = FlatPack::PINNED_CHROME
+  require "action_dispatch/system_testing/browser"
+  ActionDispatch::SystemTesting::Browser.prepend(FlatPack::PinnedChromeOptions)
 end
 
 # Capybara 3.40 ends ChromeDriver#reset! with
