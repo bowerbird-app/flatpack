@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+# setup-chrome installs a pinned browser under the tool cache. Selenium
+# otherwise launches the image's newer Chrome, which is not that pin.
+pinned_chrome = Dir["/opt/hostedtoolcache/setup-chrome/chromium/*/x64/chrome"]
+  .select { |path| File.executable?(path) }
+  .max
+if pinned_chrome
+  Selenium::WebDriver::Chrome.path = pinned_chrome
+end
+
 # Capybara 3.40 ends ChromeDriver#reset! with
 # Storage.clearDataForOrigin origin "*". Chrome 158 rejects that wildcard
 # ("* is not a valid URL") after the rest of the reset has already run.
