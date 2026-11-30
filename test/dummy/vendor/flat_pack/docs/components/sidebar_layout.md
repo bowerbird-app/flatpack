@@ -53,7 +53,7 @@ Use Sidebar Layout as the application chrome: persistent sidebar, optional top b
 | `content_scroll: :below` | The bar sits above the scroll pane. This is the default. |
 | `content_scroll: :behind` | The pane scrolls under the bar. The first paint keeps `--top-nav-height` plus the top safe area clear. |
 | `scroll: :page` | The window scrolls. `:pane` is the default and keeps the locked shell. |
-| `background` slot | Full-viewport photo behind the rail, the top nav, and main. Renders `FlatPack::Backdrop::Component`. Blur and tint come from `--backdrop-*`. |
+| `background` slot | Photo behind the rail, the top nav, and main. It fills the shell. `scroll: :pane` covers the locked viewport. `scroll: :page` grows with the page. Renders `FlatPack::Backdrop::Component`. Blur and tint come from `--backdrop-*`. |
 
 ## Example
 
@@ -320,7 +320,7 @@ A mask fades the edge that still has content. The length is `--pane-scroll-fade-
 
 ## Background
 
-`layout.background` paints a decorative photo behind the whole shell, including the gaps around a floating rail and the flush main column. The host supplies an `<img>`, `<picture>`, or `<video>` (responsive `srcset`, `loading: "lazy"`). The layout renders [`FlatPack::Backdrop::Component`](backdrop.md) and fixes that layer to the viewport. The slot name is unchanged.
+`layout.background` paints a decorative photo behind the whole shell, including the gaps around a floating rail and the flush main column. The host supplies an `<img>`, `<picture>`, or `<video>` (responsive `srcset`, `loading: "lazy"`). The layout renders [`FlatPack::Backdrop::Component`](backdrop.md) and stretches that layer to the shell. The shell is `position: relative`. The photo is `position: absolute` with `inset: 0`. `scroll: :page` grows the shell with the page, so the photo stays behind the bottom of a tall page. `scroll: :pane` (the default) keeps the shell at `h-screen` with `overflow: hidden` and scrolls the main pane inside it. The photo covers that shell, so it stays behind the visible pane while the pane scrolls. It does not scroll away with the pane. The slot name is unchanged.
 
 The fill is `--backdrop-color` (`transparent`). It shows at the edge where the blur fades. The photo is blurred with `--backdrop-blur` (`40px`), then `--backdrop-filter` (`saturate(1)`). That second value is an identity so the filter list stays valid. A host can set it to `brightness(0.93) saturate(0.75)`. The tint is `--backdrop-tint-color` at `--backdrop-tint-opacity` (`0.55`). The tint colour aliases `--surface-page-background-color`, so a host recolours it by setting the token. Dark alone sets the opacity to `0.78`. `[data-theme~="rounded"]` sets the edge to `#2f2f2f` (the bottom-nav neutral), the tint to `#000`, and the opacity to `0.18`. That block is after `[data-theme~="dark"]` at the same specificity, so `data-theme="rounded dark"` keeps `0.18`. Blur stays `40px` and the filter stays `saturate(1)`. Do not point the tint at `--hero-overlay-*` or `--overlay-backdrop-color`. `--backdrop-content-color` and `--backdrop-muted-content-color` alias the surface content colours. Rounded uses the hero overlay text tokens. `.fp-on-backdrop` opts page text in only inside `[data-flat-pack-layout-background]`. A card inside the class keeps its own text.
 

@@ -815,7 +815,6 @@
     align-content: start;
   }
 
-  [data-controller~="flat-pack--sidebar-layout"][data-flat-pack-aside-mobile="stack"] > .fp-backdrop,
   [data-controller~="flat-pack--sidebar-layout"][data-flat-pack-aside-mobile="stack"] > [data-flat-pack--sidebar-layout-target="sidebar"],
   [data-controller~="flat-pack--sidebar-layout"][data-flat-pack-aside-mobile="stack"] > [data-flat-pack--sidebar-layout-target="backdrop"],
   [data-controller~="flat-pack--sidebar-layout"][data-flat-pack-aside-mobile="stack"] > [data-flat-pack-layout-main] {
@@ -1126,15 +1125,19 @@
   }
 }
 
-/* The shell pins Backdrop to the viewport. The component itself stays in its container.
+/* The shell stretches Backdrop to itself. The component itself stays in its container.
  * Unlayered so a host page-background utility still sees the cleared token.
+ * relative is the containing block. A short shell is at least one viewport.
+ * A tall shell grows with the page, and the photo grows with it.
+ * A locked pane shell is the viewport, so the photo covers that visible box.
  */
 [data-flat-pack-layout-background] {
+  position: relative;
   isolation: isolate;
 }
 
 [data-flat-pack-layout-background] > .fp-backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: 0;

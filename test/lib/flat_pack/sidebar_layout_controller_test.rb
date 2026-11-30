@@ -42,7 +42,15 @@ module FlatPack
       assert_includes css, "isolation: isolate;"
       assert_includes css, ".fp-backdrop"
       assert_includes css, "[data-flat-pack-layout-background] > .fp-backdrop"
-      assert_includes css, "position: fixed;"
+      shell = css[/\[data-flat-pack-layout-background\] \{.*?\n\}/m]
+      layer = css[/\[data-flat-pack-layout-background\] > \.fp-backdrop \{.*?\n\}/m]
+      assert_includes shell, "position: relative;"
+      assert_includes shell, "isolation: isolate;"
+      assert_includes layer, "position: absolute;"
+      assert_includes layer, "inset: 0;"
+      assert_includes layer, "z-index: -1;"
+      assert_includes layer, "border-radius: 0;"
+      refute_includes layer, "position: fixed;"
       assert_includes css, "filter: blur(var(--backdrop-blur)) var(--backdrop-filter);"
       assert_includes css, "background-color: var(--backdrop-tint-color);"
       assert_includes css, "opacity: var(--backdrop-tint-opacity);"
@@ -129,6 +137,8 @@ module FlatPack
     test "phone stack uses the floating surface and drawers share the inner corner" do
       css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
 
+      overlap = css[/\[data-flat-pack-aside-mobile="stack"\] > \[data-flat-pack--sidebar-layout-target="sidebar"\].*?grid-row: 1;\n  \}/m]
+      refute_includes overlap, ".fp-backdrop"
       assert_includes css, "margin-top: var(--stack-gap-md) !important;"
       assert_includes css, "margin-bottom: var(--stack-gap-md) !important;"
       refute_includes css, "margin-block: var(--sidebar-float-inset, 1rem) !important;"
