@@ -37,7 +37,7 @@ Use `menu_item` and `menu_divider` as the slot builders (without a `with_` prefi
 
 | name | type | required | description |
 |---|---|---|---|
-| `leading` | slot | no | `with_leading`. Forwarded to the trigger Button as its `leading` slot. Use it for an Avatar. It replaces `icon:`. Below `md` when `icon_only: :below_md`, and whenever `icon_only: true`, it fills the round trigger. Pass `show_tooltip: false` on the Avatar. |
+| `leading` | slot | no | `with_leading`. Forwarded to the trigger Button as its `leading` slot. Use it for an Avatar. It replaces `icon:`. The slot sizes the avatar and scales its type with the box, so two-letter initials stay inside the circle. Below `md` when `icon_only: :below_md`, and whenever `icon_only: true`, it fills the round trigger. Pass `show_tooltip: false` on the Avatar. |
 | `trigger_label` | slot | no | A `renders_one` slot. Replaces the visible trigger label in place (`with_trigger_label`). The trigger stays a Button. `text:` stays the accessible name when `icon_only: true`, and the collapse header. Omit the slot and the trigger shows `text:`. |
 | `trigger_state` | slot | no | `with_trigger_state(id:, style:, label:, press: nil)`. Renders a hidden node inside the dropdown root (not in the menu) with `data-style`, `data-press`, `data-label`, and the `triggerState` target. `press` comes from `FlatPack::Button::StyleRegistry` unless you pass `press:` (`:flat` or `:raised`). An unknown style or press raises `ArgumentError`. `with_trigger_label` stays the label slot. Pass the same initial `style:` and `text:` as this node so the first paint matches. |
 | `menu_item` | slot | no | Adds `FlatPack::Button::DropdownItem::Component` entries. |

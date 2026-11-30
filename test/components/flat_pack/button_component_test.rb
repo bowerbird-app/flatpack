@@ -974,8 +974,8 @@ module FlatPack
         assert_equal %w[span span], children.map(&:name)
         assert_equal "true", children[0]["aria-hidden"]
         assert_includes children[0]["class"], "fp-button__leading"
-        assert_includes children[0]["class"], "h-5"
-        assert_includes children[0]["class"], "w-5"
+        assert_includes children[0]["class"], "h-8"
+        assert_includes children[0]["class"], "w-8"
         assert_equal "NW", children[0].text
         assert_equal "Northwind", children[1].text
         refute_selector "button svg"
@@ -1006,8 +1006,8 @@ module FlatPack
         leading = page.find("button > span.fp-button__leading")
         assert_includes leading["class"], "max-md:absolute"
         assert_includes leading["class"], "max-md:inset-0"
-        assert_includes leading["class"], "md:h-5"
-        assert_includes leading["class"], "md:w-5"
+        assert_includes leading["class"], "md:h-8"
+        assert_includes leading["class"], "md:w-8"
         assert_includes page.find("button span", text: "Northwind")["class"], "max-md:sr-only"
         refute_selector "button[aria-label]"
         assert_includes html, "relative"

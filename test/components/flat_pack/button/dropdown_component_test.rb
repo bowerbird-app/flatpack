@@ -1368,6 +1368,7 @@ module FlatPack
         refute_selector "button[aria-label]"
         assert_includes trigger.find("span", text: "Northwind")["class"], "max-md:sr-only"
         assert_includes trigger.find("span.fp-button__leading")["class"], "max-md:absolute"
+        assert_includes trigger.find("span.fp-button__leading")["class"], "md:h-8"
         assert_includes trigger.find("span.fp-button__leading").text, "NW"
         chevron = trigger.find("svg[data-flat-pack--button-dropdown-target='chevron']").find(:xpath, "..")
         assert_includes chevron["class"], "max-md:hidden"

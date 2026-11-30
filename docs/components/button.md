@@ -39,7 +39,7 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 ## Slots
 | name | description |
 | --- | --- |
-| `leading` | Content where the leading icon sits. Set with `with_leading`. The slot is sized to the button's icon box (`h-4 w-4` at `:sm`, `h-5 w-5` at `:md`, `h-6 w-6` at `:lg`). The first child is stretched to that box, so an Avatar's own size does not win. Pass `show_tooltip: false` on an Avatar. The slot is `aria-hidden`. With `icon_only: true`, or below `md` when `icon_only: :below_md`, the slot is `absolute inset-0` and fills the round control. `icon:` and `leading` together raise `ArgumentError`. The leading slot replaces the icon. | 
+| `leading` | Content where the leading icon sits. Set with `with_leading`. The slot uses the Avatar box for that button size (`h-6 w-6` at `:sm`, the same as Avatar `:xs`; `h-8 w-8` at `:md`, Avatar `:sm`; `h-10 w-10` at `:lg`, Avatar `:md`). The first child is stretched to that box and its type scales with it (`36cqi`), so an Avatar's own size and `text-sm` do not win. Two-letter initials, including wide pairs such as `MW`, stay inside the circle. Pass `show_tooltip: false` on an Avatar. The slot is `aria-hidden`. With `icon_only: true`, or below `md` when `icon_only: :below_md`, the slot is `absolute inset-0` and fills the round control. `icon:` and `leading` together raise `ArgumentError`. The leading slot replaces the icon. | 
 | `trailing` | Fixed-width content at the end of the button (`shrink-0`). A `FlatPack::Badge::Component` with `size: :sm`, or an icon. Set with `with_trailing`. Not supported on `icon_only: true`. With `icon_only: :below_md` the slot stays and is hidden below `md`. |
 
 ## Variants

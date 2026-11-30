@@ -49,8 +49,8 @@ module FlatPack
       # "md:px-[var(--button-padding-x-md)]" "md:py-[var(--button-padding-y-md)]"
       # "md:px-[var(--button-padding-x-lg)]" "md:py-[var(--button-padding-y-lg)]" "md:fp-type-size-lg"
       # "max-md:sr-only" "max-md:hidden" "max-md:absolute" "max-md:inset-0" "max-md:overflow-hidden"
-      # "md:h-4" "md:w-4" "md:h-5" "md:w-5" "md:h-6" "md:w-6"
-      # "h-4" "w-4" "h-5" "w-5" "h-6" "w-6" "absolute" "inset-0" "overflow-hidden" "relative"
+      # "md:h-6" "md:w-6" "md:h-8" "md:w-8" "md:h-10" "md:w-10"
+      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10" "absolute" "inset-0" "overflow-hidden" "relative"
       RESPONSIVE_ICON_ONLY_SIZES = {
         sm: "max-md:p-[var(--button-icon-only-padding-sm)]",
         md: "max-md:p-[var(--button-icon-only-padding-md)]",
@@ -76,17 +76,19 @@ module FlatPack
         lg: "md:px-[var(--button-padding-x-lg)] md:py-[var(--button-padding-y-lg)] md:fp-type-size-lg"
       }.freeze
 
+      # Same boxes as Avatar xs / sm / md. Two letters need that room; the icon
+      # sizes (16 / 20 / 24) clip a wide pair such as MW.
       LEADING_SIZES = {
-        sm: "h-4 w-4",
-        md: "h-5 w-5",
-        lg: "h-6 w-6",
-        xs: "h-4 w-4"
+        sm: "h-6 w-6",
+        md: "h-8 w-8",
+        lg: "h-10 w-10",
+        xs: "h-6 w-6"
       }.freeze
 
       RESPONSIVE_LEADING_SIZES = {
-        sm: "max-md:absolute max-md:inset-0 md:h-4 md:w-4",
-        md: "max-md:absolute max-md:inset-0 md:h-5 md:w-5",
-        lg: "max-md:absolute max-md:inset-0 md:h-6 md:w-6"
+        sm: "max-md:absolute max-md:inset-0 md:h-6 md:w-6",
+        md: "max-md:absolute max-md:inset-0 md:h-8 md:w-8",
+        lg: "max-md:absolute max-md:inset-0 md:h-10 md:w-10"
       }.freeze
 
       LEADING_FILL = "absolute inset-0"
