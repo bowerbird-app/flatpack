@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `FlatPack::Button::DropdownItem` accepts `description:`. The string is a muted second line under the label (`text-xs`, `--surface-muted-content-color`). The item sets `aria-describedby` to that line. A disabled item, an icon, and a badge still show it. A host `aria-describedby` is kept.
 - `icon_only: :below_md` on `FlatPack::Button::Component` and `FlatPack::Button::Dropdown`. Below the `md` breakpoint the label stays in the control as `max-md:sr-only`, the chevron and any trailing slot are `max-md:hidden`, and the control uses the icon-only padding, hit floor, and circle size for its `size`. From `md` up it is a normal labelled control. `text:` is required. `true` and `false` are unchanged.
-- `renders_one :leading` on Button and Button::Dropdown (`with_leading`). The slot sits in the icon box and is sized to the button. Its type scales with that box, so an Avatar's own size does not clip two-letter initials. With `icon_only: true`, and below `md` when `icon_only: :below_md`, it fills the round control. Pass `icon:` or `leading`, not both.
+- `renders_one :leading` on Button and Button::Dropdown (`with_leading`). The slot uses the Avatar box for the button size (24px, 32px, and 40px) and scales its type with that box, so two-letter initials stay inside the circle. With `icon_only: true`, and below `md` when `icon_only: :below_md`, it fills the round control. Pass `icon:` or `leading`, not both.
 
 ### Upgrade notes
 - Additive. Existing `icon_only: true` and `icon_only: false` calls render the same HTML.
