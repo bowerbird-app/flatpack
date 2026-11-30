@@ -23,6 +23,7 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
 | `title` | String, nil | `nil` | no | Optional title shown in card header. |
 | `subtitle` | String, nil | `nil` | no | Optional subtitle shown under title. |
 | `integer_ticks` | Boolean | `false` | no | When true, ApexCharts numeric axes use whole-number ticks only (`0`, `1`, not `0.0` or `1.5`). Category axes stay as-is. Off by default. |
+| `compact_ticks` | Boolean | `false` | no | When true, the value axis uses compact labels (`2.4K`, `1.2M`) via `Intl.NumberFormat` and the page language. The value axis is `yaxis`, or `xaxis` when `plotOptions.bar.horizontal` is true. Tooltips use the same short form. Non-numeric labels stay as they are. With `integer_ticks: true`, values are rounded first. `:geochart` ignores it. Off by default. |
 | `**system_arguments` | Hash | `{}` | no | Forwarded HTML attributes for outer container in chart-only mode. |
 
 ## Slots
@@ -39,6 +40,7 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
 - Gauge defaults for `:gauge` (`radialBar`) with rounded arc ends and primary-color shading
 - Geo chart defaults for `:geochart` with world-region rendering, transparent background, and a primary-color opacity intensity scale
 - Optional `integer_ticks: true` for whole-number numeric axis labels via the chart Stimulus controller
+- Optional `compact_ticks: true` for compact value-axis labels and tooltips (`2.4K`, `1.2M`). `:bar` and `:stacked_bar` put that scale on `xaxis`. Other axis charts use `yaxis`. `:geochart` is unchanged.
 
 ## Color Defaults
 - By default, charts derive their series palette from `--color-primary`.
@@ -100,6 +102,19 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
   series: [{ name: "Jobs", data: [0, 1, 2, 1, 3] }],
   options: { xaxis: { categories: ["Mon", "Tue", "Wed", "Thu", "Fri"] } },
   title: "Jobs per day"
+) %>
+```
+
+```erb
+<%= render FlatPack::Chart::Component.new(
+  type: :column,
+  compact_ticks: true,
+  series: [{ name: "Plays", data: [2400, 1200, 800, 1800] }],
+  options: {
+    xaxis: { categories: ["Mon", "Tue", "Wed", "Thu"] },
+    yaxis: { min: 0, max: 2400, tickAmount: 2 }
+  },
+  title: "Plays"
 ) %>
 ```
 

@@ -38,6 +38,7 @@ module FlatPack
         title: nil,
         subtitle: nil,
         integer_ticks: false,
+        compact_ticks: false,
         **system_arguments
       )
         super(**system_arguments)
@@ -49,11 +50,13 @@ module FlatPack
         @title = title
         @subtitle = subtitle
         @integer_ticks = integer_ticks
+        @compact_ticks = compact_ticks
 
         validate_series!
         validate_type!
         validate_height!
         validate_integer_ticks!
+        validate_compact_ticks!
       end
 
       def call
@@ -154,6 +157,7 @@ module FlatPack
           "flat-pack--chart-height-value": @height
         }
         data["flat-pack--chart-integer-ticks-value"] = true if @integer_ticks
+        data["flat-pack--chart-compact-ticks-value"] = true if @compact_ticks
 
         {data: data}
       end
@@ -439,8 +443,17 @@ module FlatPack
       end
 
       def validate_integer_ticks!
-        return if @integer_ticks == true || @integer_ticks == false
-        raise ArgumentError, "integer_ticks must be true or false"
+        validate_boolean_option!(:integer_ticks, @integer_ticks)
+      end
+
+      def validate_compact_ticks!
+        validate_boolean_option!(:compact_ticks, @compact_ticks)
+      end
+
+      def validate_boolean_option!(name, value)
+        return if value == true || value == false
+
+        raise ArgumentError, "#{name} must be true or false"
       end
     end
   end

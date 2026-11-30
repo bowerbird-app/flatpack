@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-11-30
+
+### Added
+- `FlatPack::Chart::Component` accepts `compact_ticks: true`. The chart controller formats the value axis with `Intl.NumberFormat` compact notation (`2.4K`, `1.2M`) and one fraction digit. The locale is `document.documentElement.lang` when that is set, otherwise the browser default. The value axis is `yaxis`. On a horizontal bar (`plotOptions.bar.horizontal`, which `:bar` and `:stacked_bar` set) it is `xaxis`. Tooltip values use the same short form. Labels that are not numbers stay as they are. With `integer_ticks: true`, the number is rounded first, then shortened. A host `labels.formatter` still runs and receives that shortened value. `:geochart` ignores the option. Omit it or pass `false` and labels stay as they are today.
+
+### Upgrade notes
+- Additive. Pass `compact_ticks: true` when a value axis should read `2.4K` or `1.2M` instead of `2400` or `1200000`. Admin chart options can stay JSON. Do not pass a JavaScript formatter from the host.
+- Pass both `integer_ticks: true` and `compact_ticks: true` when counts should be whole numbers and then shortened. Rounding happens first.
+- Reload kit JavaScript. Do not rebuild Tailwind. Do not rerun the install generator.
+
 ## [0.2.3] - 2026-11-22
 
 ### Fixed
