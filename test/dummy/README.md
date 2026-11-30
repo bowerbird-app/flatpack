@@ -111,6 +111,8 @@ The Tailwind CSS 4 entrypoint includes both the dummy app and FlatPack component
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1.25rem;
+  --radius-xxl: 2rem;
+  --radius-xxxl: 2.5rem;
   --radius-full: 9999px;
 }
 ```
