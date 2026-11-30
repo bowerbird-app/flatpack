@@ -15,6 +15,12 @@ class PagesChartsDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Plays"
     assert_includes response.body, "data-flat-pack--chart-compact-ticks-value=\"true\""
     assert_includes response.body, "compact_ticks: true"
+    assert_includes response.body, "Daily labels"
+    assert_includes response.body, "Daily plays"
+    assert_includes response.body, "data-flat-pack--chart-max-category-labels-value=\"8\""
+    assert_includes response.body, "max_category_labels: 8"
+    assert_includes response.body, "Oct 2"
+    assert_includes response.body, "Nov 30"
   end
 
   test "charts composition page renders mini chart table row example" do
