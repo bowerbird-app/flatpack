@@ -10,7 +10,8 @@ export default class extends Controller {
     type: { type: String, default: "line" },
     options: { type: Object, default: {} },
     height: { type: Number, default: 280 },
-    integerTicks: { type: Boolean, default: false }
+    integerTicks: { type: Boolean, default: false },
+    compactTicks: { type: Boolean, default: false }
   }
 
   async connect() {
@@ -20,6 +21,8 @@ export default class extends Controller {
         this.renderGeoChart(google)
         return
       }
+
+      if (this.compactTicksValue) this.ensureCompactNumberFormat()
 
       const ApexCharts = await this.loadApexCharts()
       this.renderChart(ApexCharts)
@@ -88,6 +91,13 @@ export default class extends Controller {
       }
     }
 
+    // Compact first, then integer. Integer wraps the compact formatter and
+    // passes the rounded number in, so both options round and then shorten.
+    if (this.compactTicksValue) {
+      this.ensureCompactNumberFormat()
+      options = this.withCompactTicks(options)
+    }
+
     if (this.integerTicksValue) {
       options = this.withIntegerTicks(options)
     }
@@ -105,6 +115,28 @@ export default class extends Controller {
     }
   }
 
+  withCompactTicks(options) {
+    const format = (value) => this.toCompactTick(value)
+    const yaxis = this.withLabelFormatter(options.yaxis, format)
+
+    if (!this.horizontalValueAxis(options)) {
+      return { ...options, yaxis }
+    }
+
+    // Horizontal bars draw value ticks with the x-axis formatter. Tooltip
+    // values still use the y-axis formatter, so both axes get the same wrap.
+    // Category labels are not numbers and pass through.
+    return {
+      ...options,
+      xaxis: this.withLabelFormatter(options.xaxis, format),
+      yaxis
+    }
+  }
+
+  horizontalValueAxis(options) {
+    return options?.plotOptions?.bar?.horizontal === true
+  }
+
   integerAxis(axis, { numericOnly = false } = {}) {
     if (Array.isArray(axis)) {
       return axis.map((item) => this.integerAxis(item, { numericOnly }))
@@ -118,20 +150,9 @@ export default class extends Controller {
       return current
     }
 
-    const labels = { ...(current.labels || {}) }
-    const existingFormatter = labels.formatter
-    labels.formatter = (val, opts) => {
-      const integerVal = this.toIntegerTick(val)
-      if (typeof existingFormatter === "function") {
-        return existingFormatter(integerVal, opts)
-      }
-      return String(integerVal)
-    }
-
     const next = {
-      ...current,
-      decimalsInFloat: current.decimalsInFloat ?? 0,
-      labels
+      ...this.withLabelFormatter(current, (value) => this.toIntegerTick(value)),
+      decimalsInFloat: current.decimalsInFloat ?? 0
     }
 
     if (current.stepSize == null) {
@@ -141,10 +162,55 @@ export default class extends Controller {
     return next
   }
 
-  toIntegerTick(val) {
-    const number = typeof val === "string" ? Number(val) : val
-    if (typeof number !== "number" || !Number.isFinite(number)) return val
+  withLabelFormatter(axis, transform) {
+    if (Array.isArray(axis)) {
+      return axis.map((item) => this.withLabelFormatter(item, transform))
+    }
+
+    const current = axis && typeof axis === "object" ? axis : {}
+    const labels = { ...(current.labels || {}) }
+    const existingFormatter = labels.formatter
+    labels.formatter = (value, opts) => {
+      const nextValue = transform(value)
+      if (typeof existingFormatter === "function") {
+        return existingFormatter(nextValue, opts)
+      }
+      if (typeof nextValue === "string") return nextValue
+      if (typeof nextValue === "number" && Number.isFinite(nextValue)) return String(nextValue)
+      return nextValue
+    }
+
+    return { ...current, labels }
+  }
+
+  toIntegerTick(value) {
+    const number = this.finiteNumber(value)
+    if (number === null) return value
     return Math.round(number)
+  }
+
+  toCompactTick(value) {
+    const prepared = this.integerTicksValue ? this.toIntegerTick(value) : value
+    const number = this.finiteNumber(prepared)
+    if (number === null) return value
+    return this.ensureCompactNumberFormat().format(number)
+  }
+
+  finiteNumber(value) {
+    const number = typeof value === "string" ? Number(value) : value
+    if (typeof number !== "number" || !Number.isFinite(number)) return null
+    return number
+  }
+
+  ensureCompactNumberFormat() {
+    if (this.compactNumberFormat) return this.compactNumberFormat
+
+    const language = document.documentElement?.lang
+    this.compactNumberFormat = new Intl.NumberFormat(language || undefined, {
+      notation: "compact",
+      maximumFractionDigits: 1
+    })
+    return this.compactNumberFormat
   }
 
   renderGeoChart(google) {

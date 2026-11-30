@@ -169,6 +169,28 @@ module FlatPack
         assert_match(/integer_ticks must be true or false/, error.message)
       end
 
+      def test_omits_compact_ticks_data_attribute_by_default
+        series = [{name: "Sales", data: [10, 20, 30]}]
+        render_inline(Component.new(series: series))
+
+        refute_selector "[data-flat-pack--chart-compact-ticks-value]"
+      end
+
+      def test_renders_compact_ticks_data_attribute_when_enabled
+        series = [{name: "Plays", data: [2400, 1_200_000]}]
+        render_inline(Component.new(series: series, compact_ticks: true))
+
+        assert_selector "[data-flat-pack--chart-compact-ticks-value='true']"
+      end
+
+      def test_raises_error_for_invalid_compact_ticks
+        series = [{name: "Sales", data: [10, 20, 30]}]
+        error = assert_raises(ArgumentError) do
+          Component.new(series: series, compact_ticks: "yes")
+        end
+        assert_match(/compact_ticks must be true or false/, error.message)
+      end
+
       def test_renders_chart_with_custom_options
         series = [{name: "Sales", data: [10, 20, 30]}]
         options = {chart: {toolbar: {show: true}}}

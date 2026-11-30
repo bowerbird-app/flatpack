@@ -14,6 +14,7 @@ function loadChartController(overrides = {}) {
   const context = {
     module: { exports: {} },
     exports: {},
+    Intl,
     ...overrides
   }
 
@@ -50,6 +51,7 @@ function buildController() {
   }
 
   const document = {
+    documentElement: { lang: 'en' },
     createElement(tagName) {
       if (tagName === 'canvas') {
         return {
@@ -215,6 +217,222 @@ test('integer ticks wrap an existing yaxis formatter with rounded values', () =>
 
   assert.equal(axis.labels.formatter(1.5), 'n=2')
   assert.equal(axis.stepSize, 1)
+})
+
+function captureChart(setup) {
+  const { controller } = buildController()
+  let captured = null
+  class ApexCharts {
+    constructor(_element, options) {
+      captured = options
+    }
+    render() {}
+  }
+
+  controller.seriesValue = [{ name: 'Plays', data: [2400, 1200000] }]
+  controller.typeValue = 'column'
+  controller.heightValue = 280
+  controller.integerTicksValue = false
+  controller.compactTicksValue = false
+  setup(controller)
+  controller.renderChart(ApexCharts)
+  return captured
+}
+
+test('renderChart leaves axis options alone when compactTicksValue is false', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = { yaxis: { labels: { style: { colors: 'red' } } } }
+  })
+
+  assert.equal(captured.yaxis.labels.formatter, undefined)
+  assert.equal(captured.yaxis.labels.style.colors, 'red')
+  assert.equal(captured.tooltip, undefined)
+})
+
+test('renderChart compacts value-axis ticks and leaves non-numeric labels alone', () => {
+  const captured = captureChart((controller) => {
+    controller.documentElementLang = 'en'
+    controller.optionsValue = {
+      xaxis: { categories: ['Mon', 'Tue'] },
+      yaxis: { labels: { style: { colors: 'red' } } }
+    }
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.yaxis.labels.formatter(2400), '2.4K')
+  assert.equal(captured.yaxis.labels.formatter(1200000), '1.2M')
+  assert.equal(captured.yaxis.labels.formatter(1.6), '1.6')
+  assert.equal(captured.yaxis.labels.formatter('Mon'), 'Mon')
+  assert.equal(captured.yaxis.labels.formatter(null), null)
+  assert.equal(captured.yaxis.labels.style.colors, 'red')
+  assert.equal(captured.xaxis.labels, undefined)
+  assert.equal(captured.xaxis.categories[0], 'Mon')
+  assert.equal(captured.tooltip, undefined)
+})
+
+test('compact ticks chain an existing yaxis formatter', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      yaxis: {
+        labels: {
+          formatter(value) {
+            return `n=${value}`
+          }
+        }
+      }
+    }
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.yaxis.labels.formatter(2400), 'n=2.4K')
+})
+
+test('compact ticks format each yaxis in an array', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      yaxis: [
+        {},
+        {
+          labels: {
+            formatter(value) {
+              return `b=${value}`
+            }
+          }
+        }
+      ]
+    }
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.yaxis[0].labels.formatter(2400), '2.4K')
+  assert.equal(captured.yaxis[1].labels.formatter(1200000), 'b=1.2M')
+  assert.equal(captured.yaxis[1].labels.formatter('Tue'), 'b=Tue')
+})
+
+test('horizontal bars compact the value axis and the tooltip formatter', () => {
+  const captured = captureChart((controller) => {
+    controller.typeValue = 'bar'
+    controller.optionsValue = {
+      plotOptions: { bar: { horizontal: true } },
+      xaxis: { categories: ['API', 'Billing'] },
+      yaxis: { labels: { style: { colors: 'red' } } }
+    }
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.xaxis.labels.formatter(2400), '2.4K')
+  assert.equal(captured.xaxis.labels.formatter(1200000), '1.2M')
+  assert.equal(captured.xaxis.labels.formatter('API'), 'API')
+  assert.equal(captured.yaxis.labels.formatter(1200000), '1.2M')
+  assert.equal(captured.yaxis.labels.formatter('Billing'), 'Billing')
+  assert.equal(captured.yaxis.labels.style.colors, 'red')
+  assert.equal(captured.tooltip, undefined)
+})
+
+test('integer ticks round before compact ticks shorten', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      yaxis: {
+        labels: {
+          formatter(value) {
+            return `n=${value}`
+          }
+        }
+      },
+      xaxis: { categories: ['Mon', 'Tue'] }
+    }
+    controller.integerTicksValue = true
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.yaxis.labels.formatter(1.6), 'n=2')
+  assert.equal(captured.yaxis.labels.formatter(2400.4), 'n=2.4K')
+  assert.equal(captured.yaxis.labels.formatter(1200000.6), 'n=1.2M')
+  assert.equal(captured.yaxis.stepSize, 1)
+  assert.equal(captured.yaxis.decimalsInFloat, 0)
+  assert.equal(captured.xaxis.stepSize, undefined)
+  assert.equal(captured.xaxis.labels, undefined)
+})
+
+test('horizontal bars round before compact when both tick options are on', () => {
+  const captured = captureChart((controller) => {
+    controller.typeValue = 'bar'
+    controller.optionsValue = {
+      plotOptions: { bar: { horizontal: true } },
+      xaxis: { categories: ['API', 'Billing'] }
+    }
+    controller.integerTicksValue = true
+    controller.compactTicksValue = true
+  })
+
+  assert.equal(captured.xaxis.labels.formatter(1.6), '2')
+  assert.equal(captured.xaxis.labels.formatter(2400.4), '2.4K')
+  assert.equal(captured.yaxis.labels.formatter(1200000.6), '1.2M')
+  assert.equal(captured.yaxis.labels.formatter('API'), 'API')
+  assert.equal(captured.yaxis.stepSize, 1)
+})
+
+test('compact formatter uses the document language and is built once', () => {
+  let constructed = 0
+  const RealNumberFormat = Intl.NumberFormat
+  function CountingNumberFormat(...args) {
+    constructed += 1
+    return new RealNumberFormat(...args)
+  }
+
+  const { controller } = buildController()
+  const ChartController = loadChartController({
+    Intl: { NumberFormat: CountingNumberFormat },
+    document: { documentElement: { lang: 'de' } },
+    window: {}
+  })
+  const german = new ChartController()
+  german.element = controller.element
+  german.seriesValue = [{ name: 'Plays', data: [2400] }]
+  german.typeValue = 'line'
+  german.optionsValue = { yaxis: {} }
+  german.heightValue = 280
+  german.integerTicksValue = false
+  german.compactTicksValue = true
+  let captured = null
+  class ApexCharts {
+    constructor(_element, options) {
+      captured = options
+    }
+    render() {}
+  }
+  german.renderChart(ApexCharts)
+  const formatted = captured.yaxis.labels.formatter(2400)
+  captured.yaxis.labels.formatter(1200000)
+  captured.yaxis.labels.formatter(800)
+
+  assert.equal(formatted, new RealNumberFormat('de', {
+    notation: 'compact',
+    maximumFractionDigits: 1
+  }).format(2400))
+  assert.equal(constructed, 1)
+})
+
+test('geochart connect does not render an Apex chart when compact ticks are on', async () => {
+  const { controller } = buildController()
+  controller.typeValue = 'geochart'
+  controller.compactTicksValue = true
+  controller.optionsValue = { region: 'world' }
+  let renderedApex = false
+  let renderedGeo = false
+  controller.loadGoogleCharts = async () => ({})
+  controller.renderChart = () => {
+    renderedApex = true
+  }
+  controller.renderGeoChart = () => {
+    renderedGeo = true
+  }
+
+  await controller.connect()
+
+  assert.equal(renderedApex, false)
+  assert.equal(renderedGeo, true)
+  assert.equal(controller.compactNumberFormat, undefined)
 })
 
 test('integer ticks skip a non-numeric xaxis and keep a numeric xaxis', () => {

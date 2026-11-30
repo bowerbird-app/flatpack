@@ -102,3 +102,44 @@
     CODE
   ) %>
 </section>
+
+<section class="mb-12" id="compact-ticks-demo">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Compact ticks", anchor_link: true, subtitle: "Short labels for big numbers.") %>
+  <p class="text-(--surface-muted-content-color) mb-6">
+    Pass <code>compact_ticks: true</code> so the value axis reads <code>2.4K</code> and <code>1.2M</code> instead of <code>2400</code> and <code>1200000</code>. Hover a bar and the tooltip uses the same short form.
+  </p>
+  <%= render FlatPack::Chart::Component.new(
+    type: :column,
+    compact_ticks: true,
+    series: [{
+      name: "Plays",
+      data: [2400, 1200, 800, 1800]
+    }],
+    options: {
+      xaxis: { categories: ["Mon", "Tue", "Wed", "Thu"] },
+      yaxis: { min: 0, max: 2400, tickAmount: 2 }
+    },
+    title: "Plays",
+    height: 300
+  ) %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    title: "ERB",
+    language: "erb",
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Chart::Component.new(
+        type: :column,
+        compact_ticks: true,
+        series: [{
+          name: "Plays",
+          data: [2400, 1200, 800, 1800]
+        }],
+        options: {
+          xaxis: { categories: ["Mon", "Tue", "Wed", "Thu"] },
+          yaxis: { min: 0, max: 2400, tickAmount: 2 }
+        },
+        title: "Plays"
+      ) %&gt;
+    CODE
+  ) %>
+</section>
