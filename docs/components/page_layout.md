@@ -26,7 +26,7 @@ Use Page Layout for a page with no sidebar: a press kit, an article, a landing p
 | `top_nav` | block slot | No | Optional bar. The shell wraps the slot in `.fp-layout-top-nav`. With `top_nav_width: :content`, that band holds `.fp-page-layout-top-nav-column`. A `TopNav` keeps its `<header>`. Other markup is wrapped in `<header>`. |
 | content | block | No | The column. Rendered in `<main>`. |
 | `footer` | block slot | No | Optional footer. Wrapped in `<footer>`. |
-| `background` | block slot | No | Decorative photo (`img`, `picture`, or `video`) behind the page. Renders `FlatPack::Backdrop::Component` and pins it to the viewport, the same way Sidebar Layout does. |
+| `background` | block slot | No | Decorative photo (`img`, `picture`, or `video`) behind the page. Renders `FlatPack::Backdrop::Component` and stretches it to the shell, the same way Sidebar Layout does. The shell is at least one viewport tall. |
 
 ## Variants
 
@@ -42,7 +42,7 @@ Use Page Layout for a page with no sidebar: a press kit, an article, a landing p
 | `content_scroll: :behind` | The page scrolls under the bar. |
 | `top_nav_width: :content` | The band stays full width. `.fp-page-layout-top-nav-column` matches the column. This is the default. |
 | `top_nav_width: :full` | The slot content spans the band. |
-| `background` slot | Full-viewport photo behind the bar, the column, and the footer. |
+| `background` slot | Photo behind the bar, the column, and the footer. It fills the shell. A short page stays one viewport. A tall page keeps the photo to the bottom. |
 
 ## Example
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-11-30
+
+### Fixed
+- `PageLayout` and `SidebarLayout` `background` stretch the photo to the shell. The shell is `position: relative`. The photo is `position: absolute` with `inset: 0`. A short page stays covered because Page Layout is at least `100dvh` and a pane-scrolling Sidebar Layout is `h-screen`. A tall Page Layout, and Sidebar Layout with `scroll: :page`, keep the photo behind the bottom of the page. `scroll: :pane` still scrolls the main pane inside the locked shell. The photo covers that shell, so the visible pane stays on the photo while the pane scrolls.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. Arguments are unchanged. There is no JavaScript change.
+- Do not rerun `flat_pack:install`. Do not rebuild Tailwind.
+
 ## [0.2.5] - 2026-11-30
 
 ### Added

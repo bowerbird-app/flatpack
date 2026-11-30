@@ -42,6 +42,7 @@ Radius is a theme dimension, same pattern as `--space-*`. The moderate scale (`-
 
 ## Notes
 
+- A layout `background` stretches `FlatPack::Backdrop::Component` to the shell. The shell is at least one viewport tall. Page Layout and Sidebar Layout `scroll: :page` grow the photo with the page. Sidebar Layout `scroll: :pane` keeps the photo on the locked shell while the main pane scrolls. See `docs/components/backdrop.md`, `docs/components/page_layout.md`, and `docs/components/sidebar_layout.md`.
 - Treat the installed gem as the primary source of truth.
 - Prefer the verification command over manual file inspection.
 - Use component docs for examples only after the install contract and manifest have been read.
