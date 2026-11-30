@@ -174,6 +174,10 @@ class PagesController < ApplicationController
     end
   end
 
+  def buttons_dropdowns_sign_out
+    redirect_to demo_buttons_dropdowns_path(anchor: "account-menu"), status: :see_other, notice: "Signed out."
+  end
+
   def buttons_dropdown_status
     choice = PUBLISH_STATUSES[params[:status].to_s] || PUBLISH_STATUSES.fetch("draft")
     @publish_status_style = choice[:style]

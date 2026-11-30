@@ -193,7 +193,7 @@
         { variable: "text", accepts: "String", example: "text: \"Save\"" },
         { variable: "style", accepts: ":default, :primary, :secondary, :ghost, :success, :warning, :danger", example: "style: :secondary" },
         { variable: "size", accepts: ":sm, :md, :lg, and icon-only :xs", example: "size: :xs" },
-        { variable: "icon_only", accepts: "true, false", example: "icon_only: true" },
+        { variable: "icon_only", accepts: "true, false, :below_md", example: "icon_only: :below_md" },
         { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "href", accepts: "String or nil", example: "href: \"/takes\"" },
         { variable: "url", accepts: "String or nil", example: "url: archive_take_path(@take)" },
@@ -209,6 +209,7 @@
         { variable: "lines", accepts: "1, 2", example: "lines: 2" },
         { variable: "current", accepts: "true, false", example: "current: true" },
         { variable: "title", accepts: "String or nil", example: "title: \"Logos and lockups for print and screen\"" },
+        { variable: "leading", accepts: "slot block", example: "button.with_leading { render FlatPack::Avatar::Component.new(initials: \"NW\", alt: \"\", show_tooltip: false) }" },
         { variable: "trailing", accepts: "slot block", example: "button.with_trailing { render FlatPack::Badge::Component.new(text: \"12\", size: :sm) }" }
       ]
     },

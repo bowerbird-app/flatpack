@@ -9,6 +9,13 @@ module FlatPack
 
         ICON_POSITIONS = %i[start end].freeze
 
+        # Tailwind CSS scanning requires these classes to be present as string literals.
+        # DO NOT REMOVE - These duplicates ensure CSS generation:
+        # "flex" "min-w-0" "flex-1" "flex-col" "items-start" "gap-0.5"
+        # "text-xs" "leading-snug" "text-[var(--surface-muted-content-color)]"
+        LABEL_COLUMN = "flex min-w-0 flex-1 flex-col items-start gap-0.5"
+        DESCRIPTION_CLASSES = "text-xs leading-snug text-[var(--surface-muted-content-color)]"
+
         BADGE_STYLES = {
           default: "border border-[var(--badge-default-border-color)] bg-[var(--badge-default-background-color)] text-[var(--badge-default-text-color)]",
           primary: "border border-[var(--badge-primary-border-color)] bg-[var(--badge-primary-background-color)] text-[var(--badge-primary-text-color)]",
@@ -37,10 +44,12 @@ module FlatPack
           destructive: false,
           icon_position: :start,
           keep_open: false,
+          description: nil,
           **system_arguments
         )
           super(**system_arguments)
           @text = text
+          @description = normalize_description!(description)
           @icon = icon
           @icon_variant = IconOptions.normalize_variant!(icon_variant)
           @icon_style = IconOptions.normalize_style!(icon_style)
@@ -81,7 +90,9 @@ module FlatPack
             icon_variant: @icon_variant,
             icon_style: @icon_style,
             destructive: @destructive,
-            disabled: @disabled
+            disabled: @disabled,
+            description: @description,
+            description_id: (@description.present? ? description_id : nil)
           }
         end
 
@@ -112,10 +123,21 @@ module FlatPack
         def item_content
           content = []
           content << item_icon if @icon && @icon_position == :start
-          content << content_tag(:span, @text, class: "flex-1")
+          content << item_label
           content << content_tag(:span, @badge, class: badge_classes) if @badge
           content << item_icon if @icon && @icon_position == :end
           safe_join(content)
+        end
+
+        def item_label
+          return content_tag(:span, @text, class: "flex-1") if @description.blank?
+
+          content_tag(:span, class: LABEL_COLUMN) do
+            safe_join([
+              content_tag(:span, @text),
+              content_tag(:span, @description, id: description_id, class: DESCRIPTION_CLASSES)
+            ])
+          end
         end
 
         def item_icon
@@ -131,7 +153,20 @@ module FlatPack
           attrs[:role] = "menuitem" unless @plain_actions
           attrs[:type] = "submit" if @url
           attrs[:disabled] = true if @disabled && !@href
+          describedby = item_describedby
+          attrs[:aria] = {describedby: describedby} if describedby
           merge_attributes(**attrs)
+        end
+
+        def item_describedby
+          describedby_tokens(
+            aria_attributes[:describedby] || aria_attributes["describedby"],
+            (@description.present? ? description_id : nil)
+          ).presence
+        end
+
+        def description_id
+          @description_id ||= "fp-dropdown-item-#{object_id}-description"
         end
 
         def item_data
@@ -196,6 +231,11 @@ module FlatPack
           return if ICON_POSITIONS.include?(@icon_position)
 
           raise ArgumentError, "Invalid icon_position: #{@icon_position.inspect}. Must be :start or :end."
+        end
+
+        def normalize_description!(description)
+          validate_text_option!(description, name: :description)
+          description.presence
         end
 
         def validate_keep_open!

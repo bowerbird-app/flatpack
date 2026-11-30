@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.2.6] - 2026-11-30
 
+### Added
+- `FlatPack::Button::DropdownItem` accepts `description:`. The string is a muted second line under the label (`text-xs`, `--surface-muted-content-color`). The item sets `aria-describedby` to that line. A disabled item, an icon, and a badge still show it. A host `aria-describedby` is kept.
+- `icon_only: :below_md` on `FlatPack::Button::Component` and `FlatPack::Button::Dropdown`. Below the `md` breakpoint the label stays in the control as `max-md:sr-only`, the chevron and any trailing slot are `max-md:hidden`, and the control uses the icon-only padding, hit floor, and circle size for its `size`. From `md` up it is a normal labelled control. `text:` is required. `true` and `false` are unchanged.
+- `renders_one :leading` on Button and Button::Dropdown (`with_leading`). The slot sits in the icon box and is sized to the button. With `icon_only: true`, and below `md` when `icon_only: :below_md`, it fills the round control. Pass `icon:` or `leading`, not both.
+
+### Upgrade notes
+- Additive. Existing `icon_only: true` and `icon_only: false` calls render the same HTML.
+- Rebuild Tailwind so the new `max-md:` and `md:` button classes are generated. Reload kit CSS for the leading-slot size rule. Do not rerun the install generator.
+
+## [0.2.6] - 2026-11-30
+
 ### Fixed
 - `PageLayout` and `SidebarLayout` `background` stretch the photo to the shell. The shell is `position: relative`. The photo is `position: absolute` with `inset: 0`. A short page stays covered because Page Layout is at least `100dvh` and a pane-scrolling Sidebar Layout is `h-screen`. A tall Page Layout, and Sidebar Layout with `scroll: :page`, keep the photo behind the bottom of the page. `scroll: :pane` still scrolls the main pane inside the locked shell. The photo covers that shell, so the visible pane stays on the photo while the pane scrolls.
 

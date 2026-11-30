@@ -3041,6 +3041,14 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   border-color: var(--fp-button-border);
 }
 
+/* Avatar (and other slot content) ships its own size, including an inline width.
+   The leading slot is the icon box, or the whole round control when icon-only. */
+.fp-button__leading > :first-child {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+}
+
 .fp-button:hover:not(:disabled) {
   background-color: var(--fp-button-hover-background);
 }

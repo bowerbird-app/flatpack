@@ -13,7 +13,7 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 ## Props
 | name | type | default | required | description |
 | --- | --- | --- | --- | --- |
-| `text` | String, nil | `nil` | no | Visible label text. Required unless `icon` is provided. On `icon_only` buttons, `text` is the accessible name (`aria-label`) and is not shown. |
+| `text` | String, nil | `nil` | no | Visible label text. Required unless `icon` is provided. On `icon_only: true`, `text` is the accessible name (`aria-label`) and is not shown. On `icon_only: :below_md`, `text` is required. It stays in the button and is visually hidden below the `md` breakpoint. |
 | `style` | Symbol | `:default` | no | Built-in: `:default`, `:primary`, `:secondary`, `:ghost`, `:success`, `:warning`, `:danger`. Hosts and gems may register more names with `FlatPack::Button.register_style`. Unknown names raise `ArgumentError`. |
 | `size` | Symbol | `:md` | no | `:sm`, `:md`, `:lg`, or icon-only `:xs`. `:xs` with a label raises `ArgumentError`. `:xs` stays out of `SIZES`, so SegmentedButtons, Tabs, and Button::Pill do not accept it. |
 | `round` | Boolean | `false` | no | `true` uses `--button-round-border-radius` (`--radius-full` on every theme). A label becomes a pill. `icon_only: true` also sets an equal width and height (`--button-round-size-sm`, `--button-round-size-md`, `--button-round-size-lg`, `--button-round-size-xs`) so the control is a circle at every size. `:xs` is `2rem` with no hit-target floor. `false` keeps `--button-border-radius`. Anything other than `true` or `false` raises `ArgumentError`. A host `rounded-*` class still replaces the radius. |
@@ -23,10 +23,10 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 | `params` | Hash, nil | `nil` | no | Hidden fields for a form. Keys become input names. Nested hashes use `name[key]`. Arrays use `name[]`. Needs `url:`. |
 | `turbo` | Boolean | `true` | no | Sets `data-turbo` on the form, the same flag TrashButton sets. `false` is a full-page submit. Anything other than `true` or `false` raises `ArgumentError`. |
 | `target` | String, nil | `nil` | no | Link target, for example `"_blank"`. |
-| `icon` | String, nil | `nil` | no | Leading mark, before text (or alone with `icon_only`). A Heroicons v2 name such as `"magnifying-glass"`, `"plus"`, or `"trash"`, including legacy short aliases. A String that starts with `<svg` (after leading whitespace) is painted as markup, the same way `FlatPack::List::Item` does. That string must be trusted host markup, not user input. The kit puts it in a Heroicon-sized box (`w-5 h-5` at `:md`, `w-4 h-4` at `:sm` and icon-only `:xs`, `w-6 h-6` at `:lg`). `icon_variant` and `icon_style` apply to Heroicon names only. |
+| `icon` | String, nil | `nil` | no | Leading mark, before text (or alone with `icon_only`). A Heroicons v2 name such as `"magnifying-glass"`, `"plus"`, or `"trash"`, including legacy short aliases. A String that starts with `<svg` (after leading whitespace) is painted as markup, the same way `FlatPack::List::Item` does. That string must be trusted host markup, not user input. The kit puts it in a Heroicon-sized box (`w-5 h-5` at `:md`, `w-4 h-4` at `:sm` and icon-only `:xs`, `w-6 h-6` at `:lg`). `icon_variant` and `icon_style` apply to Heroicon names only. Do not pass `icon:` when the `leading` slot is set. |
 | `icon_variant` | Symbol, nil | `nil` | no | `:outline`, `:solid`, `:mini`, or `:micro`. Omit to use `FlatPack.configuration.default_icon_variant` (`:outline` unless the host changed it). Passed to `FlatPack::Shared::IconComponent` `variant:`. Unknown names raise `ArgumentError`. |
 | `icon_style` | Symbol, nil | `nil` | no | `nil` inherits the button text through `currentColor`. `:primary`, `:success`, `:warning`, or `:danger` paint the glyph from `--button-icon-primary-color`, `--button-icon-success-color`, `--button-icon-warning-color`, and `--button-icon-danger-color`. The class mixes that token toward `--fp-button-text` so it stays readable on every button `style`. When `icon_style` matches `style`, the glyph uses the button text colour. Disabled buttons still mute it with `--button-disabled-opacity`. Unknown names raise `ArgumentError`. There is no `icon_class`. |
-| `icon_only` | Boolean | `false` | no | Uses compact icon-only padding and hides visible text. `:sm`, `:md`, and `:lg` grow the painted box with `.fp-hit-target` (44px). `:xs` paints about 32px (`--button-icon-only-padding-xs`, a 1rem icon) and keeps the 44px tap on `.fp-hit-slop`. Requires `text:` or `aria: { label: "…" }`. Always pass an `aria-label`. Adjacent `:xs` buttons need about 12px between them or the 44px tap areas overlap. |
+| `icon_only` | Boolean, Symbol | `false` | no | `true` uses compact icon-only padding and hides visible text. `:sm`, `:md`, and `:lg` grow the painted box with `.fp-hit-target` (44px). `:xs` paints about 32px (`--button-icon-only-padding-xs`, a 1rem icon) and keeps the 44px tap on `.fp-hit-slop`. Requires `text:` or `aria: { label: "…" }`. Always pass an `aria-label`. Adjacent `:xs` buttons need about 12px between them or the 44px tap areas overlap. `:below_md` is a normal labelled button from the `md` breakpoint up. Below `md` the label stays in the button with `max-md:sr-only` (it is not removed and it is not copied to `aria-label`), the trailing slot is `max-md:hidden`, and the control uses the same icon-only padding, hit floor, and circle size as `icon_only: true` for that `size`, written as `max-md:` utilities. `text:` is required. An `icon:` or a `leading` slot is required. `:xs` with `:below_md` raises `ArgumentError`. Anything other than `true`, `false`, or `:below_md` raises `ArgumentError`. |
 | `loading` | Boolean | `false` | no | Disables button and shows spinner; text becomes `Loading` when not icon-only. |
 | `disabled` | Boolean | `false` | no | Disables a `<button>` without the spinner. `true` sets the `disabled` attribute and uses the same muted opacity as loading. `nil` and `false` leave the control enabled. A link with `href` keeps its `href`. |
 | `type` | String | `"button"` | no | Native button type for button mode: `button`, `submit`, `reset`. Form mode (`url:`) always uses `submit`. |
@@ -39,7 +39,8 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 ## Slots
 | name | description |
 | --- | --- |
-| `trailing` | Fixed-width content at the end of the button (`shrink-0`). A `FlatPack::Badge::Component` with `size: :sm`, or an icon. Set with `with_trailing`. Not supported on icon-only buttons. |
+| `leading` | Content where the leading icon sits. Set with `with_leading`. The slot is sized to the button's icon box (`h-4 w-4` at `:sm`, `h-5 w-5` at `:md`, `h-6 w-6` at `:lg`). The first child is stretched to that box, so an Avatar's own size does not win. Pass `show_tooltip: false` on an Avatar. The slot is `aria-hidden`. With `icon_only: true`, or below `md` when `icon_only: :below_md`, the slot is `absolute inset-0` and fills the round control. `icon:` and `leading` together raise `ArgumentError`. The leading slot replaces the icon. | 
+| `trailing` | Fixed-width content at the end of the button (`shrink-0`). A `FlatPack::Badge::Component` with `size: :sm`, or an icon. Set with `with_trailing`. Not supported on `icon_only: true`. With `icon_only: :below_md` the slot stays and is hidden below `md`. |
 
 ## Variants
 - Built-in styles: `:default`, `:primary`, `:secondary`, `:ghost`, `:success`, `:warning`, `:danger`
@@ -48,6 +49,7 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 - Round: `round: true` for a pill label or a circular icon-only button. Omit it for the theme corner.
 - Render modes: button mode (`type`), link mode (`href`, optional `method`, optional `target`), and form mode (`url`, optional `method`, `params`, `turbo`)
 - States: loading, disabled (`disabled: true`), icon + text, icon-only, current (`current: true`)
+- `icon_only`: `false` (default), `true`, or `:below_md`
 - Icon artwork: a Heroicon name (omit `icon_variant` for the host default, or `:outline`, `:solid`, `:mini`, `:micro`), or a trusted `<svg` string
 - Icon colour: omit `icon_style` (button text), or `:primary`, `:success`, `:warning`, `:danger`
 - Label alignment: `:center` (default), `:start`
@@ -180,6 +182,21 @@ Pass `track: true` when the row should read as a bordered group. The default is 
 ) %>
 ```
 
+Below `md` this is a round avatar. From `md` up the name sits beside it. `text:` is the accessible name at both widths. `style: :ghost` keeps the chrome quiet.
+
+```erb
+<%= render FlatPack::Button::Component.new(
+  text: "Northwind",
+  icon_only: :below_md,
+  round: true,
+  style: :ghost
+) do |button| %>
+  <% button.with_leading do %>
+    <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+  <% end %>
+<% end %>
+```
+
 ```erb
 <%= render FlatPack::Button::Component.new(
   text: "Save",
@@ -253,7 +270,9 @@ A menu row leaves the label at the start, clamps it to two lines, and parks a co
 Buttons, links rendered as buttons, and pill items include `.fp-touch-manipulation` (`touch-action: manipulation`) so taps are not delayed by double-tap zoom. Icon-only controls also get that from `.fp-hit-target`. Kit CSS does not set a host-wide `button {}` rule.
 
 ## Accessibility
-- Icon-only buttons must have an accessible name: `text:` (used as `aria-label`, not shown) or `aria: { label: "Open settings" }`. Missing a name raises `ArgumentError`.
+- `icon_only: true` must have an accessible name: `text:` (used as `aria-label`, not shown) or `aria: { label: "Open settings" }`. Missing a name raises `ArgumentError`.
+- `icon_only: :below_md` keeps `text:` in the button. Below `md` that label is `sr-only`. It is not removed, and it is not copied to `aria-label`, so the name does not override the visible label at `md` and up.
+- The `leading` slot is `aria-hidden="true"`. It does not add a second name. Do not put a link or a button in it.
 - Leading Heroicons render through `FlatPack::Shared::IconComponent` and stay `aria-hidden="true"`. `icon_variant` selects the Heroicon weight. `icon_style` colours that glyph only. A trusted `<svg` string on `icon:` is painted as markup (not escaped) inside an `aria-hidden` box the same size as a Heroicon. The trailing slot is unchanged. Do not pass user input as `icon:`.
 - Loading icon-only buttons keep that name and set `aria-busy="true"`.
 - `current: true` paints `--surface-active-background-color`, `--surface-active-text-color`, and `--surface-active-border-color`, including on `style: :primary`. Hover and press stay on that fill. On a link it also sets `aria-current="page"`. A button without `href` gets the same current look and does not set `aria-current`.

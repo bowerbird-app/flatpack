@@ -900,6 +900,120 @@ module FlatPack
         end
       end
 
+      def test_icon_only_below_md_keeps_the_label_and_uses_responsive_icon_size
+        render_inline(Component.new(text: "Northwind", icon: "building-office", icon_only: :below_md, round: true, size: :md))
+
+        classes = page.find("button")["class"].split
+        label = page.find("button span", text: "Northwind")
+        assert_includes label["class"], "max-md:sr-only"
+        refute_selector "button[aria-label]"
+        assert_includes classes, "max-md:p-[var(--button-icon-only-padding-md)]"
+        assert_includes classes, "max-md:h-[var(--button-round-size-md)]"
+        assert_includes classes, "max-md:w-[var(--button-round-size-md)]"
+        assert_includes classes, "max-md:shrink-0"
+        assert_includes classes, "max-md:min-h-[var(--hit-target-min)]"
+        assert_includes classes, "max-md:min-w-[var(--hit-target-min)]"
+        assert_includes classes, "md:px-[var(--button-padding-x-md)]"
+        assert_includes classes, "md:py-[var(--button-padding-y-md)]"
+        assert_includes classes, "rounded-[var(--button-round-border-radius)]"
+        refute_includes classes, "px-[var(--button-padding-x-md)]"
+        refute_includes classes, "p-[var(--button-icon-only-padding-md)]"
+        refute_includes classes, "h-[var(--button-round-size-md)]"
+      end
+
+      def test_icon_only_below_md_hides_the_trailing_slot_under_md
+        render_inline(Component.new(text: "Northwind", icon: "building-office", icon_only: :below_md)) do |button|
+          button.with_trailing { "12" }
+        end
+
+        trailing = page.find("button > span", text: "12")
+        assert_includes trailing["class"], "max-md:hidden"
+        assert_includes page.find("button span", text: "Northwind")["class"], "max-md:sr-only"
+      end
+
+      def test_icon_only_below_md_requires_text
+        error = assert_raises(ArgumentError) do
+          Component.new(icon: "building-office", icon_only: :below_md, aria: {label: "Northwind"})
+        end
+
+        assert_equal Component::ICON_ONLY_BELOW_MD_NEEDS_TEXT, error.message
+      end
+
+      def test_icon_only_below_md_requires_a_mark
+        component = Component.new(text: "Northwind", icon_only: :below_md)
+
+        error = assert_raises(ArgumentError) { render_inline(component) }
+        assert_equal Component::BELOW_MD_NEEDS_MARK, error.message
+      end
+
+      def test_icon_only_below_md_rejects_xs_and_unknown_values
+        xs_error = assert_raises(ArgumentError) do
+          Component.new(text: "Save", icon: "heart", icon_only: :below_md, size: :xs)
+        end
+        assert_equal Component::XS_REQUIRES_ICON_ONLY, xs_error.message
+
+        invalid = assert_raises(ArgumentError) { Component.new(text: "Save", icon_only: :always) }
+        assert_match(/icon_only/, invalid.message)
+      end
+
+      def test_leading_slot_and_icon_cannot_both_be_set
+        component = Component.new(text: "Northwind", icon: "building-office")
+        component.with_leading { "NW" }
+
+        error = assert_raises(ArgumentError) { render_inline(component) }
+        assert_equal Component::LEADING_OR_ICON, error.message
+      end
+
+      def test_leading_slot_sits_before_the_label
+        render_inline(Component.new(text: "Northwind")) do |button|
+          button.with_leading { "NW" }
+        end
+
+        button = page.find("button")
+        children = button.native.element_children
+        assert_equal %w[span span], children.map(&:name)
+        assert_equal "true", children[0]["aria-hidden"]
+        assert_includes children[0]["class"], "fp-button__leading"
+        assert_includes children[0]["class"], "h-5"
+        assert_includes children[0]["class"], "w-5"
+        assert_equal "NW", children[0].text
+        assert_equal "Northwind", children[1].text
+        refute_selector "button svg"
+      end
+
+      def test_leading_slot_fills_a_fixed_icon_only_button
+        render_inline(Component.new(text: "Account", icon_only: true, round: true, style: :ghost)) do |button|
+          button.with_leading { "AL" }
+        end
+
+        assert_selector "button[aria-label='Account']"
+        refute_selector "button[aria-label='Account'] span", text: "Account"
+        leading = page.find("button > span.fp-button__leading")
+        assert_equal "true", leading["aria-hidden"]
+        assert_includes leading["class"], "absolute"
+        assert_includes leading["class"], "inset-0"
+        assert_includes page.find("button")["class"], "overflow-hidden"
+        assert_includes page.native.to_html, "h-[var(--button-round-size-md)]"
+        refute_includes page.native.to_html, "max-md:"
+      end
+
+      def test_leading_slot_fills_only_below_md_when_the_label_returns
+        render_inline(Component.new(text: "Northwind", icon_only: :below_md, round: true)) do |button|
+          button.with_leading { "NW" }
+        end
+
+        html = page.native.to_html
+        leading = page.find("button > span.fp-button__leading")
+        assert_includes leading["class"], "max-md:absolute"
+        assert_includes leading["class"], "max-md:inset-0"
+        assert_includes leading["class"], "md:h-5"
+        assert_includes leading["class"], "md:w-5"
+        assert_includes page.find("button span", text: "Northwind")["class"], "max-md:sr-only"
+        refute_selector "button[aria-label]"
+        assert_includes html, "relative"
+        assert_includes html, "max-md:overflow-hidden"
+      end
+
       def test_invalid_round_raises
         [nil, :round, "true", 1].each do |round|
           error = assert_raises(ArgumentError) { Component.new(text: "Save", round: round) }

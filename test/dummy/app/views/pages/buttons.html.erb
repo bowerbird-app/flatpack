@@ -38,6 +38,35 @@
     ) %>
   </section>
 
+  <section class="mb-12" id="leading">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "Leading mark",
+      anchor_link: true,
+      subtitle: "An avatar in the icon spot. On a phone it is the whole button."
+    ) %>
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <%= render FlatPack::Button::Component.new(text: "Northwind", round: true, style: :ghost) do |button| %>
+        <% button.with_leading do %>
+          <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+        <% end %>
+      <% end %>
+      <%= render FlatPack::Button::Component.new(text: "Northwind", icon_only: :below_md, round: true, style: :ghost) do |button| %>
+        <% button.with_leading do %>
+          <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render FlatPack::CodeBlock::Component.new(
+      code: CGI.unescapeHTML(<<~'CODE')
+        &lt;%= render FlatPack::Button::Component.new(text: "Northwind", icon_only: :below_md, round: true, style: :ghost) do |button| %&gt;
+          &lt;% button.with_leading do %&gt;
+            &lt;%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %&gt;
+          &lt;% end %&gt;
+        &lt;% end %&gt;
+      CODE
+    ) %>
+  </section>
+
   <section class="mb-12" id="xs-overlay">
     <%= render FlatPack::SectionTitle::Component.new(
       title: "Extra small",

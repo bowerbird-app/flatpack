@@ -143,7 +143,10 @@ components:
     primary_class: FlatPack::Button::Dropdown::Component
     args:
       - "icon_only: true"
+      - "icon_only: :below_md"
       - "round: true"
+      - "with_leading"
+      - "description:"
     status: documented
 
   - key: button_group

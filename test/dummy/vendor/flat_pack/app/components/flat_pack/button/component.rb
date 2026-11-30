@@ -37,7 +37,66 @@ module FlatPack
         xs: "fp-hit-slop"
       }.freeze
 
+      # Tailwind CSS scanning requires these classes to be present as string literals.
+      # DO NOT REMOVE - These duplicates ensure CSS generation:
+      # "max-md:p-[var(--button-icon-only-padding-sm)]" "max-md:p-[var(--button-icon-only-padding-md)]"
+      # "max-md:p-[var(--button-icon-only-padding-lg)]"
+      # "max-md:h-[var(--button-round-size-sm)]" "max-md:w-[var(--button-round-size-sm)]" "max-md:shrink-0"
+      # "max-md:h-[var(--button-round-size-md)]" "max-md:w-[var(--button-round-size-md)]"
+      # "max-md:h-[var(--button-round-size-lg)]" "max-md:w-[var(--button-round-size-lg)]"
+      # "max-md:min-h-[var(--hit-target-min)]" "max-md:min-w-[var(--hit-target-min)]"
+      # "md:px-[var(--button-padding-x-sm)]" "md:py-[var(--button-padding-y-sm)]" "md:fp-type-size-sm"
+      # "md:px-[var(--button-padding-x-md)]" "md:py-[var(--button-padding-y-md)]"
+      # "md:px-[var(--button-padding-x-lg)]" "md:py-[var(--button-padding-y-lg)]" "md:fp-type-size-lg"
+      # "max-md:sr-only" "max-md:hidden" "max-md:absolute" "max-md:inset-0" "max-md:overflow-hidden"
+      # "md:h-4" "md:w-4" "md:h-5" "md:w-5" "md:h-6" "md:w-6"
+      # "h-4" "w-4" "h-5" "w-5" "h-6" "w-6" "absolute" "inset-0" "overflow-hidden" "relative"
+      RESPONSIVE_ICON_ONLY_SIZES = {
+        sm: "max-md:p-[var(--button-icon-only-padding-sm)]",
+        md: "max-md:p-[var(--button-icon-only-padding-md)]",
+        lg: "max-md:p-[var(--button-icon-only-padding-lg)]"
+      }.freeze
+
+      RESPONSIVE_ROUND_ICON_ONLY_SIZES = {
+        sm: "max-md:h-[var(--button-round-size-sm)] max-md:w-[var(--button-round-size-sm)] max-md:shrink-0",
+        md: "max-md:h-[var(--button-round-size-md)] max-md:w-[var(--button-round-size-md)] max-md:shrink-0",
+        lg: "max-md:h-[var(--button-round-size-lg)] max-md:w-[var(--button-round-size-lg)] max-md:shrink-0"
+      }.freeze
+
+      # Same floor as fp-hit-target. A max-md: prefix on that component class is not a Tailwind utility.
+      RESPONSIVE_ICON_ONLY_HIT_CLASSES = {
+        sm: "max-md:min-h-[var(--hit-target-min)] max-md:min-w-[var(--hit-target-min)]",
+        md: "max-md:min-h-[var(--hit-target-min)] max-md:min-w-[var(--hit-target-min)]",
+        lg: "max-md:min-h-[var(--hit-target-min)] max-md:min-w-[var(--hit-target-min)]"
+      }.freeze
+
+      RESPONSIVE_SIZES = {
+        sm: "md:px-[var(--button-padding-x-sm)] md:py-[var(--button-padding-y-sm)] md:fp-type-size-sm",
+        md: "md:px-[var(--button-padding-x-md)] md:py-[var(--button-padding-y-md)]",
+        lg: "md:px-[var(--button-padding-x-lg)] md:py-[var(--button-padding-y-lg)] md:fp-type-size-lg"
+      }.freeze
+
+      LEADING_SIZES = {
+        sm: "h-4 w-4",
+        md: "h-5 w-5",
+        lg: "h-6 w-6",
+        xs: "h-4 w-4"
+      }.freeze
+
+      RESPONSIVE_LEADING_SIZES = {
+        sm: "max-md:absolute max-md:inset-0 md:h-4 md:w-4",
+        md: "max-md:absolute max-md:inset-0 md:h-5 md:w-5",
+        lg: "max-md:absolute max-md:inset-0 md:h-6 md:w-6"
+      }.freeze
+
+      LEADING_FILL = "absolute inset-0"
+      LABEL_BELOW_MD = "max-md:sr-only"
+      TRAILING_BELOW_MD = "max-md:hidden"
+
       XS_REQUIRES_ICON_ONLY = "size: :xs is only for icon-only buttons. Pass icon_only: true."
+      ICON_ONLY_BELOW_MD_NEEDS_TEXT = "icon_only: :below_md needs text:. The label is the accessible name."
+      LEADING_OR_ICON = "Pass icon: or a leading slot, not both. The leading slot replaces the icon."
+      BELOW_MD_NEEDS_MARK = "icon_only: :below_md needs an icon or a leading slot."
 
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
@@ -69,6 +128,7 @@ module FlatPack
 
       include FlatPack::Button::FormSubmit
 
+      renders_one :leading
       renders_one :trailing
 
       def initialize(
@@ -107,7 +167,7 @@ module FlatPack
         @icon = icon
         @icon_variant = IconOptions.normalize_variant!(icon_variant)
         @icon_style = IconOptions.normalize_style!(icon_style)
-        @icon_only = icon_only
+        @icon_only = self.class.normalize_icon_only!(icon_only)
         @loading = loading
         @disabled = disabled ? true : false
         @type = type
@@ -149,7 +209,7 @@ module FlatPack
       end
 
       def call
-        validate_trailing!
+        validate_slots!
 
         if @url
           render_form { render_button }
@@ -163,7 +223,7 @@ module FlatPack
       # Plain row for a collapsing button group. Label, href, and icon stay.
       # Danger is red text. The wide control keeps id, class, and button chrome.
       def menu_row
-        validate_trailing!
+        validate_slots!
 
         row = if @href
           link_to(@href, **menu_row_attributes(link: true)) { menu_row_content }
@@ -187,14 +247,30 @@ module FlatPack
         ].compact.join(" ")
       end
 
+      def self.normalize_icon_only!(icon_only)
+        return false if icon_only.nil? || icon_only == false
+        return true if icon_only == true
+        return :below_md if icon_only.respond_to?(:to_sym) && icon_only.to_sym == :below_md
+
+        raise ArgumentError, "Invalid icon_only: #{icon_only.inspect}. Must be true, false, or :below_md."
+      end
+
       def self.validate_size!(size, icon_only:)
-        if size == :xs && !icon_only
+        if size == :xs && icon_only != true
           raise ArgumentError, XS_REQUIRES_ICON_ONLY
         end
 
         return if SIZES.key?(size) || ICON_ONLY_SIZES.key?(size)
 
         raise ArgumentError, "Invalid size: #{size}. Must be one of: #{SIZES.keys.join(", ")}"
+      end
+
+      def self.responsive_icon_only_classes_for(size, round:)
+        [
+          RESPONSIVE_ICON_ONLY_SIZES.fetch(size),
+          (RESPONSIVE_ROUND_ICON_ONLY_SIZES.fetch(size) if round),
+          RESPONSIVE_ICON_ONLY_HIT_CLASSES.fetch(size)
+        ].compact.join(" ")
       end
 
       private
@@ -276,10 +352,10 @@ module FlatPack
 
         if @loading
           content << render(FlatPack::Spinner::Component.new(size: icon_size, label: nil))
-          content << content_tag(:span, fp_t("button.loading"), class: label_classes) unless @icon_only
+          content << content_tag(:span, fp_t("button.loading"), class: label_classes) unless icon_only_fixed?
         else
-          content << render_leading_icon if @icon
-          content << content_tag(:span, @text, class: label_classes) if @text && !@icon_only
+          content << render_leading_mark
+          content << content_tag(:span, @text, class: label_classes) if @text && !icon_only_fixed?
           content << render_trailing if show_trailing?
         end
 
@@ -287,11 +363,41 @@ module FlatPack
       end
 
       def show_trailing?
-        !@loading && !@icon_only && trailing?
+        !@loading && !icon_only_fixed? && trailing?
       end
 
       def render_trailing
-        content_tag(:span, trailing, class: TRAILING_CLASSES.fetch(@lines))
+        content_tag(:span, trailing, class: trailing_classes)
+      end
+
+      def trailing_classes
+        box = TRAILING_CLASSES.fetch(@lines)
+        return "#{box} #{TRAILING_BELOW_MD}" if icon_only_below_md?
+
+        box
+      end
+
+      def render_leading_mark
+        return render_leading_slot if leading?
+        return render_leading_icon if @icon
+
+        nil
+      end
+
+      def render_leading_slot
+        content_tag(:span, leading, class: leading_classes, aria: {hidden: true})
+      end
+
+      def leading_classes
+        box = if icon_only_fixed?
+          LEADING_FILL
+        elsif icon_only_below_md?
+          RESPONSIVE_LEADING_SIZES.fetch(@size)
+        else
+          LEADING_SIZES.fetch(@size)
+        end
+
+        "fp-button__leading inline-flex shrink-0 items-center justify-center #{box}"
       end
 
       # Heroicon names stay here so icon_variant and icon_style are not dropped.
@@ -338,7 +444,10 @@ module FlatPack
       end
 
       def conditional_size_classes
-        @icon_only ? nil : size_classes
+        return if icon_only_fixed?
+        return RESPONSIVE_SIZES.fetch(@size) if icon_only_below_md?
+
+        size_classes
       end
 
       def button_attributes
@@ -393,6 +502,7 @@ module FlatPack
           "fp-touch-manipulation",
           conditional_size_classes,
           icon_only_classes,
+          leading_layout_classes,
           ("fp-button-current" if @current)
         )
       end
@@ -402,7 +512,10 @@ module FlatPack
       end
 
       def label_classes
-        "#{LABEL_ALIGNS.fetch(@align)} #{LINES.fetch(@lines)}"
+        box = "#{LABEL_ALIGNS.fetch(@align)} #{LINES.fetch(@lines)}"
+        return "#{box} #{LABEL_BELOW_MD}" if icon_only_below_md?
+
+        box
       end
 
       def default_radius_class
@@ -420,9 +533,28 @@ module FlatPack
       end
 
       def icon_only_classes
-        return unless @icon_only
+        return self.class.icon_only_classes_for(@size, round: @round) if icon_only_fixed?
+        return self.class.responsive_icon_only_classes_for(@size, round: @round) if icon_only_below_md?
 
-        self.class.icon_only_classes_for(@size, round: @round)
+        nil
+      end
+
+      def leading_layout_classes
+        return unless leading?
+
+        if icon_only_fixed?
+          "relative overflow-hidden"
+        elsif icon_only_below_md?
+          "relative max-md:overflow-hidden"
+        end
+      end
+
+      def icon_only_fixed?
+        @icon_only == true
+      end
+
+      def icon_only_below_md?
+        @icon_only == :below_md
       end
 
       def validate_round!
@@ -454,13 +586,19 @@ module FlatPack
       end
 
       def validate_content!
+        if icon_only_below_md?
+          raise ArgumentError, ICON_ONLY_BELOW_MD_NEEDS_TEXT if @text.blank?
+
+          return
+        end
+
         has_text = @text.present?
         has_icon = @icon.present?
         unless has_text || has_icon
           raise ArgumentError, "Button must have either a text prop or an icon prop"
         end
 
-        return unless @icon_only
+        return unless icon_only_fixed?
         return if icon_only_accessible_name.present?
 
         raise ArgumentError, "Icon-only buttons need an accessible name. Pass text: or aria: { label: \"Search\" }."
@@ -475,7 +613,7 @@ module FlatPack
       end
 
       def derived_icon_only_label
-        return unless @icon_only
+        return unless icon_only_fixed?
         return if explicit_aria_label.present?
 
         @text.presence
@@ -507,10 +645,26 @@ module FlatPack
         validate_text_option!(@title, name: :title)
       end
 
+      def validate_slots!
+        validate_trailing!
+        validate_leading!
+      end
+
       def validate_trailing!
-        return unless @icon_only && trailing?
+        return unless icon_only_fixed? && trailing?
 
         raise ArgumentError, "Trailing slot is not supported on icon-only buttons."
+      end
+
+      def validate_leading!
+        if leading? && @icon.present?
+          raise ArgumentError, LEADING_OR_ICON
+        end
+
+        return unless icon_only_below_md?
+        return if @icon.present? || leading?
+
+        raise ArgumentError, BELOW_MD_NEEDS_MARK
       end
 
       def validate_href!(original_url)

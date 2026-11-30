@@ -402,7 +402,10 @@ module FlatPack
       button = FlatPack::ComponentCatalog.show("Button::Component")
       avatar = FlatPack::ComponentCatalog.show("Avatar::Component")
 
-      assert_equal [{name: "trailing", collection: false}], button.fetch(:slots)
+      assert_equal [
+        {name: "leading", collection: false},
+        {name: "trailing", collection: false}
+      ], button.fetch(:slots)
       assert_equal [], avatar.fetch(:slots)
     end
 
