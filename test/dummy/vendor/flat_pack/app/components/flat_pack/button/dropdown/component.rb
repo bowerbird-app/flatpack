@@ -312,7 +312,7 @@ module FlatPack
 
         def menu_classes(*extra)
           classes(
-            "fixed z-50",
+            "fixed z-[var(--z-modal)]",
             "min-w-[12rem]",
             "overflow-auto",
             "rounded-[var(--menu-radius)]",

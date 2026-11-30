@@ -29,7 +29,7 @@ module FlatPack
       assert_includes css, ".fp-fab"
       assert_includes css, ".fp-fab--contained"
       assert_includes css, "position: absolute"
-      assert_includes css, "--fab-z-index"
+      assert_includes css, "--z-fab"
       assert_includes css, "--fab-size-sm"
       assert_includes css, '[data-fp-size="sm"] .fp-fab__trigger--extended'
       assert_includes css, "env(safe-area-inset-bottom, 0px)"

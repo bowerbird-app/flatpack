@@ -143,7 +143,15 @@
   --fab-inset: var(--fab-inset);
   --fab-action-gap: var(--fab-action-gap);
   --fab-action-gap-sm: var(--fab-action-gap-sm);
-  --fab-z-index: var(--fab-z-index);
+  --z-overlay: var(--z-overlay);
+  --z-top-nav: var(--z-top-nav);
+  --z-dropdown: var(--z-dropdown);
+  --z-scrim: var(--z-scrim);
+  --z-fab: var(--z-fab);
+  --z-modal: var(--z-modal);
+  --z-toast: var(--z-toast);
+  --z-drawer: var(--z-drawer);
+  --z-skip-link: var(--z-skip-link);
   --inline-edit-cue-color: var(--inline-edit-cue-color);
   --inline-edit-focus-color: var(--inline-edit-focus-color);
   --inline-edit-error-color: var(--inline-edit-error-color);
@@ -1124,7 +1132,17 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --fab-inset: 1rem;
   --fab-action-gap: 0.75rem;
   --fab-action-gap-sm: 0.5rem;
-  --fab-z-index: 45;
+  /* Page stacking. .fp-overlay isolates item z-index. The top nav :behind
+   * level is calc(var(--z-top-nav) + 10). --z-fab replaces --fab-z-index. */
+  --z-overlay: 1;
+  --z-top-nav: 20;
+  --z-dropdown: 40;
+  --z-scrim: 40;
+  --z-fab: 45;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-drawer: 70;
+  --z-skip-link: 100;
   --inline-edit-cue-color: color-mix(in oklab, var(--surface-content-color) 28%, transparent);
   --inline-edit-focus-color: var(--color-primary);
   --inline-edit-error-color: var(--color-error);

@@ -73,6 +73,7 @@ The panel uses `position: fixed` and the same placement helper as Popover. It fl
 - Search is a case-insensitive substring match. Hyphens and spaces are treated the same. An empty match shows "No icons found".
 
 ## Dependencies
+- The open panel is `position: fixed` at `--z-drawer` (70), the same level as Drawer.
 - Stimulus controller: `flat-pack--icon-picker`.
 - `flat_pack/icon_picker`, `flat_pack/positioning`, and `flat_pack/click_outside`.
 - Heroicon paths from `FlatPack::Heroicons`.

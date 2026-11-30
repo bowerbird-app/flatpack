@@ -22,7 +22,7 @@ module FlatPack
           render_inline(Component.new)
 
           assert_selector "div.fixed.pointer-events-none"
-          assert_includes page.native.to_html, "z-[60]"
+          assert_includes page.native.to_html, "z-[var(--z-toast)]"
         end
       end
     end

@@ -1,4 +1,4 @@
-<% page_scroll = controller.action_name == "sidebar_layout" && params[:scroll] == "page" %>
+<% page_scroll = params[:scroll] == "page" && controller.action_name.in?(%w[sidebar_layout overlay]) %>
 <% aside_stacks = controller.action_name == "sidebar_layout" && params[:aside_mobile] == "stack" %>
 <% lock_shell = !page_scroll && !aside_stacks %>
 <!DOCTYPE html>

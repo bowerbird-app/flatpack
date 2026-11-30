@@ -55,7 +55,7 @@
   /* Resting position clears the shadow. -150% left a grey band at the top of the page. */
   .fp-skip-link {
     position: fixed;
-    z-index: 100;
+    z-index: var(--z-skip-link);
     top: 1rem;
     left: 1rem;
     transform: translateY(calc(-100% - 2rem));
@@ -899,7 +899,7 @@
 [data-controller~="flat-pack--sidebar-layout"] > [data-flat-pack--sidebar-layout-target="backdrop"] {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--z-scrim);
 }
 
 [data-controller~="flat-pack--sidebar-layout"] > [data-flat-pack--sidebar-layout-target="backdrop"].opacity-100 {
@@ -1705,7 +1705,7 @@ html:has(.fp-top-nav[data-fp-top-nav-size="lg"]) {
 .fp-layout-top-nav {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-top-nav);
   box-sizing: border-box;
   background-color: var(--top-nav-background-color);
   box-shadow: inset 0 -1px 0 var(--top-nav-border-color);
@@ -1735,7 +1735,7 @@ html:has(.fp-top-nav[data-fp-top-nav-size="lg"]) {
   top: 0;
   right: 0;
   left: 0;
-  z-index: 20;
+  z-index: calc(var(--z-top-nav) + 10);
 }
 
 .fp-layout-top-nav[data-flat-pack-content-scroll="behind"] ~ .fp-layout-scroll {
@@ -1777,7 +1777,7 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   top: 0;
   right: auto;
   left: auto;
-  z-index: 20;
+  z-index: calc(var(--z-top-nav) + 10);
   align-self: start;
 }
 
@@ -1792,6 +1792,12 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   [data-flat-pack-layout-scroll="page"] .fp-sidebar-drawer[data-flat-pack-sidebar-floating="true"] {
     top: var(--sidebar-float-inset);
   }
+}
+
+/* Items keep their z-index inside this box. A badge on a later card
+ * cannot paint over the top nav or trap the menu in that bar. */
+.fp-overlay {
+  isolation: isolate;
 }
 
 /* Overlay item gap resolves on the item. :root does not assign --overlay-inset-*,
@@ -1832,10 +1838,11 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
 }
 
 /* FAB: unlayered so host preflight cannot zero corner insets or z-index.
- * z-index sits above BottomNav (40) and below Modal/Drawer (50) and Toasts (60).
+ * --z-fab (45) sits above Bottom Nav (--z-dropdown, 40) and below
+ * Modal (--z-modal, 50), Toasts (--z-toast, 60), and Drawer (--z-drawer, 70).
  */
 .fp-fab {
-  z-index: var(--fab-z-index);
+  z-index: var(--z-fab);
   pointer-events: none;
 }
 
@@ -5742,7 +5749,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 
 .fp-button-group-menu[data-open="true"] > .fp-button-group-menu__panel {
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-modal);
   inset-inline-end: 0;
   top: calc(100% + var(--space-2));
   display: flex;
@@ -5950,6 +5957,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 }
 
 .fp-button-dropdown__menu {
+  z-index: var(--z-modal);
   max-height: var(--dropdown-max-height, calc(100dvh - var(--dropdown-viewport-margin, 2rem)));
 }
 
@@ -5986,7 +5994,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 /* On the body, above an in-flow sidebar. The open panel stacks inside this context. */
 .fp-floating-frame {
   position: relative;
-  z-index: calc(var(--fab-z-index) + 1);
+  z-index: calc(var(--z-fab) + 1);
 }
 
 /* Floating frame: an anchored panel on desktop, near the full viewport below 640px.
@@ -5999,7 +6007,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   overflow: hidden;
   width: min(24rem, calc(100vw - (2 * var(--overlay-edge-offset))));
   height: min(32rem, calc(100dvh - 6rem));
-  z-index: calc(var(--fab-z-index) + 1);
+  z-index: calc(var(--z-fab) + 1);
 }
 
 @media (max-width: 639px) {
@@ -6090,7 +6098,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 
 .fp-icon-picker__panel {
   position: fixed;
-  z-index: 70;
+  z-index: var(--z-drawer);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

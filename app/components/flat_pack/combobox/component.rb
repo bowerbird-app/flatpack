@@ -276,7 +276,7 @@ module FlatPack
         {
           role: "listbox",
           class: [
-            "absolute z-40 mt-1 hidden max-h-60 w-full overflow-y-auto",
+            "absolute z-[var(--z-dropdown)] mt-1 hidden max-h-60 w-full overflow-y-auto",
             "rounded-[var(--menu-radius)] border border-[var(--surface-border-color)]",
             "bg-[var(--surface-background-color)] shadow-md p-[var(--combobox-menu-padding)]"
           ].join(" "),

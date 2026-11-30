@@ -5,7 +5,7 @@ module FlatPack
     class Item < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "absolute" "z-10" "h-max" "w-max"
+      # "absolute" "z-[var(--z-overlay)]" "h-max" "w-max"
       # "top-[var(--fp-overlay-item-inset)]" "right-[var(--fp-overlay-item-inset)]"
       # "bottom-[var(--fp-overlay-item-inset)]" "left-[var(--fp-overlay-item-inset)]"
       # "top-1/2" "left-1/2" "-translate-x-1/2" "-translate-y-1/2"
@@ -28,15 +28,15 @@ module FlatPack
       INSETS = %i[sm md lg].freeze
 
       PLACEMENT_CLASSES = {
-        top_left: "absolute z-10 h-max w-max top-[var(--fp-overlay-item-inset)] left-[var(--fp-overlay-item-inset)]",
-        top_center: "absolute z-10 h-max w-max top-[var(--fp-overlay-item-inset)] left-1/2 -translate-x-1/2",
-        top_right: "absolute z-10 h-max w-max top-[var(--fp-overlay-item-inset)] right-[var(--fp-overlay-item-inset)]",
-        middle_left: "absolute z-10 h-max w-max top-1/2 left-[var(--fp-overlay-item-inset)] -translate-y-1/2",
-        center: "absolute z-10 h-max w-max top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
-        middle_right: "absolute z-10 h-max w-max top-1/2 right-[var(--fp-overlay-item-inset)] -translate-y-1/2",
-        bottom_left: "absolute z-10 h-max w-max bottom-[var(--fp-overlay-item-inset)] left-[var(--fp-overlay-item-inset)]",
-        bottom_center: "absolute z-10 h-max w-max bottom-[var(--fp-overlay-item-inset)] left-1/2 -translate-x-1/2",
-        bottom_right: "absolute z-10 h-max w-max bottom-[var(--fp-overlay-item-inset)] right-[var(--fp-overlay-item-inset)]"
+        top_left: "absolute z-[var(--z-overlay)] h-max w-max top-[var(--fp-overlay-item-inset)] left-[var(--fp-overlay-item-inset)]",
+        top_center: "absolute z-[var(--z-overlay)] h-max w-max top-[var(--fp-overlay-item-inset)] left-1/2 -translate-x-1/2",
+        top_right: "absolute z-[var(--z-overlay)] h-max w-max top-[var(--fp-overlay-item-inset)] right-[var(--fp-overlay-item-inset)]",
+        middle_left: "absolute z-[var(--z-overlay)] h-max w-max top-1/2 left-[var(--fp-overlay-item-inset)] -translate-y-1/2",
+        center: "absolute z-[var(--z-overlay)] h-max w-max top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
+        middle_right: "absolute z-[var(--z-overlay)] h-max w-max top-1/2 right-[var(--fp-overlay-item-inset)] -translate-y-1/2",
+        bottom_left: "absolute z-[var(--z-overlay)] h-max w-max bottom-[var(--fp-overlay-item-inset)] left-[var(--fp-overlay-item-inset)]",
+        bottom_center: "absolute z-[var(--z-overlay)] h-max w-max bottom-[var(--fp-overlay-item-inset)] left-1/2 -translate-x-1/2",
+        bottom_right: "absolute z-[var(--z-overlay)] h-max w-max bottom-[var(--fp-overlay-item-inset)] right-[var(--fp-overlay-item-inset)]"
       }.freeze
 
       def initialize(placement: :top_left, inset: :md, **system_arguments)

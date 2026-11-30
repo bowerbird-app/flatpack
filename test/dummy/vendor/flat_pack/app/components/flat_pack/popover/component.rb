@@ -89,7 +89,7 @@ module FlatPack
       def popover_classes
         classes(
           "absolute",
-          "z-40",
+          "z-[var(--z-dropdown)]",
           "hidden",
           "bg-[var(--popover-background-color)]",
           "border",

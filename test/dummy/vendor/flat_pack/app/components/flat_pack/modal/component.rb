@@ -176,7 +176,7 @@ module FlatPack
         classes(
           "fixed",
           "inset-0",
-          "z-50",
+          "z-[var(--z-modal)]",
           "hidden",
           "overflow-y-auto",
           "transition-opacity",

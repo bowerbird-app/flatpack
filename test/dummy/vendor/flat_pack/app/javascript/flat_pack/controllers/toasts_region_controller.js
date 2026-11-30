@@ -74,7 +74,7 @@ export default class extends Controller {
 
   buildContainer() {
     const container = document.createElement("div")
-    container.className = "fixed z-[60] flex flex-col gap-3 pointer-events-none fp-toast-region"
+    container.className = "fixed z-[var(--z-toast)] flex flex-col gap-3 pointer-events-none fp-toast-region"
     container.setAttribute("aria-live", "polite")
     container.setAttribute("aria-atomic", "false")
     document.body.appendChild(container)

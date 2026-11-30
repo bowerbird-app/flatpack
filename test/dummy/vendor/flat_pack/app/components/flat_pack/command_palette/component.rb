@@ -51,7 +51,7 @@ module FlatPack
 
       def root_classes
         classes(
-          "fixed inset-0 z-50 hidden fp-overlay-pad",
+          "fixed inset-0 z-[var(--z-modal)] hidden fp-overlay-pad",
           "bg-[var(--modal-backdrop-color)]",
           "backdrop-blur-[var(--modal-backdrop-blur)]",
           "transition-opacity duration-[var(--duration-slow)] ease-[var(--easing-enter)]"

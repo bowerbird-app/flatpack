@@ -391,7 +391,7 @@ module FlatPack
             "right-0",
             "top-full",
             "mt-2",
-            "z-20",
+            "z-[var(--z-dropdown)]",
             "rounded-[var(--menu-radius)]",
             "border",
             "border-[var(--search-dropdown-border-color)]",

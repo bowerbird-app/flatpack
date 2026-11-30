@@ -16,7 +16,7 @@ module FlatPack
 
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "fixed" "inset-0" "z-50" "m-0" "h-dvh" "max-h-none" "w-full" "max-w-none"
+      # "fixed" "inset-0" "z-[var(--z-modal)]" "m-0" "h-dvh" "max-h-none" "w-full" "max-w-none"
       # "overflow-hidden" "border-0" "bg-transparent" "p-0"
       # "backdrop:bg-[var(--modal-backdrop-color)]" "backdrop:backdrop-blur-[var(--modal-backdrop-blur)]"
       # "fp-overlay-pad" "absolute" "inset-0" "flex" "flex-col" "h-full" "min-h-0" "w-full" "flex-1" "relative"
@@ -99,7 +99,7 @@ module FlatPack
 
       def dialog_classes
         [
-          "fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0",
+          "fixed inset-0 z-[var(--z-modal)] m-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0",
           "backdrop:bg-[var(--modal-backdrop-color)]",
           "backdrop:backdrop-blur-[var(--modal-backdrop-blur)]"
         ].join(" ")
