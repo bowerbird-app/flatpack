@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-11-30
+
+### Added
+- `FlatPack::Chart::Component` accepts `max_category_labels:`. Pass a positive integer and the chart keeps about that many category labels. The first and last categories stay. The other labels are blank. The count is `xaxis.categories.length`. When the count is that number or less, every label stays. The category axis is `xaxis`. On a horizontal bar (`plotOptions.bar.horizontal`, which `:bar` and `:stacked_bar` set) it is `yaxis`. The tooltip still names every category. ApexCharts uses the axis label formatter for the tooltip title, then replaces that title when `tooltip.x.formatter` is set, including on a horizontal bar. The controller sets that formatter to the raw label when the host did not set one. `tooltip.y.formatter` stays the value formatter. Datetime and numeric x axes are unchanged. `:geochart` ignores the option. Omit it and labels stay as they are today.
+
+### Upgrade notes
+- Additive. Pass `max_category_labels: 8` when a daily category axis is too crowded to read. Admin chart options can stay JSON. Do not pass a JavaScript formatter from the host.
+- A host `labels.formatter` still runs for the labels that stay. A blank label does not.
+- A host `tooltip.x.formatter` still wins. Omit it and the tooltip title is the raw category.
+- Reload kit JavaScript. Do not rebuild Tailwind. Do not rerun the install generator.
+- The lockfiles move `websocket-driver` from 0.8.2 to 0.9.1 and `websocket-extensions` from 0.1.5 to 0.3.0. That covers GHSA-pf93-24xc-xgxc. The gem does not depend on websocket-driver. Hosts do not need to change it.
+
 ## [0.2.4] - 2026-11-30
 
 ### Added

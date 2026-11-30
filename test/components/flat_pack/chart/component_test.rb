@@ -191,6 +191,31 @@ module FlatPack
         assert_match(/compact_ticks must be true or false/, error.message)
       end
 
+      def test_omits_max_category_labels_data_attribute_by_default
+        series = [{name: "Sales", data: [10, 20, 30]}]
+        render_inline(Component.new(series: series))
+
+        refute_selector "[data-flat-pack--chart-max-category-labels-value]"
+      end
+
+      def test_renders_max_category_labels_data_attribute_when_set
+        series = [{name: "Plays", data: [10, 20, 30]}]
+        render_inline(Component.new(series: series, max_category_labels: 8))
+
+        assert_selector "[data-flat-pack--chart-max-category-labels-value='8']"
+      end
+
+      def test_raises_error_for_invalid_max_category_labels
+        series = [{name: "Sales", data: [10, 20, 30]}]
+
+        [0, -3, 1.5, "8", true, false].each do |invalid|
+          error = assert_raises(ArgumentError) do
+            Component.new(series: series, max_category_labels: invalid)
+          end
+          assert_match(/max_category_labels must be a positive integer/, error.message)
+        end
+      end
+
       def test_renders_chart_with_custom_options
         series = [{name: "Sales", data: [10, 20, 30]}]
         options = {chart: {toolbar: {show: true}}}

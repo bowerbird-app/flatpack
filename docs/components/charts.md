@@ -24,6 +24,7 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
 | `subtitle` | String, nil | `nil` | no | Optional subtitle shown under title. |
 | `integer_ticks` | Boolean | `false` | no | When true, ApexCharts numeric axes use whole-number ticks only (`0`, `1`, not `0.0` or `1.5`). Category axes stay as-is. Off by default. |
 | `compact_ticks` | Boolean | `false` | no | When true, the value axis uses compact labels (`2.4K`, `1.2M`) via `Intl.NumberFormat` and the page language. The value axis is `yaxis`, or `xaxis` when `plotOptions.bar.horizontal` is true. Tooltips use the same short form. Non-numeric labels stay as they are. With `integer_ticks: true`, values are rounded first. `:geochart` ignores it. Off by default. |
+| `max_category_labels` | Integer, nil | `nil` | no | When set to a positive integer, the category axis keeps about that many labels and always includes the first and the last. The other category labels are blank. The tooltip still shows every label. The category axis is `xaxis`, or `yaxis` when `plotOptions.bar.horizontal` is true. The count is `xaxis.categories.length`. When that count is the max or less, every label stays. Datetime and numeric x axes and `:geochart` ignore it. Omit it and every category label stays. |
 | `**system_arguments` | Hash | `{}` | no | Forwarded HTML attributes for outer container in chart-only mode. |
 
 ## Slots
@@ -41,6 +42,7 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
 - Geo chart defaults for `:geochart` with world-region rendering, transparent background, and a primary-color opacity intensity scale
 - Optional `integer_ticks: true` for whole-number numeric axis labels via the chart Stimulus controller
 - Optional `compact_ticks: true` for compact value-axis labels and tooltips (`2.4K`, `1.2M`). `:bar` and `:stacked_bar` put that scale on `xaxis`. Other axis charts use `yaxis`. `:geochart` is unchanged.
+- Optional `max_category_labels:` for a crowded category axis. About that many labels stay, including the first and the last. The tooltip still names every category. `:bar` and `:stacked_bar` thin `yaxis`. Other category charts thin `xaxis`. Datetime, numeric, and `:geochart` are unchanged.
 
 ## Color Defaults
 - By default, charts derive their series palette from `--color-primary`.
@@ -115,6 +117,18 @@ Use `FlatPack::Chart::DefaultFilterComponent` for date-range + optional status f
     yaxis: { min: 0, max: 2400, tickAmount: 2 }
   },
   title: "Plays"
+) %>
+```
+
+```erb
+<% labels = 60.times.map { |day| (Date.new(2026, 10, 2) + day).strftime("%b %-d") } %>
+<% plays = 60.times.map { |day| 48 + ((day * 17) % 53) } %>
+<%= render FlatPack::Chart::Component.new(
+  type: :column,
+  max_category_labels: 8,
+  series: [{ name: "Plays", data: plays }],
+  options: { xaxis: { categories: labels } },
+  title: "Daily plays"
 ) %>
 ```
 

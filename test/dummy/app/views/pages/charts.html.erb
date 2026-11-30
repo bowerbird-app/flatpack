@@ -143,3 +143,40 @@
     CODE
   ) %>
 </section>
+
+<section class="mb-12" id="daily-labels-demo">
+  <% daily_start = Date.new(2026, 10, 2) %>
+  <% daily_labels = Array.new(60) { |day| (daily_start + day).strftime("%b %-d") } %>
+  <% daily_plays = Array.new(60) { |day| 48 + ((day * 17) % 53) } %>
+  <%= render FlatPack::SectionTitle::Component.new(title: "Daily labels", anchor_link: true, subtitle: "Sixty days, eight dates.") %>
+  <p class="text-(--surface-muted-content-color) mb-6">
+    Pass <code>max_category_labels: 8</code>. The axis keeps the first day, the last day, and a few in between. Hover a bar with no date and the tooltip still names that day.
+  </p>
+  <%= render FlatPack::Chart::Component.new(
+    type: :column,
+    max_category_labels: 8,
+    series: [{
+      name: "Plays",
+      data: daily_plays
+    }],
+    options: { xaxis: { categories: daily_labels } },
+    title: "Daily plays",
+    height: 300
+  ) %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    title: "ERB",
+    language: "erb",
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;% labels = 60.times.map { |day| (Date.new(2026, 10, 2) + day).strftime("%b %-d") } %&gt;
+      &lt;% plays = 60.times.map { |day| 48 + ((day * 17) % 53) } %&gt;
+      &lt;%= render FlatPack::Chart::Component.new(
+        type: :column,
+        max_category_labels: 8,
+        series: [{ name: "Plays", data: plays }],
+        options: { xaxis: { categories: labels } },
+        title: "Daily plays"
+      ) %&gt;
+    CODE
+  ) %>
+</section>

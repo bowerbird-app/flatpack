@@ -39,6 +39,7 @@ module FlatPack
         subtitle: nil,
         integer_ticks: false,
         compact_ticks: false,
+        max_category_labels: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -51,12 +52,14 @@ module FlatPack
         @subtitle = subtitle
         @integer_ticks = integer_ticks
         @compact_ticks = compact_ticks
+        @max_category_labels = max_category_labels
 
         validate_series!
         validate_type!
         validate_height!
         validate_integer_ticks!
         validate_compact_ticks!
+        validate_max_category_labels!
       end
 
       def call
@@ -158,6 +161,7 @@ module FlatPack
         }
         data["flat-pack--chart-integer-ticks-value"] = true if @integer_ticks
         data["flat-pack--chart-compact-ticks-value"] = true if @compact_ticks
+        data["flat-pack--chart-max-category-labels-value"] = @max_category_labels if @max_category_labels
 
         {data: data}
       end
@@ -448,6 +452,13 @@ module FlatPack
 
       def validate_compact_ticks!
         validate_boolean_option!(:compact_ticks, @compact_ticks)
+      end
+
+      def validate_max_category_labels!
+        return if @max_category_labels.nil?
+        return if @max_category_labels.is_a?(Integer) && @max_category_labels.positive?
+
+        raise ArgumentError, "max_category_labels must be a positive integer"
       end
 
       def validate_boolean_option!(name, value)

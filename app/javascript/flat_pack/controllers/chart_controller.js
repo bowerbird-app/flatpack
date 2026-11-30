@@ -11,7 +11,8 @@ export default class extends Controller {
     options: { type: Object, default: {} },
     height: { type: Number, default: 280 },
     integerTicks: { type: Boolean, default: false },
-    compactTicks: { type: Boolean, default: false }
+    compactTicks: { type: Boolean, default: false },
+    maxCategoryLabels: { type: Number, default: 0 }
   }
 
   async connect() {
@@ -102,6 +103,10 @@ export default class extends Controller {
       options = this.withIntegerTicks(options)
     }
 
+    // Last, so a blank category label does not fall through integer or compact
+    // formatters. Number("") is 0, which would draw a tick for a hidden date.
+    options = this.withMaxCategoryLabels(options)
+
     // Create and render chart
     this.chart = new ApexCharts(this.element, options)
     this.chart.render()
@@ -137,6 +142,95 @@ export default class extends Controller {
     return options?.plotOptions?.bar?.horizontal === true
   }
 
+  withMaxCategoryLabels(options) {
+    const maxLabels = this.maxCategoryLabelsValue
+    if (!Number.isInteger(maxLabels) || maxLabels < 1) return options
+    if (this.isGeoChart()) return options
+
+    const categories = this.categoryNames(options)
+    if (!categories || categories.length <= maxLabels) return options
+
+    const visible = this.visibleCategoryIndexes(categories.length, maxLabels)
+    const horizontal = this.horizontalValueAxis(options)
+    const axisKey = horizontal ? "yaxis" : "xaxis"
+    const transform = (value, ...rest) => this.thinnedCategoryLabel(value, rest, categories, visible)
+
+    return {
+      ...options,
+      [axisKey]: this.withLabelFormatter(options[axisKey], transform, { emptyStopsChain: true }),
+      tooltip: this.withRawCategoryTooltip(options.tooltip)
+    }
+  }
+
+  categoryNames(options) {
+    const xaxis = options?.xaxis
+    if (!xaxis || typeof xaxis !== "object" || Array.isArray(xaxis)) return null
+    if (xaxis.type === "datetime" || xaxis.type === "numeric") return null
+
+    const categories = xaxis.categories
+    if (!Array.isArray(categories) || categories.length === 0) return null
+    return categories
+  }
+
+  // Evenly spaced slots from the category count. The first and last indexes
+  // are always included. Rounding can land two slots on one index, so the
+  // chart keeps about maxLabels labels, not a guaranteed exact count.
+  visibleCategoryIndexes(count, maxLabels) {
+    const visible = new Set()
+    const slots = Math.max(maxLabels, 2)
+    const lastSlot = slots - 1
+
+    for (let slot = 0; slot < slots; slot += 1) {
+      visible.add(Math.round((slot * (count - 1)) / lastSlot))
+    }
+
+    visible.add(0)
+    visible.add(count - 1)
+    return visible
+  }
+
+  categoryLabelIndex(value, rest, categories) {
+    for (const arg of rest) {
+      if (!arg || typeof arg !== "object") continue
+      if (Number.isInteger(arg.dataPointIndex) && arg.dataPointIndex >= 0) return arg.dataPointIndex
+      if (Number.isInteger(arg.i) && arg.i >= 0) return arg.i
+    }
+
+    for (const arg of rest) {
+      if (Number.isInteger(arg) && arg >= 0 && arg < categories.length) return arg
+    }
+
+    const found = categories.indexOf(value)
+    return found === -1 ? null : found
+  }
+
+  thinnedCategoryLabel(value, rest, categories, visible) {
+    if (typeof value === "number") return value
+
+    const index = this.categoryLabelIndex(value, rest, categories)
+    if (index == null || visible.has(index)) return value
+    if (categories[index] !== value && String(categories[index]) !== String(value)) return value
+    return ""
+  }
+
+  // ApexCharts paints the tooltip title with the category axis formatter
+  // (yaxis on a horizontal bar, xaxis otherwise), then replaces it when
+  // tooltip.x.formatter is set. tooltip.y.formatter is the value, so it stays
+  // alone. A host formatter already on tooltip.x is left as they wrote it.
+  withRawCategoryTooltip(tooltip) {
+    const current = tooltip && typeof tooltip === "object" && !Array.isArray(tooltip) ? tooltip : {}
+    const x = current.x && typeof current.x === "object" && !Array.isArray(current.x) ? current.x : {}
+    if (typeof x.formatter === "function") return tooltip || current
+
+    return {
+      ...current,
+      x: {
+        ...x,
+        formatter: (value) => value
+      }
+    }
+  }
+
   integerAxis(axis, { numericOnly = false } = {}) {
     if (Array.isArray(axis)) {
       return axis.map((item) => this.integerAxis(item, { numericOnly }))
@@ -162,18 +256,21 @@ export default class extends Controller {
     return next
   }
 
-  withLabelFormatter(axis, transform) {
+  withLabelFormatter(axis, transform, { emptyStopsChain = false } = {}) {
     if (Array.isArray(axis)) {
-      return axis.map((item) => this.withLabelFormatter(item, transform))
+      return axis.map((item) => this.withLabelFormatter(item, transform, { emptyStopsChain }))
     }
 
     const current = axis && typeof axis === "object" ? axis : {}
     const labels = { ...(current.labels || {}) }
     const existingFormatter = labels.formatter
-    labels.formatter = (value, opts) => {
-      const nextValue = transform(value)
+    labels.formatter = (value, ...rest) => {
+      const nextValue = transform(value, ...rest)
+      if (emptyStopsChain && nextValue === "") return ""
       if (typeof existingFormatter === "function") {
-        return existingFormatter(nextValue, opts)
+        return emptyStopsChain
+          ? existingFormatter(nextValue, ...rest)
+          : existingFormatter(nextValue, rest[0])
       }
       if (typeof nextValue === "string") return nextValue
       if (typeof nextValue === "number" && Number.isFinite(nextValue)) return String(nextValue)

@@ -5,7 +5,7 @@ require "open3"
 
 module FlatPack
   class ChartControllerTest < ActiveSupport::TestCase
-    test "node tests cover integer ticks, compact ticks, and geo color helpers" do
+    test "node tests cover integer ticks, compact ticks, category labels, and geo color helpers" do
       test_file = FlatPack::Engine.root.join("test/javascript/chart_controller_test.js")
       stdout, status = Open3.capture2e("node", "--test", test_file.to_s)
 

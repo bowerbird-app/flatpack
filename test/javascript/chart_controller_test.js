@@ -445,6 +445,177 @@ test('integer ticks skip a non-numeric xaxis and keep a numeric xaxis', () => {
   assert.equal(numericAxis.labels.formatter('3.2'), '3')
 })
 
+function categoryNames(count) {
+  return Array.from({ length: count }, (_, index) => `Day ${index}`)
+}
+
+test('renderChart leaves category labels alone when maxCategoryLabelsValue is off', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: { categories: categoryNames(10) },
+      yaxis: { labels: { style: { colors: 'red' } } }
+    }
+    controller.maxCategoryLabelsValue = 0
+  })
+
+  assert.equal(captured.xaxis.labels, undefined)
+  assert.equal(captured.tooltip, undefined)
+  assert.equal(captured.yaxis.labels.style.colors, 'red')
+})
+
+test('visible category indexes keep the first and last of a 60 day axis', () => {
+  const { controller } = buildController()
+  const visible = [...controller.visibleCategoryIndexes(60, 8)].sort((a, b) => a - b)
+
+  assert.deepEqual(visible, [0, 8, 17, 25, 34, 42, 51, 59])
+})
+
+test('renderChart thins category labels and keeps the tooltip title', () => {
+  const categories = categoryNames(10)
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: {
+        categories,
+        labels: { style: { colors: 'red' } }
+      },
+      tooltip: { theme: 'light' }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+
+  const format = captured.xaxis.labels.formatter
+  assert.equal(format(categories[0], categories[0], { i: 0 }), 'Day 0')
+  assert.equal(format(categories[3], categories[3], { i: 3 }), 'Day 3')
+  assert.equal(format(categories[1], categories[1], { i: 1 }), '')
+  assert.equal(format(categories[9], categories[9], { i: 9 }), 'Day 9')
+  assert.equal(format('Day 6', 6), 'Day 6')
+  assert.equal(captured.xaxis.labels.style.colors, 'red')
+  assert.equal(captured.xaxis.categories.length, 10)
+  assert.equal(captured.tooltip.theme, 'light')
+  assert.equal(captured.tooltip.x.formatter('Day 1'), 'Day 1')
+  assert.equal(captured.tooltip.x.formatter(categories[4]), 'Day 4')
+})
+
+test('category thinning shows every label when the count is within the max', () => {
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: { categories: ['Mon', 'Tue', 'Wed'] },
+      tooltip: { theme: 'light' }
+    }
+    controller.maxCategoryLabelsValue = 5
+  })
+
+  assert.equal(captured.xaxis.labels, undefined)
+  assert.equal(captured.tooltip.theme, 'light')
+  assert.equal(captured.tooltip.x, undefined)
+})
+
+test('category thinning chains an existing xaxis formatter and blanks the rest', () => {
+  const categories = categoryNames(10)
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: {
+        categories,
+        labels: {
+          formatter(value) {
+            return `n=${value}`
+          }
+        }
+      }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+
+  const format = captured.xaxis.labels.formatter
+  assert.equal(format(categories[0], categories[0], { i: 0 }), 'n=Day 0')
+  assert.equal(format(categories[1], categories[1], { i: 1 }), '')
+  assert.equal(format(categories[9], categories[9], { i: 9 }), 'n=Day 9')
+})
+
+test('horizontal bars thin yaxis categories and keep the tooltip label', () => {
+  const categories = categoryNames(10)
+  const captured = captureChart((controller) => {
+    controller.typeValue = 'bar'
+    controller.optionsValue = {
+      plotOptions: { bar: { horizontal: true } },
+      xaxis: { categories },
+      yaxis: { labels: { style: { colors: 'red' } } },
+      tooltip: { theme: 'dark' }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+
+  const format = captured.yaxis.labels.formatter
+  assert.equal(format(categories[0], { dataPointIndex: 0 }), 'Day 0')
+  assert.equal(format(categories[1], { dataPointIndex: 1 }), '')
+  assert.equal(format(categories[9], { dataPointIndex: 9 }), 'Day 9')
+  assert.equal(format(2400, { dataPointIndex: 1, seriesIndex: 0 }), '2400')
+  assert.equal(captured.yaxis.labels.style.colors, 'red')
+  assert.equal(captured.xaxis.labels, undefined)
+  assert.equal(captured.tooltip.theme, 'dark')
+  assert.equal(captured.tooltip.x.formatter(categories[1]), 'Day 1')
+  assert.equal(captured.tooltip.y, undefined)
+})
+
+test('category thinning leaves a host tooltip x formatter in place', () => {
+  const categories = categoryNames(10)
+  const hostFormatter = (value) => `keep ${value}`
+  const captured = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: { categories },
+      tooltip: { x: { formatter: hostFormatter }, theme: 'light' }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+
+  assert.equal(captured.tooltip.x.formatter, hostFormatter)
+  assert.equal(captured.tooltip.x.formatter('Day 1'), 'keep Day 1')
+  assert.equal(captured.xaxis.labels.formatter(categories[1], categories[1], { i: 1 }), '')
+})
+
+test('category thinning leaves datetime and numeric x axes alone', () => {
+  const datetimeChart = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: { type: 'datetime', categories: categoryNames(10) }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+  const numericChart = captureChart((controller) => {
+    controller.optionsValue = {
+      xaxis: { type: 'numeric', categories: categoryNames(10) }
+    }
+    controller.maxCategoryLabelsValue = 4
+  })
+
+  assert.equal(datetimeChart.xaxis.type, 'datetime')
+  assert.equal(datetimeChart.xaxis.labels, undefined)
+  assert.equal(datetimeChart.tooltip, undefined)
+  assert.equal(numericChart.xaxis.type, 'numeric')
+  assert.equal(numericChart.xaxis.labels, undefined)
+  assert.equal(numericChart.tooltip, undefined)
+})
+
+test('geochart connect does not thin categories', async () => {
+  const { controller } = buildController()
+  controller.typeValue = 'geochart'
+  controller.maxCategoryLabelsValue = 4
+  controller.optionsValue = { region: 'world' }
+  let renderedApex = false
+  let renderedGeo = false
+  controller.loadGoogleCharts = async () => ({})
+  controller.renderChart = () => {
+    renderedApex = true
+  }
+  controller.renderGeoChart = () => {
+    renderedGeo = true
+  }
+
+  await controller.connect()
+
+  assert.equal(renderedApex, false)
+  assert.equal(renderedGeo, true)
+})
+
 test('normalizedCanvasColor returns rgb-compatible color strings', () => {
   const { controller } = buildController()
 
