@@ -20,6 +20,16 @@ end
 
 if FlatPack::PINNED_CHROME
   Selenium::WebDriver::Chrome.path = FlatPack::PINNED_CHROME
+
+  pinned_driver = Dir["/opt/hostedtoolcache/setup-chrome/chromedriver/*/x64/chromedriver"]
+    .select { |path| File.executable?(path) }
+    .max
+  if pinned_driver
+    # Rails preloads Selenium Manager's driver before the session starts.
+    # A driver already set here is kept, so it stays matched to the pin.
+    Selenium::WebDriver::Chrome::Service.driver_path = pinned_driver
+  end
+
   require "action_dispatch/system_testing/browser"
   ActionDispatch::SystemTesting::Browser.prepend(FlatPack::PinnedChromeOptions)
 end
