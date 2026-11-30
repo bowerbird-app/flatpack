@@ -92,9 +92,11 @@ jobs:
 
       - name: Install Chrome
         # browser-actions/setup-chrome v1.7.3
+        # Chrome 158 rejects Capybara 3.40's Storage.clearDataForOrigin origin "*".
+        # Stay on 157 until that reset no longer needs the wildcard.
         uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce
         with:
-          chrome-version: stable
+          chrome-version: "157"
 
       - name: Run system tests
         env:
