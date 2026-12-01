@@ -43,8 +43,10 @@ module FlatPack
         assert_includes css, ".fp-inline-edit--cue-highlight:not(.fp-inline-edit--wrapped):not(.is-error):not(.is-editing):hover"
         assert_includes css, ".fp-inline-edit--cue-underline:not(.is-editing):hover .fp-inline-edit__surface"
         assert_includes css, ".fp-inline-edit.is-state-saving .fp-inline-edit__glyph--spinner"
-        assert_includes css, ".fp-inline-edit.is-state-saved .fp-inline-edit__status-badge"
-        assert_includes css, "color: var(--color-success-background-color)"
+        assert_includes css, "color: var(--toast-success-icon-color)"
+        assert_includes css, "color: var(--toast-danger-icon-color)"
+        refute_includes css, "color-mix(in oklab, var(--color-success-background-color)"
+        refute_includes css, "color-mix(in oklab, var(--inline-edit-error-color) 14%"
         reduce = css[/prefers-reduced-motion: reduce.*?transform: none;/m]
         assert_includes reduce, "transition: none"
         assert_includes reduce, "transform: none"

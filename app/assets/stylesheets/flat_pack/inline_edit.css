@@ -179,14 +179,12 @@
     transform: none;
   }
 
-  .fp-inline-edit.is-state-saved .fp-inline-edit__status-badge {
-    color: var(--color-success-background-color);
-    background-color: color-mix(in oklab, var(--color-success-background-color) 16%, var(--surface-background-color));
+  .fp-inline-edit.is-state-saved .fp-inline-edit__glyph--check {
+    color: var(--toast-success-icon-color);
   }
 
-  .fp-inline-edit.is-state-error .fp-inline-edit__status-badge {
-    color: var(--inline-edit-error-color);
-    background-color: color-mix(in oklab, var(--inline-edit-error-color) 14%, var(--surface-background-color));
+  .fp-inline-edit.is-state-error .fp-inline-edit__glyph--alert {
+    color: var(--toast-danger-icon-color);
   }
 
   .fp-inline-edit__glyph {
