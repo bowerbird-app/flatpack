@@ -106,7 +106,6 @@ en:
     inline_edit:
       label: Edit text
       placeholder: Untitled
-      editing: Editing
       saving: Saving…
       saved: Saved
       required: This can’t be empty

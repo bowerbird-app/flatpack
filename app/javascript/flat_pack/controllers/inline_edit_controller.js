@@ -38,9 +38,13 @@ export default class extends Controller {
     this.decorateSurface()
     this.syncEmpty()
     this.syncField()
+    this.bindStatusTooltip()
   }
 
   disconnect() {
+    if (this.boundStatusLeave && this.hasStateTarget && this.stateTarget.removeEventListener) {
+      this.stateTarget.removeEventListener("mouseleave", this.boundStatusLeave)
+    }
     this.teardownEditing({ restore: false })
     this.clearSavedHold()
   }
@@ -84,11 +88,13 @@ export default class extends Controller {
   onFocusIn(event) {
     if (!this.surface || !this.surface.contains(event.target) && event.target !== this.surface) return
     this.element.classList.add("is-focused")
+    this.revealStatusTooltip()
   }
 
   onFocusOut(event) {
     if (this.element.contains(event.relatedTarget)) return
     this.element.classList.remove("is-focused")
+    this.hideStatusTooltip()
     if (this.#editing && this.saveOnBlurValue) {
       this.commit()
     }
@@ -148,7 +154,7 @@ export default class extends Controller {
     this.clearSavedHold()
     this.element.classList.add("is-editing")
     this.element.classList.remove("is-error")
-    this.showState(flatPackCopy("inline_edit.editing"))
+    this.clearState()
     surface.setAttribute("contenteditable", this.contentEditableValue())
     surface.setAttribute("aria-invalid", "false")
     this.clearLive()
@@ -396,26 +402,68 @@ export default class extends Controller {
     }, fade)
   }
 
-  stateTextElement() {
-    if (!this.hasStateTarget) return null
-    return this.stateTarget.querySelector(".fp-inline-edit__state-text") || this.stateTarget
-  }
-
   showState(text, { error = false, tone = null } = {}) {
-    const textElement = this.stateTextElement()
-    if (!textElement) return
-    textElement.textContent = text
+    if (!this.hasStateTarget) return
+    const words = text || ""
+    const tip = this.statusTip()
+    if (tip) tip.textContent = words
+    this.stateTarget.removeAttribute("title")
     this.element.classList.add("is-state-visible")
     this.element.classList.toggle("is-state-error", error)
     this.element.classList.toggle("is-state-saving", tone === "saving")
     this.element.classList.toggle("is-state-saved", tone === "saved")
+    if (this.surfaceIsFocused()) this.revealStatusTooltip()
   }
 
   clearState() {
-    const textElement = this.stateTextElement()
-    if (!textElement) return
-    textElement.textContent = ""
+    if (!this.hasStateTarget) return
+    const tip = this.statusTip()
+    if (tip) tip.textContent = ""
+    this.stateTarget.removeAttribute("title")
+    this.hideStatusTooltip()
     this.element.classList.remove("is-state-visible", "is-state-error", "is-state-saving", "is-state-saved")
+  }
+
+  bindStatusTooltip() {
+    if (!this.hasStateTarget || !this.stateTarget.addEventListener) return
+    this.boundStatusLeave = () => {
+      if (!this.statusWords() || !this.surfaceIsFocused()) return
+      const schedule = globalThis.queueMicrotask || ((fn) => fn())
+      schedule(() => this.revealStatusTooltip())
+    }
+    this.stateTarget.addEventListener("mouseleave", this.boundStatusLeave)
+  }
+
+  statusTip() {
+    if (!this.hasStateTarget || !this.stateTarget.querySelector) return null
+    return this.stateTarget.querySelector("[data-flat-pack--tooltip-target='tooltip']")
+  }
+
+  statusWords() {
+    return this.statusTip()?.textContent || ""
+  }
+
+  surfaceIsFocused() {
+    const surface = this.surface
+    const active = document.activeElement
+    if (!surface || !active) return false
+    return active === surface || Boolean(surface.contains?.(active))
+  }
+
+  statusTooltipController() {
+    return this.application?.getControllerForElementAndIdentifier?.(
+      this.stateTarget,
+      "flat-pack--tooltip"
+    )
+  }
+
+  revealStatusTooltip() {
+    if (!this.statusWords()) return
+    this.statusTooltipController()?.show()
+  }
+
+  hideStatusTooltip() {
+    this.statusTooltipController()?.hide()
   }
 
   announce(message) {

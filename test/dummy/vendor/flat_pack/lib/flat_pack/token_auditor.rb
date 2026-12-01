@@ -50,6 +50,9 @@ module FlatPack
       --fp-collection-min-item-width
       --fp-fab-offset
       --fp-fab-nav-offset
+      --fp-inline-edit-gutter
+      --fp-inline-edit-pad-block
+      --fp-inline-edit-pad-inline
       --fp-primary-hover-fill
       --fp-primary-pressed-fill
       --fp-list-key-width

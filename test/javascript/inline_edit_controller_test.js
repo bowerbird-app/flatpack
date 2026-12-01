@@ -26,7 +26,6 @@ function loadController({ reduced = false, fetchImpl, turbo, copy } = {}) {
     .replace(
       'import { flatPackCopy } from "flat_pack/copy"',
       `const COPY = ${JSON.stringify(copy || {
-        "inline_edit.editing": "Editing",
         "inline_edit.saving": "Saving…",
         "inline_edit.saved": "Saved",
         "inline_edit.required": "This can’t be empty",
@@ -57,6 +56,7 @@ function loadController({ reduced = false, fetchImpl, turbo, copy } = {}) {
     CustomEvent,
     fetch: fetchImpl || (async () => ({ ok: true, headers: { get() { return "" } } })),
     document: {
+      activeElement: null,
       querySelector(selector) {
         if (String(selector).includes("csrf-token")) return {content: "csrf-token"}
         return null
@@ -94,7 +94,7 @@ function loadController({ reduced = false, fetchImpl, turbo, copy } = {}) {
   context.globalThis.Turbo = context.globalThis.Turbo
 
   vm.runInNewContext(source, context, {filename: controllerPath})
-  return {Controller: context.module.exports, timers: context.globalThis.__timers}
+  return {Controller: context.module.exports, timers: context.globalThis.__timers, document: context.document}
 }
 
 function flushTimers(timers) {
@@ -145,10 +145,15 @@ function buildController(options = {}) {
   }
   const field = {value: options.value || "Trail kit"}
   const live = {id: "live", textContent: ""}
-  const stateText = {textContent: ""}
+  const tip = {textContent: ""}
   const state = {
+    attrs: {},
+    setAttribute(name, value) { this.attrs[name] = String(value) },
+    removeAttribute(name) { delete this.attrs[name] },
+    getAttribute(name) { return this.attrs[name] || null },
     querySelector(selector) {
-      return selector === ".fp-inline-edit__state-text" ? stateText : null
+      if (String(selector).includes("tooltip")) return tip
+      return null
     }
   }
   const heading = {textContent: "Coast path", innerText: "Coast path", innerHTML: "Coast path", classList: classListStub(), attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value) }, getAttribute() { return null }, contains() { return false }, addEventListener() {}, removeEventListener() {}, focus() {}, getClientRects() { return [] }, getBoundingClientRect() { return {right: 0, top: 0, height: 0, left: 0, width: 0} }}
@@ -187,18 +192,21 @@ function buildController(options = {}) {
   controller.labelValue = "Kit title"
   controller.placeholderValue = "Untitled kit"
   controller.connect()
-  return {controller, surface, field, live, state: stateText, element, heading, timers: loaded.timers}
+  return {controller, surface, field, live, state, element, heading, timers: loaded.timers, document: loaded.document}
 }
 
-test("editing label appears above the field and clears on escape", () => {
+test("editing does not show a status label", () => {
   const {controller, surface, state, element} = buildController()
   controller.activate()
-  assert.equal(state.textContent, "Editing")
-  assert.equal(element.classList.contains("is-state-visible"), true)
+  assert.equal(state.getAttribute("title"), null)
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "")
+  assert.equal(element.classList.contains("is-editing"), true)
+  assert.equal(element.classList.contains("is-state-visible"), false)
   assert.equal(element.classList.contains("is-state-error"), false)
   controller.cancel()
-  assert.equal(state.textContent, "")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(element.classList.contains("is-state-visible"), false)
+  assert.equal(element.classList.contains("is-editing"), false)
   assert.equal(surface.attrs.contenteditable, undefined)
 })
 
@@ -210,16 +218,18 @@ test("saving label shows a spinner tone, then Saved with a check, then fades", a
     fetchImpl: () => gate.then(() => ({ok: true, headers: {get() { return "" }}}))
   })
   controller.activate()
-  assert.equal(state.textContent, "Editing")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(element.classList.contains("is-state-saving"), false)
   const pending = controller.commit()
-  assert.equal(state.textContent, "Saving…")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Saving…")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(element.classList.contains("is-state-saving"), true)
   assert.equal(element.classList.contains("is-state-saved"), false)
   assert.equal(element.classList.contains("is-state-error"), false)
   release()
   await pending
-  assert.equal(state.textContent, "Saved")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Saved")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(live.textContent, "Saved")
   assert.equal(element.classList.contains("is-state-visible"), true)
   assert.equal(element.classList.contains("is-state-saved"), true)
@@ -227,10 +237,12 @@ test("saving label shows a spinner tone, then Saved with a check, then fades", a
   assert.equal(timers[0].delay, 1500)
   flushTimers(timers)
   assert.equal(element.classList.contains("is-state-visible"), false)
-  assert.equal(state.textContent, "Saved")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Saved")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(timers[1].delay, 150)
   flushTimers(timers)
-  assert.equal(state.textContent, "")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(element.classList.contains("is-state-saved"), false)
 })
 
@@ -242,7 +254,8 @@ test("reduced motion keeps Saved visible briefly and skips the hold", async () =
   })
   controller.activate()
   await controller.commit()
-  assert.equal(state.textContent, "Saved")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Saved")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(element.classList.contains("is-state-saved"), true)
   assert.equal(timers[0].delay, 150)
   flushTimers(timers)
@@ -250,7 +263,7 @@ test("reduced motion keeps Saved visible briefly and skips the hold", async () =
   assert.equal(timers[1].delay, 0)
 })
 
-test("failed save shows the message on the label without duplicating it for assistive tech", async () => {
+test("failed save puts the message in the tooltip and the live region", async () => {
   const {controller, surface, state, live, element} = buildController({
     updateUrl: "/kits/1",
     fetchImpl: async () => ({ok: false, headers: {get() { return "" }}})
@@ -259,19 +272,53 @@ test("failed save shows the message on the label without duplicating it for assi
   surface.innerText = "Broken"
   surface.textContent = "Broken"
   await controller.commit()
-  assert.equal(state.textContent, "Couldn’t save. Try again.")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Couldn’t save. Try again.")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(live.textContent, "Couldn’t save. Try again.")
+  assert.equal(surface.attrs["aria-invalid"], "true")
+  assert.equal(surface.attrs["aria-describedby"], "live")
   assert.equal(element.classList.contains("is-state-visible"), true)
   assert.equal(element.classList.contains("is-state-error"), true)
 })
 
-test("validation message is the visible label", async () => {
+test("a focused textbox opens the status tooltip", async () => {
+  const {controller, surface, state, document} = buildController({
+    updateUrl: "/kits/1",
+    fetchImpl: async () => ({ok: false, headers: {get() { return "" }}})
+  })
+  let shown = 0
+  let hidden = 0
+  controller.activate()
+  controller.application = {
+    getControllerForElementAndIdentifier(element, identifier) {
+      assert.equal(element, state)
+      assert.equal(identifier, "flat-pack--tooltip")
+      return {
+        show() { shown += 1 },
+        hide() { hidden += 1 }
+      }
+    }
+  }
+  document.activeElement = surface
+  surface.innerText = "Broken"
+  surface.textContent = "Broken"
+  await controller.commit()
+  assert.equal(shown, 2)
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "Couldn’t save. Try again.")
+  assert.equal(state.getAttribute("title"), null)
+  const hiddenAfterFail = hidden
+  controller.onFocusOut({relatedTarget: null, target: surface})
+  assert.equal(hidden, hiddenAfterFail + 1)
+})
+
+test("validation message is the tooltip text", async () => {
   const {controller, surface, state, live, element} = buildController({required: true})
   controller.activate()
   surface.innerText = "   "
   surface.textContent = "   "
   await controller.commit()
-  assert.equal(state.textContent, "This can’t be empty")
+  assert.equal(state.querySelector("[data-flat-pack--tooltip-target='tooltip']").textContent, "This can’t be empty")
+  assert.equal(state.getAttribute("title"), null)
   assert.equal(live.textContent, "This can’t be empty")
   assert.equal(element.classList.contains("is-state-error"), true)
 })

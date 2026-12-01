@@ -8,6 +8,7 @@ module FlatPack
       MODES = %i[text plain rich].freeze
       TAGS = %i[span h1 h2 h3 h4 h5 h6 p div].freeze
       CUES = %i[highlight tint underline none].freeze
+      PLACEMENTS = %i[top_right bottom_right top_left bottom_left].freeze
       METHODS = %i[patch put post].freeze
       BLOCK_TAGS = %i[h1 h2 h3 h4 h5 h6 p div].freeze
 
@@ -24,12 +25,14 @@ module FlatPack
         required: false,
         save_on_blur: true,
         cue: :highlight,
+        placement: :top_right,
         **system_arguments
       )
         super(**system_arguments)
         @name = name.to_s
         @mode = mode.to_sym
         @cue = cue.to_sym
+        @placement = placement.to_sym
         @method = method.to_sym
         @required = boolean_flag(required)
         @save_on_blur = boolean_flag(save_on_blur)
@@ -45,6 +48,7 @@ module FlatPack
         validate_mode!
         validate_tag!
         validate_cue!
+        validate_placement!
         validate_method!
         validate_maxlength!
       end
@@ -84,7 +88,8 @@ module FlatPack
           (block_tag? || wrapped?) ? "fp-inline-edit--block" : "fp-inline-edit--inline",
           wrapped? ? "fp-inline-edit--wrapped" : "fp-inline-edit--tag",
           "fp-inline-edit--#{@mode}",
-          "fp-inline-edit--cue-#{@cue}"
+          "fp-inline-edit--cue-#{@cue}",
+          "fp-inline-edit--placement-#{@placement.to_s.tr("_", "-")}"
         ].join(" ")
       end
 
@@ -170,27 +175,43 @@ module FlatPack
       end
 
       def render_state
-        content_tag(
-          :span,
-          safe_join([
-            content_tag(:span, "", class: "fp-inline-edit__state-text"),
-            content_tag(
-              :span,
-              render(FlatPack::Spinner::Component.new(size: :sm, label: nil)),
-              class: "fp-inline-edit__state-spinner"
-            ),
-            content_tag(:span, saved_mark, class: "fp-inline-edit__state-mark")
-          ]),
-          class: "fp-inline-edit__state",
-          aria: {hidden: true},
-          data: {flat_pack__inline_edit_target: "state"}
-        )
+        render(
+          FlatPack::Tooltip::Component.new(
+            text: "",
+            placement: status_tooltip_placement,
+            tag: :span,
+            class: "fp-inline-edit__status",
+            aria: {hidden: true},
+            data: {flat_pack__inline_edit_target: "state"}
+          )
+        ) do
+          content_tag(:span, status_glyphs, class: "fp-inline-edit__status-badge", aria: {hidden: true})
+        end
       end
 
-      def saved_mark
-        <<~SVG.html_safe
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5l5 5L19 7"/></svg>
-        SVG
+      def status_tooltip_placement
+        @placement.to_s.start_with?("bottom") ? :bottom : :top
+      end
+
+      def status_glyphs
+        safe_join([
+          status_glyph("pencil", :pencil),
+          content_tag(
+            :span,
+            render(FlatPack::Spinner::Component.new(size: :sm, label: nil)),
+            class: "fp-inline-edit__glyph fp-inline-edit__glyph--spinner"
+          ),
+          status_glyph("check", :check),
+          status_glyph("exclamation-triangle", :alert)
+        ])
+      end
+
+      def status_glyph(name, role)
+        content_tag(
+          :span,
+          render(FlatPack::Shared::IconComponent.new(name: name, size: :sm)),
+          class: "fp-inline-edit__glyph fp-inline-edit__glyph--#{role}"
+        )
       end
 
       def render_live_region
@@ -283,6 +304,12 @@ module FlatPack
         return if CUES.include?(@cue)
 
         raise ArgumentError, "Invalid cue: #{@cue}. Must be one of: #{CUES.join(", ")}"
+      end
+
+      def validate_placement!
+        return if PLACEMENTS.include?(@placement)
+
+        raise ArgumentError, "Invalid placement: #{@placement}. Must be one of: #{PLACEMENTS.join(", ")}"
       end
 
       def validate_method!

@@ -19,6 +19,11 @@ class InlineEditsDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Notebook name"
     assert_includes response.body, "This save will fail"
     assert_includes response.body, "Night watch"
+    assert_includes response.body, "Pack the ridge before the weather turns"
+    assert_includes response.body, "fp-inline-edit--placement-top-right"
+    assert_includes response.body, "fp-inline-edit--placement-bottom-left"
+    assert_includes response.body, "fp-inline-edit--placement-top-left"
+    assert_includes response.body, "fp-inline-edit--placement-bottom-right"
     assert_includes response.body, "flat-pack-richtext-bubble-menu"
     assert_includes response.body, demo_inline_edit_fail_path
     refute_includes response.body, "flat-pack-content-editor-actions"

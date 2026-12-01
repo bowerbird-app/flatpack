@@ -11,27 +11,47 @@ module FlatPack
         assert_selector "[data-controller='flat-pack--inline-edit']"
       end
 
-      def test_state_label_is_present_and_hidden_from_assistive_tech
+      def test_status_icon_is_decorative_and_not_a_tab_stop
         render_inline(Component.new(tag: :h1, name: "kit[title]", value: "Trail kit"))
 
-        assert_selector ".fp-inline-edit__state[aria-hidden='true'][data-flat-pack--inline-edit-target='state']", visible: :all
-        assert_selector ".fp-inline-edit__state .fp-inline-edit__state-text", visible: :all, text: ""
-        assert_selector ".fp-inline-edit__state .fp-inline-edit__state-spinner .fp-spinner", visible: :all
-        assert_selector ".fp-inline-edit__state .fp-inline-edit__state-mark svg", visible: :all
+        assert_selector ".fp-inline-edit__status[aria-hidden='true'][data-flat-pack--inline-edit-target='state'][data-controller='flat-pack--tooltip']", visible: :all
+        assert_selector ".fp-inline-edit__status[data-flat-pack--tooltip-placement-value='top'] [role='tooltip']", visible: :all
+        assert_selector ".fp-inline-edit__glyph--pencil svg", visible: :all
+        assert_selector ".fp-inline-edit__glyph--spinner .fp-spinner", visible: :all
+        assert_selector ".fp-inline-edit__glyph--check svg", visible: :all
+        assert_selector ".fp-inline-edit__glyph--alert svg", visible: :all
+        refute_selector ".fp-inline-edit__status[title]", visible: :all
+        refute_selector ".fp-inline-edit__status [tabindex]", visible: :all
+        refute_selector ".fp-inline-edit__status button", visible: :all
+        refute_selector ".fp-inline-edit__status a", visible: :all
+        refute_selector ".fp-inline-edit__state", visible: :all
+        refute_includes rendered_content, "Editing"
+        assert_selector ".fp-inline-edit__surface[tabindex='0']"
+        assert_equal 1, page.native.css("[tabindex]").size
       end
 
-      def test_state_label_is_absolutely_positioned_and_skips_motion_when_reduced
+      def test_highlight_is_one_box_and_status_sits_inside
         css = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/inline_edit.css"))
-        state_rule = css[/  \.fp-inline-edit__state \{.*?\n  \}/m]
+        status_rule = css[/  \.fp-inline-edit__status \{.*?\n  \}/m]
 
-        assert_includes state_rule, "position: absolute"
-        assert_includes state_rule, "transform: translateY"
-        refute_includes state_rule, "margin-top"
-        assert_match(/prefers-reduced-motion: reduce.*?\.fp-inline-edit__state \{\s*transition: none;/m, css)
-        assert_includes css, ".fp-inline-edit.is-state-saving .fp-inline-edit__state-spinner"
-        assert_includes css, ".fp-inline-edit.is-state-saved .fp-inline-edit__state"
-        assert_includes css, "color: var(--color-success-background-color)"
-        refute_includes css, ".fp-inline-edit__status"
+        assert_includes status_rule, "position: absolute"
+        refute_includes status_rule, "transform: translateY"
+        refute_includes css, "box-decoration-break: clone"
+        assert_includes css, "padding-inline-end: calc(var(--fp-inline-edit-pad-inline) + var(--fp-inline-edit-gutter))"
+        assert_includes css, "padding-block-end: calc(var(--fp-inline-edit-pad-block) + var(--fp-inline-edit-gutter))"
+        assert_includes css, "--fp-inline-edit-gutter: calc(var(--inline-edit-status-size) + (2 * var(--inline-edit-status-inset)))"
+        assert_includes css, "top: var(--inline-edit-status-inset)"
+        assert_includes css, "translate: none"
+        assert_includes css, ".fp-inline-edit--cue-highlight:not(.fp-inline-edit--wrapped):not(.is-error):not(.is-editing):hover"
+        assert_includes css, ".fp-inline-edit--cue-underline:not(.is-editing):hover .fp-inline-edit__surface"
+        assert_includes css, ".fp-inline-edit.is-state-saving .fp-inline-edit__glyph--spinner"
+        assert_includes css, "color: var(--toast-success-icon-color)"
+        assert_includes css, "color: var(--toast-danger-icon-color)"
+        refute_includes css, "color-mix(in oklab, var(--color-success-background-color)"
+        refute_includes css, "var(--inline-edit-error-color)"
+        reduce = css[/prefers-reduced-motion: reduce.*?transform: none;/m]
+        assert_includes reduce, "transition: none"
+        assert_includes reduce, "transform: none"
         refute_includes css, ".fp-inline-edit__tick"
       end
 
@@ -129,6 +149,26 @@ module FlatPack
         refute_selector ".fp-inline-edit--cue-underline"
       end
 
+      def test_default_placement_is_top_right
+        render_inline(Component.new(name: "kit[title]", value: "Trail"))
+
+        assert_selector ".fp-inline-edit--placement-top-right"
+      end
+
+      def test_placement_variants
+        %i[top_right bottom_right top_left bottom_left].each do |placement|
+          render_inline(Component.new(name: "kit[title]", value: "Trail", placement: placement))
+          tooltip_placement = placement.to_s.start_with?("bottom") ? "bottom" : "top"
+          assert_selector ".fp-inline-edit__status[data-flat-pack--tooltip-placement-value='#{tooltip_placement}']", visible: :all
+          assert_selector ".fp-inline-edit--placement-#{placement.to_s.tr("_", "-")}"
+        end
+      end
+
+      def test_rejects_unknown_placement
+        error = assert_raises(ArgumentError) { Component.new(name: "kit[title]", placement: :middle) }
+        assert_match(/placement/, error.message)
+      end
+
       def test_cue_variants
         render_inline(Component.new(name: "kit[title]", value: "Trail", cue: :tint))
         assert_selector ".fp-inline-edit--cue-tint"
@@ -149,14 +189,15 @@ module FlatPack
         assert_selector "[data-flat-pack--inline-edit-save-on-blur-value='true']"
       end
 
-      def test_live_region_and_no_beside_field_status
+      def test_live_region_stays_and_status_icon_is_not_a_second_stop
         render_inline(Component.new(name: "kit[title]", value: "Trail"))
 
         assert_selector "[data-flat-pack--inline-edit-target='live'][aria-live='polite']", visible: :all
+        assert_selector ".fp-inline-edit__status[data-flat-pack--inline-edit-target='state']", visible: :all
         refute_selector "[data-flat-pack--inline-edit-target='spinner']", visible: :all
         refute_selector "[data-flat-pack--inline-edit-target='tick']", visible: :all
         refute_selector "[data-flat-pack--inline-edit-target='status']", visible: :all
-        refute_selector ".fp-inline-edit__status", visible: :all
+        assert_equal 1, page.native.css("[tabindex]").size
       end
 
       def test_wraps_block_and_keeps_inner_heading

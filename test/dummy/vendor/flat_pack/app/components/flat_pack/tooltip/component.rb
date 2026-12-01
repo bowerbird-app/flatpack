@@ -28,20 +28,25 @@ module FlatPack
         right: :right
       }.freeze
 
+      TAGS = %i[div span].freeze
+
       def initialize(
         text: nil,
         placement: :top,
+        tag: :div,
         **system_arguments
       )
         super(**system_arguments)
         @text = text
         @placement = placement.to_sym
+        @tag = tag.to_sym
 
         validate_placement!
+        validate_tag!
       end
 
       def call
-        content_tag(:div, **container_attributes) do
+        content_tag(@tag, **container_attributes) do
           safe_join([
             content,
             render_tooltip_content
@@ -70,7 +75,7 @@ module FlatPack
       end
 
       def render_tooltip_content
-        content_tag(:div, **tooltip_attributes) do
+        content_tag(@tag, **tooltip_attributes) do
           if tooltip_content?
             # SECURITY: Slot content is marked html_safe because it's expected to contain
             # Rails-generated HTML from other components. Never pass unsanitized user input
@@ -127,6 +132,12 @@ module FlatPack
       def validate_placement!
         return if PLACEMENTS.key?(@placement)
         raise ArgumentError, "Invalid placement: #{@placement}. Must be one of: #{PLACEMENTS.keys.join(", ")}"
+      end
+
+      def validate_tag!
+        return if TAGS.include?(@tag)
+
+        raise ArgumentError, "Invalid tag: #{@tag}. Must be one of: #{TAGS.join(", ")}"
       end
     end
   end

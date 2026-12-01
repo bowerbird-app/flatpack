@@ -74,7 +74,6 @@ const ENGLISH = {
   "timestamp.short_d_ago": "%{count}d ago",
   "timestamp.short_wk_ago": "%{count}wk ago",
   "timestamp.short_mo_ago": "%{count}mo ago",
-  "inline_edit.editing": "Editing",
   "inline_edit.saving": "Saving…",
   "inline_edit.saved": "Saved",
   "inline_edit.required": "This can’t be empty",

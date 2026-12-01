@@ -16,7 +16,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "A heading",
     anchor_link: true,
-    subtitle: "Click, type, Enter to save. Escape puts the old words back."
+    subtitle: "Click, type, Enter to save. Escape puts the old words back. A pencil marks the corner."
   ) %>
   <%= render FlatPack::InlineEdit::Component.new(
     tag: :h1,
@@ -27,6 +27,24 @@
     placeholder: "Untitled kit",
     class: "text-[length:var(--text-4xl)] font-semibold text-[var(--surface-content-color)] fp-text-balance"
   ) %>
+</section>
+
+<section class="mb-12" id="wrap">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "A heading that wraps",
+    anchor_link: true,
+    subtitle: "The wash is one block. The lines do not each grow a halo."
+  ) %>
+  <div style="max-width: 34rem">
+    <%= render FlatPack::InlineEdit::Component.new(
+      tag: :h1,
+      value: "Pack the ridge before the weather turns",
+      name: "kit[wrap]",
+      update_url: demo_inline_edit_path,
+      label: "Wrapping title",
+      class: "text-[length:var(--text-4xl)] font-semibold text-[var(--surface-content-color)] fp-text-balance"
+    ) %>
+  </div>
 </section>
 
 <section class="mb-12" id="page-title">
@@ -76,7 +94,7 @@
     name: "kit[note]",
     update_url: demo_inline_edit_path,
     label: "Field note",
-    class: "max-w-xl text-[var(--surface-content-color)] leading-relaxed"
+    class: "max-w-sm text-[var(--surface-content-color)] leading-relaxed"
   ) %>
 </section>
 
@@ -121,7 +139,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "When save fails",
     anchor_link: true,
-    subtitle: "The old words come back. A red line and a spoken error."
+    subtitle: "The old words come back. The alert icon carries the error. Hover or keyboard focus opens it."
   ) %>
   <%= render FlatPack::InlineEdit::Component.new(
     tag: :h2,
@@ -129,6 +147,17 @@
     name: "kit[title]",
     update_url: demo_inline_edit_fail_path,
     label: "Failing title",
+    id: "error-field",
+    class: "text-[length:var(--text-2xl)] font-semibold text-[var(--surface-content-color)]"
+  ) %>
+  <%= render FlatPack::InlineEdit::Component.new(
+    tag: :h2,
+    value: "Fail",
+    name: "kit[short_title]",
+    update_url: demo_inline_edit_fail_path,
+    label: "Short failing title",
+    id: "short-error",
+    style: "margin-top: 1.5rem",
     class: "text-[length:var(--text-2xl)] font-semibold text-[var(--surface-content-color)]"
   ) %>
 </section>
@@ -175,7 +204,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Cues",
     anchor_link: true,
-    subtitle: "Highlight is the default on hover. Keyboard Tab uses the same wash. Editing is caret only. Underline is the old rest line. None is quiet until keyboard focus."
+    subtitle: "Highlight is one wash on hover. Keyboard Tab uses the same wash. Underline is a line. None is quiet until keyboard focus."
   ) %>
   <div class="space-y-4">
     <%= render FlatPack::InlineEdit::Component.new(
@@ -213,6 +242,56 @@
       cue: :none,
       label: "No cue",
       class: "text-[var(--surface-content-color)]"
+    ) %>
+  </div>
+</section>
+
+<section class="mb-12" id="placements">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Where the mark sits",
+    anchor_link: true,
+    subtitle: "Pick a corner. The words stay clear of the icon."
+  ) %>
+  <div class="grid gap-8 sm:grid-cols-2 max-w-3xl">
+    <%= render FlatPack::InlineEdit::Component.new(
+      tag: :p,
+      value: "Top right",
+      name: "kit[place_top_right]",
+      update_url: demo_inline_edit_path,
+      placement: :top_right,
+      label: "Top right",
+      style: "min-height: 4.75rem",
+      class: "text-[length:var(--text-xl)] text-[var(--surface-content-color)]"
+    ) %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      tag: :p,
+      value: "Bottom right",
+      name: "kit[place_bottom_right]",
+      update_url: demo_inline_edit_path,
+      placement: :bottom_right,
+      label: "Bottom right",
+      style: "min-height: 4.75rem",
+      class: "text-[length:var(--text-xl)] text-[var(--surface-content-color)]"
+    ) %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      tag: :p,
+      value: "Top left",
+      name: "kit[place_top_left]",
+      update_url: demo_inline_edit_path,
+      placement: :top_left,
+      label: "Top left",
+      style: "min-height: 4.75rem",
+      class: "text-[length:var(--text-xl)] text-[var(--surface-content-color)]"
+    ) %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      tag: :p,
+      value: "Bottom left",
+      name: "kit[place_bottom_left]",
+      update_url: demo_inline_edit_path,
+      placement: :bottom_left,
+      label: "Bottom left",
+      style: "min-height: 4.75rem",
+      class: "text-[length:var(--text-xl)] text-[var(--surface-content-color)]"
     ) %>
   </div>
 </section>

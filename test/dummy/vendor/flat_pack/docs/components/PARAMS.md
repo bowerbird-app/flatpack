@@ -142,7 +142,8 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Sliding active marker | `indicator` | Tabs, Button::Pill, and Segmented Buttons. Omit for today’s instant swap. `:slide` moves one marker on `--duration-base`. |
 | Pill group track | `track` | Button::Pill and Tabs. `false` keeps the row flush. `true` on a pill row adds the border, the transparent track fill, and `--pill-padding`. Stacked and underline tabs ignore it. |
 | Inline edit flavour | `mode` | InlineEdit only. `:text` (single line), `:plain` (multi-line), `:rich` (bubble toolbar). |
-| Inline edit rest cue | `cue` | InlineEdit only. `:highlight` (default Notion-style wash), `:tint` (same paint), `:underline`, `:none`. Not Badge/Button `style`. |
+| Inline edit rest cue | `cue` | InlineEdit only. `:highlight` (default, one wash on the field), `:tint` (same paint), `:underline`, `:none`. Not Badge/Button `style`. |
+| Inline edit status corner | `placement` | InlineEdit only. Where the round status icon sits. `:top_right` (default), `:bottom_right`, `:top_left`, `:bottom_left`. Top corners reserve a side gutter. Bottom corners reserve the gutter under the words. Saving, Saved, and the error words are a tooltip on that icon. |
 | RangeInput end glyphs | `start_icon` / `end_icon` | Kit icon names at the track ends. `variant: :size` / `:text_size` use theme-font `A` glyphs instead; `:zoom` defaults to magnifying-glass minus/plus. |
 | RangeInput live preview | `preview_target` | CSS selector or element id. Stimulus writes `--fp-range-value` and `--fp-range-scale` on the target while dragging. |
 | Clipboard source element | `target` | `FlatPack::CopyButton::Component` only. An element id or CSS selector whose value or text is copied. Not RangeInput `preview_target`. |
