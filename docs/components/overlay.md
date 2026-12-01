@@ -81,5 +81,6 @@ The overlay is a positioning wrapper. It does not add a name, role, or descripti
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).
-- Tailwind must see the positioning class literals in `FlatPack::Overlay::Component` and `FlatPack::Overlay::Item` (`inline-flex`, `contents`, `top-[var(--fp-overlay-item-inset)]` and the `right` / `bottom` / `left` matches, plus `top-1/2`, `left-1/2`, and the translate classes). The length itself is in `application.css` on `[data-fp-inset]`.
+- Tailwind must see the positioning class literals in `FlatPack::Overlay::Component` and `FlatPack::Overlay::Item` (`inline-flex`, `contents`, `z-[var(--z-overlay)]`, `top-[var(--fp-overlay-item-inset)]` and the `right` / `bottom` / `left` matches, plus `top-1/2`, `left-1/2`, and the translate classes). The length itself is in `application.css` on `[data-fp-inset]`.
+- `.fp-overlay` sets `isolation: isolate`. Item z-index stays inside the photo. A badge on a later card does not cover the top nav. An open Button Dropdown on a photo moves its menu to `document.body`, so that menu still uses `--z-modal`.
 - No Stimulus controller.

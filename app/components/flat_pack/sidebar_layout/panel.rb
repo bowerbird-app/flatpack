@@ -88,7 +88,7 @@ module FlatPack
           "fixed",
           "inset-y-0",
           "md:w-auto",
-          "z-50",
+          "z-[var(--z-modal)]",
           "md:z-auto",
           "fp-sidebar-drawer",
           ((edge == :left) ? "left-0" : "right-0"),

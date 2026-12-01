@@ -176,7 +176,7 @@ module FlatPack
         classes(
           "fixed",
           "inset-0",
-          "z-50",
+          "z-[var(--z-modal)]",
           "hidden",
           "overflow-y-auto",
           "transition-opacity",
@@ -191,7 +191,7 @@ module FlatPack
         content_tag(
           :div,
           nil,
-          class: "fixed inset-0 pointer-events-none bg-[var(--modal-backdrop-color)] backdrop-blur-[var(--modal-backdrop-blur)]",
+          class: "fixed inset-0 z-[var(--z-scrim)] pointer-events-none bg-[var(--modal-backdrop-color)] backdrop-blur-[var(--modal-backdrop-blur)]",
           aria: {hidden: "true"}
         )
       end
@@ -222,7 +222,7 @@ module FlatPack
 
       def dialog_wrapper_classes
         classes(
-          "relative flex w-full fp-modal-overlay-min justify-center fp-overlay-pad pointer-events-none",
+          "relative z-[var(--z-modal)] flex w-full fp-modal-overlay-min justify-center fp-overlay-pad pointer-events-none",
           page_scroll? ? "items-start" : "items-start sm:items-center"
         )
       end

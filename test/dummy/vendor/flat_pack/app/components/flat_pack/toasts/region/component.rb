@@ -24,7 +24,7 @@ module FlatPack
         def container_classes
           classes(
             "fixed",
-            "z-[60]",
+            "z-[var(--z-toast)]",
             "flex",
             "flex-col",
             "gap-3",

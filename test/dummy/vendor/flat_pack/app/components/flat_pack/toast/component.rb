@@ -107,7 +107,7 @@ module FlatPack
           "rounded-[var(--toast-border-radius)]",
           "border",
           "shadow-[var(--toast-shadow)]",
-          "z-[60]",
+          "z-[var(--z-toast)]",
           "min-w-[300px]",
           "max-w-md",
           type_styles[:border],

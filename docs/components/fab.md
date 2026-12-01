@@ -84,6 +84,6 @@ Contained small FAB in a section (actions open downward from a top corner):
 - Speed-dial and `hide_on_scroll:` use Stimulus controller `flat-pack--fab` (`app/javascript/flat_pack/controllers/fab_controller.js`). A single-action FAB with no scroll hiding needs no JavaScript.
 - Bottom Nav: when `position` is a bottom corner, the controller sets `--fp-fab-nav-offset` to the height of `.fp-bottom-nav` in the same container (or the document). `contained: true` only looks inside the nearest positioned ancestor, so a page tab bar does not lift a section FAB. Hosts can also set `--fp-fab-nav-offset` or pass `offset:`.
 - `contained: true` is `position: absolute; inset: 0` on the nearest positioned ancestor. Give that ancestor `relative`. Top corners stack actions downward; bottom corners stack upward.
-- z-index is `--fab-z-index` (45): above Bottom Nav (40), below Modal/Drawer (50) and Toasts (60).
+- z-index is `--z-fab` (45): above Bottom Nav (`--z-dropdown`, 40), below the scrim (`--z-scrim`, 48), Modal (`--z-modal`, 50), Toasts (`--z-toast`, 60), and Drawer (`--z-drawer`, 70). An open drawer or mobile sidebar dims the button. `--fab-z-index` is gone.
 - Corner insets use `env(safe-area-inset-*)`. Hosts need `viewport-fit=cover`. See [Installation](../installation.md).
 - `--fp-fab-offset` and `--fp-fab-nav-offset` are runtime layout properties. They are not theme tokens.

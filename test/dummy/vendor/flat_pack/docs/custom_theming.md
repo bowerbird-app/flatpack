@@ -212,7 +212,15 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --fab-inset: 1rem;
   --fab-action-gap: 0.75rem;
   --fab-action-gap-sm: 0.5rem;
-  --fab-z-index: 45;
+  --z-overlay: 1;
+  --z-top-nav: 20;
+  --z-dropdown: 40;
+  --z-scrim: 48;
+  --z-fab: 45;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-drawer: 70;
+  --z-skip-link: 100;
   --quote-border-color: var(--surface-border-color);
   --quote-border-width: 4px;
   --quote-padding-left: 1rem;

@@ -43,7 +43,7 @@ module FlatPack
           "inset-x-0",
           "bottom-0",
           "w-full",
-          "z-40",
+          "z-[var(--z-dropdown)]",
           "border-t",
           "border-[var(--bottom-nav-border-color)]",
           "bg-[var(--bottom-nav-background-color)]",

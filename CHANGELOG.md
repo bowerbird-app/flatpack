@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-01
+
+### Fixed
+- `.fp-overlay` sets `isolation: isolate`. An overlay item's z-index stays on the photo. A badge on a later card no longer paints over the sticky top nav or traps the menu in that bar.
+- Page stacking is a token scale: `--z-overlay` (1), `--z-top-nav` (20), `--z-dropdown` (40), `--z-scrim` (48), `--z-fab` (45), `--z-modal` (50), `--z-toast` (60), `--z-drawer` (70), `--z-skip-link` (100). `--fab-z-index` is removed. The scrim sits above the FAB, so an open drawer or mobile sidebar dims the button.
+- An open modal moves to `document.body` and comes back on close and on `turbo:before-cache`. The frost uses `--z-scrim` and the dialog uses `--z-modal`, so the dim and the dialog cover the sidebar and the top nav. A modal is not clipped to the scrolling pane.
+- The top nav uses `--z-top-nav`. `content_scroll: :behind` is `calc(var(--z-top-nav) + 10)`.
+- Select, Search, Popover, Combobox, and Bottom Nav use `--z-dropdown`. Select and Search sit above the top nav. The sidebar scrim uses `--z-scrim`.
+- Modal, the mobile sidebar, Tooltip, Command palette, Lightbox, and Button Dropdown use `--z-modal`. Toasts use `--z-toast`. Drawer and the icon picker panel use `--z-drawer`. The skip link uses `--z-skip-link`. Floating frame stays `--z-fab` plus 1.
+
+### Upgrade notes
+- `--fab-z-index` is gone. Set `--z-fab`. There is no alias.
+- Reload Flatpack CSS and rebuild Tailwind. The listed components moved from `z-10`, `z-20`, `z-40`, `z-50`, `z-[60]`, `z-[70]`, and `z-[100]` to `z-[var(--z-…)]`. Until Tailwind is rebuilt, those utilities are missing. Kit CSS still sets the top nav, overlay isolation, FAB, sidebar scrim, skip link, icon picker, button-group menu, floating frame, and the button dropdown menu.
+- A Button Dropdown on a photo already moves its menu to `document.body` when it opens. Isolation does not put that open menu under the nav. Select, Search, Combobox, and Popover are not rendered inside an Overlay item.
+- Do not rerun `flat_pack:install`.
+
 ## [0.2.8] - 2026-12-01
 
 ### Fixed
@@ -15,7 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Hosts that already copied the generator `:root` block add `--radius-xxl: 2rem;` and `--radius-xxxl: 2.5rem;` with the other radius steps. Leave `@theme` as names only.
 - Rebuild host Tailwind. Kit CSS is unchanged.
-- Do not rerun `flat_pack:install`.
 
 ## [0.2.7] - 2026-11-30
 

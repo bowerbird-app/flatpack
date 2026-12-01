@@ -125,5 +125,5 @@ The registry has no elements. The caller gives each link its label. `aria:` is o
 ## Dependencies
 - `FlatPack::PageNavRegistryHelper`, included by the engine on Action View and controllers that respond to `helper`.
 - `page_nav_button_group` renders `FlatPack::ButtonGroup::Component`. A stack of rows still composes `FlatPack::Menu::Collapse::Component` from `page_nav_items`. The registry does not render.
-- The folding menu is the button group's own CSS. The open panel is `position: absolute` with `z-index: 50` on `.fp-button-group-menu__panel`, so it paints above the page content around the group.
+- The folding menu is the button group's own CSS. The open panel is `position: absolute` with `z-index: var(--z-modal)` on `.fp-button-group-menu__panel`, so it paints above the page content around the group.
 - Dummy: `/demo/page_nav_registry` (Sidebar Layout, `QUIET`) and `/demo/page_nav_registry?shell=page` (Page Layout, `SOLID`). Both pass `collapse: :menu`. The demo registers three links and `PublishableQuickActionsComponent` in the default bucket. Delete is registered with `overflow: true`, so the wide row ends in More and the phone menu still lists every item once.

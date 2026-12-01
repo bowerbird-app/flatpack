@@ -431,20 +431,29 @@
   .z-30 {
     z-index: 30;
   }
-  .z-40 {
-    z-index: 40;
-  }
   .z-50 {
     z-index: 50;
   }
-  .z-\[60\] {
-    z-index: 60;
+  .z-\[var\(--z-drawer\)\] {
+    z-index: var(--z-drawer);
   }
-  .z-\[70\] {
-    z-index: 70;
+  .z-\[var\(--z-dropdown\)\] {
+    z-index: var(--z-dropdown);
   }
-  .z-\[100\] {
-    z-index: 100;
+  .z-\[var\(--z-modal\)\] {
+    z-index: var(--z-modal);
+  }
+  .z-\[var\(--z-overlay\)\] {
+    z-index: var(--z-overlay);
+  }
+  .z-\[var\(--z-scrim\)\] {
+    z-index: var(--z-scrim);
+  }
+  .z-\[var\(--z-skip-link\)\] {
+    z-index: var(--z-skip-link);
+  }
+  .z-\[var\(--z-toast\)\] {
+    z-index: var(--z-toast);
   }
   .col-span-2 {
     grid-column: span 2 / span 2;

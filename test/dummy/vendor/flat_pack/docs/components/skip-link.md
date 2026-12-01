@@ -39,4 +39,4 @@ The sidebar layout generator and dummy layouts include this wiring.
 
 ## Dependencies
 - Kit class `.fp-skip-link`.
-- Tokens: `--skip-link-background-color`, `--skip-link-text-color`.
+- Tokens: `--skip-link-background-color`, `--skip-link-text-color`, `--z-skip-link` (100).

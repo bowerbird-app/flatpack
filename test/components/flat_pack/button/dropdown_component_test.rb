@@ -734,7 +734,7 @@ module FlatPack
         menu = page.find("div[role='menu']")
         assert_includes menu["class"], "min-w-[18rem]"
         assert_includes menu["class"], "fixed"
-        assert_includes menu["class"], "z-50"
+        assert_includes menu["class"], "z-[var(--z-modal)]"
       end
 
       def test_menu_attributes_merge_onto_the_menu

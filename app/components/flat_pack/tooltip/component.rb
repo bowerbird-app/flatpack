@@ -100,7 +100,7 @@ module FlatPack
       def tooltip_classes
         classes(
           "fixed",
-          "z-50",
+          "z-[var(--z-modal)]",
           "hidden",
           "px-[var(--tooltip-padding-x)]",
           "py-[var(--tooltip-padding-y)]",

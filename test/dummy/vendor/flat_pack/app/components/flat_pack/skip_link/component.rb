@@ -27,7 +27,7 @@ module FlatPack
       def link_classes
         classes(
           "fp-skip-link",
-          "fixed left-4 z-[100] rounded-[var(--radius-md)]",
+          "fixed left-4 z-[var(--z-skip-link)] rounded-[var(--radius-md)]",
           "bg-[var(--skip-link-background-color)] text-[var(--skip-link-text-color)]",
           "px-4 py-2 text-sm font-medium shadow-md",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
