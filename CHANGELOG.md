@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.11] - 2026-12-01
+## [0.2.12] - 2026-12-01
 
 ### Changed
 - Inline Edit `cue: :highlight` (and `:tint`) paints one wash on the field. The box is a block that hugs the words, or an inline-block in a line. Padding is offset by a negative margin, so the words do not move. Wrapped lines no longer each grow a halo.
@@ -19,6 +19,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The field reserves a gutter derived from `--inline-edit-status-inset`. Top corners keep it beside the words. Bottom corners keep it under the words. A host can change the inset. The circle size is `--inline-edit-status-size`.
 - Drop `flatpack.inline_edit.editing` from host locale files. Saving, Saved, and the error strings are unchanged.
 - The status icon is not a tab stop. The textbox is still the only stop. Saving, Saved, and the error words are a tooltip on the icon. Hover opens it. Focusing the textbox opens it while a message is showing. The polite live region still announces them. An error no longer paints a wash or a red underline.
+
+## [0.2.11] - 2026-12-01
+
+### Added
+- A page with a page-nav anchor carries `return_to` on its own. `flat_pack_page_nav_tag` adds the `flat-pack--return-to` Stimulus controller when the resolved anchor is present. A same-origin full-page link click or form submit adds `return_to=<anchor>` unless the destination path is that anchor, or the link or form already has `return_to`. Query and fragment differences do not keep the parameter on the way back to the anchor. An in-page fragment, a Turbo frame, `target="_blank"`, a download, and a modified click are left alone.
+- `FlatPack::ReturnTo::Middleware` is inserted by the engine. A same-origin redirect keeps the request's safe `return_to` when `Location` does not already have one and the target path is not the anchor. The check is `url_from`. Nothing is stored in the session.
+
+### Removed
+- `flat_pack_return_to_url` and `flat_pack_return_to_field`. The browser and the middleware carry the anchor. `redirect_to_return_to` stays.
+
+### Upgrade notes
+- Delete `flat_pack_return_to_url` and `flat_pack_return_to_field`. There is no alias. Layouts that render `flat_pack_page_nav_tag` need no change.
+- An explicit `anchor_href` replaces an inbound `return_to` for the rest of the flow. A link or form that sets its own `return_to` does the same from the next page.
+- A GET form gets the same hidden `return_to` field as a POST form.
+- Reload kit JavaScript. There is no CSS change. Do not rerun `flat_pack:install`.
 
 ## [0.2.10] - 2026-12-01
 
