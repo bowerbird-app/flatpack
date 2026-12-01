@@ -1133,11 +1133,12 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --fab-action-gap: 0.75rem;
   --fab-action-gap-sm: 0.5rem;
   /* Page stacking. .fp-overlay isolates item z-index. The top nav :behind
-   * level is calc(var(--z-top-nav) + 10). --z-fab replaces --fab-z-index. */
+   * level is calc(var(--z-top-nav) + 10). --z-scrim sits above --z-fab and
+   * below --z-modal. --z-fab replaces --fab-z-index. */
   --z-overlay: 1;
   --z-top-nav: 20;
   --z-dropdown: 40;
-  --z-scrim: 40;
+  --z-scrim: 48;
   --z-fab: 45;
   --z-modal: 50;
   --z-toast: 60;

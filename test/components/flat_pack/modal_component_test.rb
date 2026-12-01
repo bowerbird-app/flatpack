@@ -12,6 +12,8 @@ module FlatPack
 
         html = page.native.to_html
 
+        assert_includes html, "z-[var(--z-scrim)]"
+        assert_includes html, "relative z-[var(--z-modal)]"
         assert_includes html, "fp-overlay-pad pointer-events-none"
         assert_includes html, "pointer-events-auto"
         assert_includes html, "fp-modal-overlay-min"

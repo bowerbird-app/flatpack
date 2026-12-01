@@ -22,19 +22,27 @@ export default class extends Controller {
   }
 
   connect() {
-    this.previousActiveElement = null
-    this.triggerElement = null
-    this.hideTimeout = null
-    this.settleTimer = null
-    this.settleListener = null
-    this.closing = false
-    this.usedTriggerOrigin = false
+    const rejoining = this.element.parentElement === document.body
+    if (rejoining) {
+      this.adoptSession()
+    } else {
+      this.previousActiveElement = null
+      this.triggerElement = null
+      this.hideTimeout = null
+      this.settleTimer = null
+      this.settleListener = null
+      this.closing = false
+      this.usedTriggerOrigin = false
+    }
     this.handleDocumentTriggerClick = this.handleDocumentTriggerClick.bind(this)
     this.handleTurboBeforeCache = this.handleTurboBeforeCache.bind(this)
     document.addEventListener("click", this.handleDocumentTriggerClick)
     document.addEventListener("turbo:before-cache", this.handleTurboBeforeCache)
 
-    if (this.element.classList.contains("hidden")) {
+    const restoring = this.element.getAttribute?.("data-fp-modal-restoring") === "true"
+    if (restoring) this.element.removeAttribute?.("data-fp-modal-restoring")
+
+    if (!rejoining && !restoring && this.element.classList.contains("hidden")) {
       this.restoreBodyScroll()
     }
   }
@@ -45,7 +53,10 @@ export default class extends Controller {
     this.clearHideTimeout()
     this.clearSettle()
 
-    // Restore scroll if modal was open when disconnected
+    // appendChild moves the overlay onto document.body. Stimulus reconnects
+    // after that move. Leave the open overlay where it is.
+    if (this.moving || this.element.parentElement === document.body) return
+
     if (this.element.classList.contains("flex")) {
       this.restoreBodyScroll()
       this.restoreFocus()
@@ -66,6 +77,7 @@ export default class extends Controller {
     }
 
     this.rememberTrigger()
+    this.ensureInBody()
     this.preventBodyScroll()
     this.element.classList.remove("hidden")
     this.element.classList.add("flex")
@@ -104,6 +116,7 @@ export default class extends Controller {
       })
     }
 
+    this.rememberSession()
     setTimeout(() => this.trapFocus(), 100)
   }
 
@@ -138,6 +151,7 @@ export default class extends Controller {
       this.element.classList.remove("flex")
       this.element.classList.add("hidden")
       this.element.setAttribute("aria-hidden", "true")
+      this.restorePosition()
       this.restoreFocus()
     }, motionDuration("base"))
   }
@@ -175,6 +189,7 @@ export default class extends Controller {
     this.element.classList.remove("flex")
     this.element.classList.add("hidden")
     this.element.setAttribute("aria-hidden", "true")
+    this.restorePosition()
     this.restoreFocus()
   }
 
@@ -206,6 +221,59 @@ export default class extends Controller {
     if (!isBackdropClick(event)) return
 
     this.close()
+  }
+
+  ensureInBody() {
+    if (this.element.parentElement === document.body) return
+    if (!this.element.parentNode || !this.element.id) return
+
+    const slot = document.createElement("span")
+    slot.hidden = true
+    slot.setAttribute("data-fp-modal-slot", this.element.id)
+    this.moving = true
+    this.element.parentNode.insertBefore(slot, this.element)
+    document.body.appendChild(this.element)
+    this.moving = false
+    this.rememberSession()
+  }
+
+  restorePosition() {
+    if (this.element.parentElement !== document.body) return
+
+    const slotId = (typeof CSS !== "undefined" && CSS.escape) ? CSS.escape(this.element.id) : this.element.id
+    const slot = document.querySelector(`[data-fp-modal-slot="${slotId}"]`)
+    if (!slot?.parentNode) return
+
+    this.element.setAttribute?.("data-fp-modal-restoring", "true")
+    this.moving = true
+    slot.parentNode.insertBefore(this.element, slot)
+    slot.remove()
+    this.moving = false
+  }
+
+  rememberSession() {
+    this.element.fpModalSession = {
+      previousActiveElement: this.previousActiveElement,
+      triggerElement: this.triggerElement,
+      usedTriggerOrigin: this.usedTriggerOrigin,
+      closing: this.closing,
+      originalOverflow: this.originalOverflow,
+      originalPaddingRight: this.originalPaddingRight,
+      originalOverscrollBehavior: this.originalOverscrollBehavior
+    }
+  }
+
+  adoptSession() {
+    const session = this.element.fpModalSession
+    if (!session) return
+
+    this.previousActiveElement = session.previousActiveElement
+    this.triggerElement = session.triggerElement
+    this.usedTriggerOrigin = session.usedTriggerOrigin
+    this.closing = session.closing
+    this.originalOverflow = session.originalOverflow
+    this.originalPaddingRight = session.originalPaddingRight
+    this.originalOverscrollBehavior = session.originalOverscrollBehavior
   }
 
   preventBodyScroll() {

@@ -17,7 +17,7 @@ module FlatPack
         "--z-overlay" => "1",
         "--z-top-nav" => "20",
         "--z-dropdown" => "40",
-        "--z-scrim" => "40",
+        "--z-scrim" => "48",
         "--z-fab" => "45",
         "--z-modal" => "50",
         "--z-toast" => "60",

@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `.fp-overlay` sets `isolation: isolate`. An overlay item's z-index stays on the photo. A badge on a later card no longer paints over the sticky top nav or traps the menu in that bar.
-- Page stacking is a token scale: `--z-overlay` (1), `--z-top-nav` (20), `--z-dropdown` (40), `--z-scrim` (40), `--z-fab` (45), `--z-modal` (50), `--z-toast` (60), `--z-drawer` (70), `--z-skip-link` (100). `--fab-z-index` is removed.
+- Page stacking is a token scale: `--z-overlay` (1), `--z-top-nav` (20), `--z-dropdown` (40), `--z-scrim` (48), `--z-fab` (45), `--z-modal` (50), `--z-toast` (60), `--z-drawer` (70), `--z-skip-link` (100). `--fab-z-index` is removed. The scrim sits above the FAB, so an open drawer or mobile sidebar dims the button.
+- An open modal moves to `document.body` and comes back on close and on `turbo:before-cache`. The frost uses `--z-scrim` and the dialog uses `--z-modal`, so the dim and the dialog cover the sidebar and the top nav. A modal is not clipped to the scrolling pane.
 - The top nav uses `--z-top-nav`. `content_scroll: :behind` is `calc(var(--z-top-nav) + 10)`.
 - Select, Search, Popover, Combobox, and Bottom Nav use `--z-dropdown`. Select and Search sit above the top nav. The sidebar scrim uses `--z-scrim`.
 - Modal, the mobile sidebar, Tooltip, Command palette, Lightbox, and Button Dropdown use `--z-modal`. Toasts use `--z-toast`. Drawer and the icon picker panel use `--z-drawer`. The skip link uses `--z-skip-link`. Floating frame stays `--z-fab` plus 1.

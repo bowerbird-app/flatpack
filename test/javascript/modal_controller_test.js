@@ -505,3 +505,81 @@ test('a later open restores the scale start classes', () => {
   assert.equal(dialog.classList.contains('motion-reduce:scale-100'), true)
   assert.equal(dialog.style.scale, '1')
 })
+
+function portalDocument() {
+  const doc = buildDocumentStub()
+  const slots = []
+  doc.createElement = () => ({
+    hidden: false,
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value },
+    remove() {
+      this.removed = true
+      this.parentNode = null
+    }
+  })
+  doc.body.appendChild = (node) => {
+    node.parentNode = doc.body
+    node.parentElement = doc.body
+  }
+  doc.querySelector = (selector) => {
+    const match = String(selector).match(/data-fp-modal-slot="([^"]+)"/)
+    if (!match) return null
+    return slots.find((slot) => slot.attributes['data-fp-modal-slot'] === match[1] && !slot.removed) || null
+  }
+  doc.slots = slots
+  return doc
+}
+
+function placeModal(controller, doc) {
+  const home = {
+    insertBefore(node) {
+      node.parentNode = home
+      node.parentElement = home
+      if (node.setAttribute) doc.slots.push(node)
+    }
+  }
+  const element = controller.element
+  element.id = 'basic-modal'
+  element.parentNode = home
+  element.parentElement = home
+  element.getAttribute = function (name) { return this.attributes[name] }
+  element.removeAttribute = function (name) { delete this.attributes[name] }
+  return home
+}
+
+test('open moves the overlay onto document.body and close puts it back', () => {
+  const doc = portalDocument()
+  const { controller } = buildController({ hidden: true, documentStub: doc })
+  const home = placeModal(controller, doc)
+
+  controller.open()
+
+  assert.equal(controller.element.parentElement, doc.body)
+  assert.equal(doc.slots.length, 1)
+  assert.equal(doc.slots[0].attributes['data-fp-modal-slot'], 'basic-modal')
+  assert.equal(controller.element.fpModalSession.originalOverflow, '')
+
+  doc.scheduled.filter(Boolean).forEach((fn) => fn())
+  controller.close()
+  doc.scheduled.filter(Boolean).forEach((fn) => fn())
+
+  assert.equal(controller.element.parentElement, home)
+  assert.equal(controller.element.classList.contains('hidden'), true)
+  assert.equal(doc.slots[0].removed, true)
+})
+
+test('turbo:before-cache puts the open overlay back in its slot', () => {
+  const doc = portalDocument()
+  const { controller } = buildController({ hidden: true, documentStub: doc })
+  const home = placeModal(controller, doc)
+
+  controller.open()
+  assert.equal(controller.element.parentElement, doc.body)
+
+  controller.handleTurboBeforeCache()
+
+  assert.equal(controller.element.parentElement, home)
+  assert.equal(controller.element.classList.contains('hidden'), true)
+  assert.equal(doc.body.style.overflow, '')
+})

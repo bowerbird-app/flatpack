@@ -300,7 +300,7 @@ Put `.fp-layout-content` on the main pane. Its `padding-inline` is `--layout-con
 
 A card in a slot is the host's surface, and only for content that has none. `radius: :xxxl` is `--radius-xxxl` (40px). The shell does not turn a slot or a child into a card. Dummy chrome with `?floating=1` puts the segmented control in the row and the bell in a control-sized card. `/demo/sidebar_layout?floating=1&background=1` is the floating photo. `/demo/sidebar_layout?floating=1&background=1&aside=1&height=content` is the press kit. Add `scrollbar=visible` to show the browser bar on the page and the aside.
 
-Below `768px` the row stays one line. A button group with `collapse: :menu` is the phone menu for its own children. The sidebar toggle stays a single button that opens the drawer. The mobile drawer stays full height. Its scrim is a sibling of the drawers, `z-index: var(--z-scrim)` (40), and paints `--drawer-backdrop-color` at full opacity while a drawer is open. The drawer itself is `--z-modal` (50). On the rounded theme the inner edge uses `--sidebar-float-radius`. The outer edge stays flush.
+Below `768px` the row stays one line. A button group with `collapse: :menu` is the phone menu for its own children. The sidebar toggle stays a single button that opens the drawer. The mobile drawer stays full height. Its scrim is a sibling of the drawers, `z-index: var(--z-scrim)` (48), and paints `--drawer-backdrop-color` at full opacity while a drawer is open. That scrim sits above the FAB (`--z-fab`, 45), so the button dims with the page. The drawer itself is `--z-modal` (50). On the rounded theme the inner edge uses `--sidebar-float-radius`. The outer edge stays flush.
 
 The `<header>` landmark stays on `TopNav`. Tab order is still the top nav, then main.
 

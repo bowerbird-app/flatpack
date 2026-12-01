@@ -1839,7 +1839,8 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
 
 /* FAB: unlayered so host preflight cannot zero corner insets or z-index.
  * --z-fab (45) sits above Bottom Nav (--z-dropdown, 40) and below
- * Modal (--z-modal, 50), Toasts (--z-toast, 60), and Drawer (--z-drawer, 70).
+ * the scrim (--z-scrim, 48), Modal (--z-modal, 50), Toasts (--z-toast, 60),
+ * and Drawer (--z-drawer, 70).
  */
 .fp-fab {
   z-index: var(--z-fab);

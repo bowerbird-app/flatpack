@@ -42,7 +42,7 @@ Radius is a theme dimension, same pattern as `--space-*`. The moderate scale (`-
 
 ## Stacking
 
-Page layers are tokens on `:root, [data-theme]` in `flat_pack/variables.css`. `--z-overlay` is 1 and stays inside `.fp-overlay` (`isolation: isolate`), so a badge on a later card cannot cover the top nav. `--z-top-nav` is 20. `content_scroll: :behind` uses `calc(var(--z-top-nav) + 10)`. `--z-dropdown` is 40 (Select, Search, Popover, Combobox, and Bottom Nav). `--z-scrim` is 40 (the sidebar backdrop). `--z-fab` is 45 and replaces `--fab-z-index`. `--z-modal` is 50 (Modal, the mobile sidebar, Tooltip, Command palette, Lightbox, and Button Dropdown). `--z-toast` is 60. `--z-drawer` is 70 (Drawer and Icon picker). `--z-skip-link` is 100. See `docs/theming.md`.
+Page layers are tokens on `:root, [data-theme]` in `flat_pack/variables.css`. `--z-overlay` is 1 and stays inside `.fp-overlay` (`isolation: isolate`), so a badge on a later card cannot cover the top nav. `--z-top-nav` is 20. `content_scroll: :behind` uses `calc(var(--z-top-nav) + 10)`. `--z-dropdown` is 40 (Select, Search, Popover, Combobox, and Bottom Nav). `--z-scrim` is 48 (the sidebar backdrop and a modal's frost) and sits above the FAB. `--z-fab` is 45 and replaces `--fab-z-index`. An open modal moves to `document.body`, so the frost and the dialog cover the sidebar and the top nav. `--z-modal` is 50 (Modal, the mobile sidebar, Tooltip, Command palette, Lightbox, and Button Dropdown). `--z-toast` is 60. `--z-drawer` is 70 (Drawer and Icon picker). `--z-skip-link` is 100. See `docs/theming.md`.
 
 ## Notes
 
