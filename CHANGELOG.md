@@ -20,6 +20,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Drop `flatpack.inline_edit.editing` from host locale files. Saving, Saved, and the error strings are unchanged.
 - The status icon is not a tab stop. The textbox is still the only stop. Saving, Saved, and the error words are a tooltip on the icon. Hover opens it. Focusing the textbox opens it while a message is showing. The polite live region still announces them. An error no longer paints a wash or a red underline.
 
+## [0.2.10] - 2026-12-01
+
+### Fixed
+- `Checkbox` and the default `RadioGroup` radio use an outset keyboard ring (`focus-visible:ring-2 focus-visible:ring-ring`). The old `focus:ring-inset` plus `focus:ring-offset-2` painted inset shadows over 4px of each edge of the 20px control, so a focused checkbox looked like a half-square until blur. A click no longer paints that ring. The native control stays `appearance: auto`.
+- `Checkbox` and `Switch` place the label, help text, and error in a column beside the control, so the help and the error line up with the label. Ids and `aria-describedby` are unchanged. `RadioGroup` group help and error stay under the group.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. Arguments are unchanged. There is no JavaScript change.
+- A mouse click on a checkbox or default radio no longer shows the focus ring. Keyboard focus shows a 2px ring outside the control.
+- Checkbox and Switch help text and errors start at the label, not under the box.
+- Rebuild Tailwind if a host stylesheet scans these components and was not already generating `focus-visible:ring-2` and `focus-visible:ring-ring`. Those literals are already used elsewhere in the kit. `ring-ring` needs a Tailwind `ring` color. The kit already sets `--color-ring` on `:root`. Add `--color-ring: var(--color-primary);` to `@theme` when the named utility is missing.
+- Do not rerun `flat_pack:install`.
+
 ## [0.2.9] - 2026-12-01
 
 ### Fixed
