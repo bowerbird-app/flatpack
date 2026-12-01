@@ -254,6 +254,22 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_select "#demo-publish-menu input[name='state'][value='live']", count: 1
     assert_select "#demo-publish-menu button[type='submit'][role='menuitem'][data-flat-pack-dropdown-keep-open='true']", text: "Publish"
     assert_select "#demo-publish-menu button[type='submit'][role='menuitem'][data-flat-pack-dropdown-keep-open='true']", text: "Unpublish"
+    assert_select "#workspace-switcher-dropdown button[aria-haspopup='true'][aria-expanded='false']"
+    assert_select "#workspace-switcher-dropdown span", text: "Northwind"
+    assert_match(/max-md:sr-only">Northwind/, response.body)
+    assert_select "#workspace-switcher-menu button[disabled]", text: /Ask an admin to add one/
+    assert_select "#account-menu-dropdown button[aria-label='Account'][aria-haspopup='true'][aria-expanded='false']"
+    assert_select "#account-menu-dropdown button[data-action='click->flat-pack--button-dropdown#toggle keydown.enter->flat-pack--button-dropdown#openFromKey keydown.space->flat-pack--button-dropdown#openFromKey']"
+    assert_select "#account-menu-panel a[href='#account-menu']", text: "My profile"
+    assert_select "#account-menu-panel form.contents[action='#{demo_buttons_dropdowns_sign_out_path}'][method='post']"
+    assert_select "#account-menu-panel input[name='_method'][value='delete']"
+  end
+
+  test "account menu sign out returns to the dropdown demo" do
+    delete demo_buttons_dropdowns_sign_out_path
+
+    assert_redirected_to demo_buttons_dropdowns_path(anchor: "account-menu")
+    assert_equal "Signed out.", flash[:notice]
   end
 
   test "publish menu row updates the status and stays a turbo stream" do

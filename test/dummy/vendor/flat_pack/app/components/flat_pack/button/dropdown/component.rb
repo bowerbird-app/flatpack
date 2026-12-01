@@ -7,6 +7,7 @@ module FlatPack
         include FlatPack::Button::FormSubmit
 
         renders_one :trigger_label
+        renders_one :leading
         renders_one :trigger_state, TriggerState
 
         renders_many :menu, types: {
@@ -57,7 +58,7 @@ module FlatPack
           @icon = icon
           @icon_variant = IconOptions.normalize_variant!(icon_variant)
           @icon_style = IconOptions.normalize_style!(icon_style)
-          @icon_only = icon_only
+          @icon_only = FlatPack::Button::Component.normalize_icon_only!(icon_only)
           @chevron = normalize_chevron!(chevron)
           @show_chevron = resolved_chevron(show_chevron)
           @disabled = disabled
@@ -137,7 +138,14 @@ module FlatPack
         end
 
         def render_trigger_button
+          validate_trigger_mark!
           button = FlatPack::Button::Component.new(**trigger_button_arguments)
+          if leading?
+            # Slot#to_s is a String. Returning the slot object itself is dropped:
+            # ActionView#capture only keeps a String or a SafeBuffer.
+            captured_leading = leading.to_s
+            button.with_leading { captured_leading }
+          end
           button.with_trailing { chevron_icon } if @show_chevron
           render(button)
         end
@@ -187,7 +195,7 @@ module FlatPack
         end
 
         def derived_icon_only_label
-          return unless @icon_only
+          return unless @icon_only == true
           return if explicit_aria_label.present?
 
           @text.presence
@@ -321,11 +329,11 @@ module FlatPack
         end
 
         def resolved_chevron(show_chevron)
-          if @icon_only && show_chevron == true
+          if @icon_only == true && show_chevron == true
             raise ArgumentError, "Icon-only dropdowns hide the chevron. Omit show_chevron or pass false."
           end
 
-          return !@icon_only if show_chevron.nil?
+          return @icon_only != true if show_chevron.nil?
 
           show_chevron
         end
@@ -354,16 +362,24 @@ module FlatPack
         end
 
         def validate_icon_only!
-          return unless @icon_only
+          if @icon_only == :below_md
+            raise ArgumentError, FlatPack::Button::Component::ICON_ONLY_BELOW_MD_NEEDS_TEXT if @text.blank?
 
-          if @icon.blank?
-            raise ArgumentError, "Icon-only dropdowns need an icon. Pass icon:."
+            return
           end
 
+          return unless @icon_only == true
           return if icon_only_accessible_name.present?
 
           raise ArgumentError, "Icon-only buttons need an accessible name. " \
             'Pass text: or trigger_attributes: { aria: { label: "Save" } }.'
+        end
+
+        def validate_trigger_mark!
+          return unless @icon_only == true || @icon_only == :below_md
+          return if @icon.present? || leading?
+
+          raise ArgumentError, "Icon-only dropdowns need an icon or a leading slot."
         end
 
         def icon_only_accessible_name
@@ -391,6 +407,7 @@ module FlatPack
           data[:fp_style] = "danger" if row[:destructive]
           data[:flat_pack_dropdown_keep_open] = true if row[:keep_open]
           attributes[:data] = data if data.any?
+          attributes[:aria] = {describedby: row[:description_id]} if row[:description_id]
 
           if row[:url].present?
             attributes[:type] = "submit"
@@ -405,8 +422,24 @@ module FlatPack
           button_tag(body, **attributes)
         end
 
+        def menu_collapse_label(row)
+          return content_tag(:span, row[:label].to_s) if row[:description].blank?
+
+          content_tag(:span, class: FlatPack::Button::DropdownItem::Component::LABEL_COLUMN) do
+            safe_join([
+              content_tag(:span, row[:label].to_s),
+              content_tag(
+                :span,
+                row[:description],
+                id: row[:description_id],
+                class: FlatPack::Button::DropdownItem::Component::DESCRIPTION_CLASSES
+              )
+            ])
+          end
+        end
+
         def menu_collapse_body(row)
-          label = content_tag(:span, row[:label].to_s)
+          label = menu_collapse_label(row)
           return label if row[:icon].blank?
 
           icon_arguments = IconOptions.component_arguments(

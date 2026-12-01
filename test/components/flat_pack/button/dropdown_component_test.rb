@@ -684,7 +684,7 @@ module FlatPack
 
       def test_icon_only_without_icon_raises
         error = assert_raises(ArgumentError) do
-          Dropdown::Component.new(text: "Add to list", icon_only: true)
+          render_inline(Dropdown::Component.new(text: "Add to list", icon_only: true))
         end
 
         assert_match(/icon/, error.message)
@@ -1235,6 +1235,145 @@ module FlatPack
           dropdown.with_trigger_state(id: "  ", style: :secondary, label: "Draft")
         end
         assert_match(/id is required/, id_error.message)
+      end
+
+      def test_item_description_is_a_muted_second_line_linked_with_describedby
+        render_inline(Dropdown::Component.new(text: "Workspace")) do |dropdown|
+          dropdown.menu_item(
+            text: "New workspace",
+            icon: "plus",
+            badge: "Soon",
+            disabled: true,
+            description: "Ask an admin to add one."
+          )
+        end
+
+        item = page.find("button[disabled]", text: "New workspace")
+        description = item.find("span.text-xs", text: "Ask an admin to add one.")
+        assert_equal description["id"], item["aria-describedby"]
+        assert_includes description["class"], "text-xs"
+        assert_includes description["class"], "text-[var(--surface-muted-content-color)]"
+        assert_selector "button[disabled] span", text: "Soon"
+        assert_selector "button[disabled] svg"
+        column = description.find(:xpath, "..")
+        assert_includes column["class"], "flex-col"
+        assert_equal "New workspace", column.all("span").first.text
+      end
+
+      def test_item_description_keeps_a_host_describedby_and_rejects_non_strings
+        render_inline(Dropdown::Component.new(text: "Workspace")) do |dropdown|
+          dropdown.menu_item(
+            text: "Northwind",
+            href: "/workspaces/northwind",
+            description: "Current workspace",
+            aria: {describedby: "workspace-hint"}
+          )
+        end
+
+        link = page.find("a[href='/workspaces/northwind']")
+        description = link.find("span.text-xs", text: "Current workspace")
+        assert_equal "workspace-hint #{description["id"]}", link["aria-describedby"]
+
+        error = assert_raises(ArgumentError) do
+          DropdownItem::Component.new(text: "Northwind", description: :current)
+        end
+        assert_match(/description must be a String/, error.message)
+      end
+
+      def test_icon_only_below_md_trigger_hides_the_label_and_chevron_under_md
+        render_inline(Dropdown::Component.new(
+          text: "Northwind",
+          icon: "building-office",
+          icon_only: :below_md,
+          round: true
+        ))
+
+        trigger = page.find("button.fp-button-dropdown__trigger")
+        classes = trigger["class"].split
+        assert_includes trigger.find("span", text: "Northwind")["class"], "max-md:sr-only"
+        refute_selector "button[aria-label]"
+        assert_equal "true", trigger["aria-haspopup"]
+        assert_equal "false", trigger["aria-expanded"]
+        chevron = trigger.find("svg[data-flat-pack--button-dropdown-target='chevron']").find(:xpath, "..")
+        assert_includes chevron["class"], "max-md:hidden"
+        assert_includes classes, "max-md:h-[var(--button-round-size-md)]"
+        assert_includes classes, "max-md:p-[var(--button-icon-only-padding-md)]"
+        assert_includes classes, "md:px-[var(--button-padding-x-md)]"
+      end
+
+      def test_responsive_trigger_requires_text_and_a_mark
+        text_error = assert_raises(ArgumentError) do
+          Dropdown::Component.new(icon: "building-office", icon_only: :below_md, text: "")
+        end
+        assert_equal FlatPack::Button::Component::ICON_ONLY_BELOW_MD_NEEDS_TEXT, text_error.message
+
+        mark_error = assert_raises(ArgumentError) do
+          render_inline(Dropdown::Component.new(text: "Northwind", icon_only: :below_md))
+        end
+        assert_match(/leading slot/, mark_error.message)
+      end
+
+      def test_leading_avatar_trigger_keeps_popup_state_and_keyboard_actions
+        render_inline(Dropdown::Component.new(
+          text: "Account",
+          icon_only: true,
+          round: true,
+          style: :ghost,
+          placement: :bottom_right
+        )) do |dropdown|
+          dropdown.with_leading do
+            vc_test_controller.view_context.render(
+              FlatPack::Avatar::Component.new(initials: "AL", alt: "", show_tooltip: false)
+            )
+          end
+          dropdown.menu_item(text: "My profile", href: "/profile")
+          dropdown.menu_item(text: "Sign out", url: "/sign-out", method: :delete)
+        end
+
+        trigger = page.find("button.fp-button-dropdown__trigger")
+        assert_equal "Account", trigger["aria-label"]
+        assert_equal "true", trigger["aria-haspopup"]
+        assert_equal "false", trigger["aria-expanded"]
+        assert_equal "click->flat-pack--button-dropdown#toggle keydown.enter->flat-pack--button-dropdown#openFromKey keydown.space->flat-pack--button-dropdown#openFromKey", trigger["data-action"]
+        assert_equal "trigger", trigger["data-flat-pack--button-dropdown-target"]
+        leading = trigger.find("span.fp-button__leading")
+        assert_includes leading.text, "AL"
+        assert_equal "true", leading["aria-hidden"]
+        assert_includes leading["class"], "absolute"
+        assert_includes leading["class"], "inset-0"
+        refute_selector "button span", text: "Account"
+        refute_selector "button svg[data-flat-pack--button-dropdown-target='chevron']"
+        assert_selector "a[href='/profile']", text: "My profile"
+        assert_selector "form.contents[action='/sign-out'][method='post'] input[name='_method'][value='delete']", visible: :all
+        assert_selector "form.contents button", text: "Sign out"
+      end
+
+      def test_leading_slot_replaces_the_trigger_icon
+        error = assert_raises(ArgumentError) do
+          render_inline(Dropdown::Component.new(text: "Account", icon: "user", icon_only: true)) do |dropdown|
+            dropdown.with_leading { "AL" }
+          end
+        end
+
+        assert_equal FlatPack::Button::Component::LEADING_OR_ICON, error.message
+      end
+
+      def test_responsive_leading_trigger_uses_the_slot_below_md
+        render_inline(Dropdown::Component.new(text: "Northwind", icon_only: :below_md, round: true, style: :ghost)) do |dropdown|
+          dropdown.with_leading { "NW" }
+          dropdown.menu_item(text: "New workspace", disabled: true, description: "Ask an admin to add one.")
+        end
+
+        trigger = page.find("button.fp-button-dropdown__trigger")
+        refute_selector "button[aria-label]"
+        assert_includes trigger.find("span", text: "Northwind")["class"], "max-md:sr-only"
+        assert_includes trigger.find("span.fp-button__leading")["class"], "max-md:absolute"
+        assert_includes trigger.find("span.fp-button__leading")["class"], "md:h-8"
+        assert_includes trigger.find("span.fp-button__leading").text, "NW"
+        chevron = trigger.find("svg[data-flat-pack--button-dropdown-target='chevron']").find(:xpath, "..")
+        assert_includes chevron["class"], "max-md:hidden"
+        assert_equal "true", trigger["aria-haspopup"]
+        assert_equal "false", trigger["aria-expanded"]
       end
     end
   end

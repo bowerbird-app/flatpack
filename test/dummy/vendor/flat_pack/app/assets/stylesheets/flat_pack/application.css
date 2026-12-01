@@ -3041,6 +3041,23 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   border-color: var(--fp-button-border);
 }
 
+/* Avatar ships its own box and a type size such as text-sm. The leading slot
+   is the avatar box for the button size (24 / 32 / 40), or the whole round
+   control when icon-only. Type tracks that box, a little under Avatar's own
+   ratio, so a wide pair such as MW stays inside the circle. */
+.fp-button__leading {
+  container-type: inline-size;
+}
+
+.fp-button__leading > :first-child {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  font-size: 36cqi !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
+
 .fp-button:hover:not(:disabled) {
   background-color: var(--fp-button-hover-background);
 }

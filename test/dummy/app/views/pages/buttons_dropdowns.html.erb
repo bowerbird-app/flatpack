@@ -327,6 +327,85 @@
   ) %>
 </section>
 
+<section class="mb-12" id="workspace-switcher">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Workspace",
+    anchor_link: true,
+    subtitle: "An avatar on a phone. The name joins it on a wider screen."
+  ) %>
+  <div class="mb-8 flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-4">
+    <%= render FlatPack::Button::Dropdown::Component.new(
+      id: "workspace-switcher-dropdown",
+      text: "Northwind",
+      icon_only: :below_md,
+      round: true,
+      style: :ghost,
+      placement: :bottom_right,
+      menu_attributes: {id: "workspace-switcher-menu"}
+    ) do |dropdown| %>
+      <% dropdown.with_leading do %>
+        <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+      <% end %>
+      <% dropdown.menu_item(text: "Northwind", badge: "3", href: "#workspace-switcher") %>
+      <% dropdown.menu_item(
+        text: "New workspace",
+        icon: "plus",
+        disabled: true,
+        description: "Ask an admin to add one."
+      ) %>
+    <% end %>
+
+    <div id="account-menu">
+      <%= render FlatPack::Button::Dropdown::Component.new(
+        id: "account-menu-dropdown",
+        text: "Account",
+        icon_only: true,
+        round: true,
+        style: :ghost,
+        placement: :bottom_right,
+        menu_attributes: {id: "account-menu-panel"}
+      ) do |dropdown| %>
+        <% dropdown.with_leading do %>
+          <%= render FlatPack::Avatar::Component.new(initials: "AL", alt: "", show_tooltip: false) %>
+        <% end %>
+        <% dropdown.menu_item(text: "My profile", href: "#account-menu") %>
+        <% dropdown.menu_item(text: "Sign out", url: demo_buttons_dropdowns_sign_out_path, method: :delete) %>
+      <% end %>
+    </div>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Button::Dropdown::Component.new(
+        text: "Northwind",
+        icon_only: :below_md,
+        round: true,
+        style: :ghost,
+        placement: :bottom_right
+      ) do |dropdown| %&gt;
+        &lt;% dropdown.with_leading do %&gt;
+          &lt;%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %&gt;
+        &lt;% end %&gt;
+        &lt;% dropdown.menu_item(text: "Northwind", badge: "3", href: "#") %&gt;
+        &lt;% dropdown.menu_item(text: "New workspace", icon: "plus", disabled: true, description: "Ask an admin to add one.") %&gt;
+      &lt;% end %&gt;
+
+      &lt;%= render FlatPack::Button::Dropdown::Component.new(
+        text: "Account",
+        icon_only: true,
+        round: true,
+        style: :ghost,
+        placement: :bottom_right
+      ) do |dropdown| %&gt;
+        &lt;% dropdown.with_leading do %&gt;
+          &lt;%= render FlatPack::Avatar::Component.new(initials: "AL", alt: "", show_tooltip: false) %&gt;
+        &lt;% end %&gt;
+        &lt;% dropdown.menu_item(text: "My profile", href: "#") %&gt;
+        &lt;% dropdown.menu_item(text: "Sign out", url: sign_out_path, method: :delete) %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <section class="mb-12" id="long-menu">
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Long list",

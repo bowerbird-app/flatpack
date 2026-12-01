@@ -14,15 +14,15 @@ Use Button Dropdown when multiple related actions should be grouped behind a sin
 ## Props
 | name | type | default | required | description |
 |---|---|---|---|---|
-| `text` | String | `nil` | yes | Trigger label. On `icon_only: true`, this is the accessible name (`aria-label`) and is not shown. Pass `""` when `trigger_attributes` already sets `aria-label`. |
+| `text` | String | `nil` | yes | Trigger label. On `icon_only: true`, this is the accessible name (`aria-label`) and is not shown. Pass `""` when `trigger_attributes` already sets `aria-label`. On `icon_only: :below_md`, `text` is required and stays in the trigger. |
 | `style` | Symbol | `:default` | no | Trigger style. Built-in button styles plus any name registered with `FlatPack::Button.register_style`. Invalid values raise `ArgumentError`. |
 | `size` | Symbol | `:md` | no | Trigger size. Delegates to `FlatPack::Button::Component` (`:sm`, `:md`, `:lg`, and icon-only `:xs`). `:xs` without `icon_only: true` raises `ArgumentError`. |
 | `round` | Boolean | `false` | no | `true` uses `FlatPack::Button::Component::ROUND_RADIUS_CLASS` (`--button-round-border-radius`). A label becomes a pill. `icon_only: true` also applies `ROUND_ICON_ONLY_SIZES`, so the trigger is a circle. `false` keeps `--button-border-radius`. Anything other than `true` or `false` raises `ArgumentError`. |
-| `icon` | String/Symbol | `nil` | no | Optional leading icon on the trigger, passed through to `FlatPack::Button::Component`. A trusted `<svg` string works the same as on Button. Required when `icon_only: true`. A missing icon raises `ArgumentError`. |
+| `icon` | String/Symbol | `nil` | no | Optional leading icon on the trigger, passed through to `FlatPack::Button::Component`. A trusted `<svg` string works the same as on Button. `icon_only: true` and `icon_only: :below_md` need this or a `leading` slot. Passing both `icon:` and `leading` raises `ArgumentError`. |
 | `icon_variant` | Symbol, nil | `nil` | no | `:outline`, `:solid`, `:mini`, or `:micro` on the leading icon. Omit to use `default_icon_variant`. The chevron stays on that default. Unknown names raise `ArgumentError`. |
 | `icon_style` | Symbol, nil | `nil` | no | `nil` inherits the trigger text. `:primary`, `:success`, `:warning`, or `:danger` colour the leading icon the same way as Button. The chevron stays the trigger text colour. Unknown names raise `ArgumentError`. |
-| `icon_only` | Boolean | `false` | no | Hides the label, drops the chevron, and uses Button `ICON_ONLY_SIZES`. `:sm`, `:md`, and `:lg` add `fp-hit-target`. `:xs` adds `fp-hit-slop` so the painted trigger stays about 32px and the tap stays 44px. Needs `icon:` and an accessible name (`text:` or `trigger_attributes: { aria: { label: } }`). Always pass an `aria-label`. A blank name raises `ArgumentError`. Leave about 12px before the next `:xs` control or the tap areas overlap. |
-| `show_chevron` | Boolean | `nil` | no | Omitted or `nil` shows the chevron on a labeled trigger and hides it when `icon_only: true`. `false` hides it. `true` with `icon_only: true` raises `ArgumentError`. |
+| `icon_only` | Boolean, Symbol | `false` | no | `true` hides the label, drops the chevron, and uses Button `ICON_ONLY_SIZES`. `:sm`, `:md`, and `:lg` add `fp-hit-target`. `:xs` adds `fp-hit-slop` so the painted trigger stays about 32px and the tap stays 44px. Needs an icon or a `leading` slot, and an accessible name (`text:` or `trigger_attributes: { aria: { label: } }`). Always pass an `aria-label`. A blank name raises `ArgumentError`. Leave about 12px before the next `:xs` control or the tap areas overlap. `:below_md` is a labelled trigger from `md` up, with the chevron. Below `md` the label is `max-md:sr-only`, the chevron is `max-md:hidden`, and the trigger uses the same icon-only classes as `true` for that size, with a `max-md:` prefix. `text:` is required. `:xs` with `:below_md` raises `ArgumentError`. |
+| `show_chevron` | Boolean | `nil` | no | Omitted or `nil` shows the chevron on a labeled trigger and hides it when `icon_only: true`. `icon_only: :below_md` still shows it from `md` up and hides it below `md`. `false` hides it at every width. `true` with `icon_only: true` raises `ArgumentError`. |
 | `chevron` | String, Symbol | `"chevron-down"` | no | Trailing icon when the chevron is shown. It sits in Button's trailing slot (a span around the svg). The default rotates when the menu opens. Another Heroicon name sits in that same slot and does not rotate. A symbol is accepted. Anything else raises `ArgumentError`. Ignored when the chevron is hidden. |
 | `disabled` | Boolean | `false` | no | Disables trigger interaction and applies disabled styling. |
 | `placement` | Symbol | `:bottom_right` | no | Menu placement: `:bottom_right`, `:bottom_left`, `:top_right`, `:top_left`; invalid values raise `ArgumentError`. |
@@ -37,6 +37,7 @@ Use `menu_item` and `menu_divider` as the slot builders (without a `with_` prefi
 
 | name | type | required | description |
 |---|---|---|---|
+| `leading` | slot | no | `with_leading`. Forwarded to the trigger Button as its `leading` slot. Use it for an Avatar. It replaces `icon:`. The slot sizes the avatar and scales its type with the box, so two-letter initials stay inside the circle. Below `md` when `icon_only: :below_md`, and whenever `icon_only: true`, it fills the round trigger. Pass `show_tooltip: false` on the Avatar. |
 | `trigger_label` | slot | no | A `renders_one` slot. Replaces the visible trigger label in place (`with_trigger_label`). The trigger stays a Button. `text:` stays the accessible name when `icon_only: true`, and the collapse header. Omit the slot and the trigger shows `text:`. |
 | `trigger_state` | slot | no | `with_trigger_state(id:, style:, label:, press: nil)`. Renders a hidden node inside the dropdown root (not in the menu) with `data-style`, `data-press`, `data-label`, and the `triggerState` target. `press` comes from `FlatPack::Button::StyleRegistry` unless you pass `press:` (`:flat` or `:raised`). An unknown style or press raises `ArgumentError`. `with_trigger_label` stays the label slot. Pass the same initial `style:` and `text:` as this node so the first paint matches. |
 | `menu_item` | slot | no | Adds `FlatPack::Button::DropdownItem::Component` entries. |
@@ -49,6 +50,7 @@ Use `menu_item` and `menu_divider` as the slot builders (without a `with_` prefi
 | name | type | default | required | description |
 |---|---|---|---|---|
 | `text` | String | `nil` | yes | Item label text. |
+| `description` | String, nil | `nil` | no | Optional second line under the label. Muted (`--surface-muted-content-color`) and smaller (`text-xs`). The item sets `aria-describedby` to that line, including when the item is disabled or has an icon or a badge. A host `aria-describedby` is kept and this id is added. Anything other than a String or `nil` raises `ArgumentError`. |
 | `icon` | String/Symbol | `nil` | no | Optional leading Heroicon name. Menu items do not paint a raw `<svg` string; the trigger does, through Button. |
 | `icon_position` | Symbol | `:start` | no | `:start` paints the icon before the label. `:end` renders the icon after the label and pushes it to the trailing edge with `ms-auto` (one class, so a host class on that icon wins). Unknown names raise `ArgumentError`. |
 | `keep_open` | Boolean | `false` | no | `true` keeps the menu open when this item is used, including when the item submits `url:`. The item stays `role="menuitem"`. Anything other than `true` or `false` raises `ArgumentError`. |
@@ -162,6 +164,47 @@ A round heart on a photo. `text` is the accessible name. The chevron stays off.
 <% end %>
 ```
 
+A workspace switcher. Below `md` the avatar is the trigger. From `md` up the name and the chevron come back. The disabled row explains itself. `placement: :bottom_right` keeps the menu's right edge on the trigger.
+
+```erb
+<%= render FlatPack::Button::Dropdown::Component.new(
+  text: "Northwind",
+  icon_only: :below_md,
+  round: true,
+  style: :ghost,
+  placement: :bottom_right
+) do |dropdown| %>
+  <% dropdown.with_leading do %>
+    <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+  <% end %>
+  <% dropdown.menu_item(text: "Northwind", href: "#") %>
+  <% dropdown.menu_item(
+    text: "New workspace",
+    icon: "plus",
+    disabled: true,
+    description: "Ask an admin to add one."
+  ) %>
+<% end %>
+```
+
+An account menu. `icon_only: true` keeps the avatar as the whole trigger. `text:` is the accessible name. The menu is right-aligned under the trigger.
+
+```erb
+<%= render FlatPack::Button::Dropdown::Component.new(
+  text: "Account",
+  icon_only: true,
+  round: true,
+  style: :ghost,
+  placement: :bottom_right
+) do |dropdown| %>
+  <% dropdown.with_leading do %>
+    <%= render FlatPack::Avatar::Component.new(initials: "AL", alt: "", show_tooltip: false) %>
+  <% end %>
+  <% dropdown.menu_item(text: "My profile", href: "#") %>
+  <% dropdown.menu_item(text: "Sign out", url: sign_out_path, method: :delete) %>
+<% end %>
+```
+
 Square icon trigger. Omit `round` and the theme corner stays.
 
 ```erb
@@ -226,7 +269,9 @@ An item with `url:` is a form in that phone menu too. `method:`, `params:`, and 
 ## Accessibility
 - Trigger uses `aria-haspopup="true"` and toggles `aria-expanded`.
 - When a `trigger_state` node connects, its `data-label` becomes the trigger `aria-label` and the visible label. A dialog menu (`menu_form`) gets the same `aria-label`. A `role="menu"` keeps its own name. The trigger button is not replaced.
-- `icon_only: true` sets `aria-label` from `text` unless `trigger_attributes` already has one. The visible label is omitted. A blank `text` and a blank label raise `ArgumentError`.
+- `icon_only: true` sets `aria-label` from `text` unless `trigger_attributes` already has one. The visible label is omitted. A blank `text` and a blank label raise `ArgumentError`. A `leading` slot does not change `aria-haspopup`, `aria-expanded`, or the trigger keydown actions.
+- `icon_only: :below_md` leaves `text` in the trigger as `max-md:sr-only`. It does not set `aria-label` from that text.
+- An item `description` is a second line. The item points at it with `aria-describedby`, including a disabled item.
 - A pure action list uses `role="menu"`; items use `role="menuitem"`; the divider uses `role="separator"`.
 - An item with `url:` is a form (`class="contents"`) around a submit button. The button keeps the menu-item classes, `role="menuitem"`, `data-flat-pack-dropdown-item`, and `data-flat-pack-dropdown-keep-open` when `keep_open: true`. The menu stays `role="menu"`. This is separate from `menu_form`. Submitting that button blurs it (Turbo disables the control while the request runs) and leaves focus on the document. That blur does not close the menu. Moving focus from the item to another control still does.
 - A menu that contains `menu_form` uses `role="dialog"` with `aria-modal="false"` and an accessible name from `text`. Items in that dialog are not `menuitem`. The form is not wrapped in `role="menu"`, `role="menuitem"`, or `role="none"`. The trigger uses `aria-haspopup="dialog"`.
