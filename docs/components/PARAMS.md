@@ -152,7 +152,8 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Lightbox gallery name | `group` | `FlatPack::Lightbox` and its triggers. A letter, then letters, numbers, hyphens, or underscores. Several triggers can name one group. |
 | Lightbox start item | `index` | Zero-based item in that `group`. Triggers pass it. The gallery opens on the clicked item. |
 | Lightbox item list | `items` | `FlatPack::Lightbox` only. Each hash has `src`, optional `alt` and `caption`, and `type` `:image` or `:video`. |
-| Slide or item caption | `caption` | Carousel slides, lightbox items, and Embed. Optional supporting copy under the media. Embed also accepts the same copy as a block. |
+| Slide or item caption | `caption` | Carousel slides, lightbox items, and Embed. Optional supporting copy under the media. Embed also accepts the same copy as a block. Tile does not use this string. |
+| Tile caption | `caption` | `FlatPack::Tile::Component` only. Boolean, default `false`. `true` shows `label` under the square and sets the image `alt` to `""`. Not a second string. |
 | Lightbox count | `show_count` | `FlatPack::Lightbox` boolean. `true` shows `3 / 12` when there is more than one item. Maps to Carousel `show_counter`. |
 | Lightbox thumbnails | `thumbs` | `FlatPack::Lightbox` boolean. Default `false`. `true` shows the carousel thumb strip when there is more than one item. Maps to Carousel `show_thumbs`. |
 | Lightbox item thumbnail | `thumb_src` | Optional image URL on a lightbox item. Falls back to `src`. Carousel slides use the same key. |

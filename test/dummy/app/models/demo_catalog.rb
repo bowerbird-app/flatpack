@@ -188,6 +188,7 @@ class DemoCatalog
           ]
         },
         {type: :item, title: "Masonry", path: "/demo/masonry", description: "A photo wall. Each tile is a link, a badge, and a filename", icon: :image},
+        {type: :item, title: "Tile", path: "/demo/tile", description: "A square thumbnail you can tick, or a folder you can open", icon: :photo},
         {type: :item, title: "Collage", path: "/demo/collage", description: "Tilted cards in a grid. They stack straight on a small screen", icon: :photo},
         {type: :item, title: "Animated characters", path: "/demo/animated_character", description: "A tiny bot with moods, and icons that wiggle, pop, draw, spin, or nudge", icon: :sparkles},
         {type: :item, title: "Motion", path: "/demo/motion", description: "A labelled gallery of fade, rise, blur, scale, wipe, zoom, words, lines, and numbers", icon: :sparkles},

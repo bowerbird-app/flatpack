@@ -44,6 +44,7 @@ class PagesController < ApplicationController
     "published" => {label: "Published", style: :success}
   }.freeze
   PLAN_SUMMARY_THEMES = {"default" => nil, "rounded" => "rounded"}.freeze
+  TILE_THEMES = {"default" => nil, "rounded" => "rounded"}.freeze
 
   DEMO_THEME_TOKEN_MAPPINGS = [
     {action: /\Abuttons(_.*)?\z/, title: "Buttons", patterns: [/\A--button-/]},
@@ -847,6 +848,15 @@ class PagesController < ApplicationController
     @movable_cards_version = with_demo_database("0") {
       demo_table_rows_table_exists? ? demo_table_version(list_key: movable_cards_list_key) : "0"
     }
+  end
+
+  def tile
+    theme = params[:theme].to_s
+    return unless TILE_THEMES.key?(theme)
+
+    @tile_theme = TILE_THEMES.fetch(theme)
+    @tile_theme_preview = true
+    render layout: "fullpage"
   end
 
   def masonry

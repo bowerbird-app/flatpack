@@ -114,6 +114,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/empty_state
     /demo/grid
     /demo/grid/movable_cards
+    /demo/tile
     /demo/masonry
     /demo/collage
     /demo/motion

@@ -128,6 +128,7 @@ text | FlatPack::Text::Component | docs/components/text.md
 text_stream | FlatPack::Text::Stream::Component | docs/components/text-stream.md
 timeline | FlatPack::Timeline::Component | docs/components/timeline.md
 timestamp | FlatPack::Timestamp::Component | docs/components/timestamp.md
+tile | FlatPack::Tile::Component | docs/components/tile.md
 tree | FlatPack::Tree::Component | docs/components/tree.md
 video_preview | FlatPack::VideoPreview::Component | docs/components/video-preview.md
 toast | FlatPack::Toast::Component | docs/components/toast.md
