@@ -29,15 +29,17 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "anchor_url"
   end
 
-  test "the carry screen keeps its own close link and passes that link along" do
+  test "the carry screen keeps its own anchor and does not bake return_to into the next link" do
     get demo_page_nav_carry_path, params: {return_to: "/demo/forms"}
 
     assert_response :success
-    assert_select "div.mb-4 > nav.flat-pack-page-nav a[href='/demo/page_nav']"
+    assert_select "div.mb-4 > nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
     assert_select "nav.flat-pack-page-nav a[href='/demo/forms']", count: 0
-    assert_select "a[href='/demo/page_nav/carry/next?return_to=%2Fdemo%2Fpage_nav']"
-    assert_select "nav[data-controller='flat-pack--page-nav'][data-flat-pack--page-nav-fallback-url-value='/demo/page_nav']"
-    assert_includes response.body, "Take the close icon along"
+    assert_select "a[href='/demo/page_nav/carry/next']"
+    assert_select "a[href*='return_to']", count: 0
+    assert_select "nav[data-controller~='flat-pack--return-to'][data-flat-pack--return-to-anchor-value='/demo/page_nav/carry']"
+    assert_select "nav[data-controller~='flat-pack--page-nav'][data-flat-pack--page-nav-fallback-url-value='/demo/page_nav/carry']"
+    assert_includes response.body, "Come back here"
   end
 
   test "no page nav call and no return_to renders nothing" do
@@ -46,29 +48,30 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "nav.flat-pack-page-nav", count: 0
     assert_select "input[name=return_to]", count: 0
-    assert_includes response.body, "Save and close"
+    assert_includes response.body, "Keep going"
   end
 
   test "an omitted anchor uses a valid relative return_to" do
-    get demo_page_nav_carry_next_path, params: {return_to: "/demo/page_nav"}
+    get demo_page_nav_carry_next_path, params: {return_to: "/demo/page_nav/carry"}
 
     assert_response :success
-    assert_select "nav.flat-pack-page-nav a[href='/demo/page_nav']"
-    assert_select "nav[data-flat-pack--page-nav-fallback-url-value='/demo/page_nav']"
-    assert_select "form[action='/demo/page_nav/carry']" do
-      assert_select "input[type=hidden][name=return_to][value='/demo/page_nav']"
-      assert_select "button[type=submit]", text: "Save and close"
+    assert_select "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
+    assert_select "nav[data-flat-pack--return-to-anchor-value='/demo/page_nav/carry']"
+    assert_select "nav[data-flat-pack--page-nav-fallback-url-value='/demo/page_nav/carry']"
+    assert_select "form[action='/demo/page_nav/carry/save']" do
+      assert_select "input[name=return_to]", count: 0
+      assert_select "button[type=submit]", text: "Save and continue"
     end
   end
 
   test "an omitted anchor uses a same-host absolute return_to" do
-    url = "http://www.example.com/demo/page_nav"
+    url = "http://www.example.com/demo/page_nav/carry"
 
     get demo_page_nav_carry_next_path, params: {return_to: url}
 
     assert_response :success
     assert_select "nav.flat-pack-page-nav a[href='#{url}']"
-    assert_select "input[name=return_to][value='#{url}']"
+    assert_select "nav[data-flat-pack--return-to-anchor-value='#{url}']"
   end
 
   test "rejected return_to values do not become the anchor" do
@@ -77,39 +80,64 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "nav.flat-pack-page-nav", count: 0
-      assert_select "input[name=return_to]", count: 0
+      assert_select "[data-controller~='flat-pack--return-to']", count: 0
       refute_match(/href=(["'])#{Regexp.escape(value)}\1/, response.body) if value.present?
     end
   end
 
-  test "post with a valid return_to redirects there" do
-    post demo_page_nav_carry_path, params: {return_to: "/demo/page_nav"}
+  test "post with a valid return_to redirects onward and keeps it" do
+    post demo_page_nav_carry_save_path, params: {return_to: "/demo/page_nav/carry"}
 
-    assert_redirected_to "/demo/page_nav"
+    assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
   end
 
-  test "post with a same-host absolute return_to redirects there" do
+  test "post with a same-host absolute return_to keeps it on the redirect" do
     url = "http://www.example.com/demo/forms"
 
-    post demo_page_nav_carry_path, params: {return_to: url}
+    post demo_page_nav_carry_save_path, params: {return_to: url}
 
-    assert_redirected_to url
+    assert_redirected_to "/demo/page_nav/carry/done?return_to=#{CGI.escape(url)}"
   end
 
-  test "post with a rejected return_to redirects to the fallback" do
-    REJECTED_RETURN_TO.each do |value|
-      post demo_page_nav_carry_path, params: {return_to: value}
+  test "post does not add return_to when the redirect target is the anchor" do
+    post demo_page_nav_carry_save_path, params: {return_to: "/demo/page_nav/carry/done?tab=1#panel"}
 
-      assert_redirected_to "/demo/page_nav"
+    assert_redirected_to "/demo/page_nav/carry/done"
+  end
+
+  test "close redirects to the anchor without adding return_to again" do
+    post demo_page_nav_carry_close_path, params: {return_to: "/demo/page_nav/carry?x=1#panel"}
+
+    assert_redirected_to "/demo/page_nav/carry?x=1#panel"
+  end
+
+  test "post with a rejected return_to redirects onward without it" do
+    REJECTED_RETURN_TO.each do |value|
+      post demo_page_nav_carry_save_path, params: {return_to: value}
+
+      assert_redirected_to "/demo/page_nav/carry/done"
       refute_includes response.location.to_s, "evil.com"
       refute_includes response.location.to_s, "javascript:"
     end
   end
 
-  test "post with no return_to redirects to the fallback" do
-    post demo_page_nav_carry_path
+  test "post with no return_to redirects onward" do
+    post demo_page_nav_carry_save_path
 
-    assert_redirected_to "/demo/page_nav"
+    assert_redirected_to "/demo/page_nav/carry/done"
+  end
+
+  test "close with a rejected return_to uses the fallback" do
+    post demo_page_nav_carry_close_path, params: {return_to: "https://evil.com"}
+
+    assert_redirected_to "/demo/page_nav/carry"
+    refute_includes response.location.to_s, "evil.com"
+  end
+
+  test "close with no return_to uses the fallback" do
+    post demo_page_nav_carry_close_path
+
+    assert_redirected_to "/demo/page_nav/carry"
   end
 
   test "redirect_to_return_to requires a fallback" do

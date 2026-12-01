@@ -1,0 +1,18 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Still with you",
+  subtitle: "Back drops the close link."
+) %>
+
+<%= render FlatPack::Button::Component.new(
+  text: "Back",
+  style: :primary,
+  href: demo_page_nav_carry_path
+) %>
+
+<%= form_with url: demo_page_nav_carry_close_path, method: :post do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Save and close",
+    style: :secondary,
+    type: "submit"
+  ) %>
+<% end %>

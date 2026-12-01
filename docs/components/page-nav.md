@@ -164,7 +164,7 @@ Unknown keys raise `ArgumentError`. `show_back`, `right_slot`, `back_label`, `an
 
 Component keys are `round`, `style`, `size`, `class`, `id`, `data`, and `aria`. Arrangement keys for the default row are `back_href`, `back_icon`, `back_tooltip`, `back_style`, `back_size`, `anchor_href`, `anchor_icon`, `anchor_tooltip`, `anchor_style`, and `anchor_size`.
 
-With no block, the tag renders `with_back` and, when `anchor_href` is present, `with_close`. `back_href` becomes the back link. `anchor_href` is also the history back `fallback_url`. A block replaces that default. Call `with_back`, `with_close`, `with_link`, `with_action`, and `with_item` in the order you want. A block does not gain a close control when `return_to` fills a blank anchor. The filled anchor is still used by `flat_pack_return_to_url` and `flat_pack_return_to_field`.
+With no block, the tag renders `with_back` and, when `anchor_href` is present, `with_close`. `back_href` becomes the back link. `anchor_href` is also the history back `fallback_url`. A block replaces that default. Call `with_back`, `with_close`, `with_link`, `with_action`, and `with_item` in the order you want. A block does not gain a close control when `return_to` fills a blank anchor. The filled anchor is still the value the page carries forward.
 
 ```erb
 <% flat_pack_page_nav(round: true) do |nav| %>
@@ -175,11 +175,7 @@ With no block, the tag renders `with_back` and, when `anchor_href` is present, `
 <% end %>
 ```
 
-`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. A valid `return_to` fills `anchor_href` only when the view did not set one. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`.
-
-`flat_pack_return_to_url(path)` appends that resolved anchor as the `return_to` query parameter. An existing `return_to` on `path` is replaced. Other query parameters stay. `path` is unchanged when there is no anchor. The method does not append the current request path.
-
-`flat_pack_return_to_field` renders a hidden `return_to` field with that anchor, or nil when there is no anchor.
+`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. A valid `return_to` fills `anchor_href` only when the view did not set one. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`. When the resolved anchor is present, the tag adds `flat-pack--return-to` on the nav and sets the anchor value. A host `data-controller` on the nav stays. Layouts that already render the tag pick this up with no change.
 
 Call `flat_pack_page_nav` in the view. Call `flat_pack_page_nav_tag` in the layout, where the row should appear. `rails generate flat_pack:layout` writes that tag into the sidebar layout, above `yield`.
 
@@ -196,34 +192,51 @@ Call `flat_pack_page_nav` in the view. Call `flat_pack_page_nav_tag` in the layo
 
 ## Return to
 
-`FlatPack::ReturnTo` is a controller concern. The engine does not include it. Include it on the controller that should redirect.
+A page with a resolved anchor carries that anchor as `return_to`. Nothing is stored in the session.
 
-`FlatPack::ReturnTo.origin_url` is the only method that passes `params[:return_to]` to `url_from`. A blank parameter returns nil. Rails returns nil when it rejects the URL, and the helpers do not check the host themselves. A protocol-relative URL, another host, a `javascript:` URL, a backslash host, an encoded host, and an empty value are ignored. A relative path and a same-host absolute URL are kept.
+The `flat-pack--return-to` controller listens for a click, a submit, and `turbo:before-visit`. A same-origin full-page link or form gets `return_to=<anchor>` when that parameter is missing. The destination path is compared without the query or the fragment. When it matches the anchor, the parameter is left off, so landing on the anchor drops it. A link or form that already has `return_to` keeps its own value, and that value becomes the anchor on the next page unless that page sets `anchor_href`.
+
+An in-page fragment is left alone. A Turbo frame navigation is left alone. `data-turbo-frame="_top"` is a full-page visit and is carried. A `target="_blank"` link or form, a download, and a modified click (new tab or new window) are left alone. An external URL is left alone. A GET form receives the same hidden field as a POST form. The browser puts it on the query string.
+
+`Turbo.visit` is covered by `turbo:before-visit`. The visit is issued again with the parameter. Browser back and forward do not go through that event.
+
+`FlatPack::ReturnTo::Middleware` is inserted by the engine. On a same-origin 3xx, it adds the current request's safe `return_to` to `Location` when the header does not already have one and the target path is not the anchor. `304` is left alone. An external `Location` is left alone.
+
+`FlatPack::ReturnTo.origin_url` and the middleware both pass `params[:return_to]` through `url_from`. A blank parameter returns nil. Rails returns nil when it rejects the URL. A protocol-relative URL, another host, a `javascript:` URL, a backslash host, an encoded host, and an empty value are ignored. A relative path and a same-host absolute URL are kept.
+
+`FlatPack::ReturnTo` is a controller concern. The engine does not include it. Include it on the controller that should send the person back to the anchor.
 
 `flat_pack_return_to` returns that URL or nil.
 
-`redirect_to_return_to(fallback:)` redirects to `flat_pack_return_to` when it is present, otherwise to `fallback`. A blank `fallback` raises `ArgumentError`. The method does nothing until the action calls it.
+`redirect_to_return_to(fallback:)` redirects to `flat_pack_return_to` when it is present, otherwise to `fallback`. A blank `fallback` raises `ArgumentError`. The method does nothing until the action calls it. The middleware does not add `return_to` again when that redirect lands on the anchor.
 
 ```ruby
 class PageNavFlowController < ApplicationController
   include FlatPack::ReturnTo
 
   def create
-    redirect_to_return_to(fallback: demo_page_nav_path)
+    redirect_to demo_page_nav_carry_done_path
+  end
+
+  def close
+    redirect_to_return_to(fallback: demo_page_nav_carry_path)
   end
 end
 ```
 
 ```erb
+<% flat_pack_page_nav(anchor_href: demo_page_nav_carry_path, anchor_tooltip: "Close") %>
+
 <%= render FlatPack::Button::Component.new(
   text: "Next",
   style: :primary,
-  href: flat_pack_return_to_url(demo_page_nav_carry_next_path)
+  href: demo_page_nav_carry_next_path
 ) %>
+```
 
-<%= form_with url: demo_page_nav_carry_path, method: :post do %>
-  <%= flat_pack_return_to_field %>
-  <%= render FlatPack::Button::Component.new(text: "Save and close", style: :primary, type: "submit") %>
+```erb
+<%= form_with url: demo_page_nav_carry_save_path, method: :post do %>
+  <%= render FlatPack::Button::Component.new(text: "Save and continue", style: :primary, type: "submit") %>
 <% end %>
 ```
 
@@ -231,4 +244,5 @@ end
 - `FlatPack::Button::Component` for icon buttons, actions, and URL sanitization.
 - `FlatPack::Tooltip::Component` for back, close, and link tooltips.
 - `flat-pack--page-nav` Stimulus controller for browser history back behavior.
+- `flat-pack--return-to` Stimulus controller for carrying the anchor on same-origin navigations.
 - The default back icon is `chevron-left`. `IconComponent` marks that name as directional so it flips in `[dir="rtl"]`. Links use the icon you pass.

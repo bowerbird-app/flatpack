@@ -1,12 +1,11 @@
 <%= render FlatPack::PageTitle::Component.new(
-  title: "Save and close",
-  subtitle: "The close icon came with you."
+  title: "Keep going",
+  subtitle: "The close link came with you."
 ) %>
 
-<%= form_with url: demo_page_nav_carry_path, method: :post do %>
-  <%= flat_pack_return_to_field %>
+<%= form_with url: demo_page_nav_carry_save_path, method: :post do %>
   <%= render FlatPack::Button::Component.new(
-    text: "Save and close",
+    text: "Save and continue",
     style: :primary,
     type: "submit"
   ) %>

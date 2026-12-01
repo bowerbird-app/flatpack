@@ -115,12 +115,14 @@ module FlatPack
       end
 
       def nav_attributes
-        attributes = {
+        merged = merge_attributes(
           class: "flat-pack-page-nav",
           aria: {label: fp_t("page_nav.label")}
-        }
-        attributes[:data] = history_nav_data if @history_back
-        merge_attributes(**attributes)
+        )
+        return merged unless @history_back
+
+        merged[:data] = merge_data_attributes(merged[:data], history_nav_data)
+        merged
       end
 
       def history_nav_data
