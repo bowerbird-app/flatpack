@@ -17,7 +17,7 @@ class PickerEmptySlotTest < ActionDispatch::SystemTestCase
 
     within "#picker-demo-empty-local" do
       assert_selector "[data-flat-pack-picker-empty-slot='true']", visible: :hidden
-      assert_text "Homepage Hero"
+      assert_result_visible "Homepage Hero"
       assert_no_button "Add an asset"
 
       fill_in "picker_query_picker-demo-empty-local", with: "zzzz-no-match"
@@ -25,11 +25,11 @@ class PickerEmptySlotTest < ActionDispatch::SystemTestCase
       assert_button "Add an asset"
       assert_selector "button[data-picker-empty-action='add']", text: "Add an asset"
       assert_text "Nothing in the drawer"
-      assert_no_text "Homepage Hero"
+      assert_result_gone "Homepage Hero"
 
       fill_in "picker_query_picker-demo-empty-local", with: "Hero"
 
-      assert_text "Homepage Hero"
+      assert_result_visible "Homepage Hero"
       assert_no_button "Add an asset"
       assert_selector "[data-flat-pack-picker-empty-slot='true'] button[data-picker-empty-action='add']", visible: :hidden
     end
@@ -39,7 +39,7 @@ class PickerEmptySlotTest < ActionDispatch::SystemTestCase
     visit "/demo/picker#empty-results"
 
     within "#picker-demo-empty-remote" do
-      assert_text "Homepage Hero"
+      assert_result_visible "Homepage Hero"
       assert_selector "[data-flat-pack-picker-empty-slot='true']", visible: :hidden
 
       fill_in "picker_query_picker-demo-empty-remote", with: "zzzz-no-match"
@@ -47,13 +47,41 @@ class PickerEmptySlotTest < ActionDispatch::SystemTestCase
       assert_button "Add an asset"
       assert_selector "button[data-picker-empty-action='add']", text: "Add an asset"
       assert_text "Nothing in the drawer"
-      assert_no_text "Homepage Hero"
+      assert_result_gone "Homepage Hero"
 
       fill_in "picker_query_picker-demo-empty-remote", with: "Hero"
 
-      assert_text "Homepage Hero"
+      assert_result_visible "Homepage Hero"
       assert_no_button "Add an asset"
       assert_selector "[data-flat-pack-picker-empty-slot='true'] button[data-picker-empty-action='add']", visible: :hidden
     end
+  end
+
+  private
+
+  # Selenium's visible text on the picker drops a truncated title once that
+  # span's used width collapses. The label is still in the row. Scroll it into
+  # the pane and assert the element, not the picker's combined text.
+  def assert_result_visible(text)
+    label = find(
+      "[data-flat-pack--picker-target='results'] span",
+      exact_text: text,
+      match: :first,
+      visible: :all
+    )
+    page.scroll_to(label, align: :center)
+    assert_selector(
+      "[data-flat-pack--picker-target='results'] span",
+      exact_text: text,
+      visible: :visible
+    )
+  end
+
+  def assert_result_gone(text)
+    assert_no_selector(
+      "[data-flat-pack--picker-target='results'] span",
+      exact_text: text,
+      visible: :all
+    )
   end
 end
