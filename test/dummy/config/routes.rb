@@ -226,6 +226,7 @@ Rails.application.routes.draw do
   get "demo/grid", to: "pages#grid"
   get "demo/grid/two_columns", to: "pages#grid_two_columns"
   get "demo/grid/movable_cards", to: "pages#grid_movable_cards"
+  get "demo/tile", to: "pages#tile"
   get "demo/masonry", to: "pages#masonry"
   get "demo/collage", to: "pages#collage"
   get "demo/animated_character", to: "pages#animated_character"

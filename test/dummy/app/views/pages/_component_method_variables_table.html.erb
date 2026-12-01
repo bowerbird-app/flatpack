@@ -1783,6 +1783,23 @@
         { variable: "**system_arguments", accepts: "Hash", example: "class: \"text-xs\", data: { testid: \"timestamp\" }" }
       ]
     },
+    tile: {
+      label: "Tile",
+      method_call: "render FlatPack::Tile::Component.new(label: \"Harbour\", src: \"/photos/harbour.jpg\", caption: true, name: \"import_ids[]\", value: \"harbour\")",
+      variables: [
+        { variable: "label", accepts: "String (required)", example: "label: \"Harbour\"" },
+        { variable: "src", accepts: "String or nil", example: "src: \"/photos/harbour.jpg\"" },
+        { variable: "alt", accepts: "String or nil", example: "alt: \"Harbour at dusk\"" },
+        { variable: "icon", accepts: "String or Symbol", example: "icon: \"folder\"" },
+        { variable: "caption", accepts: "true, false", example: "caption: true" },
+        { variable: "name", accepts: "String or nil. Not with href", example: "name: \"import_ids[]\"" },
+        { variable: "value", accepts: "String", example: "value: \"harbour\"" },
+        { variable: "checked", accepts: "true, false", example: "checked: true" },
+        { variable: "id", accepts: "String or nil", example: "id: \"tile-harbour\"" },
+        { variable: "href", accepts: "String or nil. Not with name", example: "href: \"/folders/trips\"" },
+        { variable: "**system_arguments", accepts: "Hash", example: "class: \"min-w-0\", data: { tile: \"harbour\" }" }
+      ]
+    },
     toast: {
       label: "Toast",
       method_call: "render FlatPack::Toast::Component.new(text: \"Saved\", style: :success, timeout: 5000)",

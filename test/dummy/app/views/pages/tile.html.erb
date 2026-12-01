@@ -1,0 +1,116 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Tile",
+  subtitle: "Pick a photo. Open a folder."
+) %>
+
+<p class="mb-4 max-w-2xl text-[var(--surface-muted-content-color)]">
+  Every file is a square. Tick the ones you want.
+</p>
+
+<%= render FlatPack::Cluster::Component.new(gap: :sm) do %>
+  <%= render FlatPack::Link::Component.new(href: demo_tile_path(theme: "default")) do %>
+    Default
+  <% end %>
+  <%= render FlatPack::Link::Component.new(href: demo_tile_path(theme: "rounded")) do %>
+    Rounded
+  <% end %>
+<% end %>
+
+<div id="tile-demo" class="bg-[var(--surface-page-background-color)]" style="max-width: 48rem; padding: 1rem;">
+  <%= render FlatPack::Grid::Component.new(cols: 4, gap: :md, id: "tile-grid") do %>
+    <%= render FlatPack::Tile::Component.new(
+      src: "/masonry/harbour.svg",
+      label: "Harbour",
+      caption: true,
+      name: "import_ids[]",
+      value: "harbour",
+      id: "tile-harbour",
+      checked: true,
+      data: {tile: "harbour"}
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      src: "/masonry/cliff.svg",
+      label: "Cliff",
+      caption: true,
+      name: "import_ids[]",
+      value: "cliff",
+      id: "tile-cliff",
+      data: {tile: "focus"}
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      src: "/images/hero-stool.jpg",
+      label: "Stool",
+      caption: true,
+      name: "import_ids[]",
+      value: "stool",
+      id: "tile-stool",
+      checked: true,
+      data: {tile: "checked"}
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      src: "/images/hero-packaging.jpg",
+      label: "Box",
+      caption: true,
+      name: "import_ids[]",
+      value: "box",
+      id: "tile-box"
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      src: "/masonry/orchard.svg",
+      label: "Orchard",
+      caption: true,
+      name: "import_ids[]",
+      value: "orchard",
+      id: "tile-orchard"
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      label: "Notes.pdf",
+      caption: true,
+      name: "import_ids[]",
+      value: "notes",
+      id: "tile-notes",
+      icon: "document",
+      data: {tile: "icon"}
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      label: "Cover.png",
+      caption: true,
+      name: "import_ids[]",
+      value: "cover",
+      id: "tile-cover",
+      icon: "photo"
+    ) %>
+    <%= render FlatPack::Tile::Component.new(
+      label: "Trips",
+      caption: true,
+      href: "/demo/tile",
+      icon: "folder",
+      id: "tile-trips",
+      data: {tile: "folder"}
+    ) %>
+  <% end %>
+</div>
+
+<%= render FlatPack::CodeBlock::Component.new(
+  code: CGI.unescapeHTML(<<~'CODE'),
+    &lt;%= render FlatPack::Grid::Component.new(cols: 4) do %&gt;
+      &lt;%= render FlatPack::Tile::Component.new(
+        src: "/photos/harbour.jpg",
+        label: "Harbour",
+        caption: true,
+        name: "import_ids[]",
+        value: "harbour",
+        checked: true
+      ) %&gt;
+      &lt;%= render FlatPack::Tile::Component.new(
+        label: "Trips",
+        caption: true,
+        href: "/folders/trips",
+        icon: "folder"
+      ) %&gt;
+    &lt;% end %&gt;
+  CODE
+  class: "mt-4"
+) %>
+
+<%= render "pages/component_method_variables_table", component: :tile %>

@@ -1606,6 +1606,158 @@
   --media-radius: var(--radius-xl);
 }
 
+/* Square thumbnail. Unlayered so the radius, crop, and :checked ring
+ * survive host preflight. The radius follows the theme via --media-radius.
+ * Selection and focus are CSS only: :checked paints the ring and the check,
+ * :focus-visible paints the ring on the tile.
+ */
+.fp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-radius: var(--media-radius);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+div.fp-tile {
+  cursor: default;
+}
+
+.fp-tile:focus {
+  outline: none;
+}
+
+.fp-tile:focus-visible,
+.fp-tile:has(.fp-tile__input:focus-visible) {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 4px;
+}
+
+.fp-tile__input,
+.fp-tile__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fp-tile__input:focus {
+  outline: none;
+}
+
+.fp-tile__frame {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--media-radius);
+  background-color: var(--surface-muted-background-color);
+  outline: 1px solid var(--media-outline-color);
+  outline-offset: -1px;
+  transition: outline-color var(--duration-fast) var(--easing-standard);
+}
+
+.fp-tile__image,
+.fp-tile__icon {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fp-tile__image {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.fp-tile__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--surface-muted-content-color);
+}
+
+.fp-tile__icon svg {
+  width: 42%;
+  height: 42%;
+}
+
+.fp-tile__check {
+  position: absolute;
+  top: 0.625rem;
+  inset-inline-end: 0.625rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-primary-text);
+  box-shadow: 0 0 0 2px var(--surface-background-color);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--easing-standard);
+}
+
+.fp-tile__check svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.fp-tile:has(.fp-tile__input:checked) .fp-tile__frame {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.fp-tile:has(.fp-tile__input:checked) .fp-tile__check {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .fp-tile:hover:not(:has(.fp-tile__input:checked)) .fp-tile__frame {
+    outline-color: color-mix(in oklch, var(--surface-content-color) 28%, transparent);
+  }
+}
+
+.fp-tile__caption {
+  overflow: hidden;
+  color: var(--surface-content-color);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-tile__frame,
+  .fp-tile__check {
+    transition: none;
+  }
+}
+
 /* Unlayered so host Tailwind preflight cannot zero the side inset.
  * Flatpack CSS is linked first, which creates @layer components before the
  * host sheet orders @layer base after it. Preflight's * { padding: 0 } then

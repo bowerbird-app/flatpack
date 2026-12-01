@@ -477,6 +477,7 @@ components:
     primary_class: FlatPack::Grid::Component
     related_classes:
       - FlatPack::Grid::Item
+      - FlatPack::Tile::Component
     status: documented
 
   - key: hero
@@ -962,6 +963,23 @@ components:
     title: Timestamp
     doc: docs/components/timestamp.md
     primary_class: FlatPack::Timestamp::Component
+    status: documented
+
+  - key: tile
+    title: Tile
+    doc: docs/components/tile.md
+    primary_class: FlatPack::Tile::Component
+    related_classes:
+      - FlatPack::Grid::Component
+      - FlatPack::Shared::IconComponent
+    classes:
+      - fp-tile
+      - fp-tile__frame
+      - fp-tile__image
+      - fp-tile__icon
+      - fp-tile__check
+    tokens:
+      - --media-radius
     status: documented
 
   - key: toast

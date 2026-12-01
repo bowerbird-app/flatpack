@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-01
+
+### Added
+- `FlatPack::Tile::Component` is a square thumbnail for a grid, such as a cloud file import. `src` crops with `object-fit: cover` at 1:1. With no `src`, `icon` (default `document`) fills the same square. `label` is the accessible name. `caption: true` shows that label under the square and sets the image `alt` to `""`. `name` renders a real checkbox inside a `<label>`, so click and Space toggle it. The checked ring and the check follow `:checked`. Keyboard focus draws a ring on the tile. `href` renders one link and no checkbox. `name` and `href` together raise `ArgumentError`. There is no `help_text`, `error`, `width`, or `height`.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The square uses `--media-radius`, which follows `--card-radius`. The default theme is `--radius-lg`. Rounded is `--radius-xl`.
+
 ## [0.2.12] - 2026-12-01
 
 ### Changed
