@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.12] - 2026-12-01
+## [0.2.11] - 2026-12-01
 
 ### Added
 - A page with a page-nav anchor carries `return_to` on its own. `flat_pack_page_nav_tag` adds the `flat-pack--return-to` Stimulus controller when the resolved anchor is present. A same-origin full-page link click or form submit adds `return_to=<anchor>` unless the destination path is that anchor, or the link or form already has `return_to`. Query and fragment differences do not keep the parameter on the way back to the anchor. An in-page fragment, a Turbo frame, `target="_blank"`, a download, and a modified click are left alone.
