@@ -158,6 +158,18 @@ function loadController({ fetchImpl, deferTimers = false } = {}) {
   const transformedSource = source
     .replace('import { Controller } from "@hotwired/stimulus"', 'class Controller {}')
     .replace(
+      'import { flatPackCopy } from "flat_pack/copy"',
+      `function flatPackCopy(key, vars = {}) {
+        const templates = {
+          "combobox.empty": "No matches",
+          "combobox.error": "Search failed",
+          "combobox.searching": "Searching...",
+          "combobox.type_to_search": "Type at least %{count} characters to search"
+        }
+        return String(templates[key] || key).replace(/%\\{(\\w+)\\}/g, (_, name) => vars[name] == null ? "" : String(vars[name]))
+      }`
+    )
+    .replace(
       'import { playOverlayEnter, playOverlayExit, cancelOverlayHide } from "controllers/flat_pack/reduced_motion"',
       `function playOverlayEnter(element) { element.classList.remove("hidden") }
 function playOverlayExit(element, options = {}) { element.classList.add("hidden"); options.onHidden?.(); return 0 }
@@ -215,6 +227,15 @@ function cancelOverlayHide() {}`
 
   return context.module.exports
 }
+
+test('value defaults read the combobox catalog', () => {
+  const ControllerClass = loadController()
+
+  assert.equal(ControllerClass.values.emptyText.default, 'No matches')
+  assert.equal(ControllerClass.values.errorText.default, 'Search failed')
+  assert.equal(ControllerClass.values.loadingText.default, 'Searching...')
+  assert.equal(ControllerClass.values.hintText.default, 'Type at least 2 characters to search')
+})
 
 function buildController() {
   const ControllerClass = loadController()

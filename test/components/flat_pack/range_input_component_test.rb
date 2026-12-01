@@ -125,6 +125,16 @@ module FlatPack
         assert_selector "input[aria-label='Range input']"
       end
 
+      def test_default_aria_label_comes_from_the_catalog
+        I18n.backend.store_translations(:en, flatpack: {range_input: {label: "Slider"}})
+
+        render_inline(Component.new(name: "volume"))
+
+        assert_selector "input[aria-label='Slider']"
+      ensure
+        I18n.reload!
+      end
+
       def test_includes_aria_valuenow
         render_inline(Component.new(name: "volume", value: 60))
 

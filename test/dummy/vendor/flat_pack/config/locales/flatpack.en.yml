@@ -72,6 +72,21 @@ en:
       create_failed: Could not create the record
       load_failed: Could not load the record
       save_failed: Could not save the record
+      add_row: Row
+      empty: Nothing here yet
+      record: Record
+      image: Image
+      create: Create
+      change: Change
+      new_item: "+ New"
+      no_images: No images
+      remove_named: Remove %{name}
+      remove_row: Remove row
+      reorder_named: Reorder %{name}
+      reorder_row: Reorder row
+      moved: Moved %{name} to position %{position}
+      moved_row: Moved row to position %{position}
+      edit_named: Edit %{name}
     code_block:
       snippets: Code snippets
       snippet: Snippet
@@ -243,9 +258,14 @@ en:
       search_label: Search available assets
       untitled: Untitled
       results_loaded: "%{count} loaded"
+      preview: "%{name} preview"
+      item: Item %{number}
+      record_badge: REC
     progress:
       label: Progress
       percent: "%{count}%"
+    range_input:
+      label: Range input
     read_more:
       more: Show more
       less: Show less

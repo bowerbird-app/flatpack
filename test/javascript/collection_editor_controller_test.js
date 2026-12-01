@@ -11,7 +11,27 @@ function loadController(overrides = {}) {
     .replace('import { Controller } from "@hotwired/stimulus"', "class Controller {}")
     .replace(
       'import { flatPackCopy } from "flat_pack/copy"',
-      "const flatPackCopy = (key) => ({'collection_editor.already_joined': 'This image is already on this page', 'collection_editor.create_failed': 'Could not create the record', 'collection_editor.load_failed': 'Could not load the record', 'collection_editor.save_failed': 'Could not save the record'})[key] || key"
+      `const flatPackCopy = (key, vars = {}) => {
+        const templates = {
+          "collection_editor.already_joined": "This image is already on this page",
+          "collection_editor.create_failed": "Could not create the record",
+          "collection_editor.load_failed": "Could not load the record",
+          "collection_editor.save_failed": "Could not save the record",
+          "collection_editor.remove_named": "Remove %{name}",
+          "collection_editor.reorder_named": "Reorder %{name}",
+          "collection_editor.moved": "Moved %{name} to position %{position}",
+          "collection_editor.moved_row": "Moved row to position %{position}",
+          "collection_editor.new_item": "+ New",
+          "collection_editor.edit_named": "Edit %{name}",
+          "collection_editor.create": "Create",
+          "collection_editor.new_record": "New %{label}",
+          "collection_editor.record": "Record",
+          "combobox.empty": "No matches",
+          "common.edit": "Edit",
+          "common.save": "Save"
+        }
+        return String(templates[key] ?? key).replace(/%\\{(\\w+)\\}/g, (_, name) => vars[name] == null ? "" : String(vars[name]))
+      }`
     )
     .replace(/import \{[^}]+\} from "flat_pack\/click_outside"\n/, "")
     .replace(/import \{[^}]+\} from "flat_pack\/positioning"\n/, "")
@@ -754,7 +774,9 @@ test("enter with no matches opens create", async () => {
   controller.listTarget.append(row)
 
   await controller.runSearch(row, "morgan")
-  assert.equal(row.querySelector("[data-collection-editor-results] [role='option']").textContent, "+ New")
+  const results = row.querySelector("[data-collection-editor-results]")
+  assert.equal(results.querySelector("[role='option']").textContent, "+ New")
+  assert.equal(results.children.find((child) => child.className === "flat-pack-collection-editor-menu-empty").textContent, "No matches")
   assert.equal(row.querySelectorAll("[data-collection-editor-results] [role='option']").length, 1)
 
   controller.searchKeydown({
@@ -858,6 +880,10 @@ test("reorder announcement names the row and the position", () => {
   controller.announceReorder({detail: {id: "12", position: 2}})
 
   assert.equal(status.textContent, "Moved Alice Chen to position 2")
+
+  row.querySelector("[data-collection-editor-title]").textContent = ""
+  controller.announceReorder({detail: {id: "12", position: 3}})
+  assert.equal(status.textContent, "Moved row to position 3")
 })
 
 function attachImage(row, {modalId = "library-modal"} = {}) {

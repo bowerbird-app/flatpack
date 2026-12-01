@@ -18,10 +18,28 @@ module FlatPack
       collection_editor.create_failed
       collection_editor.load_failed
       collection_editor.save_failed
+      collection_editor.remove_named
+      collection_editor.reorder_named
+      collection_editor.moved
+      collection_editor.moved_row
+      collection_editor.new_item
+      collection_editor.edit_named
+      collection_editor.create
+      collection_editor.new_record
+      collection_editor.record
+      combobox.empty
+      combobox.error
+      combobox.searching
+      combobox.type_to_search
+      common.edit
+      common.save
       select.remove
       search.result_fallback
       picker.untitled
       picker.results_loaded
+      picker.preview
+      picker.item
+      picker.record_badge
       pagination.error_loading
       pagination.loading
       file_input.size_exceeded

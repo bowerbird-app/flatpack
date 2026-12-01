@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { playOverlayEnter, playOverlayExit, cancelOverlayHide } from "controllers/flat_pack/reduced_motion"
 import { onClickOutside } from "flat_pack/click_outside"
+import { flatPackCopy } from "flat_pack/copy"
 import { createRemoteQuery } from "flat_pack/remote_query"
 
 const OPTION_CLASSES = [
@@ -13,10 +14,10 @@ const OPTION_CLASSES = [
 export default class extends Controller {
   static targets = ["input", "value", "list", "option", "empty", "loading", "hint", "emptyAction"]
   static values = {
-    emptyText: { type: String, default: "No matches" },
-    errorText: { type: String, default: "Search failed" },
-    loadingText: { type: String, default: "Searching..." },
-    hintText: { type: String, default: "Type at least 2 characters to search" },
+    emptyText: { type: String, default: flatPackCopy("combobox.empty") },
+    errorText: { type: String, default: flatPackCopy("combobox.error") },
+    loadingText: { type: String, default: flatPackCopy("combobox.searching") },
+    hintText: { type: String, default: flatPackCopy("combobox.type_to_search", { count: 2 }) },
     searchMode: { type: String, default: "local" },
     searchEndpoint: { type: String, default: "" },
     searchParam: { type: String, default: "q" },

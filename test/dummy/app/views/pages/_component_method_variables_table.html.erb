@@ -1092,7 +1092,7 @@
         { variable: "search_error_text", accepts: "String", example: "search_error_text: \"Search failed\"" },
         { variable: "items", accepts: "Array or nil", example: "items: [{ id: 4, title: \"Alice Chen\", description: \"alice@example.com\" }]" },
         { variable: "edit_url_template", accepts: "String or nil. Accepted and not rendered.", example: "edit_url_template: \"/people/:id/edit\"" },
-        { variable: "edit_label", accepts: "String. Accessible name prefix for the chip name when update_url is set.", example: "edit_label: \"Edit\"" },
+        { variable: "edit_label", accepts: "String. Name when the chip has no title. A title uses the sentence Edit %{name}.", example: "edit_label: \"Edit\"" },
         { variable: "change_label", accepts: "String. Accepted and not rendered.", example: "change_label: \"Change\"" },
         { variable: "error", accepts: "String or nil", example: "error: \"Person must exist\"" },
         { variable: "open", accepts: "true, false", example: "open: true" }
@@ -1121,7 +1121,7 @@
         { variable: "search_error_text", accepts: "String", example: "search_error_text: \"Search failed\"" },
         { variable: "items", accepts: "Array or nil", example: "items: [{ id: 4, title: \"North window\", thumbnail_url: \"/north.svg\" }]" },
         { variable: "edit_url_template", accepts: "String or nil. Accepted and not rendered.", example: "edit_url_template: \"/images/:id/edit\"" },
-        { variable: "edit_label", accepts: "String. Accessible name prefix for a filled thumbnail when update_url is set.", example: "edit_label: \"Edit\"" },
+        { variable: "edit_label", accepts: "String. A filled thumbnail with update_url is named Edit %{name}.", example: "edit_label: \"Edit\"" },
         { variable: "error", accepts: "String or nil", example: "error: \"Image must be chosen\"" }
       ]
     },

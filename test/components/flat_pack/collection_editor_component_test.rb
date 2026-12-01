@@ -370,6 +370,119 @@ module FlatPack
         assert_no_selector ".flat-pack-collection-editor-edit"
       end
 
+      def test_omitted_chrome_reads_the_catalog
+        I18n.backend.store_translations(:en, flatpack: {
+          collection_editor: {
+            add_row: "Line",
+            empty: "Vacant",
+            record: "Person file",
+            image: "Picture",
+            create: "Make",
+            change: "Swap",
+            new_item: "+ Fresh",
+            no_images: "No pictures",
+            remove_named: "Drop %{name}",
+            remove_row: "Drop row",
+            reorder_named: "Shift %{name}",
+            reorder_row: "Shift row",
+            edit_named: "Revise %{name}"
+          },
+          combobox: {empty: "Zero hits", error: "Lookup failed"},
+          common: {search: "Find", cancel: "Stop", remove: "Drop", edit: "Revise"}
+        })
+
+        render_inline(Component.new(orderable: true))
+
+        assert_selector ".flat-pack-collection-editor-empty", text: "Vacant"
+        assert_selector ".flat-pack-collection-editor-add button", text: "Line"
+
+        blank = Record.new
+        blank_form = builder("project[project_people_attributes][1]", blank)
+        view = vc_test_controller.view_context
+        render_inline(Component.new(orderable: true)) do |editor|
+          editor.with_row(form: blank_form) do |row|
+            row.with_entity(
+              form: blank_form,
+              association_name: :person_id,
+              create_url: "/people"
+            ) { view.tag.input(type: "text", data: {create_field: "name"}) }
+          end
+        end
+
+        assert_selector "button[aria-label='Shift row']"
+        assert_selector "button[aria-label='Drop row']"
+        assert_selector "input[placeholder='Find']", visible: :all
+        assert_selector "label.flat-pack-collection-editor-sr", text: "Person file", visible: :all
+        assert_selector "[data-collection-editor-no-results]", text: "Zero hits", visible: :all
+        assert_selector "[data-collection-editor-search-error]", text: "Lookup failed", visible: :all
+        assert_selector "[data-collection-editor-create-submit]", text: "Make", visible: :all
+        assert_text "Stop"
+
+        named = Record.new(id: 4, person_id: 8)
+        named_form = builder("project[project_people_attributes][4]", named)
+        render_inline(Component.new(orderable: true)) do |editor|
+          editor.with_row(form: named_form) do |row|
+            row.with_entity(
+              form: named_form,
+              association_name: :person_id,
+              title: "Ada",
+              update_url: "/people/:id",
+              edit_label: "Edit person"
+            ) { view.tag.input(type: "text", data: {create_field: "name"}) }
+          end
+        end
+
+        assert_selector "button[aria-label='Shift Ada']"
+        assert_selector "button[aria-label='Drop Ada']"
+        assert_selector "[data-collection-editor-chip-remove][aria-label='Drop Ada']"
+        assert_selector "[data-collection-editor-edit][aria-label='Revise Ada']"
+        refute_selector "[aria-label='Edit person Ada']"
+
+        untitled = Entity::Component.new(form: blank_form, association_name: :person_id)
+        assert_equal "Swap", untitled.change_label
+
+        join = Record.new
+        image_form = builder("project[gallery_images_attributes][1]", join)
+        render_inline(Component.new) do |editor|
+          editor.with_row(form: image_form) do |row|
+            row.with_image(
+              form: image_form,
+              association_name: :image_id,
+              title: "North window",
+              label: nil,
+              create_url: "/images",
+              update_url: "/images/:id",
+              edit_label: "Retouch"
+            ) { view.tag.input(type: "text", data: {create_field: "name"}) }
+          end
+        end
+
+        assert_selector "button[aria-label='Revise North window']"
+        assert_text "+ Fresh"
+        assert_text "Stop"
+        assert_selector "[data-collection-editor-library-empty]", text: "No pictures", visible: :all
+        assert_includes rendered_content, "New Picture"
+      ensure
+        I18n.reload!
+      end
+
+      def test_nil_search_placeholder_stays_blank
+        membership = Record.new
+        row_form = builder("project[project_people_attributes][1]", membership)
+
+        render_inline(Component.new) do |editor|
+          editor.with_row(form: row_form) do |row|
+            row.with_entity(
+              form: row_form,
+              association_name: :person_id,
+              search_placeholder: nil
+            )
+          end
+        end
+
+        assert_selector "input[placeholder='']", visible: :all
+      end
+
       private
 
       def builder(object_name, object)

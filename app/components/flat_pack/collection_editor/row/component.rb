@@ -190,13 +190,16 @@ module FlatPack
         end
 
         def reorder_label
-          summary_title.present? ? "Reorder #{summary_title}" : "Reorder row"
+          return fp_t("collection_editor.reorder_named", name: summary_title) if summary_title.present?
+
+          fp_t("collection_editor.reorder_row")
         end
 
         def remove_label
           return @remove_label if @remove_label.present?
+          return fp_t("collection_editor.remove_named", name: summary_title) if summary_title.present?
 
-          summary_title.present? ? "Remove #{summary_title}" : "Remove row"
+          fp_t("collection_editor.remove_row")
         end
 
         def invalid?

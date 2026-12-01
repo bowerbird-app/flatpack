@@ -1026,6 +1026,23 @@ module FlatPack
         assert collapse.has_selector?("form[data-turbo='false'] input[name='_method'][value='patch']", visible: :all, count: 1)
       end
 
+      def test_blank_dialog_name_comes_from_the_menu_catalog
+        render_inline(Dropdown::Component.new(text: "", icon: "heart")) do |dropdown|
+          dropdown.menu_form { "<form><input name='name' type='text'></form>".html_safe }
+        end
+
+        assert_selector "div[role='dialog'][aria-label='Menu']"
+
+        I18n.backend.store_translations(:en, flatpack: {button_group: {menu: "Choices"}})
+        render_inline(Dropdown::Component.new(text: "", icon: "heart")) do |dropdown|
+          dropdown.menu_form { "<form><input name='name' type='text'></form>".html_safe }
+        end
+
+        assert_selector "div[role='dialog'][aria-label='Choices']"
+      ensure
+        I18n.reload!
+      end
+
       def test_menu_form_is_a_dialog_without_menu_roles
         render_inline(Dropdown::Component.new(text: "Add to list")) do |dropdown|
           dropdown.menu_item(text: "Favorites", href: "/favorites")

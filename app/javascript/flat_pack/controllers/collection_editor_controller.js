@@ -359,7 +359,7 @@ export default class extends Controller {
     if (items.length === 0 && this.queryReady(row, query)) {
       const empty = document.createElement("p")
       empty.className = "flat-pack-collection-editor-menu-empty"
-      empty.textContent = row.dataset.emptyText || "No matches"
+      empty.textContent = row.dataset.emptyText || flatPackCopy("combobox.empty")
       list.append(empty)
       if (row.dataset.createUrl) list.append(this.createOption(row))
     }
@@ -405,7 +405,7 @@ export default class extends Controller {
     option.className = "flat-pack-collection-editor-create-option"
     option.setAttribute("role", "option")
     option.dataset.createOption = "true"
-    option.textContent = "+ New"
+    option.textContent = flatPackCopy("collection_editor.new_item")
     const list = this.resultsList(row)
     row._optionSerial = (row._optionSerial || 0) + 1
     option.id = `${list?.id || "collection-editor-option"}-${row._optionSerial}`
@@ -630,18 +630,20 @@ export default class extends Controller {
     }
 
     const remove = row.querySelector("[data-collection-editor-remove]")
-    if (remove && title) remove.setAttribute("aria-label", `Remove ${title}`)
+    if (remove && title) remove.setAttribute("aria-label", flatPackCopy("collection_editor.remove_named", { name: title }))
 
     const chipRemove = row.querySelector("[data-collection-editor-chip-remove]")
-    if (chipRemove && title) chipRemove.setAttribute("aria-label", `Remove ${title}`)
+    if (chipRemove && title) chipRemove.setAttribute("aria-label", flatPackCopy("collection_editor.remove_named", { name: title }))
 
     const edit = row.querySelector("[data-collection-editor-edit]")
-    if (edit && title) edit.setAttribute("aria-label", `${row.dataset.editLabel || "Edit"} ${title}`)
+    if (edit && title) edit.setAttribute("aria-label", flatPackCopy("collection_editor.edit_named", { name: title }))
 
     const choose = row.querySelector("[data-collection-editor-image-choose]")
     if (choose && title) {
-      const prefix = row.dataset.editLabel
-      choose.setAttribute("aria-label", prefix ? `${prefix} ${title}` : title)
+      const label = row.dataset.editLabel
+        ? flatPackCopy("collection_editor.edit_named", { name: title })
+        : title
+      choose.setAttribute("aria-label", label)
     }
 
     const preview = row.querySelector("[data-collection-editor-image-preview]")
@@ -653,7 +655,7 @@ export default class extends Controller {
     }
 
     const handle = row.querySelector("[data-collection-editor-handle]")
-    if (handle && title) handle.setAttribute("aria-label", `Reorder ${title}`)
+    if (handle && title) handle.setAttribute("aria-label", flatPackCopy("collection_editor.reorder_named", { name: title }))
   }
 
   showPanel(row) {
@@ -761,14 +763,18 @@ export default class extends Controller {
     const submit = modal.querySelector("[data-collection-editor-create-submit]")
     const label = submit?.querySelector("span")
     if (mode === "edit") {
-      if (title) title.textContent = row.dataset.editTitle || "Edit"
-      if (label) label.textContent = row.dataset.updateLabel || "Save"
+      if (title) title.textContent = row.dataset.editTitle || flatPackCopy("common.edit")
+      if (label) label.textContent = row.dataset.updateLabel || flatPackCopy("common.save")
       if (submit) submit.disabled = true
       return
     }
 
-    if (title) title.textContent = row.dataset.createTitle || "New"
-    if (label) label.textContent = row.dataset.createLabel || "Create"
+    if (title) {
+      title.textContent = row.dataset.createTitle || flatPackCopy("collection_editor.new_record", {
+        label: flatPackCopy("collection_editor.record")
+      })
+    }
+    if (label) label.textContent = row.dataset.createLabel || flatPackCopy("collection_editor.create")
     if (submit) submit.disabled = false
   }
 
@@ -1092,7 +1098,9 @@ export default class extends Controller {
 
     const row = this.rowForId(event.detail?.id)
     const title = row?.querySelector("[data-collection-editor-title]")?.textContent?.trim()
-    this.statusTarget.textContent = title ? `Moved ${title} to position ${position}` : `Moved row to position ${position}`
+    this.statusTarget.textContent = title
+      ? flatPackCopy("collection_editor.moved", { name: title, position })
+      : flatPackCopy("collection_editor.moved_row", { position })
   }
 
   rowForId(id) {
