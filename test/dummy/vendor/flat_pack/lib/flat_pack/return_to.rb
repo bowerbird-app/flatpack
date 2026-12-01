@@ -25,18 +25,6 @@ module FlatPack
       end
     end
 
-    # `url_from` lives on a controller. The middleware has a request, so
-    # this stands in for the host check and nothing else.
-    class UrlFrom
-      include ActionController::Redirecting
-
-      def initialize(request)
-        @request = request
-      end
-
-      attr_reader :request
-    end
-
     def self.origin_url(controller)
       safe_url(controller.request, controller.params[:return_to])
     end
@@ -44,7 +32,9 @@ module FlatPack
     def self.safe_url(request, raw)
       return if !raw.is_a?(String) || raw.blank?
 
-      UrlFrom.new(request).url_from(raw)
+      checker = ActionController::Base.new
+      checker.request = request
+      checker.url_from(raw)
     end
 
     def self.carry_on_redirect(env, status, headers)
