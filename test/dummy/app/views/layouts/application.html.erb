@@ -300,7 +300,7 @@
                 <%= render FlatPack::Shared::IconComponent.new(name: "bell", size: :md) %>
               <% end %>
             <% else %>
-            <div class="md:hidden">
+            <div class="dummy-mobile-search md:hidden">
               <%= render FlatPack::Search::Component.new(
                 items: DemoCatalog.searchable_items,
                 placeholder: "Search demo pages...",
@@ -308,7 +308,8 @@
                 min_characters: 1,
                 size: :sm,
                 collapsible: true,
-                collapsed: true
+                collapsed: true,
+                grow: :start
               ) %>
             </div>
             <div

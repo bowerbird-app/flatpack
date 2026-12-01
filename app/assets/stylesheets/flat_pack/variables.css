@@ -2189,6 +2189,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --button-border-radius: var(--radius-full);
   --button-group-radius: var(--radius-full);
   --form-control-radius: 1rem;
+  --search-input-radius: var(--radius-full);
   --chip-border-radius: var(--radius-md);
   --sidebar-float-radius: var(--radius-xxxl);
   --sidebar-item-radius: var(--radius-md);

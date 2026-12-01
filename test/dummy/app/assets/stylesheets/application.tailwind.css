@@ -297,6 +297,42 @@
 		min-width: max-content;
 	}
 
+	/* The center slot only holds the desktop field, which is display:none here.
+	   The kit still gives that slot flex room, so the mobile search stays a
+	   sliver and clips its placeholder. Hide the empty slot and let the search
+	   use the gap beside the hamburger. The icon cluster stays at the end. */
+	header.fp-top-nav > div > .fp-top-nav__center {
+		display: none;
+	}
+
+	header.fp-top-nav > div > .fp-top-nav__right:has(.dummy-mobile-search) {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	header.fp-top-nav .dummy-mobile-search {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	header.fp-top-nav .dummy-mobile-search .fp-search--collapsible[data-fp-collapsed="false"] {
+		flex: 1 1 auto;
+		width: calc(100% + 0.5rem);
+		margin-inline-start: -0.5rem;
+		max-width: calc(var(--search-expanded-width) + 0.5rem);
+		min-width: 0;
+	}
+
+	/* The icon padding leaves the placeholder one word short of the pill.
+	   Pull the empty field's end in. Restore it when the clear button shows. */
+	header.fp-top-nav .dummy-mobile-search .fp-search__input {
+		padding-right: 1rem;
+	}
+
+	header.fp-top-nav .dummy-mobile-search .fp-search__field:has(button:not(.hidden)) .fp-search__input {
+		padding-right: var(--search-padding-inline-sm);
+	}
+
 	/* The word and chevron do not fit beside search, language, and the bell. */
 	header.fp-top-nav [data-flat-pack--button-dropdown-target="trigger"] > span {
 		position: absolute;

@@ -312,6 +312,7 @@ module FlatPack
       assert_match(/--button-group-radius:\s*var\(--radius-full\)/, rounded_block)
       refute_includes rounded_block, "--button-round-border-radius"
       assert_match(/--form-control-radius:\s*1rem/, rounded_block)
+      assert_match(/--search-input-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--chat-message-radius:\s*1\.125rem/, rounded_block)
       assert_match(/--chat-message-padding-x:\s*0\.875rem/, rounded_block)
       assert_match(/--chat-message-padding-y:\s*0\.625rem/, rounded_block)
@@ -321,7 +322,6 @@ module FlatPack
       refute_includes rounded_block, "--chat-link-card-gap:"
       refute_match(/--chat-message-radius:\s*var\(--radius-full\)/, rounded_block)
       refute_match(/--form-control-radius:\s*var\(--radius-full\)/, rounded_block)
-      refute_includes rounded_block, "--search-input-radius"
       assert_match(/--chip-border-radius:\s*var\(--radius-md\)/, rounded_block)
       assert_match(/--sidebar-item-radius:\s*var\(--radius-md\)/, rounded_block)
       assert_match(/--dropdown-item-radius:\s*var\(--radius-md\)/, rounded_block)

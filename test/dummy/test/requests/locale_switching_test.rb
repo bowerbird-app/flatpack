@@ -64,7 +64,7 @@ class LocaleSwitchingTest < ActionDispatch::IntegrationTest
     get "/"
 
     assert_response :success
-    assert_select "header.fp-top-nav .fp-search--collapsible[data-fp-size=sm] .fp-search__toggle", count: 1
+    assert_select "header.fp-top-nav .dummy-mobile-search .fp-search--collapsible[data-fp-size=sm][data-fp-grow=start] .fp-search__toggle", count: 1
   end
 
   test "floating shell uses a labeled view menu instead of a second hamburger" do

@@ -7,18 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-01
+
+### Fixed
+- Collapsible Search paints the resting button with `--search-input-radius`, the same corner as the input. The button stays square (`--button-round-size-*`), so a full radius is a circle.
+- `[data-theme~="rounded"]` sets `--search-input-radius` to `--radius-full`. The resting button is a circle and the field is a pill. Other themes keep `--form-control-radius`. `round: true` still sets that token to `--radius-full` on any theme.
+
+### Upgrade notes
+- Reload Flatpack CSS. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- On rounded, search corners are fully round. On other themes they follow `--form-control-radius`. Pass `round: true` to force the pill on a theme that is not rounded.
+
 ## [0.2.13] - 2026-12-01
 
 ### Added
 - `FlatPack::Tile::Component` is a square thumbnail for a grid, such as a cloud file import. `src` crops with `object-fit: cover` at 1:1. With no `src`, `icon` (default `document`) fills the same square. `label` is the accessible name. `caption: true` shows that label under the square and sets the image `alt` to `""`. `name` renders a real checkbox inside a `<label>`, so click and Space toggle it. The checked ring and the check follow `:checked`. Keyboard focus draws a ring on the tile. `href` renders one link and no checkbox. `name` and `href` together raise `ArgumentError`. There is no `help_text`, `error`, `width`, or `height`.
 
-### Fixed
-- Collapsible Search no longer paints the resting button as a circle. `.fp-search__toggle` uses `--search-input-radius`, the same corner as the input. Rounded stays at `1rem`. Other themes stay on `--form-control-radius`. `round: true` still sets that token to `--radius-full`, so the field is a pill and the resting button is a circle.
-
 ### Upgrade notes
 - Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - The square uses `--media-radius`, which follows `--card-radius`. The default theme is `--radius-lg`. Rounded is `--radius-xl`.
-- A collapsible field without `round:` follows the theme corner. Pass `round: true` when the resting button should stay a circle and the field a pill.
 
 ## [0.2.12] - 2026-12-01
 
