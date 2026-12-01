@@ -1692,9 +1692,8 @@ div.fp-tile {
 }
 
 .fp-tile__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   color: var(--surface-muted-content-color);
 }
 
