@@ -148,7 +148,7 @@ export default class extends Controller {
     this.clearSavedHold()
     this.element.classList.add("is-editing")
     this.element.classList.remove("is-error")
-    this.showState(flatPackCopy("inline_edit.editing"))
+    this.clearState()
     surface.setAttribute("contenteditable", this.contentEditableValue())
     surface.setAttribute("aria-invalid", "false")
     this.clearLive()
@@ -396,15 +396,11 @@ export default class extends Controller {
     }, fade)
   }
 
-  stateTextElement() {
-    if (!this.hasStateTarget) return null
-    return this.stateTarget.querySelector(".fp-inline-edit__state-text") || this.stateTarget
-  }
-
   showState(text, { error = false, tone = null } = {}) {
-    const textElement = this.stateTextElement()
-    if (!textElement) return
-    textElement.textContent = text
+    if (!this.hasStateTarget) return
+    const words = text || ""
+    if (words) this.stateTarget.setAttribute("title", words)
+    else this.stateTarget.removeAttribute("title")
     this.element.classList.add("is-state-visible")
     this.element.classList.toggle("is-state-error", error)
     this.element.classList.toggle("is-state-saving", tone === "saving")
@@ -412,9 +408,8 @@ export default class extends Controller {
   }
 
   clearState() {
-    const textElement = this.stateTextElement()
-    if (!textElement) return
-    textElement.textContent = ""
+    if (!this.hasStateTarget) return
+    this.stateTarget.removeAttribute("title")
     this.element.classList.remove("is-state-visible", "is-state-error", "is-state-saving", "is-state-saved")
   }
 

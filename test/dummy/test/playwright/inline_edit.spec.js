@@ -67,7 +67,8 @@ test("rest hover editing boxes match on every demo", async ({ page }) => {
 
 function paintOf(locator) {
   return locator.evaluate((el) => {
-    const style = getComputedStyle(el)
+    const box = el.closest(".fp-inline-edit")
+    const style = getComputedStyle(box)
     return { backgroundColor: style.backgroundColor, boxShadow: style.boxShadow }
   })
 }

@@ -24,6 +24,7 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 | `required` | Boolean | `false` | no | Component-enforced. Empty save shows an error and does not request. |
 | `save_on_blur` | Boolean | `true` | no | Save when the surface loses focus. |
 | `cue` | Symbol | `:highlight` | no | Rest hint. Allowed: `:highlight` (default), `:tint` (same paint), `:underline`, `:none`. |
+| `placement` | Symbol | `:top_right` | no | Corner for the status icon. Allowed: `:top_right`, `:bottom_right`, `:top_left`, `:bottom_left`. |
 | `**system_arguments` | Hash | `{}` | no | Extra HTML attributes. In tag mode, `class:` lands on the editable tag. In wrap mode, extras land on the wrapper. |
 
 ## Slots
@@ -33,7 +34,8 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 - **Text** (`mode: :text`): single line. Enter saves. Paste is plain. Newlines are stripped.
 - **Plain** (`mode: :plain`): multi-line. Cmd/Ctrl+Enter saves.
 - **Rich** (`mode: :rich`): selection shows the Content Editor bubble. No Edit / Save / Cancel bar.
-- **Cue** (`cue:`): highlight (default) is a Notion-style wash on hover — soft `--inline-edit-hover-bg`, `--radius-sm`, extra inset via box-shadow spread so layout does not move. Keyboard Tab (before edit) uses the same wash on `:focus-visible`. While editing there is no wash and no ring: only the text and caret, even if the pointer stays over the words. `:tint` is the same paint. `:underline` is the old rest line. `:none` stays quiet until keyboard focus. Pointer is `cursor: text`. Wrapped lines clone the wash (`box-decoration-break: clone`).
+- **Cue** (`cue:`): highlight (default) is one wash on the field. The wrapper is a block, or an inline-block when the field sits in a line. Hover and keyboard Tab (`:focus-visible`, before edit) paint `--inline-edit-hover-bg` once, with `--radius-sm`. Padding on that box is offset by a matching negative margin, so the words do not move. Wrapped lines do not each grow a halo. While editing there is no wash: only the text and caret, even if the pointer stays over the words. `:tint` is the same paint. `:underline` is a rest line under the words. `:none` stays quiet until keyboard focus, then uses the same single wash. Pointer is `cursor: text`.
+- **Status** (`placement:`): a small round icon inside the field. Hover or keyboard focus shows a pencil. Saving shows the spinner. A successful save shows a check for about 1.5s. An error shows an alert icon. Default corner is `:top_right`. The field keeps inline padding on that side so the icon does not cover the words. The icon is decorative. The textbox stays the only tab stop. Saving, Saved, and the error words are the icon’s `title`. There is no Editing label.
 
 ## Example
 
@@ -87,16 +89,18 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 
 ## Accessibility
 - Rest is focusable (`tabindex="0"`, `role="textbox"`, `aria-label`). `aria-multiline` is set when `mode` is not `:text`.
-- Keyboard Tab before edit shows the hover wash via `:focus-visible`. Click or Enter starts editing; the wash drops so only the caret remains. Escape restores the last saved value.
-- While editing, a small muted label sits just above the field: “Editing”. While the save is in flight it reads “Saving…” with a small spinner beside the word. After a successful save it reads “Saved” with a check in `--color-success-background-color`, stays about 1.5s, then fades. On failure the same label shows the error or validation message in `--inline-edit-error-color`, with no spinner or check. The label is `position: absolute`, so the field does not move when it appears or goes away. It is `aria-hidden` because the live region already speaks those words.
-- Saving announces through an `aria-live` region. Failure restores the value, paints a red wash (or a red underline when `cue: :underline`), shows the message in the label, and reads the error.
-- `prefers-reduced-motion: reduce` drops the highlight and label fade. The saved label skips the 1.5s hold and stays only briefly, then disappears. The words still appear.
+- Keyboard Tab before edit shows the hover wash via `:focus-visible`, and the pencil in the status corner. Click or Enter starts editing; the wash drops so only the caret remains. Escape restores the last saved value.
+- The status icon sits inside the field (`placement:`, default top right). It is `aria-hidden` and not a tab stop. Hover or keyboard focus shows a pencil. Saving shows the spinner. Saved shows a check for about 1.5s, then fades. An error shows an alert icon. The icon’s `title` is “Saving…”, “Saved”, or the error words. There is no “Editing” label. The live region already speaks those words.
+- Saving announces through an `aria-live` polite region. Failure restores the value, paints one red wash (or a red underline when `cue: :underline`), sets the icon `title` to the message, and reads the error.
+- `prefers-reduced-motion: reduce` drops the wash and icon motion. The saved check skips the 1.5s hold and stays only briefly, then disappears. The `title` and the live region still carry the words.
 
 ## Dependencies
 - Stimulus controller `flat-pack--inline-edit`.
 - Stylesheet `flat_pack/inline_edit.css`. `flat_pack/application.css` imports it with `@import url("inline_edit.css")`, and Propshaft serves the digested file. A layout that links `flat_pack/application` does not need a separate `inline_edit` tag.
-- Tokens `--inline-edit-hover-bg`, `--inline-edit-focus-color`, `--inline-edit-cue-color`, `--inline-edit-error-color`, `--inline-edit-placeholder-color`, `--inline-edit-placeholder-hover-color` (light and dark). Hover (and keyboard `:focus-visible` before edit) uses `--inline-edit-hover-bg` (~7% light, ~9% dark). Caret uses `--inline-edit-focus-color`. Placeholder copy darkens a little on hover and keyboard focus.
+- Tokens `--inline-edit-hover-bg`, `--inline-edit-focus-color`, `--inline-edit-cue-color`, `--inline-edit-error-color`, `--inline-edit-placeholder-color`, `--inline-edit-placeholder-hover-color`, `--radius-sm`, `--radius-full`, `--duration-fast`, `--easing-standard`, `--color-success-background-color`, and `--surface-background-color` (light and dark). Hover (and keyboard `:focus-visible` before edit) uses `--inline-edit-hover-bg` (~7% light, ~9% dark) on the field box. Caret uses `--inline-edit-focus-color`. Placeholder copy darkens a little on hover and keyboard focus. The check uses `--color-success-background-color`. The alert uses `--inline-edit-error-color`.
+- Status glyphs are `FlatPack::Shared::IconComponent` (`pencil`, `check`, `exclamation-triangle`) and `FlatPack::Spinner::Component` at `:sm`. The spinner stays `aria-hidden` (`label: nil`).
 - The surface uses `white-space: pre-wrap` at rest and while editing. That matches the UA `contenteditable` wrap, so a wrapped headline does not grow when the caret appears.
+- The field’s padding and the status gutter are unlayered. A host preflight rule `* { padding: 0; margin: 0 }` would otherwise drop them, and the icon would sit on the words.
 - `:rich` reuses the Content Editor balloon (`FlatPack::Shared::ExecCommandBalloon` and `exec_command_bubble.js`).
 - `update_url:` requests send `name=value` with the CSRF token and `Accept: text/vnd.turbo-stream.html`. Turbo Stream bodies are applied with `Turbo.renderStreamMessage`.
 - Events: `flat-pack:inline-edit:save` (cancelable), `flat-pack:inline-edit:saved`, `flat-pack:inline-edit:error`.

@@ -9,31 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.2.11] - 2026-12-01
 
-### Added
-- A page with a page-nav anchor carries `return_to` on its own. `flat_pack_page_nav_tag` adds the `flat-pack--return-to` Stimulus controller when the resolved anchor is present. A same-origin full-page link click or form submit adds `return_to=<anchor>` unless the destination path is that anchor, or the link or form already has `return_to`. Query and fragment differences do not keep the parameter on the way back to the anchor. An in-page fragment, a Turbo frame, `target="_blank"`, a download, and a modified click are left alone.
-- `FlatPack::ReturnTo::Middleware` is inserted by the engine. A same-origin redirect keeps the request's safe `return_to` when `Location` does not already have one and the target path is not the anchor. The check is `url_from`. Nothing is stored in the session.
-
-### Removed
-- `flat_pack_return_to_url` and `flat_pack_return_to_field`. The browser and the middleware carry the anchor. `redirect_to_return_to` stays.
+### Changed
+- Inline Edit `cue: :highlight` (and `:tint`) paints one wash on the field. The box is a block that hugs the words, or an inline-block in a line. Padding is offset by a negative margin, so the words do not move. Wrapped lines no longer each grow a halo.
+- The floating “Editing / Saving… / Saved” chip is a round status icon inside the field. Hover or keyboard focus shows a pencil. Saving shows the spinner. Saved shows a check for about 1.5s. An error shows an alert icon. `placement:` chooses the corner: `:top_right` (default), `:bottom_right`, `:top_left`, `:bottom_left`. The icon’s `title` carries Saving, Saved, and the error words. There is no Editing label. The live region and `aria-label` are unchanged. `:underline` is still a line under the words.
 
 ### Upgrade notes
-- Delete `flat_pack_return_to_url` and `flat_pack_return_to_field`. There is no alias. Layouts that render `flat_pack_page_nav_tag` need no change.
-- An explicit `anchor_href` replaces an inbound `return_to` for the rest of the flow. A link or form that sets its own `return_to` does the same from the next page.
-- A GET form gets the same hidden `return_to` field as a POST form.
-- Reload kit JavaScript. There is no CSS change. Do not rerun `flat_pack:install`.
-
-## [0.2.10] - 2026-12-01
-
-### Fixed
-- `Checkbox` and the default `RadioGroup` radio use an outset keyboard ring (`focus-visible:ring-2 focus-visible:ring-ring`). The old `focus:ring-inset` plus `focus:ring-offset-2` painted inset shadows over 4px of each edge of the 20px control, so a focused checkbox looked like a half-square until blur. A click no longer paints that ring. The native control stays `appearance: auto`.
-- `Checkbox` and `Switch` place the label, help text, and error in a column beside the control, so the help and the error line up with the label. Ids and `aria-describedby` are unchanged. `RadioGroup` group help and error stay under the group.
-
-### Upgrade notes
-- Bump the gem and reload Flatpack CSS. Arguments are unchanged. There is no JavaScript change.
-- A mouse click on a checkbox or default radio no longer shows the focus ring. Keyboard focus shows a 2px ring outside the control.
-- Checkbox and Switch help text and errors start at the label, not under the box.
-- Rebuild Tailwind if a host stylesheet scans these components and was not already generating `focus-visible:ring-2` and `focus-visible:ring-ring`. Those literals are already used elsewhere in the kit. `ring-ring` needs a Tailwind `ring` color. The kit already sets `--color-ring` on `:root`. Add `--color-ring: var(--color-primary);` to `@theme` when the named utility is missing.
-- Do not rerun `flat_pack:install`.
+- Bump the gem. Reload Flatpack CSS and JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- `placement:` is new. Omit it and the icon sits at the top right. Pass `:bottom_right`, `:top_left`, or `:bottom_left` to move it. An unknown placement raises `ArgumentError`.
+- The field reserves space on the icon’s side. A heading is a little narrower there so the icon does not cover the words.
+- Drop `flatpack.inline_edit.editing` from host locale files. Saving, Saved, and the error strings are unchanged.
+- The status icon is not a tab stop. The textbox is still the only stop. The words are the icon `title`, and the polite live region still announces them.
 
 ## [0.2.9] - 2026-12-01
 
