@@ -5739,9 +5739,26 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   z-index: 2;
   top: 0;
   inset-inline-start: 0;
+  box-sizing: border-box;
+  border-radius: var(--search-input-radius);
   transition-property: color, background-color, border-color, box-shadow, transform, opacity;
   transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-base);
   transition-timing-function: var(--easing-standard);
+}
+
+.fp-search--collapsible[data-fp-size="sm"] .fp-search__toggle {
+  width: var(--button-round-size-sm);
+  height: var(--button-round-size-sm);
+}
+
+.fp-search--collapsible[data-fp-size="md"] .fp-search__toggle {
+  width: var(--button-round-size-md);
+  height: var(--button-round-size-md);
+}
+
+.fp-search--collapsible[data-fp-size="lg"] .fp-search__toggle {
+  width: var(--button-round-size-lg);
+  height: var(--button-round-size-lg);
 }
 
 .fp-search--collapsible[data-fp-grow="start"] .fp-search__toggle {

@@ -115,7 +115,6 @@ module FlatPack
           text: toggle_label,
           icon: :search,
           icon_only: true,
-          round: true,
           size: @size,
           type: "button",
           class: "fp-search__toggle",

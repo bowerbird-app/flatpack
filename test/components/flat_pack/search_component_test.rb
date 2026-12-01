@@ -158,8 +158,11 @@ module FlatPack
 
         assert_selector "div.fp-search.fp-search--collapsible.fp-search--round"
         assert_selector "input.fp-search__input"
+        assert_selector "button.fp-search__toggle"
         html = CGI.unescapeHTML(rendered_content)
         refute_includes html, "rounded-[var(--form-control-radius)]"
+        refute_includes html, "rounded-[var(--button-round-border-radius)]"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
       end
 
       def test_collapsible_default_is_not_round
@@ -207,16 +210,17 @@ module FlatPack
         end
       end
 
-      def test_collapsible_renders_a_round_search_button
+      def test_collapsible_renders_a_search_button
         render_inline(Component.new(collapsible: true, id: "kit-search"))
 
         assert_selector "div.fp-search--collapsible[data-fp-collapsed='true'][data-fp-grow='end'][data-fp-size='md']"
         assert_selector "div[data-controller='flat-pack--search-collapse flat-pack--search-input']"
         assert_selector "button.fp-search__toggle[aria-expanded='false'][aria-controls='kit-search-field'][aria-label='Search']"
         html = CGI.unescapeHTML(rendered_content)
-        assert_includes html, "rounded-[var(--button-round-border-radius)]"
-        assert_includes html, "h-[var(--button-round-size-md)]"
-        assert_includes html, "w-[var(--button-round-size-md)]"
+        refute_includes html, "rounded-[var(--button-round-border-radius)]"
+        refute_includes html, "h-[var(--button-round-size-md)]"
+        refute_includes html, "w-[var(--button-round-size-md)]"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
         assert_selector "div.fp-search__field[inert]"
         assert_selector "input#kit-search-field[data-flat-pack--search-collapse-target='input']"
         refute_selector "div.fp-search--collapsible[aria-label]"
@@ -265,6 +269,10 @@ module FlatPack
 
         assert_includes css, ".fp-search__input {\n  border-radius: var(--search-input-radius);\n}"
         assert_includes css, ".fp-search--round {\n  --search-input-radius: var(--radius-full);\n}"
+        assert_includes css, ".fp-search--collapsible .fp-search__toggle {\n  position: absolute;\n  z-index: 2;\n  top: 0;\n  inset-inline-start: 0;\n  box-sizing: border-box;\n  border-radius: var(--search-input-radius);\n"
+        assert_includes css, ".fp-search--collapsible[data-fp-size=\"sm\"] .fp-search__toggle {\n  width: var(--button-round-size-sm);\n  height: var(--button-round-size-sm);\n}"
+        assert_includes css, ".fp-search--collapsible[data-fp-size=\"md\"] .fp-search__toggle {\n  width: var(--button-round-size-md);\n  height: var(--button-round-size-md);\n}"
+        assert_includes css, ".fp-search--collapsible[data-fp-size=\"lg\"] .fp-search__toggle {\n  width: var(--button-round-size-lg);\n  height: var(--button-round-size-lg);\n}"
       end
     end
   end

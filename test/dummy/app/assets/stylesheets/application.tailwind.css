@@ -332,7 +332,7 @@
 	max-width: none;
 }
 
-/* The collapsed search toggle is a raised round button. Beside the gear and
+/* The collapsed search toggle is a raised icon button. Beside the gear and
  * bell it should be the same plain ghost icon. */
 header.fp-top-nav .fp-search__toggle {
 	--fp-button-background: var(--button-ghost-background-color);
