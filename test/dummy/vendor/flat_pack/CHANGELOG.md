@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-01
+
+### Changed
+- Collection editor, combobox, button dropdown, range input, and picker chrome read their English strings from `config/locales/flatpack.en.yml`. Omit the prop and the sentence is the same in English. A host locale overrides that key.
+- A titled person chip and a filled image thumbnail are named with one sentence, `flatpack.collection_editor.edit_named` (`Edit %{name}`). Remove, reorder, and the move announcement use the same kind of sentence (`%{name}`, `%{position}`).
+
+### Upgrade notes
+- Copy the new `flatpack.collection_editor.*` keys, `flatpack.picker.preview`, `flatpack.picker.item`, `flatpack.picker.record_badge`, and `flatpack.range_input.label` into host locale files. Cancel, save, edit, search, and remove stay on `flatpack.common.*`. No matches and search failed stay on `flatpack.combobox.*`. A blank dialog menu stays `flatpack.button_group.menu`.
+- `edit_label` no longer prefixes the record title. With a title, the accessible name is `Edit %{name}`. Change that sentence in the locale file.
+- Reload kit JavaScript. There is no CSS change. Do not rerun `flat_pack:install`.
+
 ## [0.2.13] - 2026-12-01
 
 ### Added

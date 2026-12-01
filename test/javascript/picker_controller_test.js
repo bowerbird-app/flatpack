@@ -227,7 +227,13 @@ function loadPicker() {
     .replace('export default class extends Controller', 'class PickerController extends Controller')
   const copySource = `
     function flatPackCopy(key, vars = {}) {
-      const templates = { "picker.results_loaded": "%{count} loaded", "picker.untitled": "Untitled" }
+      const templates = {
+        "picker.results_loaded": "%{count} loaded",
+        "picker.untitled": "Untitled",
+        "picker.preview": "%{name} preview",
+        "picker.item": "Item %{number}",
+        "picker.record_badge": "REC"
+      }
       return String(templates[key] || key).replace(/%\\{(\\w+)\\}/g, (_, name) => vars[name] == null ? "" : String(vars[name]))
     }
   `
@@ -659,4 +665,31 @@ test('local confirm still returns the selected item', () => {
   harness.controller.confirmSelection()
 
   assert.deepEqual(selectionIds(harness), ['local'])
+})
+
+test('a list thumbnail alt is the preview sentence', () => {
+  const harness = build({
+    mode: 'local',
+    items: [{ id: 'shot', kind: 'image', title: 'North window', thumbnail_url: '/north.jpg' }]
+  })
+  harness.controller.connect()
+
+  assert.match(harness.results.innerHTML, /alt="North window preview"/)
+})
+
+test('grid copy names a preview, a nameless item, and a record badge', () => {
+  const harness = build({
+    mode: 'local',
+    items: [
+      { id: 'shot', kind: 'image', title: 'North window', thumbnail_url: '/north.jpg' },
+      { id: 'blank', kind: 'file' },
+      { id: 'take', kind: 'record', title: 'Take 1' }
+    ]
+  })
+  harness.controller.resultsLayoutValue = 'grid'
+  harness.controller.connect()
+
+  assert.match(harness.results.innerHTML, /alt="North window preview"/)
+  assert.match(harness.results.innerHTML, /Item 2/)
+  assert.match(harness.results.innerHTML, />REC</)
 })

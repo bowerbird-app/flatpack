@@ -19,14 +19,14 @@ module FlatPack
           search_param: "q",
           min_search_length: 1,
           create_url: nil,
-          create_label: "Create",
-          search_placeholder: "Search",
-          empty_text: "No matches",
-          search_error_text: "Search failed",
+          create_label: nil,
+          search_placeholder: FlatPack::Copy::OMITTED,
+          empty_text: nil,
+          search_error_text: nil,
           items: nil,
           edit_url_template: nil,
           edit_label: nil,
-          change_label: "Change",
+          change_label: nil,
           update_url: nil,
           update_label: nil,
           error: nil,
@@ -39,21 +39,21 @@ module FlatPack
           @title = title.to_s.presence
           @description = description.to_s.presence
           @value = value
-          @label = label.to_s.presence || "Record"
+          @label = label.to_s.presence || fp_t("collection_editor.record")
           @search_url = sanitize_endpoint(search_url)
           @search_param = search_param.to_s.presence || "q"
           @min_search_length = min_search_length.to_i
           @create_url = sanitize_endpoint(create_url)
-          @create_label = create_label.to_s.presence || "Create"
-          @search_placeholder = search_placeholder.to_s
-          @empty_text = empty_text.to_s.presence || "No matches"
-          @search_error_text = search_error_text.to_s.presence || "Search failed"
+          @create_label = create_label.to_s.presence || fp_t("collection_editor.create")
+          @search_placeholder = search_placeholder.equal?(FlatPack::Copy::OMITTED) ? fp_t("common.search") : search_placeholder.to_s
+          @empty_text = empty_text.to_s.presence || fp_t("combobox.empty")
+          @search_error_text = search_error_text.to_s.presence || fp_t("combobox.error")
           @items = items
           @edit_url_template = sanitize_endpoint(edit_url_template)
-          @edit_label = edit_label.to_s.presence || FlatPack::Copy.t("common.edit")
-          @change_label = change_label.to_s.presence || "Change"
+          @edit_label = edit_label.to_s.presence || fp_t("common.edit")
+          @change_label = change_label.to_s.presence || fp_t("collection_editor.change")
           @update_url = update_endpoint(update_url)
-          @update_label = update_label.to_s.presence || FlatPack::Copy.t("common.save")
+          @update_label = update_label.to_s.presence || fp_t("common.save")
           @error = error.to_s.presence
           @open = open || @title.blank?
           @list_id = "fp-collection-editor-#{form.field_id(association_name)}-results"
@@ -133,7 +133,9 @@ module FlatPack
         end
 
         def chip_edit_label
-          @title.present? ? "#{@edit_label} #{@title}" : @edit_label
+          return fp_t("collection_editor.edit_named", name: @title) if @title.present?
+
+          @edit_label
         end
 
         def render_chip_remove
@@ -153,7 +155,9 @@ module FlatPack
         end
 
         def chip_remove_label
-          @title.present? ? "Remove #{@title}" : "Remove"
+          return fp_t("collection_editor.remove_named", name: @title) if @title.present?
+
+          fp_t("common.remove")
         end
 
         def current_value
@@ -218,11 +222,11 @@ module FlatPack
         end
 
         def create_title
-          FlatPack::Copy.t("collection_editor.new_record", label: @label)
+          fp_t("collection_editor.new_record", label: @label)
         end
 
         def edit_title
-          FlatPack::Copy.t("collection_editor.edit_record", label: @label)
+          fp_t("collection_editor.edit_record", label: @label)
         end
 
         private
@@ -270,7 +274,7 @@ module FlatPack
         def render_create_footer
           safe_join([
             render(FlatPack::Button::Component.new(
-              text: "Cancel",
+              text: fp_t("common.cancel"),
               style: :secondary,
               type: "button",
               data: {action: "click->flat-pack--modal#close"}

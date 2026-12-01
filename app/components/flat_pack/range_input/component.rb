@@ -211,7 +211,7 @@ module FlatPack
             action: "input->flat-pack--range-input#update change->flat-pack--range-input#update"
           },
           aria: {
-            label: @label || "Range input",
+            label: @label || fp_t("range_input.label"),
             valuenow: @value,
             valuemin: @min,
             valuemax: @max,

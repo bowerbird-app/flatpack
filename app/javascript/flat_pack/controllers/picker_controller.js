@@ -491,7 +491,7 @@ export default class extends Controller {
       return `
         <span class="relative inline-flex h-14 w-20 shrink-0 overflow-hidden rounded">
           ${this.#selectionIndicatorMarkup(isSelected, "left-2 top-2")}
-          <img src="${thumbnailUrl}" alt="${title} preview" class="h-14 w-20 rounded object-cover" loading="lazy">
+          <img src="${thumbnailUrl}" alt="${flatPackCopy("picker.preview", { name: title })}" class="h-14 w-20 rounded object-cover" loading="lazy">
         </span>`
     }
 
@@ -554,7 +554,7 @@ export default class extends Controller {
     const isPressed = this.selectedIds.has(String(item.id)) ? "true" : "false"
 
     const preview = kind === "image" && thumbnailUrl
-      ? `<img src="${thumbnailUrl}" alt="${label} preview" class="h-28 w-full rounded-[var(--radius-md)] object-cover" loading="lazy">`
+      ? `<img src="${thumbnailUrl}" alt="${flatPackCopy("picker.preview", { name: label })}" class="h-28 w-full rounded-[var(--radius-md)] object-cover" loading="lazy">`
       : this.#gridFallbackPreviewMarkup(kind, item)
 
     const badgeMarkup = badge
@@ -801,7 +801,7 @@ export default class extends Controller {
       const source = item || {}
       const id = source.id || `picker-item-${index}`
       const kind = this.#normalizedKind(source.kind)
-      const label = source.label || source.title || source.name || `Item ${index + 1}`
+      const label = source.label || source.title || source.name || flatPackCopy("picker.item", { number: index + 1 })
       const byteSize = this.#normalizeByteSize(source.byteSize ?? source.byte_size)
       const contentType = source.contentType || source.content_type || null
       const thumbnailUrl = source.thumbnail_url || null
@@ -865,7 +865,7 @@ export default class extends Controller {
     }
 
     if (kind === "record") {
-      return String(item.badge || "REC").slice(0, 6).toUpperCase()
+      return String(item.badge || flatPackCopy("picker.record_badge")).slice(0, 6).toUpperCase()
     }
 
     return "FILE"

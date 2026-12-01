@@ -22,10 +22,10 @@ module FlatPack
           search_param: "q",
           min_search_length: 0,
           create_url: nil,
-          create_label: "Create",
+          create_label: nil,
           choose_label: nil,
-          empty_text: "No images",
-          search_error_text: "Search failed",
+          empty_text: nil,
+          search_error_text: nil,
           items: nil,
           edit_url_template: nil,
           edit_label: nil,
@@ -41,20 +41,20 @@ module FlatPack
           @thumbnail_url = thumbnail_url.to_s.presence
           @alt = alt.to_s.presence
           @value = value
-          @label = label.to_s.presence || "Image"
+          @label = label.to_s.presence || fp_t("collection_editor.image")
           @search_url = sanitize_endpoint(search_url)
           @search_param = search_param.to_s.presence || "q"
           @min_search_length = min_search_length.to_i
           @create_url = sanitize_endpoint(create_url)
-          @create_label = create_label.to_s.presence || "Create"
-          @choose_label = choose_label.to_s.presence || FlatPack::Copy.t("collection_editor.choose_image")
-          @empty_text = empty_text.to_s.presence || "No images"
-          @search_error_text = search_error_text.to_s.presence || "Search failed"
+          @create_label = create_label.to_s.presence || fp_t("collection_editor.create")
+          @choose_label = choose_label.to_s.presence || fp_t("collection_editor.choose_image")
+          @empty_text = empty_text.to_s.presence || fp_t("collection_editor.no_images")
+          @search_error_text = search_error_text.to_s.presence || fp_t("combobox.error")
           @items = items
           @edit_url_template = sanitize_endpoint(edit_url_template)
-          @edit_label = edit_label.to_s.presence || FlatPack::Copy.t("common.edit")
+          @edit_label = edit_label.to_s.presence || fp_t("common.edit")
           @update_url = update_endpoint(update_url)
-          @update_label = update_label.to_s.presence || FlatPack::Copy.t("common.save")
+          @update_label = update_label.to_s.presence || fp_t("common.save")
           @error = error.to_s.presence
           @field_key = form.field_id(association_name)
         end
@@ -86,11 +86,11 @@ module FlatPack
         end
 
         def create_title
-          FlatPack::Copy.t("collection_editor.new_record", label: @label)
+          fp_t("collection_editor.new_record", label: @label)
         end
 
         def edit_title
-          FlatPack::Copy.t("collection_editor.edit_record", label: @label)
+          fp_t("collection_editor.edit_record", label: @label)
         end
 
         private
@@ -147,7 +147,7 @@ module FlatPack
         end
 
         def choose_accessible_name
-          return "#{@edit_label} #{@title}" if editable? && @title.present?
+          return fp_t("collection_editor.edit_named", name: @title) if editable? && @title.present?
           return @title if @title.present?
 
           @choose_label
@@ -203,7 +203,7 @@ module FlatPack
 
         def render_new_image
           render FlatPack::Button::Component.new(
-            text: "+ New",
+            text: fp_t("collection_editor.new_item"),
             style: :secondary,
             type: "button",
             data: {action: "click->flat-pack--collection-editor#createFromLibrary"}
@@ -249,7 +249,7 @@ module FlatPack
         def render_record_footer
           safe_join([
             render(FlatPack::Button::Component.new(
-              text: "Cancel",
+              text: fp_t("common.cancel"),
               style: :secondary,
               type: "button",
               data: {action: "click->flat-pack--modal#close"}

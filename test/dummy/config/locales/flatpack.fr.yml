@@ -72,6 +72,21 @@ fr:
       create_failed: Impossible de créer l'enregistrement
       load_failed: Impossible de charger l'enregistrement
       save_failed: Impossible d'enregistrer l'enregistrement
+      add_row: Ligne
+      empty: Rien ici pour l'instant
+      record: Enregistrement
+      image: Image
+      create: Créer
+      change: Changer
+      new_item: "+ Nouveau"
+      no_images: Aucune image
+      remove_named: Retirer %{name}
+      remove_row: Retirer la ligne
+      reorder_named: Réordonner %{name}
+      reorder_row: Réordonner la ligne
+      moved: "%{name} a été déplacé à la position %{position}"
+      moved_row: La ligne a été déplacée à la position %{position}
+      edit_named: Modifier %{name}
     code_block:
       snippets: Extraits de code
       snippet: Extrait
@@ -243,9 +258,14 @@ fr:
       search_label: Rechercher parmi les fichiers disponibles
       untitled: Sans titre
       results_loaded: "%{count} chargés"
+      preview: Aperçu de %{name}
+      item: Élément %{number}
+      record_badge: ENR
     progress:
       label: Progression
       percent: '%{count} %'
+    range_input:
+      label: Curseur
     read_more:
       more: Voir plus
       less: Voir moins

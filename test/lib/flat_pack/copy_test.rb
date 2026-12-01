@@ -72,6 +72,36 @@ module FlatPack
       assert_empty missing, "JS_KEYS missing from gem en.yml: #{missing.sort.join(", ")}"
     end
 
+    test "new catalog keys resolve to the English sentences" do
+      sentences = {
+        "collection_editor.add_row" => "Row",
+        "collection_editor.empty" => "Nothing here yet",
+        "collection_editor.record" => "Record",
+        "collection_editor.image" => "Image",
+        "collection_editor.create" => "Create",
+        "collection_editor.change" => "Change",
+        "collection_editor.new_item" => "+ New",
+        "collection_editor.no_images" => "No images",
+        "collection_editor.remove_row" => "Remove row",
+        "collection_editor.reorder_row" => "Reorder row",
+        "range_input.label" => "Range input",
+        "picker.record_badge" => "REC"
+      }
+
+      sentences.each do |key, sentence|
+        assert_equal sentence, FlatPack::Copy.t(key)
+        refute_match(/translation missing/i, FlatPack::Copy.t(key))
+      end
+
+      assert_equal "Remove Ada", FlatPack::Copy.t("collection_editor.remove_named", name: "Ada")
+      assert_equal "Reorder Ada", FlatPack::Copy.t("collection_editor.reorder_named", name: "Ada")
+      assert_equal "Edit Ada", FlatPack::Copy.t("collection_editor.edit_named", name: "Ada")
+      assert_equal "Moved Ada to position 2", FlatPack::Copy.t("collection_editor.moved", name: "Ada", position: 2)
+      assert_equal "Moved row to position 2", FlatPack::Copy.t("collection_editor.moved_row", position: 2)
+      assert_equal "Ada preview", FlatPack::Copy.t("picker.preview", name: "Ada")
+      assert_equal "Item 3", FlatPack::Copy.t("picker.item", number: 3)
+    end
+
     test "js payload includes every JS_KEYS entry from the current locale" do
       payload = FlatPack::Copy.js_payload
 

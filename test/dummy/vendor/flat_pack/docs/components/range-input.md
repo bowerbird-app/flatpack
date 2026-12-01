@@ -18,7 +18,7 @@ Use `RangeInput` for numeric adjustments such as volume, opacity, thresholds, or
 | `min` | Numeric | `0` | no | Minimum slider value. Must be less than `max`. |
 | `max` | Numeric | `100` | no | Maximum slider value. Must be greater than `min`. |
 | `step` | Numeric | `1` | no | Slider increment. Native range snapping and arrow keys move one step. Size and zoom demos use a step that yields 5–7 values. |
-| `label` | String | `nil` | no | Optional visible label. Also used as the input's accessible name. |
+| `label` | String | `nil` | no | Optional visible label. Also used as the input's accessible name. Omit it and the name comes from `flatpack.range_input.label` ("Range input"). |
 | `help_text` | String | `nil` | no | Optional plain-text guidance rendered below the slider in muted `text-xs` styling. Only plain `String` values are accepted; HTML-like content is escaped as text. |
 | `show_value` | Boolean | `true` | no | Shows current value beside the label. |
 | `disabled` | Boolean | `false` | no | Disables interaction. End glyphs and icons dim with the input. |
@@ -108,7 +108,7 @@ Zoom with a slot:
 
 ## Accessibility
 - Uses native `<input type="range">` semantics.
-- Sets `aria-label`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`.
+- Sets `aria-label`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. With no `label`, `aria-label` is `flatpack.range_input.label`.
 - Links `help_text` with `aria-describedby` when present.
 - Supports keyboard slider behavior provided by the browser. Arrow keys move one `step`. Focus-visible ring is on the native input.
 - End glyphs and icons are decorative (`aria-hidden`). The input keeps the accessible label.

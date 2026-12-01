@@ -18,8 +18,8 @@ Each cell edits one value. The row is not a calculated spreadsheet. Do not use i
 | name | type | default | required | description |
 |---|---|---|---|---|
 | `title` | String | `nil` | no | Heading above the bordered list. |
-| `add_label` | String | `"Row"` | no | Label on the full-width ghost row at the bottom of the table. The plus icon stays, so the default reads "+ Row". |
-| `empty_text` | String | `"Nothing here yet"` | no | Copy shown when every row is gone. |
+| `add_label` | String | `"Row"` | no | Label on the full-width ghost row at the bottom of the table. The plus icon stays, so the default reads "+ Row". Omit it and the words come from `flatpack.collection_editor.add_row`. |
+| `empty_text` | String | `"Nothing here yet"` | no | Copy shown when every row is gone. Omit it and the words come from `flatpack.collection_editor.empty`. |
 | `headers` | Array | `nil` | no | One desktop label per content cell. With an entity, that cell comes first, then each field. A row of only fields uses one header per field. The handle and the remove control stay unlabeled. Without headers the desktop grid still reserves two content columns. |
 | `column_widths` | Array | `nil` | no | One CSS grid track per content cell, in the same order as `headers`. A length, `auto`, `min-content`, `max-content`, a CSS variable, or `minmax()`, `clamp()`, or `fit-content()`. The handle and the remove control stay `auto`. Omit it and the first content column is `minmax(0, 1.4fr)` and each later column is `minmax(8rem, 1fr)`. A track the sanitizer rejects, or a list whose length differs from `headers`, raises `ArgumentError`. |
 | `orderable` | Boolean | `false` | no | Shows a drag handle and mounts `flat-pack--list-orderable`. |
@@ -35,7 +35,7 @@ Each cell edits one value. The row is not a calculated spreadsheet. Do not use i
 | name | type | default | required | description |
 |---|---|---|---|---|
 | `form` | FormBuilder | none | yes | Nested `fields_for` builder for the join record. |
-| `remove_label` | String | `nil` | no | Accessible name for remove. Defaults to `Remove` plus the entity title. |
+| `remove_label` | String | `nil` | no | Accessible name for remove. Omit it and a titled row uses `flatpack.collection_editor.remove_named` (`Remove %{name}`). A row with no title uses `flatpack.collection_editor.remove_row`. |
 | `record_id` | String | `nil` | no | Id sent by the reorder request. Defaults to the join record id. |
 | `persisted` | Boolean | `nil` | no | Forces the persisted or unsaved remove behavior. |
 | `index_token` | String | `"NEW_RECORD"` | no | `data-id` used on an unsaved row so the template index can be replaced. |
@@ -50,21 +50,21 @@ Each cell edits one value. The row is not a calculated spreadsheet. Do not use i
 | `title` | String | `nil` | no | Primary text for the selected record, such as the person name. |
 | `description` | String | `nil` | no | Secondary text, such as the email. Search results can show it. The selected record does not. |
 | `value` | String | `nil` | no | Selected id. Omit it to use the form object. |
-| `label` | String | `"Record"` | no | Accessible name for the search field. The placeholder stays visible text. |
+| `label` | String | `"Record"` | no | Accessible name for the search field. Omit it and the name comes from `flatpack.collection_editor.record`. The placeholder stays visible text. |
 | `search_url` | String | `nil` | no | GET endpoint. Response shape matches Select remote search, with an optional description. |
 | `search_param` | String | `"q"` | no | Query parameter name. |
 | `min_search_length` | Integer | `1` | no | Characters required before results are shown. |
 | `create_url` | String | `nil` | no | POST endpoint for a new record. Omit it to hide create. |
-| `create_label` | String | `"Create"` | no | Submit label in the create modal. The menu item that opens the modal reads "+ New". |
+| `create_label` | String | `"Create"` | no | Submit label in the create modal. Omit it and the label comes from `flatpack.collection_editor.create`. The menu item that opens the modal reads `flatpack.collection_editor.new_item` ("+ New"). |
 | `update_url` | String | `nil` | no | GET and PATCH endpoint for the selected record. Include an `:id` token, such as `/people/:id`. Omit it, or omit the token, and the chip name stays plain text. |
-| `search_placeholder` | String | `"Search"` | no | Search field placeholder. |
-| `empty_text` | String | `"No matches"` | no | Copy when a query has no results. |
-| `search_error_text` | String | `"Search failed"` | no | Copy when the search request fails. |
+| `search_placeholder` | String | `"Search"` | no | Search field placeholder. Omit it and the placeholder comes from `flatpack.common.search`. Pass `nil` for an empty placeholder. |
+| `empty_text` | String | `"No matches"` | no | Copy when a query has no results. Omit it and the words come from `flatpack.combobox.empty`. |
+| `search_error_text` | String | `"Search failed"` | no | Copy when the search request fails. Omit it and the words come from `flatpack.combobox.error`. |
 | `items` | Array | `nil` | no | Local results used when `search_url` is omitted. Each item is `{ id:, title:, description: }`. `value` and `label` are also accepted. |
 | `edit_url_template` | String | `nil` | no | Accepted and not rendered. Put a record edit link in a row action when the host still needs one. |
 | `update_label` | String | `"Save"` | no | Submit label while the modal is editing the selected record. |
-| `edit_label` | String | `"Edit"` | no | Accessible name prefix for the chip name when `update_url` is set. The visible text stays the record name, so the button reads "Edit Alice Chen". |
-| `change_label` | String | `"Change"` | no | Accepted and not rendered. The chip remove control drops the row. |
+| `edit_label` | String | `"Edit"` | no | Accessible name when `update_url` is set and the chip has no title. With a title, the name is one sentence from `flatpack.collection_editor.edit_named` (`Edit %{name}`). The visible text stays the record name. |
+| `change_label` | String | `"Change"` | no | Accepted and not rendered. Omit it and the value comes from `flatpack.collection_editor.change`. The chip remove control drops the row. |
 | `error` | String | `nil` | no | Association error under the summary. |
 | `open` | Boolean | `false` | no | Starts with the picker open. A row with no title also starts open. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes for the entity cell. |
@@ -79,20 +79,20 @@ Each cell edits one value. The row is not a calculated spreadsheet. Do not use i
 | `thumbnail_url` | String | `nil` | no | Preview for the joined image. Omit it to show the choose button. |
 | `alt` | String | `nil` | no | Accepted for the host. The button name carries the title, so the preview image stays unnamed. |
 | `value` | String | `nil` | no | Selected id. Omit it to use the form object. |
-| `label` | String | `"Image"` | no | Library record label. Modal titles read "New Image" and "Edit Image". |
+| `label` | String | `"Image"` | no | Library record label. Omit it and the label comes from `flatpack.collection_editor.image`. Modal titles read "New Image" and "Edit Image". |
 | `search_url` | String | `nil` | no | GET endpoint for the library. An empty query lists the catalog. Items may include `thumbnail_url`. |
 | `search_param` | String | `"q"` | no | Query parameter name. |
 | `min_search_length` | Integer | `0` | no | Stored on the row for the shared search contract. The library lists matches for a blank query. |
 | `create_url` | String | `nil` | no | POST endpoint for a new library image. Omit it to hide "+ New". |
-| `create_label` | String | `"Create"` | no | Submit label in the library-record modal. |
+| `create_label` | String | `"Create"` | no | Submit label in the library-record modal. Omit it and the label comes from `flatpack.collection_editor.create`. The library button reads `flatpack.collection_editor.new_item` ("+ New"). |
 | `choose_label` | String | `"Choose image"` | no | Accessible name of an empty thumbnail, and the library modal title. |
-| `empty_text` | String | `"No images"` | no | Copy when the library has no matches. |
-| `search_error_text` | String | `"Search failed"` | no | Copy when the library request fails. |
+| `empty_text` | String | `"No images"` | no | Copy when the library has no matches. Omit it and the words come from `flatpack.collection_editor.no_images`. |
+| `search_error_text` | String | `"Search failed"` | no | Copy when the library request fails. Omit it and the words come from `flatpack.combobox.error`. |
 | `items` | Array | `nil` | no | Local library used when `search_url` is omitted. Each item is `{ id:, title:, thumbnail_url: }`. |
 | `edit_url_template` | String | `nil` | no | Accepted and not rendered. |
 | `update_url` | String | `nil` | no | GET and PATCH endpoint for the library image. Include an `:id` token. Omit it and the thumbnail stays a choose button. |
 | `update_label` | String | `"Save"` | no | Submit label while the modal is editing the library image. |
-| `edit_label` | String | `"Edit"` | no | Accessible name prefix for a filled thumbnail when `update_url` is set. |
+| `edit_label` | String | `"Edit"` | no | Accepted. A filled thumbnail with `update_url` is named `flatpack.collection_editor.edit_named` (`Edit %{name}`). The prop does not prefix the title. |
 | `error` | String | `nil` | no | Association error under the thumbnail. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes for the image cell. |
 
@@ -246,12 +246,12 @@ Tokens alias the surface, list, and primary tokens. Override them on a parent to
 Dragged rows and the landing slot still use the List orderable styles. The landing slot also draws `--collection-editor-drop-indicator-color`.
 
 ## Accessibility
-- The handle is a button named `Reorder` plus the record title. Arrow Up and Arrow Down move the row when ordering is on.
-- With `update_url`, the chip name is a button named `edit_label` plus the record title. The hit target is the whole chip. Remove stays a separate button. Below 40rem the chip's own remove control is hidden, and the row remove is the only one.
-- An empty image cell is a button named `choose_label`. A filled thumbnail with `update_url` is a button named `edit_label` plus the image title. The row remove stays a separate button.
-- Remove is a ghost icon button with a trash icon, named `Remove` plus the record title.
-- Search is a combobox named by `label`. Results are a listbox. Each option exposes the title and the description as text. Arrow keys set `aria-activedescendant` on the search field.
-- A polite status announces the row title and visual position after a move.
+- The handle is a button named `flatpack.collection_editor.reorder_named` (`Reorder %{name}`). With no title it is `flatpack.collection_editor.reorder_row`. Arrow Up and Arrow Down move the row when ordering is on.
+- With `update_url`, the chip name is a button named `flatpack.collection_editor.edit_named` (`Edit %{name}`). The hit target is the whole chip. Remove stays a separate button. Below 40rem the chip's own remove control is hidden, and the row remove is the only one.
+- An empty image cell is a button named `choose_label`. A filled thumbnail with `update_url` is a button named `flatpack.collection_editor.edit_named` (`Edit %{name}`). The row remove stays a separate button.
+- Remove is a ghost icon button with a trash icon, named `flatpack.collection_editor.remove_named` (`Remove %{name}`). With no title it is `flatpack.collection_editor.remove_row`. The chip remove uses `flatpack.common.remove` when the chip has no title.
+- Search is a combobox named by `label`. Results are a listbox. Each option exposes the title and the description as text. Arrow keys set `aria-activedescendant` on the search field. An empty result menu reads `flatpack.combobox.empty`, and the create option reads `flatpack.collection_editor.new_item`.
+- A polite status announces `flatpack.collection_editor.moved` (`Moved %{name} to position %{position}`). With no title it announces `flatpack.collection_editor.moved_row`.
 - The association id and `_destroy` are hidden inputs.
 - Adding a person row focuses its search field. Adding an image row opens the library and focuses its search. Removing a row focuses the add button.
 - A blank person row keeps the picker open so keyboard users can search before the parent form is submitted. A blank image row stays a choose button until the library opens.

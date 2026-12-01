@@ -10,8 +10,8 @@ module FlatPack
 
       def initialize(
         title: nil,
-        add_label: "Row",
-        empty_text: "Nothing here yet",
+        add_label: nil,
+        empty_text: nil,
         headers: nil,
         column_widths: nil,
         orderable: false,
@@ -24,8 +24,8 @@ module FlatPack
       )
         super(**system_arguments)
         @title = title.to_s.presence
-        @add_label = add_label.to_s.presence || "Row"
-        @empty_text = empty_text.to_s.presence || "Nothing here yet"
+        @add_label = add_label.to_s.presence || fp_t("collection_editor.add_row")
+        @empty_text = empty_text.to_s.presence || fp_t("collection_editor.empty")
         @headers = Array(headers).map { |header| header.to_s }.presence
         @column_widths = validated_column_widths!(column_widths)
         @orderable = orderable

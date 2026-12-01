@@ -269,7 +269,7 @@ module FlatPack
         end
 
         def menu_dialog_name
-          @text.to_s.strip.presence || explicit_aria_label.presence || "Menu"
+          @text.to_s.strip.presence || explicit_aria_label.presence || fp_t("button_group.menu")
         end
 
         def menu_contains_form?
