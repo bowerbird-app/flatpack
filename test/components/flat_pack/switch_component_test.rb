@@ -45,6 +45,23 @@ module FlatPack
         assert_selector "input[role='switch'][aria-describedby='notifications_help_text']"
       end
 
+      def test_help_text_and_error_sit_beside_the_control
+        render_inline(Component.new(
+          name: "notifications",
+          label: "Enable notifications",
+          help_text: "Receive product update emails.",
+          error: "This field is required"
+        ))
+
+        assert_selector ".flat-pack-switch-wrapper.flex.items-start > label > input[role='switch']"
+        assert_selector ".flat-pack-switch-copy > span", text: "Enable notifications"
+        assert_selector ".flat-pack-switch-copy > p#notifications_help_text", text: "Receive product update emails."
+        assert_selector ".flat-pack-switch-copy > span#notifications_error", text: "This field is required"
+        assert_selector "input[aria-describedby='notifications_help_text notifications_error'][aria-invalid='true']"
+        refute_selector ".flat-pack-switch-wrapper > p"
+        refute_selector ".flat-pack-switch-wrapper > span#notifications_error"
+      end
+
       def test_renders_without_label
         render_inline(Component.new(name: "notifications"))
 

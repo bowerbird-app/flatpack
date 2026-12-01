@@ -86,6 +86,7 @@
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
     --color-warning: var(--color-warning-border);
+    --color-ring: var(--color-primary);
   }
 }
 @layer base {
@@ -4635,6 +4636,11 @@
       --tw-ring-color: var(--comments-composer-focus-ring-color);
     }
   }
+  .focus-within\:ring-ring {
+    &:focus-within {
+      --tw-ring-color: var(--color-ring);
+    }
+  }
   .focus-within\:outline-2 {
     &:focus-within {
       outline-style: var(--tw-outline-style);
@@ -5031,6 +5037,11 @@
       --tw-ring-color: var(--search-input-focus-ring-color);
     }
   }
+  .focus\:ring-ring {
+    &:focus {
+      --tw-ring-color: var(--color-ring);
+    }
+  }
   .focus\:ring-offset-2 {
     &:focus {
       --tw-ring-offset-width: 2px;
@@ -5087,6 +5098,11 @@
   .focus-visible\:ring-\[var\(--color-primary\)\] {
     &:focus-visible {
       --tw-ring-color: var(--color-primary);
+    }
+  }
+  .focus-visible\:ring-ring {
+    &:focus-visible {
+      --tw-ring-color: var(--color-ring);
     }
   }
   .focus-visible\:ring-offset-2 {
@@ -5287,6 +5303,11 @@
   .has-\[\:focus-visible\]\:ring-\[var\(--button-focus-ring-color\)\] {
     &:has(*:is(:focus-visible)) {
       --tw-ring-color: var(--button-focus-ring-color);
+    }
+  }
+  .has-\[\:focus-visible\]\:ring-ring {
+    &:has(*:is(:focus-visible)) {
+      --tw-ring-color: var(--color-ring);
     }
   }
   .has-\[\:focus-visible\]\:ring-offset-2 {
