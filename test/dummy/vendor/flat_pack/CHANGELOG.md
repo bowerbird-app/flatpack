@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-01
+
+### Fixed
+- The Tailwind install template re-sets the full radius scale on unlayered `:root`. `--radius-xxl` is `2rem` and `--radius-xxxl` is `2.5rem`, matching `variables.css` and the manual install note. The template previously stopped after `--radius-xl` and then set `--radius-full`. Hosts that pasted that block left the two largest steps off the unlayered override, so Tailwind's theme-layer radius defaults won for those large steps.
+
+### Upgrade notes
+- Hosts that already copied the generator `:root` block add `--radius-xxl: 2rem;` and `--radius-xxxl: 2.5rem;` with the other radius steps. Leave `@theme` as names only.
+- Rebuild host Tailwind. Kit CSS is unchanged.
+- Do not rerun `flat_pack:install`.
+
 ## [0.2.7] - 2026-11-30
 
 ### Added

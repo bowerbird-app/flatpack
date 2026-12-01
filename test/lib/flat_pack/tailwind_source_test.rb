@@ -7,6 +7,11 @@ module FlatPack
     SELF_REFERENTIAL_VARIABLE_PATTERN = /--([a-zA-Z][\w-]*):\s*var\(--\1\)/
     TEMPLATE_PATH = FlatPack::Engine.root.join("lib/generators/flat_pack/templates/tailwind_config.css.tt")
     DUMMY_TAILWIND_PATH = Rails.root.join("app/assets/stylesheets/application.tailwind.css")
+    VARIABLES_PATH = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css")
+    INSTALL_GENERATOR_PATH = FlatPack::Engine.root.join("lib/generators/flat_pack/install_generator.rb")
+    AI_README_PATH = FlatPack::Engine.root.join("docs/ai/README.md")
+    COMPILED_DUMMY_CSS_PATH = Rails.root.join("app/assets/builds/application.css")
+    RADIUS_LITERAL = /--radius-[a-z0-9-]+:\s*+(?!var\()[^;]+;/
 
     test "generator tailwind template avoids self referential css variable mappings" do
       content = TEMPLATE_PATH.read
@@ -30,6 +35,8 @@ module FlatPack
       assert_includes root_block, "--radius-md: 0.5rem;"
       assert_includes root_block, "--radius-lg: 0.75rem;"
       assert_includes root_block, "--radius-xl: 1.25rem;"
+      assert_includes root_block, "--radius-xxl: 2rem;"
+      assert_includes root_block, "--radius-xxxl: 2.5rem;"
       assert_includes root_block, "--radius-full: 9999px;"
       refute_includes root_block, "@layer"
     end
@@ -44,6 +51,8 @@ module FlatPack
       assert_includes root_block, "--radius-md: 0.5rem;"
       assert_includes root_block, "--radius-lg: 0.75rem;"
       assert_includes root_block, "--radius-xl: 1.25rem;"
+      assert_includes root_block, "--radius-xxl: 2rem;"
+      assert_includes root_block, "--radius-xxxl: 2.5rem;"
       assert_includes root_block, "--radius-full: 9999px;"
       assert_no_match SELF_REFERENTIAL_VARIABLE_PATTERN, content
     end
@@ -59,7 +68,51 @@ module FlatPack
       assert_includes unlayered_root, "--radius-sm: 0.25rem;"
       assert_includes unlayered_root, "--radius-lg: 0.75rem;"
       assert_includes unlayered_root, "--radius-xl: 1.25rem;"
+      assert_includes unlayered_root, "--radius-xxl: 2rem;"
+      assert_includes unlayered_root, "--radius-xxxl: 2.5rem;"
       assert_includes unlayered_root, "--radius-full: 9999px;"
+    end
+
+    test "unlayered radius scale stays in sync with variables.css" do
+      variables_root = unlayered_radius_root(VARIABLES_PATH.read)
+
+      refute_nil variables_root, "expected variables.css to declare the radius scale on :root"
+      expected = radius_literals(variables_root)
+
+      assert expected.any? { |declaration| declaration.start_with?("--radius-xxl:") }
+      assert expected.any? { |declaration| declaration.start_with?("--radius-xxxl:") }
+      assert_equal expected, radius_literals(unlayered_radius_root(TEMPLATE_PATH.read))
+      assert_equal expected, radius_literals(unlayered_radius_root(DUMMY_TAILWIND_PATH.read))
+      assert_equal expected, radius_literals(INSTALL_GENERATOR_PATH.read)
+      assert_equal expected, radius_literals(AI_README_PATH.read)
+      assert_equal expected, radius_literals(unlayered_radius_root(COMPILED_DUMMY_CSS_PATH.read))
+
+      theme = VARIABLES_PATH.read[/@theme inline \{.*?\n\}/m]
+
+      refute_nil theme, "expected @theme inline to register radius names"
+      refute_match RADIUS_LITERAL, theme
+      assert_equal radius_names(expected), theme.scan(/--(radius-[a-z0-9-]+):\s*var\(--\1\);/).flatten
+
+      [TEMPLATE_PATH.read, DUMMY_TAILWIND_PATH.read].each do |css|
+        host_theme = css[/^@theme\b[^{]*\{.*?\n\}/m]
+        next unless host_theme
+
+        refute_match RADIUS_LITERAL, host_theme
+      end
+    end
+
+    private
+
+    def unlayered_radius_root(css)
+      css.scan(/^:root \{.*?^\}/m).find { |block| block.match?(RADIUS_LITERAL) }
+    end
+
+    def radius_literals(text)
+      text.to_s.scan(RADIUS_LITERAL).map { |declaration| declaration.gsub(/\s+/, "") }
+    end
+
+    def radius_names(declarations)
+      declarations.map { |declaration| declaration.split(":").first.delete_prefix("--") }
     end
   end
 end
