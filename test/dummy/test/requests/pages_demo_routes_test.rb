@@ -108,6 +108,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/page_nav
     /demo/page_nav/carry
     /demo/page_nav/carry/next
+    /demo/page_nav/carry/done
     /demo/text/content
     /demo/text/quote
     /demo/empty_state

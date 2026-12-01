@@ -51,6 +51,10 @@ module FlatPack
       refute app.config.respond_to?(:view_component)
     end
 
+    test "return to middleware is in the stack" do
+      assert_includes Rails.application.middleware, FlatPack::ReturnTo::Middleware
+    end
+
     test "page nav helper is mixed into views" do
       assert_includes ActionView::Base.included_modules, FlatPack::PageNavHelper
     end

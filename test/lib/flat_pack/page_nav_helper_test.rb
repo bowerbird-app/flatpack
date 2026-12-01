@@ -30,26 +30,18 @@ class PageNavHelperProbesController < ApplicationController
     head :ok
   end
 
-  def return_to_url
+  def explicit_anchor
     helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav")
-    render plain: helpers.flat_pack_return_to_url("/next?x=1&return_to=/old#panel")
-  end
-
-  def return_to_field
-    helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav")
-    render inline: "<%= flat_pack_return_to_field %>", layout: false
-  end
-
-  def unchanged
-    render plain: helpers.flat_pack_return_to_url("/next?x=1")
-  end
-
-  def empty_field
-    render inline: "[<%= flat_pack_return_to_field %>]", layout: false
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
   end
 
   def carried
-    render plain: helpers.flat_pack_return_to_url("/next?x=1")
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
+  end
+
+  def host_controller
+    helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav", data: {controller: "host"})
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
   end
 
   def round_links
@@ -198,35 +190,23 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "return_to url replaces an existing return_to and keeps the rest of the path" do
+  test "an explicit anchor attaches the return_to controller and wins over the query" do
     with_page_nav_routes do
-      get "/demo/page_nav_helper/return_to_url"
+      get "/demo/page_nav_helper/explicit_anchor", params: {return_to: "/other"}
 
       assert_response :success
-      assert_equal "/next?x=1&return_to=%2Fdemo%2Fpage_nav#panel", response.body
+      assert_select "nav[data-controller~='flat-pack--return-to'][data-flat-pack--return-to-anchor-value='/demo/page_nav']"
+      assert_select "nav[data-controller~='flat-pack--page-nav']"
+      assert_select "a[href='/other']", count: 0
     end
   end
 
-  test "return_to url is unchanged when there is no anchor" do
+  test "a host controller stays beside the return_to controller" do
     with_page_nav_routes do
-      get "/demo/page_nav_helper/unchanged"
+      get "/demo/page_nav_helper/host_controller"
 
       assert_response :success
-      assert_equal "/next?x=1", response.body
-    end
-  end
-
-  test "return_to field renders the anchor and is empty without one" do
-    with_page_nav_routes do
-      get "/demo/page_nav_helper/return_to_field"
-
-      assert_response :success
-      assert_select "input[type=hidden][name=return_to][value='/demo/page_nav']"
-
-      get "/demo/page_nav_helper/empty_field"
-
-      assert_response :success
-      assert_equal "[]", response.body
+      assert_select "nav[data-controller~='host'][data-controller~='flat-pack--return-to'][data-controller~='flat-pack--page-nav']"
     end
   end
 
@@ -278,12 +258,17 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "an omitted anchor uses a valid return_to on the url helper" do
+  test "an omitted anchor uses a valid return_to on the controller" do
     with_page_nav_routes do
       get "/demo/page_nav_helper/carried", params: {return_to: "/demo/page_nav"}
 
       assert_response :success
-      assert_equal "/next?x=1&return_to=%2Fdemo%2Fpage_nav", response.body
+      assert_select "nav[data-flat-pack--return-to-anchor-value='/demo/page_nav']"
+
+      get "/demo/page_nav_helper/carried"
+
+      assert_response :success
+      assert_equal "", response.body
     end
   end
 
@@ -297,11 +282,9 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
         get "/demo/page_nav_helper/unknown", to: "page_nav_helper_probes#unknown"
         get "/demo/page_nav_helper/deprecated_back", to: "page_nav_helper_probes#deprecated_back"
         get "/demo/page_nav_helper/deprecated_anchor", to: "page_nav_helper_probes#deprecated_anchor"
-        get "/demo/page_nav_helper/return_to_url", to: "page_nav_helper_probes#return_to_url"
-        get "/demo/page_nav_helper/return_to_field", to: "page_nav_helper_probes#return_to_field"
-        get "/demo/page_nav_helper/unchanged", to: "page_nav_helper_probes#unchanged"
-        get "/demo/page_nav_helper/empty_field", to: "page_nav_helper_probes#empty_field"
+        get "/demo/page_nav_helper/explicit_anchor", to: "page_nav_helper_probes#explicit_anchor"
         get "/demo/page_nav_helper/carried", to: "page_nav_helper_probes#carried"
+        get "/demo/page_nav_helper/host_controller", to: "page_nav_helper_probes#host_controller"
         get "/demo/page_nav_helper/round_links", to: "page_nav_helper_probes#round_links"
         get "/demo/page_nav_helper/custom_close", to: "page_nav_helper_probes#custom_close"
         get "/demo/page_nav_helper/unsafe_link", to: "page_nav_helper_probes#unsafe_link"

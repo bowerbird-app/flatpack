@@ -39,6 +39,10 @@ module FlatPack
     # Configure autoload paths for components
     config.autoload_paths << root.join("app/components")
 
+    initializer "flat_pack.return_to" do |app|
+      app.config.middleware.use FlatPack::ReturnTo::Middleware
+    end
+
     initializer "flat_pack.copy_helper" do
       ActiveSupport.on_load(:action_controller) do
         # ActionController::API has no `helper`. Views still get CopyHelper

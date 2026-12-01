@@ -13,31 +13,26 @@ module FlatPack
       spec = page_nav_spec
       return if spec.nil?
 
-      render(FlatPack::PageNav::Component.new(**spec.to_component_kwargs)) do |nav|
+      render(FlatPack::PageNav::Component.new(**component_kwargs_for(spec))) do |nav|
         spec.items.each { |item| replay_page_nav_item(nav, item) }
       end
     end
 
-    def flat_pack_return_to_url(path)
-      anchor = page_nav_anchor
-      return path if anchor.blank?
-
-      uri = URI.parse(path.to_s)
-      pairs = URI.decode_www_form(uri.query.to_s)
-      pairs.delete_if { |key, _value| key == "return_to" }
-      pairs << ["return_to", anchor]
-      uri.query = URI.encode_www_form(pairs)
-      uri.to_s
-    end
-
-    def flat_pack_return_to_field
-      anchor = page_nav_anchor
-      return if anchor.blank?
-
-      hidden_field_tag("return_to", anchor)
-    end
-
     private
+
+    def component_kwargs_for(spec)
+      kwargs = spec.to_component_kwargs
+      anchor = spec.anchor_href
+      return kwargs if anchor.blank?
+
+      data = kwargs[:data].is_a?(Hash) ? kwargs[:data].dup : {}
+      controller = data[:controller] || data["controller"]
+      tokens = controller.to_s.split
+      tokens << "flat-pack--return-to" unless tokens.include?("flat-pack--return-to")
+      data[:controller] = tokens.join(" ")
+      data[:flat_pack__return_to_anchor_value] = anchor
+      kwargs.merge(data: data)
+    end
 
     def page_nav_spec
       stored = request.env[REQUEST_KEY]
@@ -48,10 +43,6 @@ module FlatPack
       elsif origin.present?
         FlatPack::PageNav::Spec.new(anchor_href: origin)
       end
-    end
-
-    def page_nav_anchor
-      page_nav_spec&.anchor_href
     end
 
     def replay_page_nav_item(nav, item)
