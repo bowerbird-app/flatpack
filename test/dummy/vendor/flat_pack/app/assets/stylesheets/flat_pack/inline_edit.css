@@ -91,18 +91,6 @@
     text-decoration-color: var(--inline-edit-cue-color);
   }
 
-  .fp-inline-edit.is-error.fp-inline-edit--cue-underline .fp-inline-edit__surface {
-    text-decoration-color: var(--inline-edit-error-color);
-  }
-
-  .fp-inline-edit.is-error:not(.fp-inline-edit--cue-underline):not(.fp-inline-edit--wrapped) {
-    background-color: color-mix(in oklab, var(--inline-edit-error-color) 18%, transparent);
-  }
-
-  .fp-inline-edit--wrapped.is-error:not(.fp-inline-edit--cue-underline) .fp-inline-edit__surface {
-    background-color: color-mix(in oklab, var(--inline-edit-error-color) 18%, transparent);
-  }
-
   .fp-inline-edit__surface.is-empty::before {
     content: attr(data-placeholder);
     color: var(--inline-edit-placeholder-color);
@@ -305,6 +293,16 @@
 
 .fp-inline-edit__glyph--spinner svg {
   transform-origin: center;
+}
+
+/* The status trigger is a Tooltip, whose utilities set position and display.
+ * Unlayered rules beat that layer, so the circle stays absolutely placed.
+ */
+.fp-inline-edit__status {
+  position: absolute;
+  display: flex;
+  width: var(--inline-edit-status-size);
+  height: var(--inline-edit-status-size);
 }
 
 /* UA contenteditable forces pre-wrap. Pin the same wrap at rest so boxes match. */

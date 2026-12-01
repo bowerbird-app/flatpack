@@ -11,14 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Inline Edit `cue: :highlight` (and `:tint`) paints one wash on the field. The box is a block that hugs the words, or an inline-block in a line. Padding is offset by a negative margin, so the words do not move. Wrapped lines no longer each grow a halo.
-- The floating “Editing / Saving… / Saved” chip is a round status icon inside the field. Hover or keyboard focus shows a pencil. Saving shows the spinner. Saved shows a check for about 1.5s. An error shows an alert icon. `placement:` chooses the corner: `:top_right` (default), `:bottom_right`, `:top_left`, `:bottom_left`. `--inline-edit-status-inset` insets the circle from the wash. The gutter is that inset plus the circle. Top corners reserve it beside the words. Bottom corners reserve it under the words. The circle stays the neutral surface in every state. Saved uses `--toast-success-icon-color`. An error uses `--toast-danger-icon-color`. The icon’s `title` carries Saving, Saved, and the error words. There is no Editing label. The live region and `aria-label` are unchanged. `:underline` is still a line under the words.
+- The floating “Editing / Saving… / Saved” chip is a round status icon inside the field. Hover or keyboard focus shows a pencil. Saving shows the spinner. Saved shows a check for about 1.5s. An error shows an alert icon and does not tint the field. `placement:` chooses the corner: `:top_right` (default), `:bottom_right`, `:top_left`, `:bottom_left`. `--inline-edit-status-inset` insets the circle from the wash. The gutter is that inset plus the circle. Top corners reserve it beside the words. Bottom corners reserve it under the words. The circle stays the neutral surface in every state. Saved uses `--toast-success-icon-color`. An error uses `--toast-danger-icon-color`. Saving, Saved, and the error words are a tooltip on the icon. There is no Editing label. The live region and `aria-label` are unchanged. `:underline` is still a line under the words.
 
 ### Upgrade notes
 - Bump the gem. Reload Flatpack CSS and JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - `placement:` is new. Omit it and the icon sits at the top right. Pass `:bottom_right`, `:top_left`, or `:bottom_left` to move it. An unknown placement raises `ArgumentError`.
 - The field reserves a gutter derived from `--inline-edit-status-inset`. Top corners keep it beside the words. Bottom corners keep it under the words. A host can change the inset. The circle size is `--inline-edit-status-size`.
 - Drop `flatpack.inline_edit.editing` from host locale files. Saving, Saved, and the error strings are unchanged.
-- The status icon is not a tab stop. The textbox is still the only stop. The words are the icon `title`, and the polite live region still announces them.
+- The status icon is not a tab stop. The textbox is still the only stop. Saving, Saved, and the error words are a tooltip on the icon. Hover opens it. Focusing the textbox opens it while a message is showing. The polite live region still announces them. An error no longer paints a wash or a red underline.
 
 ## [0.2.9] - 2026-12-01
 

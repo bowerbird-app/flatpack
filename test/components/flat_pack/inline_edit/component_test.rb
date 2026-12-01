@@ -14,11 +14,13 @@ module FlatPack
       def test_status_icon_is_decorative_and_not_a_tab_stop
         render_inline(Component.new(tag: :h1, name: "kit[title]", value: "Trail kit"))
 
-        assert_selector ".fp-inline-edit__status[aria-hidden='true'][data-flat-pack--inline-edit-target='state']", visible: :all
+        assert_selector ".fp-inline-edit__status[aria-hidden='true'][data-flat-pack--inline-edit-target='state'][data-controller='flat-pack--tooltip']", visible: :all
+        assert_selector ".fp-inline-edit__status[data-flat-pack--tooltip-placement-value='top'] [role='tooltip']", visible: :all
         assert_selector ".fp-inline-edit__glyph--pencil svg", visible: :all
         assert_selector ".fp-inline-edit__glyph--spinner .fp-spinner", visible: :all
         assert_selector ".fp-inline-edit__glyph--check svg", visible: :all
         assert_selector ".fp-inline-edit__glyph--alert svg", visible: :all
+        refute_selector ".fp-inline-edit__status[title]", visible: :all
         refute_selector ".fp-inline-edit__status [tabindex]", visible: :all
         refute_selector ".fp-inline-edit__status button", visible: :all
         refute_selector ".fp-inline-edit__status a", visible: :all
@@ -46,7 +48,7 @@ module FlatPack
         assert_includes css, "color: var(--toast-success-icon-color)"
         assert_includes css, "color: var(--toast-danger-icon-color)"
         refute_includes css, "color-mix(in oklab, var(--color-success-background-color)"
-        refute_includes css, "color-mix(in oklab, var(--inline-edit-error-color) 14%"
+        refute_includes css, "var(--inline-edit-error-color)"
         reduce = css[/prefers-reduced-motion: reduce.*?transform: none;/m]
         assert_includes reduce, "transition: none"
         assert_includes reduce, "transform: none"
@@ -156,6 +158,8 @@ module FlatPack
       def test_placement_variants
         %i[top_right bottom_right top_left bottom_left].each do |placement|
           render_inline(Component.new(name: "kit[title]", value: "Trail", placement: placement))
+          tooltip_placement = placement.to_s.start_with?("bottom") ? "bottom" : "top"
+          assert_selector ".fp-inline-edit__status[data-flat-pack--tooltip-placement-value='#{tooltip_placement}']", visible: :all
           assert_selector ".fp-inline-edit--placement-#{placement.to_s.tr("_", "-")}"
         end
       end

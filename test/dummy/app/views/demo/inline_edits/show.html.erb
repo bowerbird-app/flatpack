@@ -139,7 +139,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "When save fails",
     anchor_link: true,
-    subtitle: "The old words come back. A red wash, an alert icon, and a spoken error."
+    subtitle: "The old words come back. The alert icon carries the error. Hover or keyboard focus opens it."
   ) %>
   <%= render FlatPack::InlineEdit::Component.new(
     tag: :h2,
@@ -147,6 +147,17 @@
     name: "kit[title]",
     update_url: demo_inline_edit_fail_path,
     label: "Failing title",
+    id: "error-field",
+    class: "text-[length:var(--text-2xl)] font-semibold text-[var(--surface-content-color)]"
+  ) %>
+  <%= render FlatPack::InlineEdit::Component.new(
+    tag: :h2,
+    value: "Fail",
+    name: "kit[short_title]",
+    update_url: demo_inline_edit_fail_path,
+    label: "Short failing title",
+    id: "short-error",
+    style: "margin-top: 1.5rem",
     class: "text-[length:var(--text-2xl)] font-semibold text-[var(--surface-content-color)]"
   ) %>
 </section>

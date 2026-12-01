@@ -175,13 +175,22 @@ module FlatPack
       end
 
       def render_state
-        content_tag(
-          :span,
-          content_tag(:span, status_glyphs, class: "fp-inline-edit__status-badge"),
-          class: "fp-inline-edit__status",
-          aria: {hidden: true},
-          data: {flat_pack__inline_edit_target: "state"}
-        )
+        render(
+          FlatPack::Tooltip::Component.new(
+            text: "",
+            placement: status_tooltip_placement,
+            tag: :span,
+            class: "fp-inline-edit__status",
+            aria: {hidden: true},
+            data: {flat_pack__inline_edit_target: "state"}
+          )
+        ) do
+          content_tag(:span, status_glyphs, class: "fp-inline-edit__status-badge", aria: {hidden: true})
+        end
+      end
+
+      def status_tooltip_placement
+        @placement.to_s.start_with?("bottom") ? :bottom : :top
       end
 
       def status_glyphs
