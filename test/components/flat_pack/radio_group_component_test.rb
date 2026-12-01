@@ -116,6 +116,23 @@ module FlatPack
         assert_selector "input.flat-pack-radio"
       end
 
+      def test_native_radio_focus_ring_is_outset
+        render_inline(Component.new(name: "color", options: ["Red", "Blue"]))
+
+        assert_selector "input.flat-pack-radio", count: 2
+        page.all("input.flat-pack-radio").each do |radio|
+          html = radio[:class]
+          assert_includes html, "focus:outline-none"
+          assert_includes html, "focus-visible:ring-2"
+          assert_includes html, "focus-visible:ring-ring"
+          refute_includes html, "focus:ring-2"
+          refute_includes html, "ring-inset"
+          refute_includes html, "ring-offset"
+          refute_includes html, "appearance-none"
+        end
+        assert_selector ".flat-pack-radio-group-wrapper > p", count: 0
+      end
+
       def test_uses_theme_primary_css_var_classes
         render_inline(Component.new(name: "color", options: ["Red"]))
 

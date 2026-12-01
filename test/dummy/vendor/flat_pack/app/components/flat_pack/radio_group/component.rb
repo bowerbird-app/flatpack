@@ -426,7 +426,7 @@ module FlatPack
           "checked:text-[var(--color-primary-text)]",
           "checked:bg-[var(--color-primary)] checked:border-[var(--color-primary)]",
           "transition-colors duration-base",
-          "focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring focus:ring-offset-2",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           "cursor-pointer",
           "disabled:opacity-50 disabled:cursor-not-allowed"
         ]

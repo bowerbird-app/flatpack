@@ -12,6 +12,7 @@
     <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
       <%= render FlatPack::Checkbox::Component.new(
         name: "terms",
+        id: "terms",
         label: "I agree to the terms and conditions",
         help_text: "Required before you can continue.",
         required: true
@@ -63,6 +64,60 @@
     language: "erb",
     title: "Checkbox Examples"
   ) %>
+</section>
+
+<section class="mb-12" id="help-and-error">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Help and error", anchor_link: true, subtitle: "Help and the error sit with the label, beside the box.") %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <%= render FlatPack::Checkbox::Component.new(
+        name: "age",
+        id: "age",
+        label: "I am 18 or older",
+        help_text: "Required to create an account.",
+        error: "Confirm you are 18 or older."
+      ) %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="in-a-list">
+  <%= render FlatPack::SectionTitle::Component.new(title: "In a list", anchor_link: true, subtitle: "A plain divided list. Each row is a checkbox with a label and help.") %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body do %>
+      <%= render FlatPack::List::Component.new(style: :plain, divider: true) do %>
+        <%= render FlatPack::List::Item.new do %>
+          <%= render FlatPack::Checkbox::Component.new(
+            name: "files[]",
+            id: "file-photo",
+            value: "photo",
+            label: "Photo.jpg",
+            help_text: "JPEG, 2.4 MB"
+          ) %>
+        <% end %>
+        <%= render FlatPack::List::Item.new do %>
+          <%= render FlatPack::Checkbox::Component.new(
+            name: "files[]",
+            id: "file-notes",
+            value: "notes",
+            label: "Notes.pdf",
+            help_text: "PDF, 180 KB"
+          ) %>
+        <% end %>
+        <%= render FlatPack::List::Item.new do %>
+          <%= render FlatPack::Checkbox::Component.new(
+            name: "files[]",
+            id: "file-cover",
+            value: "cover",
+            label: "Cover.png",
+            help_text: "PNG, 640 KB"
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
 </section>
 
 <section class="mb-12">

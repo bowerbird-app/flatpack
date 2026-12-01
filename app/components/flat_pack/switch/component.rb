@@ -40,26 +40,28 @@ module FlatPack
       def call
         content_tag(:div, class: wrapper_classes) do
           safe_join([
-            render_switch_and_label,
-            render_help_text,
-            render_error
+            render_switch_container,
+            render_copy_column
           ].compact)
         end
       end
 
       private
 
-      def render_switch_and_label
-        content_tag(:div, class: "flex items-center") do
+      def render_copy_column
+        return unless @label || @help_text || @error
+
+        content_tag(:div, class: "flat-pack-switch-copy ml-3 flex min-w-0 flex-1 flex-col") do
           safe_join([
-            render_switch_container,
-            render_label
+            render_label,
+            render_help_text,
+            render_error
           ].compact)
         end
       end
 
       def render_switch_container
-        content_tag(:label, class: "relative inline-flex items-center cursor-pointer #{"opacity-50 cursor-not-allowed" if @disabled}") do
+        content_tag(:label, class: "relative inline-flex shrink-0 items-center cursor-pointer #{"opacity-50 cursor-not-allowed" if @disabled}") do
           safe_join([
             render_input,
             render_track,
@@ -83,7 +85,7 @@ module FlatPack
       def render_label
         return unless @label
 
-        content_tag(:span, @label, class: "ml-3 text-sm font-medium text-[var(--switch-label-color)]")
+        content_tag(:span, @label, class: "text-sm font-medium text-[var(--switch-label-color)]")
       end
 
       def render_error
@@ -144,7 +146,7 @@ module FlatPack
       end
 
       def wrapper_classes
-        classes("flex flex-col")
+        classes("flat-pack-switch-wrapper flex items-start")
       end
 
       def validate_name!

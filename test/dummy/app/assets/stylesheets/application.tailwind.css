@@ -8,6 +8,8 @@
  */
 @theme {
 	--color-warning: var(--color-warning-border);
+	/* Named `ring-ring` utilities. The value lives on :root as --color-ring. */
+	--color-ring: var(--color-primary);
 }
 
 /* Unlayered so this beats Tailwind @layer theme --font-sans (ui-sans-serif)

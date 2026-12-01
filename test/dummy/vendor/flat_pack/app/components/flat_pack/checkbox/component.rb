@@ -5,7 +5,7 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "text-[var(--color-error)]" "h-[var(--checkbox-size)]" "w-[var(--checkbox-size)]" "rounded-[var(--checkbox-radius)]" "focus:rounded-[var(--checkbox-radius)]" "ml-[var(--checkbox-label-gap)]"
+      # "text-[var(--color-error)]" "h-[var(--checkbox-size)]" "w-[var(--checkbox-size)]" "rounded-[var(--checkbox-radius)]" "focus:outline-none" "focus-visible:ring-2" "focus-visible:ring-ring" "focus:rounded-[var(--checkbox-radius)]" "ml-[var(--checkbox-label-gap)]" "shrink-0"
 
       SIZES = FlatPack::Shared::ControlSize::SIZES
 
@@ -39,20 +39,22 @@ module FlatPack
       def call
         content_tag(:div, class: wrapper_classes) do
           safe_join([
-            render_checkbox_wrapper,
-            render_help_text,
-            render_error
+            render_input,
+            render_copy_column
           ].compact)
         end
       end
 
       private
 
-      def render_checkbox_wrapper
-        content_tag(:div, class: "flex items-center") do
+      def render_copy_column
+        return unless @label || @help_text || @error
+
+        content_tag(:div, class: copy_column_classes) do
           safe_join([
-            render_input,
-            render_label
+            render_label,
+            render_help_text,
+            render_error
           ].compact)
         end
       end
@@ -102,13 +104,16 @@ module FlatPack
       end
 
       def wrapper_classes
-        "flat-pack-checkbox-wrapper"
+        "flat-pack-checkbox-wrapper flex items-start"
+      end
+
+      def copy_column_classes
+        "flat-pack-checkbox-copy ml-[var(--checkbox-label-gap)] flex min-w-0 flex-1 flex-col"
       end
 
       def label_classes
-        # Ensure 'ml-[var(--checkbox-label-gap)]' is present as a string literal for Tailwind CSS
         classes(
-          "ml-[var(--checkbox-label-gap)] text-sm font-medium text-[var(--surface-content-color)]",
+          "text-sm font-medium text-[var(--surface-content-color)]",
           @disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
         )
       end
@@ -123,8 +128,9 @@ module FlatPack
           "accent-[var(--color-primary)]",
           "checked:text-[var(--color-primary-text)]",
           "checked:bg-[var(--color-primary)] checked:border-[var(--color-primary)]",
+          "shrink-0",
           "transition-colors duration-base",
-          "focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring focus:ring-offset-2 focus:rounded-[var(--checkbox-radius)]",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus:rounded-[var(--checkbox-radius)]",
           "cursor-pointer",
           "disabled:opacity-50 disabled:cursor-not-allowed"
         ]

@@ -220,6 +220,42 @@ module FlatPack
         assert_selector "input[required]"
         assert_selector "input.custom-class"
       end
+
+      def test_keyboard_focus_ring_is_outset
+        render_inline(Component.new(name: "agree"))
+
+        html = page.find("input.flat-pack-checkbox")[:class]
+        assert_includes html, "focus:outline-none"
+        assert_includes html, "focus-visible:ring-2"
+        assert_includes html, "focus-visible:ring-ring"
+        refute_includes html, "focus:ring-2"
+        refute_includes html, "ring-inset"
+        refute_includes html, "ring-offset"
+        refute_includes html, "appearance-none"
+      end
+
+      def test_help_text_and_error_sit_beside_the_control
+        render_inline(Component.new(
+          name: "agree",
+          id: "agree",
+          label: "I agree",
+          help_text: "Required before creating your account.",
+          error: "You must agree to continue"
+        ))
+
+        assert_selector ".flat-pack-checkbox-wrapper.flex.items-start > input#agree + .flat-pack-checkbox-copy > label[for='agree']"
+        assert_selector ".flat-pack-checkbox-copy > p#agree_help_text", text: "Required before creating your account."
+        assert_selector ".flat-pack-checkbox-copy > p#agree_error", text: "You must agree to continue"
+        assert_selector "input#agree[aria-describedby='agree_help_text agree_error'][aria-invalid='true']"
+        refute_selector ".flat-pack-checkbox-wrapper > p"
+      end
+
+      def test_help_text_without_label_stays_beside_the_control
+        render_inline(Component.new(name: "agree", id: "agree", help_text: "Required."))
+
+        assert_selector ".flat-pack-checkbox-wrapper > input#agree + .flat-pack-checkbox-copy > p#agree_help_text"
+        refute_selector ".flat-pack-checkbox-wrapper > p"
+      end
     end
   end
 end
