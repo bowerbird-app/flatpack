@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.21] - 2026-12-02
+
+### Fixed
+- A collapsible `FlatPack::Search` keeps one magnifying-glass size and place. The open glyph uses `FlatPack::Button::Component.painted_icon_size` and sits in the round button's box. `grow: :end` keeps that box on the start edge. `grow: :start` keeps it on the end edge. The clear button moves to the start edge in that case. A plain search field still uses `ICON_SIZES`.
+- Closing the shell eases. Width, min-width, max-width, flex-grow, flex-shrink, flex-basis, and height share `--duration-base` and `--easing-standard`. `prefers-reduced-motion: reduce` turns those transitions off. The shell height stays on `--button-round-size-*`.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments are unchanged. Plain search icons are unchanged.
+
 ## [0.2.20] - 2026-12-02
 
 ### Fixed

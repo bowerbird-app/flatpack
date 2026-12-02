@@ -243,8 +243,10 @@ module FlatPack
 
         assert_selector "div[data-fp-grow='start']"
         assert_selector "button[aria-label='Find orders']"
-        assert_selector "span.left-3"
-        assert_selector "button.right-3"
+        assert_selector ".fp-search__icon"
+        refute_selector ".fp-search__icon.left-3"
+        assert_selector "button.left-3"
+        refute_selector "button.right-3"
       end
 
       def test_collapsible_icon_matches_the_round_button_at_every_size

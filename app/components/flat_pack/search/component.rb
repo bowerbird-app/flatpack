@@ -137,7 +137,7 @@ module FlatPack
         content_tag(:span, class: icon_wrapper_classes) do
           render FlatPack::Shared::IconComponent.new(
             name: :search,
-            size: icon_size
+            size: search_glyph_size
           )
         end
       end
@@ -267,6 +267,14 @@ module FlatPack
       end
 
       def icon_wrapper_classes
+        if @collapse.active?
+          return classes(
+            "fp-search__icon",
+            "pointer-events-none",
+            "text-[var(--search-icon-color)]"
+          )
+        end
+
         classes(
           "absolute",
           "inset-y-0",
@@ -283,7 +291,12 @@ module FlatPack
       end
 
       def clear_inset_class
-        CLEAR_INSET_CLASSES.fetch(@size)
+        insets = icon_anchored_at_end? ? ICON_INSET_CLASSES : CLEAR_INSET_CLASSES
+        insets.fetch(@size)
+      end
+
+      def icon_anchored_at_end?
+        @collapse.active? && @collapse.grow == :start
       end
 
       def input_attributes
@@ -340,6 +353,12 @@ module FlatPack
 
       def icon_size
         ICON_SIZES.fetch(@size)
+      end
+
+      def search_glyph_size
+        return FlatPack::Button::Component.painted_icon_size(@size) if @collapse.active?
+
+        icon_size
       end
 
       def clear_button_classes

@@ -77,7 +77,13 @@ Local `items:` ranking prefers exact title, then title prefix, then title substr
 
 ## Collapsible toolbar
 
-`collapsible: true` rests the field as a round icon button. The button is `FlatPack::Button` with `round: true` and `icon_only: true`, so it matches a bell beside it. Click, Enter, or Space grows the shell to `--search-expanded-width` (capped at the parent's width) and focuses the input. The open field uses the same icon, padding, and clear button as a plain search. Pass `round: true` when that open field should be a pill too (`--search-input-radius: var(--radius-full)`). Omit it and the open field keeps `--form-control-radius`. Escape, a click outside, or blur while the focused field is empty collapses it and returns focus to the button. A click elsewhere leaves an open field alone until that field holds focus. Tabbing to another control collapses an empty field and leaves focus on that control. A typed value stays open. Enter still submits a host form. Search itself is not a form.
+`collapsible: true` rests the field as a round icon button. The button is `FlatPack::Button` with `round: true` and `icon_only: true`, so it matches a bell beside it. Click, Enter, or Space grows the shell to `--search-expanded-width` (capped at the parent's width) and focuses the input.
+
+The open field keeps the plain search padding. Its magnifying glass uses `FlatPack::Button::Component.painted_icon_size` and sits in the same box as the round button, so the glyph keeps its size and place. `grow: :end` keeps that box on the start edge. `grow: :start` keeps it on the end edge, and the clear button moves to the start edge. A plain field still uses `ICON_SIZES` (`sm` and `md` paint `sm`, `lg` paints `md`).
+
+Pass `round: true` when the open field should be a pill (`--search-input-radius: var(--radius-full)`). Omit it and the open field keeps `--form-control-radius`. The shell height stays on `--button-round-size-*`. Width, min-width, max-width, flex-grow, flex-shrink, flex-basis, and height ease with `--duration-base` and `--easing-standard` in both directions. `prefers-reduced-motion: reduce` drops those transitions.
+
+Escape, a click outside, or blur while the focused field is empty collapses it and returns focus to the button. A click elsewhere leaves an open field alone until that field holds focus. Tabbing to another control collapses an empty field and leaves focus on that control. A typed value stays open. Enter still submits a host form. Search itself is not a form.
 
 `grow: :end` (default) anchors the start edge. `grow: :start` anchors the end edge, so a trailing toolbar slot opens back into the bar. On a narrow row the open width is `min(100%, var(--search-expanded-width))` and the shell can shrink beside a sibling.
 

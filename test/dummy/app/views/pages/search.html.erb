@@ -53,6 +53,22 @@
         ) %>
       </div>
     </div>
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Small, medium, and large. The icon stays put.</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :sm, id: "collapse-sm-end", placeholder: "Search the kit") %>
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :md, id: "collapse-md-end", placeholder: "Search the kit") %>
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :lg, id: "collapse-lg-end", placeholder: "Search the kit") %>
+      </div>
+    </div>
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Same sizes, growing toward the start.</p>
+      <div class="ms-auto flex w-fit max-w-full flex-wrap items-center justify-end gap-3">
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :sm, grow: :start, id: "collapse-sm-start", placeholder: "Search the kit") %>
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :md, grow: :start, id: "collapse-md-start", placeholder: "Search the kit") %>
+        <%= render FlatPack::Search::Component.new(collapsible: true, size: :lg, grow: :start, id: "collapse-lg-start", placeholder: "Search the kit") %>
+      </div>
+    </div>
   </div>
 
   <%= render FlatPack::CodeBlock::Component.new(
