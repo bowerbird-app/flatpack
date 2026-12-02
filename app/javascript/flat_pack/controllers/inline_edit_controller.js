@@ -33,6 +33,8 @@ export default class extends Controller {
   #selectionHandler = null
   #savedHoldTimer = null
   #pointerActivated = false
+  #emptyWidth = 0
+  #emptyHeight = 0
 
   connect() {
     this.decorateSurface()
@@ -391,12 +393,27 @@ export default class extends Controller {
 
   captureEmptySize() {
     const surface = this.surface
-    if (!surface?.classList?.contains("is-empty")) return
-    if (!surface.getBoundingClientRect || !surface.style?.setProperty) return
+    if (!surface?.classList?.contains("is-empty") || !surface.getBoundingClientRect || !surface.style) return
+    if (this.#editing || this.surfaceIsFocused()) return
 
     const box = surface.getBoundingClientRect()
-    if (box.width > 0) surface.style.setProperty("--fp-inline-edit-empty-width", `${box.width}px`)
-    if (box.height > 0) surface.style.setProperty("--fp-inline-edit-empty-height", `${box.height}px`)
+    if (box.width > 0) this.#emptyWidth = box.width
+    if (box.height > 0) this.#emptyHeight = box.height
+    this.applyEmptySize()
+  }
+
+  applyEmptySize() {
+    const surface = this.surface
+    if (!surface?.style || !surface.classList?.contains("is-empty")) return
+    if (this.#emptyWidth > 0) surface.style.minWidth = `${this.#emptyWidth}px`
+    if (this.#emptyHeight > 0) surface.style.minHeight = `${this.#emptyHeight}px`
+  }
+
+  clearEmptySize() {
+    const surface = this.surface
+    if (!surface?.style) return
+    if (surface.style.minWidth) surface.style.minWidth = ""
+    if (surface.style.minHeight) surface.style.minHeight = ""
   }
 
   readValue() {
@@ -440,7 +457,12 @@ export default class extends Controller {
   }
 
   syncEmpty() {
-    this.surface?.classList.toggle("is-empty", this.plainText(this.readValue()).trim() === "")
+    const surface = this.surface
+    if (!surface) return
+    const empty = this.plainText(this.readValue()).trim() === ""
+    surface.classList.toggle("is-empty", empty)
+    if (empty) this.applyEmptySize()
+    else this.clearEmptySize()
   }
 
   contentEditableValue() {

@@ -112,9 +112,8 @@
   .fp-inline-edit.is-editing .fp-inline-edit__surface.is-empty,
   .fp-inline-edit__surface.is-empty:focus {
     min-height: 1em;
-    min-height: var(--fp-inline-edit-empty-height, 1lh);
+    min-height: 1lh;
     min-width: 1ch;
-    min-width: var(--fp-inline-edit-empty-width, 1ch);
   }
 
   .fp-inline-edit:not(.is-editing):hover .fp-inline-edit__surface.is-empty::before,
