@@ -194,11 +194,11 @@ Call `flat_pack_page_nav` in the view. Call `flat_pack_page_nav_tag` in the layo
 
 A page with a resolved anchor carries that anchor as `return_to`. Nothing is stored in the session.
 
-The `flat-pack--return-to` controller listens for a click, a submit, and `turbo:before-visit`. A same-origin full-page link or form gets `return_to=<anchor>` when that parameter is missing. The destination path is compared without the query or the fragment. When it matches the anchor, the parameter is left off, so landing on the anchor drops it. A link or form that already has `return_to` keeps its own value, and that value becomes the anchor on the next page unless that page sets `anchor_href`.
+The `flat-pack--return-to` controller listens for a click and a submit. A same-origin full-page link or form gets `return_to=<anchor>` when that parameter is missing. The destination path is compared without the query or the fragment. When it matches the anchor, the parameter is left off, so landing on the anchor drops it. A link or form that already has `return_to` keeps its own value, and that value becomes the anchor on the next page unless that page sets `anchor_href`.
 
 An in-page fragment is left alone. A Turbo frame navigation is left alone. `data-turbo-frame="_top"` is a full-page visit and is carried. A `target="_blank"` link or form, a download, and a modified click (new tab or new window) are left alone. An external URL is left alone. A GET form receives the same hidden field as a POST form. The browser puts it on the query string.
 
-`Turbo.visit` is covered by `turbo:before-visit`. The visit is issued again with the parameter. Browser back and forward do not go through that event.
+The controller does not listen to Turbo. It does not cancel a visit, replace it, or issue another one. A link click rewrites `href` before Turbo reads it. A form submit adds a hidden `return_to` field. The destination is the form action. A submit button with `formaction` uses that URL instead. The rendered response, including a 201 page and a 422 re-render, receives that field, and the layout shows the close control from it. A programmatic `Turbo.visit` does not gain the parameter. Browser back and forward do not go through the controller.
 
 `FlatPack::ReturnTo::Middleware` is inserted by the engine. On a same-origin 3xx, it adds the current request's safe `return_to` to `Location` when the header does not already have one and the target path is not the anchor. `304` is left alone. An external `Location` is left alone.
 

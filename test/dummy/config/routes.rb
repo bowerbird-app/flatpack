@@ -217,6 +217,8 @@ Rails.application.routes.draw do
   get "demo/page_nav/carry/done", to: "page_nav_flow#done", as: :demo_page_nav_carry_done
   post "demo/page_nav/carry/save", to: "page_nav_flow#create", as: :demo_page_nav_carry_save
   post "demo/page_nav/carry/close", to: "page_nav_flow#close", as: :demo_page_nav_carry_close
+  post "demo/page_nav/carry/code", to: "page_nav_flow#code", as: :demo_page_nav_carry_code
+  post "demo/page_nav/carry/code_check", to: "page_nav_flow#code_check", as: :demo_page_nav_carry_code_check
   get "demo/text/content", to: "pages#text_content"
   get "demo/text/quote", to: "pages#text_quote"
   get "demo/empty_state", to: "pages#empty_state"

@@ -39,6 +39,23 @@ class PageNavReturnToFlowTest < ActionDispatch::SystemTestCase
     assert_nil query_param("return_to")
   end
 
+  test "a created page and a rejected page keep the close link" do
+    visit "/demo/page_nav/carry"
+    click_link "Next"
+    click_button "Show the code"
+
+    assert_text "Your code is ready"
+    assert_text "fp-live-7f3a"
+    assert_selector "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
+
+    visit "/demo/page_nav/carry"
+    click_link "Next"
+    click_button "Save without a name"
+
+    assert_text "Add a name"
+    assert_selector "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
+  end
+
   private
 
   def current_path

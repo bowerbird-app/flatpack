@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-02
+
+### Fixed
+- `flat-pack--return-to` no longer listens for `turbo:before-visit`. That listener cancelled the visit Turbo uses to paint a successful form response and replaced it with a GET. A 201 HTML page never appeared.
+- A form submit now reads the form action when the submit button has no `formaction`. Chrome reports that missing attribute as the current page URL, which already has `return_to`, so the hidden field was skipped. The posted field is what a rendered 201 or 422 page uses for the close control. `FlatPack::ReturnTo::Middleware` still carries `return_to` on a same-origin redirect.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. There is no CSS change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A programmatic `Turbo.visit` no longer receives `return_to`. Put the parameter on the link or the form, or include it in the visit URL.
+
 ## [0.2.19] - 2026-12-02
 
 ### Fixed

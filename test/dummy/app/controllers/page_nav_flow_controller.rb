@@ -19,4 +19,12 @@ class PageNavFlowController < ApplicationController
   def close
     redirect_to_return_to(fallback: demo_page_nav_carry_path)
   end
+
+  def code
+    render :code, status: :created
+  end
+
+  def code_check
+    render :code_check, status: :unprocessable_entity
+  end
 end

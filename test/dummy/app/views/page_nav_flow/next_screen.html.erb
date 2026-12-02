@@ -10,3 +10,19 @@
     type: "submit"
   ) %>
 <% end %>
+
+<%= form_with url: demo_page_nav_carry_code_path, method: :post do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Show the code",
+    style: :secondary,
+    type: "submit"
+  ) %>
+<% end %>
+
+<%= form_with url: demo_page_nav_carry_code_check_path, method: :post do %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Save without a name",
+    style: :secondary,
+    type: "submit"
+  ) %>
+<% end %>
