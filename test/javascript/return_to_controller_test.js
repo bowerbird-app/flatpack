@@ -32,6 +32,20 @@ function build({ href = "http://www.example.com/start", anchor = "/demo/page_nav
       Turbo: { visits: [] }
     },
     document: {
+      listeners: {},
+      addEventListener(type, fn, capture) {
+        const key = `${type}:${capture ? "capture" : "bubble"}`
+        this.listeners[key] = this.listeners[key] || []
+        this.listeners[key].push(fn)
+      },
+      removeEventListener(type, fn, capture) {
+        const key = `${type}:${capture ? "capture" : "bubble"}`
+        this.listeners[key] = (this.listeners[key] || []).filter((entry) => entry !== fn)
+      },
+      dispatch(type, event) {
+        const key = `${type}:bubble`
+        for (const fn of this.listeners[key] || []) fn(event)
+      },
       createElement() {
         return { type: "", name: "", value: "" }
       }
@@ -216,26 +230,20 @@ test("a form with target blank is left alone", () => {
   assert.equal(posts.length, 0)
 })
 
-test("turbo before-visit carries the anchor and does not loop", () => {
+test("turbo before-visit is not cancelled or replaced", () => {
   const { controller, sandbox } = build()
-  const calls = []
+  controller.connect()
+
   const event = {
     detail: { url: "http://www.example.com/next" },
+    defaultPrevented: false,
     preventDefault() {
-      calls.push("prevent")
+      this.defaultPrevented = true
     }
   }
 
-  controller.carryVisit(event)
-  controller.carryVisit({
-    detail: { url: sandbox.window.Turbo.visits[0] },
-    preventDefault() {
-      calls.push("second")
-    }
-  })
+  sandbox.document.dispatch("turbo:before-visit", event)
 
-  assert.deepEqual(calls, ["prevent"])
-  assert.deepEqual(sandbox.window.Turbo.visits, [
-    "http://www.example.com/next?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
-  ])
+  assert.equal(event.defaultPrevented, false)
+  assert.deepEqual(sandbox.window.Turbo.visits, [])
 })
