@@ -39,9 +39,20 @@ export default class extends Controller {
     this.syncEmpty()
     this.syncField()
     this.bindStatusTooltip()
+    this.captureEmptySize()
+    if (this.element.addEventListener) {
+      this.boundPointerEnter = () => {
+        if (this.#editing || this.surfaceIsFocused()) return
+        this.captureEmptySize()
+      }
+      this.element.addEventListener("pointerenter", this.boundPointerEnter)
+    }
   }
 
   disconnect() {
+    if (this.boundPointerEnter && this.element.removeEventListener) {
+      this.element.removeEventListener("pointerenter", this.boundPointerEnter)
+    }
     if (this.boundStatusLeave && this.hasStateTarget && this.stateTarget.removeEventListener) {
       this.stateTarget.removeEventListener("mouseleave", this.boundStatusLeave)
     }
@@ -70,6 +81,7 @@ export default class extends Controller {
     surface.setAttribute("role", "textbox")
     surface.setAttribute("tabindex", surface.getAttribute("tabindex") || "0")
     surface.setAttribute("aria-label", this.labelValue)
+    surface.setAttribute("aria-placeholder", this.placeholderValue)
     surface.setAttribute("data-placeholder", this.placeholderValue)
     if (this.modeValue !== "text") surface.setAttribute("aria-multiline", "true")
     if (this.requiredValue) surface.setAttribute("aria-required", "true")
@@ -162,6 +174,8 @@ export default class extends Controller {
 
     if (this.#pointerActivated && clientX != null && clientY != null) {
       placeCaretFromPoint(surface, clientX, clientY)
+    } else if (surface.classList.contains("is-empty")) {
+      this.placeCaretAt(0)
     }
 
     this.#pointerActivated = false
@@ -325,10 +339,7 @@ export default class extends Controller {
   }
 
   onInput() {
-    if (this.modeValue === "text") {
-      const text = this.surface.innerText.replace(/[\r\n]+/g, " ")
-      if (text !== this.surface.innerText) this.surface.innerText = text
-    }
+    if (this.modeValue === "text") this.normalizeSingleLine()
     if (this.maxlengthValue > 0) {
       const text = this.plainText(this.readValue())
       if (text.length > this.maxlengthValue) {
@@ -337,6 +348,55 @@ export default class extends Controller {
     }
     this.syncEmpty()
     this.syncField()
+  }
+
+  normalizeSingleLine() {
+    const surface = this.surface
+    if (!surface) return
+
+    const raw = surface.innerText || ""
+    const stripped = raw.replace(/[\r\n]+/g, " ")
+    // Chrome leaves a lone break, whose innerText is "\n", after the last character.
+    // That is not text. Clear it so the next character is not typed beside a space.
+    if (stripped.trim() === "") {
+      surface.textContent = ""
+      this.placeCaretAt(0)
+      return
+    }
+    if (stripped === raw) return
+
+    surface.textContent = stripped
+    this.placeCaretAt(stripped.length)
+  }
+
+  placeCaretAt(offset) {
+    const surface = this.surface
+    if (!surface || typeof document.getSelection !== "function" || typeof document.createRange !== "function") return
+
+    const selection = document.getSelection()
+    if (!selection) return
+
+    const range = document.createRange()
+    const textNode = Array.from(surface.childNodes || []).find((node) => node.nodeType === 3)
+    if (textNode) {
+      const next = Math.max(0, Math.min(offset, (textNode.textContent || "").length))
+      range.setStart(textNode, next)
+    } else {
+      range.setStart(surface, 0)
+    }
+    range.collapse(true)
+    selection.removeAllRanges()
+    selection.addRange(range)
+  }
+
+  captureEmptySize() {
+    const surface = this.surface
+    if (!surface?.classList?.contains("is-empty")) return
+    if (!surface.getBoundingClientRect || !surface.style?.setProperty) return
+
+    const box = surface.getBoundingClientRect()
+    if (box.width > 0) surface.style.setProperty("--fp-inline-edit-empty-width", `${box.width}px`)
+    if (box.height > 0) surface.style.setProperty("--fp-inline-edit-empty-height", `${box.height}px`)
   }
 
   readValue() {

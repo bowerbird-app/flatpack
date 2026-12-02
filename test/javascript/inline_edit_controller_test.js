@@ -412,6 +412,8 @@ test("wrapped block finds the first heading", () => {
   const {controller, heading} = buildController({wrapped: true})
   assert.equal(controller.surface, heading)
   assert.equal(heading.attrs.role, "textbox")
+  assert.equal(heading.attrs["aria-placeholder"], "Untitled kit")
+  assert.equal(heading.attrs["data-placeholder"], "Untitled kit")
 })
 
 test("wrapped block prefers a heading over a leading paragraph", () => {
@@ -433,6 +435,33 @@ test("plain mode saves with meta enter", () => {
   controller.activate()
   controller.onKeydown({key: "Enter", metaKey: true, preventDefault() {}, target: surface, currentTarget: surface})
   assert.equal(saved, true)
+})
+
+test("a lone newline in text mode clears the surface", () => {
+  const {controller, surface} = buildController()
+  controller.activate()
+  surface.innerText = "\n"
+  surface.textContent = "\n"
+  controller.onInput()
+  assert.equal(surface.textContent, "")
+})
+
+test("text mode rewrites a newline only when real text remains", () => {
+  const {controller, surface} = buildController()
+  controller.activate()
+  surface.innerText = "hello\nthere"
+  surface.textContent = "hello\nthere"
+  controller.onInput()
+  assert.equal(surface.textContent, "hello there")
+})
+
+test("text mode leaves typed characters untouched", () => {
+  const {controller, surface} = buildController()
+  controller.activate()
+  surface.innerText = "ab"
+  surface.textContent = "ab"
+  controller.onInput()
+  assert.equal(surface.textContent, "ab")
 })
 
 test("text paste strips newlines", () => {

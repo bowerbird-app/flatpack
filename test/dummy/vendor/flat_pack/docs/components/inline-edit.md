@@ -19,7 +19,7 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 | `update_url` | String | `nil` | no | Self-save URL. Sanitized (`http`, `https`, `mailto`, `tel`, or relative). Omit to sync only the hidden input. |
 | `method` | Symbol | `:patch` | no | Request method for `update_url:`. Allowed: `:patch`, `:put`, `:post`. |
 | `label` | String | `"Edit text"` | no | Accessible name (`aria-label`). |
-| `placeholder` | String | `"Untitled"` | no | Faint text when the surface is empty. |
+| `placeholder` | String | `"Untitled"` | no | Faint text when the surface is empty and not focused. Hidden while focused or editing. |
 | `maxlength` | Integer | `nil` | no | Component-enforced character limit. |
 | `required` | Boolean | `false` | no | Component-enforced. Empty save shows an error and does not request. |
 | `save_on_blur` | Boolean | `true` | no | Save when the surface loses focus. |
@@ -31,7 +31,7 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 - Default block: the wrapped markup stays as-is. The controller edits `data-inline-edit-target`, then the first heading, then the first `p`. A heading wins over an earlier tagline `p` (Hero wrap).
 
 ## Variants
-- **Text** (`mode: :text`): single line. Enter saves. Paste is plain. Newlines are stripped.
+- **Text** (`mode: :text`): single line. Enter saves. Paste is plain. Newlines are stripped. Deleting the last character leaves the field empty, with the caret at the start. A leftover break is not kept as a space.
 - **Plain** (`mode: :plain`): multi-line. Cmd/Ctrl+Enter saves.
 - **Rich** (`mode: :rich`): selection shows the Content Editor bubble. No Edit / Save / Cancel bar.
 - **Cue** (`cue:`): highlight (default) is one wash on the field. The wrapper is a block, or an inline-block when the field sits in a line. Hover and keyboard Tab (`:focus-visible`, before edit) paint `--inline-edit-hover-bg` once, with `--radius-sm`. Padding on that box is offset by a matching negative margin, so the words do not move. Wrapped lines do not each grow a halo. While editing there is no wash: only the text and caret, even if the pointer stays over the words. `:tint` is the same paint. `:underline` is a rest line under the words. `:none` stays quiet until keyboard focus, then uses the same single wash. Pointer is `cursor: text`.
@@ -88,7 +88,8 @@ Use Inline Edit on a show page when people change a title, a short note, or a ri
 ```
 
 ## Accessibility
-- Rest is focusable (`tabindex="0"`, `role="textbox"`, `aria-label`). `aria-multiline` is set when `mode` is not `:text`.
+- Rest is focusable (`tabindex="0"`, `role="textbox"`, `aria-label`, `aria-placeholder`). `aria-multiline` is set when `mode` is not `:text`. A wrapped heading gets the same `aria-placeholder` when the controller connects.
+- An empty field shows its placeholder at rest. Focus or editing hides it, and the caret sits at the left edge of the first line. Blur brings the placeholder back when the field is still empty. The empty line keeps its height and its click width.
 - Keyboard Tab before edit shows the hover wash via `:focus-visible`, and the pencil in the status corner. Click or Enter starts editing; the wash drops so only the caret remains. Escape restores the last saved value.
 - The status icon sits inside the field (`placement:`, default top right). It is `aria-hidden` and not a tab stop. Hover or keyboard focus shows a pencil. Saving shows the spinner. Saved shows a check for about 1.5s, then fades. An error shows an alert icon on the same neutral circle. There is no error wash and no error underline. Saving, Saved, and the error words are a Flatpack tooltip on that icon (`role="tooltip"`), not a native `title`. Hover opens it. Focusing the textbox opens it while those words are showing. There is no Editing label and no second tab stop. The live region already speaks those words. `--inline-edit-status-inset` keeps the circle off the wash edge. Top corners keep a side gutter. Bottom corners keep the gutter under the words.
 - Saving announces through an `aria-live` polite region. Failure restores the value, sets `aria-invalid`, and reads the error. The field colour does not change.

@@ -100,6 +100,23 @@
     transition: color var(--duration-fast) var(--easing-standard);
   }
 
+  /* The placeholder is a ::before at the start of the line. A caret at offset 0
+     paints after it. Hide the pseudo while the field is focused or editing.
+     The empty line keeps the height, and the width measured at rest, so the
+     click target does not collapse. */
+  .fp-inline-edit.is-editing .fp-inline-edit__surface.is-empty::before,
+  .fp-inline-edit__surface.is-empty:focus::before {
+    content: none;
+  }
+
+  .fp-inline-edit.is-editing .fp-inline-edit__surface.is-empty,
+  .fp-inline-edit__surface.is-empty:focus {
+    min-height: 1em;
+    min-height: var(--fp-inline-edit-empty-height, 1lh);
+    min-width: 1ch;
+    min-width: var(--fp-inline-edit-empty-width, 1ch);
+  }
+
   .fp-inline-edit:not(.is-editing):hover .fp-inline-edit__surface.is-empty::before,
   .fp-inline-edit:not(.is-editing) .fp-inline-edit__surface.is-empty:focus-visible::before {
     color: var(--inline-edit-placeholder-hover-color);
