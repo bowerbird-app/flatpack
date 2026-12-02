@@ -59,6 +59,7 @@ module FlatPack
         assert_selector "span", text: "Small"
         assert_includes page.native.to_html, "fp-type-size-sm"
         assert_includes page.native.to_html, "px-[var(--badge-padding-x-sm)]"
+        assert_includes page.native.to_html, "fp-type-pill"
       end
 
       def test_renders_extra_small_size
@@ -67,6 +68,24 @@ module FlatPack
         assert_selector "span", text: "Extra Small"
         assert_includes page.native.to_html, "fp-type-size-xs"
         assert_includes page.native.to_html, "px-[var(--badge-padding-x-xs)]"
+        assert_includes page.native.to_html, "fp-type-pill"
+      end
+
+      def test_small_sizes_use_a_tighter_leading_without_changing_markup
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        variables = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
+
+        assert_includes variables, "--badge-leading-xs: 1;"
+        assert_includes variables, "--badge-leading-sm: 1;"
+        assert_includes css, ".fp-type-pill.px-\\[var\\(--badge-padding-x-xs\\)\\]"
+        assert_includes css, ".fp-type-pill.px-\\[var\\(--badge-padding-x-sm\\)\\]"
+        assert_includes css, "line-height: var(--badge-leading-xs);"
+        assert_includes css, "line-height: var(--badge-leading-sm);"
+        assert_includes css, "padding-top: calc(var(--badge-padding-y-xs) + 0.25em - 0.5px);"
+        assert_includes css, "padding-bottom: calc(var(--badge-padding-y-sm) + 0.25em - 0.5px);"
+        assert_includes css, "padding-top: calc(var(--badge-padding-y-md) + 0.5px);"
+        refute_includes css, "line-height: var(--badge-leading-md)"
+        refute_includes css, ".fp-type-pill.px-\\[var\\(--badge-padding-x-lg\\)\\]"
       end
 
       def test_renders_medium_size

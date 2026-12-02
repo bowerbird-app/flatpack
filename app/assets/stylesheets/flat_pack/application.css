@@ -2484,6 +2484,36 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   line-height: var(--type-pill-leading);
 }
 
+/* xs is 10px and sm is 12px. The pill leading is 1.5, so those sizes kept a
+ * line box tall enough for a descender the label does not draw. The glyphs
+ * sat high. Line-height 1 drops that empty space. 0.25em of padding on each
+ * side puts the badge height back. On the live demo, tightening the leading
+ * left xs 0.5px low and sm 0.5px high, so xs gives 0.5px of padding to the
+ * bottom and sm gives 0.5px to the top.
+ * The padding class is the scope, so chips and the sidebar version badge
+ * keep the pill leading. Unlayered, and more specific than .fp-type-pill,
+ * so this wins over the pill leading and the Tailwind padding utilities.
+ */
+.fp-type-pill.px-\[var\(--badge-padding-x-xs\)\] {
+  line-height: var(--badge-leading-xs);
+  padding-top: calc(var(--badge-padding-y-xs) + 0.25em - 0.5px);
+  padding-bottom: calc(var(--badge-padding-y-xs) + 0.25em + 0.5px);
+}
+
+.fp-type-pill.px-\[var\(--badge-padding-x-sm\)\] {
+  line-height: var(--badge-leading-sm);
+  padding-top: calc(var(--badge-padding-y-sm) + 0.25em + 0.5px);
+  padding-bottom: calc(var(--badge-padding-y-sm) + 0.25em - 0.5px);
+}
+
+/* :md keeps the 1.5 pill leading. On the live demo its glyph box was 0.5px
+ * high (9px above, 10px below). Move 0.5px of padding from the bottom to the top.
+ */
+.fp-type-pill.px-\[var\(--badge-padding-x-md\)\] {
+  padding-top: calc(var(--badge-padding-y-md) + 0.5px);
+  padding-bottom: calc(var(--badge-padding-y-md) - 0.5px);
+}
+
 .fp-type-size-xs { font-size: 0.625rem; }
 .fp-type-size-sm { font-size: var(--text-xs); }
 .fp-type-size-lg { font-size: var(--text-base); }

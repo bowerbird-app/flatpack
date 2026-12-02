@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-02
+
+### Fixed
+- `FlatPack::Badge` centers its label at `:xs`, `:sm`, and `:md`. `:xs` and `:sm` were still using the pill leading (`--type-pill-leading`, `1.5`) after the font dropped to 10px and 12px. The line box kept room for a descender the label does not draw, so on `:sm` the glyphs sat high. Those sizes now use `--badge-leading-xs` and `--badge-leading-sm` (`1`). Vertical padding grows by `0.25em` on each side, so the badge keeps its height. `:xs` moves `0.5px` of that padding from the top to the bottom. `:sm` moves `0.5px` from the bottom to the top. `:md` keeps the pill leading and moves `0.5px` of padding from the bottom to the top. `:lg` is unchanged.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments and markup are unchanged. `--badge-leading-xs` and `--badge-leading-sm` default to `1`. Set them on a parent to loosen the small sizes.
+
 ## [0.2.18] - 2026-12-02
 
 ### Fixed
