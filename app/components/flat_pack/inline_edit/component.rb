@@ -97,6 +97,7 @@ module FlatPack
         data = {
           controller: "flat-pack--inline-edit",
           action: [
+            "pointerdown->flat-pack--inline-edit#onPointerDown",
             "click->flat-pack--inline-edit#onClick",
             "focusin->flat-pack--inline-edit#onFocusIn",
             "focusout->flat-pack--inline-edit#onFocusOut",

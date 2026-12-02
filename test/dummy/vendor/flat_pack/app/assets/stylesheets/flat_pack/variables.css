@@ -160,6 +160,7 @@
   --inline-edit-hover-bg: var(--inline-edit-hover-bg);
   --inline-edit-status-size: var(--inline-edit-status-size);
   --inline-edit-status-inset: var(--inline-edit-status-inset);
+  --inline-edit-min-width: var(--inline-edit-min-width);
   --quote-border-color: var(--quote-border-color);
   --quote-border-width: var(--quote-border-width);
   --quote-padding-left: var(--quote-padding-left);
@@ -1154,6 +1155,8 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --inline-edit-hover-bg: color-mix(in oklab, var(--surface-content-color) 7%, transparent);
   --inline-edit-status-size: 1.5rem;
   --inline-edit-status-inset: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  /* Floor for every surface. An empty field locks to its placeholder width while editing. */
+  --inline-edit-min-width: 8ch;
   --quote-border-color: var(--surface-border-color);
   --quote-border-width: 4px;
   --quote-padding-left: 1rem;
