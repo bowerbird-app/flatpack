@@ -69,6 +69,15 @@ module FlatPack
       assert_includes css, ".flat-pack-modal__body"
     end
 
+    def assert_page_scroll_overlay_grows_past_end_padding(css, layer_end)
+      rule_at = css.index('[data-fp-modal-scroll="page"].flex {')
+
+      refute_nil rule_at
+      assert_operator rule_at, :>, layer_end
+      assert_includes css[rule_at, 80], "display: block;"
+      refute_includes css, '[data-fp-modal-scroll="body"].flex'
+    end
+
     def assert_top_nav_padding_is_unlayered(css)
       layer_end = layered_components_end_index(css)
       rule_at = css.index(/^\.fp-top-nav \{/)
@@ -87,6 +96,7 @@ module FlatPack
       refute_nil pad_at
       assert_operator pad_at, :>, layer_end
       assert_includes css, ".fp-modal-overlay-min"
+      assert_page_scroll_overlay_grows_past_end_padding(css, layer_end)
       assert_includes css, ".fp-modal-dialog-cap"
       assert_includes css, ".fp-modal-page-sticky"
       assert_includes css, ".fp-modal-sticky-footer"

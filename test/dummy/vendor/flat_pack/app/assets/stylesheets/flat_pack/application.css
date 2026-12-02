@@ -2338,6 +2338,16 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   min-height: 100dvh;
 }
 
+/* Opening adds .flex. On a page-scroll overlay that stretches the padded
+ * wrapper to the viewport, so a tall dialog overflows it and the bottom
+ * padding never scrolls into view. Block layout lets the wrapper grow.
+ * .fp-overlay-pad is still the inset, including the bottom safe area.
+ * Body scroll keeps the flex overlay.
+ */
+[data-fp-modal-scroll="page"].flex {
+  display: block;
+}
+
 .fp-modal-dialog-cap {
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
