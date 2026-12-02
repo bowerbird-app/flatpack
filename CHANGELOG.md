@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-02
+
+### Fixed
+- A long `FlatPack::Modal` with `scroll: :page` keeps a bottom inset that matches the top when the overlay is scrolled to the end. Opening the overlay adds `display: flex`, which stretched the padded wrapper to the viewport. The tall dialog overflowed that box, so `padding-bottom` never became scrollable space. A page-scroll overlay now lays out as a block. The inset is still `.fp-overlay-pad`: `--overlay-padding` (`--overlay-padding-wide` from the `sm` breakpoint), and never less than the safe-area inset on that edge. `scroll: :body` is unchanged.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments are unchanged.
+
 ## [0.2.17] - 2026-12-02
 
 ### Fixed
