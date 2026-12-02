@@ -139,6 +139,7 @@ function buildController(options = {}) {
     removeEventListener(type, handler) {
       this.events = this.events.filter((entry) => entry[0] !== type || entry[1] !== handler)
     },
+    style: {minWidth: ""},
     focus() { this.focused = true },
     getClientRects() { return [{right: 120, top: 10, height: 24, left: 0, width: 120}] },
     getBoundingClientRect() { return {right: 120, top: 10, height: 24, left: 0, width: 120} }
@@ -490,4 +491,17 @@ test("text paste strips newlines", () => {
   }.bind(controller)
   controller.onPaste(patched)
   assert.equal(commands[0], "One Two")
+})
+
+test("activating an empty field locks its width and leaving edit clears the lock", () => {
+  const {controller, surface} = buildController({value: "x"})
+  surface.innerText = ""
+  surface.textContent = ""
+  surface.innerHTML = ""
+  controller.syncEmpty()
+  surface.getBoundingClientRect = () => ({width: 180, height: 32, left: 0, top: 0, right: 180, bottom: 32})
+  controller.activate()
+  assert.equal(surface.style.minWidth, "180px")
+  controller.cancel()
+  assert.equal(surface.style.minWidth, "")
 })

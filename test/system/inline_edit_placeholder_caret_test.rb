@@ -15,6 +15,7 @@ class InlineEditPlaceholderCaretTest < ActionDispatch::SystemTestCase
   EMPTY = "#placeholder [role='textbox']"
   PLAIN = "#plain [role='textbox']"
   RICH = "#rich [role='textbox']"
+  SHORT = "#short-error [role='textbox']"
 
   test "empty text field keeps the caret at the left edge" do
     visit "/demo/inline_edit"
@@ -96,6 +97,44 @@ class InlineEditPlaceholderCaretTest < ActionDispatch::SystemTestCase
     assert_equal "none", metrics["before"]
   end
 
+  test "empty field keeps its width and the pencil, and content still grows" do
+    visit "/demo/inline_edit"
+    freeze_motion
+
+    scroll_into_view(EMPTY)
+    rest = surface_box(EMPTY)
+    pencil = status_box("#placeholder")
+    floor = token_floor(EMPTY)
+    assert_operator rest["width"], :>=, floor - 1, rest.inspect
+
+    click_surface_ratio(EMPTY, 0.5)
+    editing = surface_box(EMPTY)
+    moved = status_box("#placeholder")
+    assert_operator((rest["width"] - editing["width"]).abs, :<=, 1, {rest: rest, editing: editing}.inspect)
+    assert_operator((pencil["x"] - rest["x"] - (moved["x"] - editing["x"])).abs, :<=, 1, {pencil: pencil, moved: moved}.inspect)
+    assert_operator((pencil["y"] - rest["y"] - (moved["y"] - editing["y"])).abs, :<=, 1, {pencil: pencil, moved: moved}.inspect)
+    assert_operator editing["width"], :>=, floor - 1
+    assert_match(/\dpx\z/, inline_min_width(EMPTY))
+
+    blur_empty_field
+    assert_equal "", inline_min_width(EMPTY)
+
+    click_surface_ratio(EMPTY, 0.5)
+    held = surface_box(EMPTY)
+    find(EMPTY).send_keys(" and a longer title that must grow the field")
+    grown = surface_box(EMPTY)
+    assert_operator grown["width"], :>, held["width"] + 8
+
+    short = surface_box(SHORT)
+    click_surface_ratio(SHORT, 0.5)
+    find(SHORT).send_keys(" plus more words")
+    assert_operator surface_box(SHORT)["width"], :>, short["width"] + 8
+
+    click_surface_ratio(RICH, 0.2)
+    find(RICH).send_keys([:control, "a"], :backspace)
+    assert_operator surface_box(RICH)["width"], :>=, token_floor(RICH) - 1
+  end
+
   test "a wrapped heading has aria-placeholder" do
     visit "/demo/inline_edit"
 
@@ -103,6 +142,12 @@ class InlineEditPlaceholderCaretTest < ActionDispatch::SystemTestCase
   end
 
   private
+
+  def scroll_into_view(selector)
+    page.execute_script(<<~JS, selector)
+      document.querySelector(arguments[0]).scrollIntoView({block: "center", inline: "nearest"})
+    JS
+  end
 
   def click_surface_ratio(selector, ratio)
     page.execute_script(<<~JS, selector)
@@ -153,6 +198,45 @@ class InlineEditPlaceholderCaretTest < ActionDispatch::SystemTestCase
   def field_text(selector)
     page.evaluate_script(<<~JS, selector)
       document.querySelector(arguments[0]).textContent
+    JS
+  end
+
+  def inline_min_width(selector)
+    page.evaluate_script(<<~JS, selector)
+      document.querySelector(arguments[0]).style.minWidth
+    JS
+  end
+
+  def status_box(section)
+    page.evaluate_script(<<~JS, section)
+      (() => {
+        const box = document.querySelector(arguments[0] + " .fp-inline-edit__status").getBoundingClientRect()
+        return {x: box.x, y: box.y}
+      })()
+    JS
+  end
+
+  def token_floor(selector)
+    page.evaluate_script(<<~JS, selector)
+      (() => {
+        const surface = document.querySelector(arguments[0])
+        const style = getComputedStyle(surface)
+        const declared = style.getPropertyValue("--inline-edit-min-width").trim()
+        const count = parseFloat(declared) || 8
+        const probe = document.createElement("span")
+        probe.textContent = "0"
+        probe.style.position = "absolute"
+        probe.style.visibility = "hidden"
+        probe.style.fontFamily = style.fontFamily
+        probe.style.fontSize = style.fontSize
+        probe.style.fontWeight = style.fontWeight
+        probe.style.fontStyle = style.fontStyle
+        probe.style.letterSpacing = style.letterSpacing
+        document.body.appendChild(probe)
+        const width = probe.getBoundingClientRect().width * count
+        probe.remove()
+        return width
+      })()
     JS
   end
 

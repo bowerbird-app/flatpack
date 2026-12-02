@@ -34,18 +34,21 @@ export default class extends Controller {
   #savedHoldTimer = null
   #pointerActivated = false
   #emptyWidth = 0
-  #emptyHeight = 0
+  #widthLocked = false
 
   connect() {
     this.decorateSurface()
     this.syncEmpty()
     this.syncField()
     this.bindStatusTooltip()
-    this.captureEmptySize()
+    this.captureRestWidth()
+    if (this.#emptyWidth === 0 && typeof globalThis.requestAnimationFrame === "function") {
+      globalThis.requestAnimationFrame(() => this.captureRestWidth())
+    }
     if (this.element.addEventListener) {
       this.boundPointerEnter = () => {
-        if (this.#editing || this.surfaceIsFocused()) return
-        this.captureEmptySize()
+        if (this.#editing || this.#widthLocked || this.surfaceIsFocused()) return
+        this.captureRestWidth()
       }
       this.element.addEventListener("pointerenter", this.boundPointerEnter)
     }
@@ -91,6 +94,15 @@ export default class extends Controller {
     if (this.modeValue !== "rich") surface.setAttribute("spellcheck", "false")
   }
 
+  onPointerDown(event) {
+    if (event.target?.closest?.(".flat-pack-richtext-bubble-menu")) return
+    const surface = this.surface
+    if (!surface || (!surface.contains(event.target) && event.target !== surface)) return
+    if (this.#editing || !surface.classList.contains("is-empty")) return
+    // Focus hides the placeholder. Measure while it is still in the line.
+    this.lockEmptyWidth()
+  }
+
   onClick(event) {
     if (event.target?.closest?.(".flat-pack-richtext-bubble-menu")) return
     if (!this.surface?.contains(event.target) && event.target !== this.surface) return
@@ -102,6 +114,7 @@ export default class extends Controller {
   onFocusIn(event) {
     if (!this.surface || !this.surface.contains(event.target) && event.target !== this.surface) return
     this.element.classList.add("is-focused")
+    if (this.surface.classList.contains("is-empty")) this.lockEmptyWidth()
     this.revealStatusTooltip()
   }
 
@@ -112,6 +125,7 @@ export default class extends Controller {
     if (this.#editing && this.saveOnBlurValue) {
       this.commit()
     }
+    if (!this.#editing) this.clearEmptyWidthLock()
   }
 
   onKeydown(event) {
@@ -166,6 +180,7 @@ export default class extends Controller {
     this.#savedSnapshot = this.readValue()
     this.#editing = true
     this.clearSavedHold()
+    if (surface.classList.contains("is-empty")) this.lockEmptyWidth()
     this.element.classList.add("is-editing")
     this.element.classList.remove("is-error")
     this.clearState()
@@ -320,6 +335,7 @@ export default class extends Controller {
       this.#selectionHandler = null
     }
     if (this.hasBubbleTarget) hideToolbar(this.bubbleTarget)
+    this.clearEmptyWidthLock()
   }
 
   bindPaste() {
@@ -391,29 +407,39 @@ export default class extends Controller {
     selection.addRange(range)
   }
 
-  captureEmptySize() {
+  captureRestWidth() {
     const surface = this.surface
-    if (!surface?.classList?.contains("is-empty") || !surface.getBoundingClientRect || !surface.style) return
-    if (this.#editing || this.surfaceIsFocused()) return
+    if (!surface?.classList?.contains("is-empty") || !surface.getBoundingClientRect) return
+    if (this.#editing || this.#widthLocked || this.surfaceIsFocused()) return
 
-    const box = surface.getBoundingClientRect()
-    if (box.width > 0) this.#emptyWidth = box.width
-    if (box.height > 0) this.#emptyHeight = box.height
-    this.applyEmptySize()
+    const width = surface.getBoundingClientRect().width
+    if (width > 0) this.#emptyWidth = width
   }
 
-  applyEmptySize() {
+  lockEmptyWidth() {
     const surface = this.surface
     if (!surface?.style || !surface.classList?.contains("is-empty")) return
-    if (this.#emptyWidth > 0) surface.style.minWidth = `${this.#emptyWidth}px`
-    if (this.#emptyHeight > 0) surface.style.minHeight = `${this.#emptyHeight}px`
+
+    // Once focused, the placeholder is gone and the live width is the floor.
+    // Keep the width measured while the placeholder was still visible.
+    let width = this.#emptyWidth
+    if (!this.surfaceIsFocused() && surface.getBoundingClientRect) {
+      const live = surface.getBoundingClientRect().width
+      if (live > 0) width = live
+    }
+    if (!(width > 0)) return
+
+    this.#emptyWidth = width
+    surface.style.minWidth = `${width}px`
+    this.#widthLocked = true
   }
 
-  clearEmptySize() {
+  clearEmptyWidthLock() {
+    if (!this.#widthLocked) return
     const surface = this.surface
-    if (!surface?.style) return
-    if (surface.style.minWidth) surface.style.minWidth = ""
-    if (surface.style.minHeight) surface.style.minHeight = ""
+    this.#widthLocked = false
+    if (surface?.style?.minWidth) surface.style.minWidth = ""
+    this.captureRestWidth()
   }
 
   readValue() {
@@ -461,8 +487,6 @@ export default class extends Controller {
     if (!surface) return
     const empty = this.plainText(this.readValue()).trim() === ""
     surface.classList.toggle("is-empty", empty)
-    if (empty) this.applyEmptySize()
-    else this.clearEmptySize()
   }
 
   contentEditableValue() {

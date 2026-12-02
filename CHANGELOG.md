@@ -14,10 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A single-line field no longer turns Chrome's leftover break into a space after the last character is deleted. The value is empty, the caret stays at the start, and the next character is not followed by a space.
 - Plain and rich fields keep the caret on the first line when the value is cleared.
 - The controller sets `aria-placeholder` on the surface, including a wrapped heading.
+- An empty surface no longer collapses when the placeholder hides. `--inline-edit-min-width` (default `8ch`) is the floor in every mode. Activating an empty field locks the width to the rendered placeholder width so the pencil stays put. Blur clears the lock. Text wider than the lock still grows the field.
 
 ### Upgrade notes
 - Bump the gem. Reload Flatpack CSS and JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - An empty field hides its placeholder while focused. The placeholder returns on blur if the value is still empty.
+- `--inline-edit-min-width` defaults to `8ch`. Set it on a parent to change the empty-field floor.
 
 ## [0.2.15] - 2026-12-01
 

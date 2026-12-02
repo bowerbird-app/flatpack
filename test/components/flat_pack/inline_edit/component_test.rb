@@ -40,7 +40,9 @@ module FlatPack
         assert_includes css, ".fp-inline-edit.is-editing .fp-inline-edit__surface.is-empty::before,\n  .fp-inline-edit__surface.is-empty:focus::before"
         assert_includes css, "content: none;"
         assert_includes css, "min-height: 1lh;"
-        assert_includes css, "min-width: 1ch;"
+        assert_includes css, "min-width: var(--inline-edit-min-width);"
+        variables = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css"))
+        assert_includes variables, "--inline-edit-min-width: 8ch;"
         assert_includes css, "padding-inline-end: calc(var(--fp-inline-edit-pad-inline) + var(--fp-inline-edit-gutter))"
         assert_includes css, "padding-block-end: calc(var(--fp-inline-edit-pad-block) + var(--fp-inline-edit-gutter))"
         assert_includes css, "--fp-inline-edit-gutter: calc(var(--inline-edit-status-size) + (2 * var(--inline-edit-status-inset)))"
