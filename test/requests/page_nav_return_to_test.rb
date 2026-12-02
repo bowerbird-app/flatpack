@@ -13,6 +13,7 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     "https%3A%2F%2Fevil.com",
     ""
   ].freeze
+  TURBO_HTML = "text/vnd.turbo-stream.html, text/html, application/xhtml+xml"
 
   setup do
     host! "www.example.com"
@@ -83,6 +84,31 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
       assert_select "[data-controller~='flat-pack--return-to']", count: 0
       refute_match(/href=(["'])#{Regexp.escape(value)}\1/, response.body) if value.present?
     end
+  end
+
+  test "a turbo form post that renders created html keeps the close link" do
+    post demo_page_nav_carry_code_path,
+      params: {return_to: "/demo/page_nav/carry"},
+      headers: {"Accept" => TURBO_HTML}
+
+    assert_response :created
+    assert_equal "text/html", response.media_type
+    assert_includes response.body, "Your code is ready"
+    assert_includes response.body, "fp-live-7f3a"
+    assert_select "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
+    assert_select "nav[data-flat-pack--return-to-anchor-value='/demo/page_nav/carry']"
+  end
+
+  test "a turbo form post that re-renders unprocessable html keeps the close link" do
+    post demo_page_nav_carry_code_check_path,
+      params: {return_to: "/demo/page_nav/carry"},
+      headers: {"Accept" => TURBO_HTML}
+
+    assert_response :unprocessable_entity
+    assert_equal "text/html", response.media_type
+    assert_includes response.body, "Add a name"
+    assert_select "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']"
+    assert_select "nav[data-flat-pack--return-to-anchor-value='/demo/page_nav/carry']"
   end
 
   test "post with a valid return_to redirects onward and keeps it" do

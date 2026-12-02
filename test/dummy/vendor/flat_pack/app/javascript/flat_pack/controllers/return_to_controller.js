@@ -12,10 +12,8 @@ export default class extends Controller {
 
     this.onClick = (event) => this.carryClick(event)
     this.onSubmit = (event) => this.carrySubmit(event)
-    this.onVisit = (event) => this.carryVisit(event)
     document.addEventListener("click", this.onClick, true)
     document.addEventListener("submit", this.onSubmit, true)
-    document.addEventListener("turbo:before-visit", this.onVisit)
     this.listening = true
   }
 
@@ -24,7 +22,6 @@ export default class extends Controller {
 
     document.removeEventListener("click", this.onClick, true)
     document.removeEventListener("submit", this.onSubmit, true)
-    document.removeEventListener("turbo:before-visit", this.onVisit)
     this.listening = false
   }
 
@@ -46,35 +43,11 @@ export default class extends Controller {
     if (this.opensNewTab(form, event.submitter)) return
     if (!this.fullPage(form, event.submitter)) return
 
-    const destination = event.submitter?.formAction || form.action
+    const destination = this.submitDestination(form, event.submitter)
     if (!this.withReturnTo(destination)) return
     if (typeof form.querySelector === "function" && form.querySelector("[name='return_to']")) return
 
     this.appendReturnTo(form)
-  }
-
-  // Link clicks are rewritten before Turbo reads the href, so this
-  // mostly catches `Turbo.visit`. History restore does not come through
-  // here. A second visit already has the param and is left alone.
-  carryVisit(event) {
-    if (this.visiting) return
-
-    const next = this.withReturnTo(event.detail?.url)
-    if (!next) return
-
-    event.preventDefault()
-    const visit = window.Turbo && window.Turbo.visit
-    if (!visit) {
-      window.location.assign(next)
-      return
-    }
-
-    this.visiting = true
-    try {
-      visit.call(window.Turbo, next)
-    } finally {
-      this.visiting = false
-    }
   }
 
   withReturnTo(raw) {
@@ -112,6 +85,14 @@ export default class extends Controller {
     if (named) return named === "_top"
 
     return !element.closest?.("turbo-frame")
+  }
+
+  // Without a formaction attribute, formAction is the current document URL.
+  // That URL often already has return_to, which would skip the hidden field.
+  submitDestination(form, submitter) {
+    if (submitter?.getAttribute?.("formaction")) return submitter.formAction
+
+    return form.action
   }
 
   appendReturnTo(form) {

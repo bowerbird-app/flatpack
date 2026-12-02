@@ -209,6 +209,58 @@ test("a form that posts to the anchor or already has return_to is left alone", (
   assert.equal(posts.length, 0)
 })
 
+test("a submit button without formaction still adds the field", () => {
+  const { controller } = build({ href: "http://www.example.com/start?return_to=%2Fkeep" })
+  const fields = []
+  const form = {
+    nodeName: "FORM",
+    action: "http://www.example.com/save",
+    getAttribute: () => null,
+    closest: () => null,
+    querySelector: () => null,
+    appendChild(field) {
+      fields.push(field)
+    }
+  }
+  const submitter = {
+    formAction: "http://www.example.com/start?return_to=%2Fkeep",
+    getAttribute() {
+      return null
+    }
+  }
+
+  controller.carrySubmit({ target: form, submitter })
+
+  assert.equal(fields.length, 1)
+  assert.equal(fields[0].name, "return_to")
+  assert.equal(fields[0].value, "/demo/page_nav/carry")
+})
+
+test("a submit button formaction that already has return_to is left alone", () => {
+  const { controller } = build()
+  const fields = []
+  const form = {
+    nodeName: "FORM",
+    action: "http://www.example.com/save",
+    getAttribute: () => null,
+    closest: () => null,
+    querySelector: () => null,
+    appendChild(field) {
+      fields.push(field)
+    }
+  }
+  const submitter = {
+    formAction: "http://www.example.com/other?return_to=%2Fkeep",
+    getAttribute(name) {
+      return name === "formaction" ? "/other?return_to=%2Fkeep" : null
+    }
+  }
+
+  controller.carrySubmit({ target: form, submitter })
+
+  assert.equal(fields.length, 0)
+})
+
 test("a form with target blank is left alone", () => {
   const { controller } = build()
   const posts = []
