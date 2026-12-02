@@ -101,7 +101,7 @@ Button colour is kit CSS. Slot assignment is `[data-fp-style]`. `.fp-button` is 
 
 ### Safelist Comments for Ruby Constants
 
-**Important:** Tailwind CSS 4's `@source` directive scans for string literals but cannot detect classes stored in Ruby constants. To ensure all classes are generated, add safelist comments immediately above any constant containing Tailwind classes.
+**Important:** Tailwind's `@source` scan only emits a class it sees as a complete string in a scanned file. A frozen hash value such as `"md:columns-3"` is one of those strings. Building the name in Ruby (`"columns-#{count}"`, or a prefix joined to a stem) is invisible, so the utility never ships. Store every class the component can emit in a frozen hash and read it back. Repeat that set in the comment above the constant so the names stay obvious. The comment is not a substitute for the string.
 
 #### Required Format
 
@@ -379,8 +379,8 @@ FlatPack's CSS is minimal:
 
 ### Classes Not Generated
 
-1. **Check safelist comments:**
-   If classes from Ruby constants aren't appearing, verify safelist comments are present:
+1. **Check the class is a complete string:**
+   If a responsive utility is missing, confirm the component stores that exact class in a frozen hash. A comment that names it, or a name built with interpolation, does not count:
    ```ruby
    # Tailwind CSS scanning requires these classes to be present as string literals.
    # DO NOT REMOVE - These duplicates ensure CSS generation:

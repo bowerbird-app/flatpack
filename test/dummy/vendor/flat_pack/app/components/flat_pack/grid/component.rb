@@ -22,6 +22,14 @@ module FlatPack
         12 => {base: 2, md: 4, lg: 12},
         :auto => {base: 1, sm: 2, lg: 3, xl: 4}
       }.freeze
+      # Every grid-cols-* class a preset can emit. Keyed by breakpoint, then count.
+      COLUMN_CLASSES = {
+        base: {1 => "grid-cols-1", 2 => "grid-cols-2"}.freeze,
+        sm: {2 => "sm:grid-cols-2"}.freeze,
+        md: {2 => "md:grid-cols-2", 3 => "md:grid-cols-3", 4 => "md:grid-cols-4"}.freeze,
+        lg: {3 => "lg:grid-cols-3", 4 => "lg:grid-cols-4", 6 => "lg:grid-cols-6", 12 => "lg:grid-cols-12"}.freeze,
+        xl: {4 => "xl:grid-cols-4"}.freeze
+      }.freeze
 
       SPAN_MODES = %i[default proportional].freeze
 
@@ -82,7 +90,7 @@ module FlatPack
 
       def cols_classes
         COLUMN_PRESETS.fetch(@cols).map do |breakpoint, count|
-          FlatPack::Shared::Breakpoints.utility(breakpoint, "grid-cols-#{count}")
+          COLUMN_CLASSES.fetch(breakpoint).fetch(count)
         end
       end
 

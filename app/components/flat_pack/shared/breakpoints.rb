@@ -2,23 +2,14 @@
 
 module FlatPack
   module Shared
-    # Breakpoint maps for Masonry columns and Grid span.
-    # base has no Tailwind prefix. sm, md, lg, and xl use that prefix.
+    # Shared breakpoint names for responsive column and span maps.
+    # base is the smallest width. sm, md, lg, and xl follow Tailwind's min-width steps.
+    # Class strings live on the component that emits them. Do not build a utility
+    # name here: Tailwind only sees a class that is written out in full.
     module Breakpoints
       NAMES = %i[base sm md lg xl].freeze
-      PREFIXES = {
-        base: "",
-        sm: "sm:",
-        md: "md:",
-        lg: "lg:",
-        xl: "xl:"
-      }.freeze
 
       module_function
-
-      def utility(breakpoint, class_name)
-        "#{PREFIXES.fetch(breakpoint)}#{class_name}"
-      end
 
       def normalize(value)
         if value.is_a?(Hash)

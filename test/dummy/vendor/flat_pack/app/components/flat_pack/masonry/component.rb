@@ -30,6 +30,53 @@ module FlatPack
         md: "1rem",
         lg: "1.5rem"
       }.freeze
+      # Every columns-* class this component can emit. A built name such as
+      # "columns-#{count}" is invisible to Tailwind's source scanner.
+      COLUMN_CLASSES = {
+        base: {
+          1 => "columns-1", 2 => "columns-2", 3 => "columns-3",
+          4 => "columns-4", 5 => "columns-5", 6 => "columns-6"
+        }.freeze,
+        sm: {
+          1 => "sm:columns-1", 2 => "sm:columns-2", 3 => "sm:columns-3",
+          4 => "sm:columns-4", 5 => "sm:columns-5", 6 => "sm:columns-6"
+        }.freeze,
+        md: {
+          1 => "md:columns-1", 2 => "md:columns-2", 3 => "md:columns-3",
+          4 => "md:columns-4", 5 => "md:columns-5", 6 => "md:columns-6"
+        }.freeze,
+        lg: {
+          1 => "lg:columns-1", 2 => "lg:columns-2", 3 => "lg:columns-3",
+          4 => "lg:columns-4", 5 => "lg:columns-5", 6 => "lg:columns-6"
+        }.freeze,
+        xl: {
+          1 => "xl:columns-1", 2 => "xl:columns-2", 3 => "xl:columns-3",
+          4 => "xl:columns-4", 5 => "xl:columns-5", 6 => "xl:columns-6"
+        }.freeze
+      }.freeze
+      # order: :rows also emits a matching grid-cols-* class at each breakpoint.
+      GRID_COLUMN_CLASSES = {
+        base: {
+          1 => "grid-cols-1", 2 => "grid-cols-2", 3 => "grid-cols-3",
+          4 => "grid-cols-4", 5 => "grid-cols-5", 6 => "grid-cols-6"
+        }.freeze,
+        sm: {
+          1 => "sm:grid-cols-1", 2 => "sm:grid-cols-2", 3 => "sm:grid-cols-3",
+          4 => "sm:grid-cols-4", 5 => "sm:grid-cols-5", 6 => "sm:grid-cols-6"
+        }.freeze,
+        md: {
+          1 => "md:grid-cols-1", 2 => "md:grid-cols-2", 3 => "md:grid-cols-3",
+          4 => "md:grid-cols-4", 5 => "md:grid-cols-5", 6 => "md:grid-cols-6"
+        }.freeze,
+        lg: {
+          1 => "lg:grid-cols-1", 2 => "lg:grid-cols-2", 3 => "lg:grid-cols-3",
+          4 => "lg:grid-cols-4", 5 => "lg:grid-cols-5", 6 => "lg:grid-cols-6"
+        }.freeze,
+        xl: {
+          1 => "xl:grid-cols-1", 2 => "xl:grid-cols-2", 3 => "xl:grid-cols-3",
+          4 => "xl:grid-cols-4", 5 => "xl:grid-cols-5", 6 => "xl:grid-cols-6"
+        }.freeze
+      }.freeze
       COLUMN_COUNTS = (1..6)
       DEFAULT_COLUMNS = {base: 2, md: 3, lg: 4}.freeze
 
@@ -102,11 +149,11 @@ module FlatPack
       end
 
       def column_count_classes
-        @columns.map { |breakpoint, count| FlatPack::Shared::Breakpoints.utility(breakpoint, "columns-#{count}") }
+        @columns.map { |breakpoint, count| COLUMN_CLASSES.fetch(breakpoint).fetch(count) }
       end
 
       def grid_column_classes
-        @columns.map { |breakpoint, count| FlatPack::Shared::Breakpoints.utility(breakpoint, "grid-cols-#{count}") }
+        @columns.map { |breakpoint, count| GRID_COLUMN_CLASSES.fetch(breakpoint).fetch(count) }
       end
 
       def gap_classes

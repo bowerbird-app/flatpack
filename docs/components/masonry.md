@@ -67,6 +67,6 @@ DOM order is reading order. In `order: :columns`, the visual stack goes down eac
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).
-- Tailwind must see the `columns-*`, `grid-cols-*`, and `gap-*` class literals in the component.
+- Tailwind must see each `columns-*`, `grid-cols-*`, and `gap-*` class as a complete string. `COLUMN_CLASSES` and `GRID_COLUMN_CLASSES` are frozen hashes keyed by breakpoint and count. A built name such as `columns-#{count}` is not generated.
 - `order: :rows` uses Stimulus controller `flat-pack--masonry` (`app/javascript/flat_pack/controllers/masonry_controller.js`). Without JavaScript it still packs with CSS columns (or native masonry where supported).
 - `--fp-masonry-gap` and `--fp-masonry-row` are runtime layout properties on the container (from `gap:` and the row-span unit). They are not theme tokens.
