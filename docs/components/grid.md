@@ -83,5 +83,5 @@ Grid is structural layout only. Accessibility is determined by the semantics of 
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).
-- Tailwind must see the `col-span-*` class literals on `FlatPack::Grid::Item`.
+- Tailwind must see each `grid-cols-*` and `col-span-*` class as a complete string. `COLUMN_CLASSES` on the grid and `SPAN_CLASSES` on the item are frozen hashes keyed by breakpoint and count. A built name such as `grid-cols-#{count}` is not generated.
 - Optional drag-reorder integration uses Stimulus controller `flat-pack--grid-sortable`.

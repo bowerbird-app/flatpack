@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.17] - 2026-12-02
+
+### Fixed
+- Masonry, Grid, and Grid item keep every responsive column and span class as a complete string. `columns-1` through `columns-6`, the matching `grid-cols-*` classes, each Grid preset's `grid-cols-*` class, and `col-span-1` through `col-span-12` plus `col-span-full` are written out at `base`, `sm`, `md`, `lg`, and `xl`. Tailwind 4 can see them. A masonry wall no longer falls back to one full-width column when the host rebuilds CSS.
+
+### Upgrade notes
+- Bump the gem and rebuild Tailwind so those class strings are generated. Reload Flatpack CSS. Arguments are unchanged. Do not rerun `flat_pack:install`.
+
 ## [0.2.16] - 2026-12-02
 
 ### Fixed

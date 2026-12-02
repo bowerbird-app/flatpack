@@ -3,7 +3,7 @@
 module FlatPack
   module Shared
     # Gap and cross-axis alignment for Grid, Stack, and Cluster.
-    # Column and span breakpoint classes go through Breakpoints.
+    # Breakpoint names live on FlatPack::Shared::Breakpoints.
     module Flex
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
