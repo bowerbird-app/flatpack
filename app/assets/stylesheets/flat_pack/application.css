@@ -2490,17 +2490,19 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
  * side puts the badge height back. On the live demo, tightening the leading
  * left xs 0.5px low and sm 0.5px high, so xs gives 0.5px of padding to the
  * bottom and sm gives 0.5px to the top.
- * The padding class is the scope, so chips and the sidebar version badge
- * keep the pill leading. Unlayered, and more specific than .fp-type-pill,
- * so this wins over the pill leading and the Tailwind padding utilities.
+ * The size class is part of the selector. The sidebar count badge uses the
+ * xs padding token with fp-type-size-sm, and chips do not use these padding
+ * tokens, so both keep the pill leading. Unlayered, and more specific than
+ * .fp-type-pill, so this wins over the pill leading and the Tailwind padding
+ * utilities.
  */
-.fp-type-pill.px-\[var\(--badge-padding-x-xs\)\] {
+.fp-type-size-xs.fp-type-pill.px-\[var\(--badge-padding-x-xs\)\] {
   line-height: var(--badge-leading-xs);
   padding-top: calc(var(--badge-padding-y-xs) + 0.25em - 0.5px);
   padding-bottom: calc(var(--badge-padding-y-xs) + 0.25em + 0.5px);
 }
 
-.fp-type-pill.px-\[var\(--badge-padding-x-sm\)\] {
+.fp-type-size-sm.fp-type-pill.px-\[var\(--badge-padding-x-sm\)\] {
   line-height: var(--badge-leading-sm);
   padding-top: calc(var(--badge-padding-y-sm) + 0.25em + 0.5px);
   padding-bottom: calc(var(--badge-padding-y-sm) + 0.25em - 0.5px);

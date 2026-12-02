@@ -77,8 +77,8 @@ module FlatPack
 
         assert_includes variables, "--badge-leading-xs: 1;"
         assert_includes variables, "--badge-leading-sm: 1;"
-        assert_includes css, ".fp-type-pill.px-\\[var\\(--badge-padding-x-xs\\)\\]"
-        assert_includes css, ".fp-type-pill.px-\\[var\\(--badge-padding-x-sm\\)\\]"
+        assert_includes css, ".fp-type-size-xs.fp-type-pill.px-\\[var\\(--badge-padding-x-xs\\)\\]"
+        assert_includes css, ".fp-type-size-sm.fp-type-pill.px-\\[var\\(--badge-padding-x-sm\\)\\]"
         assert_includes css, "line-height: var(--badge-leading-xs);"
         assert_includes css, "line-height: var(--badge-leading-sm);"
         assert_includes css, "padding-top: calc(var(--badge-padding-y-xs) + 0.25em - 0.5px);"

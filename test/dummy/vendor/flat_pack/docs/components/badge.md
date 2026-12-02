@@ -25,7 +25,7 @@ None.
 ## Variants
 - Styles: `:default`, `:primary`, `:success`, `:warning`, `:danger`, `:info`.
 - Sizes: `:xs`, `:sm`, `:md`, `:lg`.
-- `:xs` and `:sm` use `--badge-leading-xs` and `--badge-leading-sm` (both `1`) instead of the pill leading (`1.5`). Padding grows by `0.25em` on each side so the badge stays the same height. `:xs` shifts `0.5px` of that padding to the bottom, and `:sm` shifts `0.5px` to the top. `:md` keeps the pill leading and shifts `0.5px` of padding to the top. `:lg` is unchanged.
+- `:xs` and `:sm` use `--badge-leading-xs` and `--badge-leading-sm` (both `1`) instead of the pill leading (`1.5`). Padding grows by `0.25em` on each side so the badge stays the same height. `:xs` shifts `0.5px` of that padding to the bottom, and `:sm` shifts `0.5px` to the top. The rules also require `fp-type-size-xs` or `fp-type-size-sm`, so the sidebar count badge (extra-small padding, small type) keeps the pill leading. `:md` keeps the pill leading and shifts `0.5px` of padding to the top. `:lg` is unchanged.
 
 ## Example
 ```erb
