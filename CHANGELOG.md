@@ -12,10 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A collapsible `FlatPack::Search` keeps one magnifying-glass size and place. The open glyph uses `FlatPack::Button::Component.painted_icon_size` and sits in the round button's box. `grow: :end` keeps that box on the start edge. `grow: :start` keeps it on the end edge. The clear button moves to the start edge in that case. A plain search field still uses `ICON_SIZES`.
 - Closing the shell eases. Width, min-width, max-width, flex-grow, flex-shrink, flex-basis, and height share `--duration-base` and `--easing-standard`. `prefers-reduced-motion: reduce` turns those transitions off. The shell height stays on `--button-round-size-*`.
+- A collapsible Search paints the resting button with `--search-input-radius`, the same corner as the field. The button stays square (`--button-round-size-*`), so a full radius is a circle. `[data-theme~="rounded"]` sets that token to `--radius-full`, including `dark rounded`. The field is a pill. Other themes keep `--form-control-radius`. `round: true` still forces `--radius-full` on any theme. The inset focus ring follows the field radius. The results menu stays on `--menu-radius`.
 
 ### Upgrade notes
 - Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - Arguments are unchanged. Plain search icons are unchanged.
+- On the rounded theme, every search field uses a pill. Other themes keep `--form-control-radius` on the field. A collapsible button uses that same token, so on a theme that is not rounded its corner matches the field.
 
 ## [0.2.20] - 2026-12-02
 

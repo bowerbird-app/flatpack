@@ -5793,6 +5793,7 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   z-index: 2;
   top: 0;
   inset-inline-start: 0;
+  border-radius: var(--search-input-radius);
   transition-property: color, background-color, border-color, box-shadow, transform, opacity;
   transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-base);
   transition-timing-function: var(--easing-standard);

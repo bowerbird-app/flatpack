@@ -301,9 +301,25 @@ module FlatPack
 
       def test_input_radius_is_painted_in_flatpack_css
         css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        variables = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
+        rounded = variables[/\[data-theme~="rounded"\]\s*\{(.*?)\}/m, 1]
+        toggle = css[/\.fp-search--collapsible \.fp-search__toggle \{.*?\}/m]
 
         assert_includes css, ".fp-search__input {\n  border-radius: var(--search-input-radius);\n}"
         assert_includes css, ".fp-search--round {\n  --search-input-radius: var(--radius-full);\n}"
+        assert_includes toggle, "border-radius: var(--search-input-radius);"
+        assert_match(/--search-input-radius:\s*var\(--radius-full\)/, rounded)
+        assert_match(/--search-input-radius:\s*var\(--form-control-radius\)/, variables)
+
+        render_inline(Component.new(
+          collapsible: true,
+          items: [{title: "Buttons", url: "/demo/buttons"}],
+          id: "radius-search"
+        ))
+        html = CGI.unescapeHTML(rendered_content)
+        assert_includes html, "focus:ring-inset"
+        assert_includes html, "rounded-[var(--menu-radius)]"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
       end
     end
   end
