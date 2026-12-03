@@ -6211,28 +6211,52 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   max-height: var(--dropdown-max-height, calc(100dvh - var(--dropdown-viewport-margin, 2rem)));
 }
 
-/* Joined rows only. The dropdown root is the segment. A joined group paints
-   the radius on that direct child. The root must not paint a border:
-   preflight's border color is currentColor, so a last-child border width
-   becomes a dark line outside the trigger. The trigger copies the radius and
-   draws the shared edge. An outlined group is excluded so it does not restyle
-   the child. A wrapper around the dropdown is a different child, and this
-   does not reach through it. */
+/* Joined rows only. A dropdown that is a segment shares the row edge. The
+   overflow trigger is its own round button, so these rules skip it. The
+   dropdown root must not paint a border: preflight's border color is
+   currentColor, so a last-child border width becomes a dark line outside the
+   trigger. The segment trigger copies the radius and draws the shared edge.
+   An outlined group is excluded so it does not restyle the child. A wrapper
+   around the dropdown is a different child, and this does not reach through it. */
 .fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown,
 .fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown {
   border-width: 0;
 }
 
-.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown > .fp-button-dropdown__trigger,
-.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown > .fp-button-dropdown__trigger {
+.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow) > .fp-button-dropdown__trigger,
+.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow) > .fp-button-dropdown__trigger {
   border-radius: inherit;
   border-right-width: 0;
   box-shadow: none;
 }
 
-.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:last-child > .fp-button-dropdown__trigger,
-.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown:last-child > .fp-button-dropdown__trigger {
+.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):last-child > .fp-button-dropdown__trigger,
+.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):last-child > .fp-button-dropdown__trigger,
+.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) > .fp-button-dropdown__trigger,
+.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) > .fp-button-dropdown__trigger {
   border-right-width: 1px;
+}
+
+.fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) > .fp-button-dropdown__trigger,
+.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) > .fp-button-dropdown__trigger {
+  border-top-right-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+}
+
+/* The overflow button sits after the closed segment. It keeps the round
+   radius, border, and shadow from FlatPack::Button. The child before it
+   keeps the outer right corner. These beat the joined row's direct-child
+   utilities, which would otherwise treat the overflow root as the last segment. */
+.fp-button-group:not(.fp-button-group--outlined) > :not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) {
+  border-top-right-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  border-right-width: 1px;
+}
+
+.fp-button-group:not(.fp-button-group--outlined) > .fp-button-group__overflow,
+.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-group__overflow {
+  align-self: center;
+  margin-inline-start: var(--space-1);
 }
 
 [data-controller~="flat-pack--image-input"].is-dropping > label,

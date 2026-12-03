@@ -297,7 +297,7 @@ class PageNavRegistryHelperTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_select ".fp-button-group.fp-button-group--outlined[data-variant=outlined][data-fp-style=default]"
       assert_select ".fp-button-group > a[data-fp-style=secondary]", text: "Share"
-      assert_select ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost][aria-label=More]"
+      assert_select ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=default][aria-label=More]"
       assert_select ".fp-button-group__overflow .fp-menu-row[data-fp-style=danger]", text: "Delete"
 
       error = assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/render_bad_variant" }

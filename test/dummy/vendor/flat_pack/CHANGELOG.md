@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.23] - 2026-12-03
+
+### Changed
+- Visual change in every app. The ButtonGroup overflow trigger is now a round `:md` `:default` button. It was `:sm`, and `:ghost` for outlined groups. Joined groups used `:secondary` at `:sm`. It matches the round icon-only button used for page nav back and close. With no `overflow_label`, the accessible name is still "More". A label is still followed by the trailing icon. On a joined row the trigger is no longer the last segment. It sits after the closed edge, with a small gap.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments are unchanged. `overflow_label` and `overflow_icon` still set the visible text and the icon.
+
 ## [0.2.22] - 2026-12-03
 
 ### Added
