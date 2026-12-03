@@ -23,6 +23,7 @@ module FlatPack
     #   tables:          Boolean | Hash                 (default: false)
     #   collaboration:   Boolean | Hash                 (default: false)
     #   addons:          Array<String|Symbol|Hash>     (default: [])
+    #                    Hash entries accept name:, import:, and options:
     #   extensions:      Hash of per-extension overrides (default: {})
     #   ui:              Hash for TipTap UI presentation hints (default: {})
     #
@@ -198,10 +199,21 @@ module FlatPack
 
         name = addon[:name] || addon["name"]
         options = addon[:options] || addon["options"]
+        import_specifier = addon.key?(:import) ? addon[:import] : addon["import"]
 
         unless name.is_a?(String) || name.is_a?(Symbol)
           raise ArgumentError,
             "rich_text_options[:addons] Hash entries must include a String or Symbol :name"
+        end
+
+        if (addon.key?(:import) || addon.key?("import")) && !import_specifier.is_a?(String)
+          raise ArgumentError,
+            "rich_text_options[:addons] Hash entries must use a String for :import, got #{import_specifier.class}"
+        end
+
+        if import_specifier.is_a?(String) && import_specifier.strip.empty?
+          raise ArgumentError,
+            "rich_text_options[:addons] Hash entries must use a non-empty String for :import"
         end
 
         return if options.nil? || options.is_a?(Hash)

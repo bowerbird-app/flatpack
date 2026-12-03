@@ -83,6 +83,11 @@
     <p>The toolbar below reuses FlatPack's built-in <code>image</code> button once the addon is registered.</p>
   HTML
 
+  lazy_highlight_rich_text_value = <<~HTML.strip
+    <p>This editor uses the <code>:minimal</code> preset. The highlight addon is not imported from the app entrypoint.</p>
+    <p><mark>Loaded with the editor</mark></p>
+  HTML
+
   html_format_rich_text_value = <<~HTML.strip
     <h2>HTML Output</h2>
     <p><strong>Bolded</strong>, <em>italic</em>, <u>underlined</u>, and <s>struck through</s> markup is posted back as HTML.</p>
@@ -370,7 +375,7 @@
           preset: :minimal,
           toolbar: ["bold", "italic", "image", "undo", "redo"],
           addons: [
-            { name: :tiptap_image, options: { inline: false, allowBase64: false } }
+            { name: "tiptap-image", options: { inline: false, allowBase64: false } }
           ]
         }
       ) %>
@@ -401,7 +406,7 @@
         rich_text_options: {
           preset: :minimal,
           toolbar: [&quot;bold&quot;, &quot;italic&quot;, &quot;image&quot;, &quot;undo&quot;, &quot;redo&quot;],
-          addons: [{ name: :tiptap_image, options: { inline: false } }]
+          addons: [{ name: "tiptap-image", options: { inline: false } }]
         }
       ) %&gt;
     CODE
@@ -438,10 +443,40 @@
           <li>Import <code>Image</code> from <code>@tiptap/extension-image</code> there.</li>
           <li>Import <code>registerTiptapAddon</code> from FlatPack there.</li>
           <li>Register the addon there.</li>
-          <li>Import that file from the app's JS entrypoint.</li>
-          <li>Pin the file and the TipTap package in the app's importmap if using Importmap.</li>
+          <li>Pin the file and the TipTap package in the app's importmap with <code>preload: false</code>.</li>
+          <li>Import that file from the app's JS entrypoint, or pass <code>import:</code> on the addon so the editor loads it.</li>
         </ol>
       </div>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Addon loaded with the editor",
+    subtitle: "The same registry, with import: so the module stays off the app entrypoint.",
+    anchor_link: true
+  ) %>
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-(--stack-gap-md)") do %>
+      <p class="text-sm text-(--surface-muted-content-color)">
+        <code>application.js</code> does not import this addon. The editor imports
+        <code>tiptap_lazy_addon</code> while it starts, then registers the highlight.
+      </p>
+
+      <%= render FlatPack::TextArea::Component.new(
+        name: "notes[body]",
+        id: "lazy-highlight-body",
+        label: "Release notes",
+        value: lazy_highlight_rich_text_value,
+        help_text: "The highlight loads only because this editor asks for it.",
+        rich_text: true,
+        rich_text_options: {
+          preset: :minimal,
+          toolbar: ["bold", "italic", "highlight", "undo", "redo"],
+          addons: [
+            { name: "lazy-highlight", import: "tiptap_lazy_addon" }
+          ]
+        }
+      ) %>
     <% end %>
   <% end %>
 

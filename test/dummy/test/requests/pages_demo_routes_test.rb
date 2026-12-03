@@ -766,12 +766,27 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "id=\"card-media-radius-lg\""
   end
 
+  test "text area demo keeps the lazy tiptap addon off the entrypoint" do
+    application = File.read(Rails.root.join("app/javascript/application.js"))
+    refute_includes application, "tiptap_lazy_addon"
+    assert_includes File.read(Rails.root.join("app/javascript/tiptap_demo_addons.js")), 'registerTiptapAddon("tiptap-image"'
+
+    get "/demo/forms/text_area"
+
+    assert_response :success
+    assert_includes response.body, "tiptap_lazy_addon"
+    assert_includes response.body, "lazy-highlight"
+    assert_includes response.body, 'name="notes[body]"'
+  end
+
   test "dummy importmap includes tiptap package pins" do
     importmap = File.read(Rails.root.join("config/importmap.rb"))
 
-    assert_includes importmap, 'pin "@tiptap/core", to: "https://esm.sh/@tiptap/core@#{TIPTAP_VERSION}"'
-    assert_includes importmap, 'pin "@tiptap/extension-bubble-menu", to: "https://esm.sh/@tiptap/extension-bubble-menu@#{TIPTAP_VERSION}"'
-    assert_includes importmap, 'pin "@tiptap/extension-table-of-contents", to: "https://esm.sh/@tiptap/extension-table-of-contents@#{TIPTAP_VERSION}"'
+    assert_includes importmap, 'pin "@tiptap/core", to: "https://esm.sh/@tiptap/core@#{TIPTAP_VERSION}#{TIPTAP_CORE_DEPS}"'
+    assert_includes importmap, 'pin "@tiptap/extension-bubble-menu", to: "https://esm.sh/@tiptap/extension-bubble-menu@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}"'
+    assert_includes importmap, 'pin "@tiptap/extension-table-of-contents", to: "https://esm.sh/@tiptap/extension-table-of-contents@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}"'
+    assert_includes importmap, 'pin "tiptap_lazy_addon", to: "tiptap_lazy_addon.js", preload: false'
+    refute_includes importmap, "?external="
   end
 
   test "chat message group demo reveals times and last-message status" do

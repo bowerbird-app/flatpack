@@ -365,6 +365,31 @@ module FlatPack
         ], json["addons"]
       end
 
+      def test_addon_import_is_serialized_into_options_json
+        render_inline(Component.new(name: "body", rich_text: true, rich_text_options: {
+          addons: [
+            {name: "lazy-highlight", import: "host_app/tiptap/highlight_addon", options: {multicolor: false}}
+          ]
+        }))
+
+        wrapper = page.find("[data-flat-pack--tiptap-options-value]")
+        json = JSON.parse(wrapper["data-flat-pack--tiptap-options-value"])
+
+        assert_equal [
+          {"name" => "lazy-highlight", "import" => "host_app/tiptap/highlight_addon", "options" => {"multicolor" => false}}
+        ], json["addons"]
+      end
+
+      def test_addon_import_url_string_is_serialized_for_the_client_to_reject
+        render_inline(Component.new(name: "body", rich_text: true, rich_text_options: {
+          addons: [{name: "remote", import: "https://example.com/addon.js"}]
+        }))
+
+        wrapper = page.find("[data-flat-pack--tiptap-options-value]")
+        json = JSON.parse(wrapper["data-flat-pack--tiptap-options-value"])
+        assert_equal "https://example.com/addon.js", json["addons"].first["import"]
+      end
+
       # ── RichTextOptions validation ─────────────────────────────────────────
 
       def test_invalid_format_raises_argument_error
@@ -424,6 +449,22 @@ module FlatPack
       def test_invalid_addon_hash_without_name_raises_argument_error
         assert_raises(ArgumentError) do
           Component.new(name: "body", rich_text: true, rich_text_options: {addons: [{options: {}}]})
+        end
+      end
+
+      def test_invalid_addon_import_type_raises_argument_error
+        assert_raises(ArgumentError) do
+          Component.new(name: "body", rich_text: true, rich_text_options: {
+            addons: [{name: "lazy-highlight", import: 12}]
+          })
+        end
+      end
+
+      def test_blank_addon_import_raises_argument_error
+        assert_raises(ArgumentError) do
+          Component.new(name: "body", rich_text: true, rich_text_options: {
+            addons: [{name: "lazy-highlight", import: "  "}]
+          })
         end
       end
 
