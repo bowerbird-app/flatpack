@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.22] - 2026-12-03
+
+### Added
+- A TipTap addon hash accepts `import:`. `resolveTiptapAddons` loads that bare importmap specifier before it looks the addon up. `http:`, `https:`, `//`, `./`, and `../` are skipped. A failed import is skipped. The editor still starts. A descriptor without `import:` is unchanged.
+
+### Fixed
+- `flat-pack--tiptap` loads `@tiptap/core` inside `#initEditor`. Disconnect during that load does not leave an editor mounted.
+- A picker list title stays visible when the row is narrow. The text column no longer shrinks to zero beside the thumbnail and the side label.
+- System tests apply each example's declared `screen_size` before the example. A phone-sized example no longer leaves the next example on that window.
+- TipTap extension pins append `?deps=@tiptap/core@TIPTAP_VERSION,@tiptap/pm@TIPTAP_VERSION`. esm.sh then builds those packages against Flatpack's `2.27.2` core instead of resolving the peer range to `2.27.3`. The `@tiptap/core` pin appends `?deps=@tiptap/pm@TIPTAP_VERSION` so it re-exports that same `core.mjs`. `preload: false` is unchanged. The TipTap version is still `2.27.2`.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. There is no CSS change. Do not rebuild Tailwind. The picker list title is in that JavaScript. A narrow row keeps the name.
+- `bin/rails generate flat_pack:install` adds the TipTap pins only when `@tiptap/core` is missing. An app that already pins TipTap should add the `?deps=` query to those lines, or replace the block with the current generator output.
+- To keep an addon off the app entrypoint, pin its module with `preload: false` and pass `addons: [{ name:, import:, options: }]`. `import:` is a bare importmap specifier. The `name` string has to match `registerTiptapAddon`.
+
+Do not publish to RubyGems from this tag. This is the GitHub Release only.
+
 ## [0.2.21] - 2026-12-02
 
 ### Fixed

@@ -164,8 +164,8 @@ If you want to use host-registered TipTap addons introduced in this release, the
 2. Import the TipTap extension package there, for example `@tiptap/extension-image`.
 3. Import `registerTiptapAddon` from `flat_pack/tiptap/addon_registry` there.
 4. Register the addon there.
-5. Import that file from your app's JavaScript entrypoint.
-6. If you use Importmap, pin both the addon registration file and any TipTap package it imports.
+5. If you use Importmap, pin both the addon registration file and any TipTap package it imports. Use `preload: false` on those pins.
+6. Either import that file from your app's JavaScript entrypoint, or set `import:` on the addon descriptor to the same bare specifier. The editor imports it while it starts. Leave the file off the entrypoint when you only want it on pages that render the editor.
 
 After upgrading, rebuild assets and restart your app if your workflow does not already do that automatically.
 

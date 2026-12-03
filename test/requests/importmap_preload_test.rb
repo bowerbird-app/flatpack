@@ -9,6 +9,14 @@ class ImportmapPreloadTest < ActionDispatch::IntegrationTest
     map = Importmap::Map.new
     map.draw(FlatPack::Engine.root.join("config/importmap.rb"))
 
+    source = File.read(FlatPack::Engine.root.join("config/importmap.rb"))
+    core_pin = source.lines.find { |line| line.include?('pin "@tiptap/core"') }
+    image_pin = source.lines.find { |line| line.include?('pin "@tiptap/extension-image"') }
+    version = "#" + "{TIPTAP_VERSION}"
+    assert_includes core_pin, "https://esm.sh/@tiptap/core@#{version}" + "#" + "{TIPTAP_CORE_DEPS}"
+    assert_includes image_pin, "https://esm.sh/@tiptap/extension-image@#{version}" + "#" + "{TIPTAP_EXTENSION_DEPS}"
+    refute_includes source, "?external="
+
     %w[apexcharts lowlight @tiptap/core @tiptap/starter-kit].each do |name|
       assert map.packages.key?(name), "#{name} stays pinned"
       assert_equal false, map.packages.fetch(name).preload

@@ -65,6 +65,13 @@ module FlatPack
           tiptap_pins.each do |line|
             assert_includes line, "preload: false"
           end
+          core_pin = tiptap_pins.find { |line| line.include?('pin "@tiptap/core"') }
+          image_pin = tiptap_pins.find { |line| line.include?('pin "@tiptap/extension-image"') }
+          version = "#" + "{TIPTAP_VERSION}"
+          assert_includes core_pin, "#" + "{TIPTAP_CORE_DEPS}"
+          assert_includes image_pin, "#" + "{TIPTAP_EXTENSION_DEPS}"
+          assert_includes content, %(TIPTAP_EXTENSION_DEPS = "?deps=@tiptap/core@#{version},@tiptap/pm@#{version}")
+          refute_includes content, "?external="
         end
       end
 

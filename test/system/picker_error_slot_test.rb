@@ -39,5 +39,11 @@ class PickerErrorSlotTest < ActionDispatch::SystemTestCase
       assert_no_text "Nothing matched"
       assert_selector "[data-flat-pack-picker-error-slot='true']", visible: :hidden
     end
+
+    page.current_window.resize_to(375, 900)
+
+    within "#picker-demo-error-fallback" do
+      assert_text "Homepage Hero"
+    end
   end
 end

@@ -45,7 +45,7 @@ None.
 ## Accessibility
 Keyboard and form semantics come from native `textarea` and `button[type=submit]` by default. When `rich_text: true`, the input uses the same TipTap-backed editor surface as `FlatPack::TextArea::Component`. Add surrounding label context (or ARIA attributes via `system_arguments`) when needed for screen readers.
 
-If your app registers custom TipTap addons through `flat_pack/tiptap/addon_registry`, the inline input can opt into them with `rich_text_options[:addons]`.
+If your app registers custom TipTap addons through `flat_pack/tiptap/addon_registry`, the inline input can opt into them with `rich_text_options[:addons]`. An addon hash may include `import:` so the editor loads the registration module. See [Text area](inputs.md#custom-addons).
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).

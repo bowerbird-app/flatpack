@@ -10,13 +10,47 @@ function normalizeAddonDescriptor(addon) {
   }
 
   if (addon && typeof addon === "object") {
-    return {
+    const descriptor = {
       name: normalizeAddonName(addon.name),
       options: addon.options || {},
     }
+
+    if (Object.prototype.hasOwnProperty.call(addon, "import") && addon.import != null && addon.import !== "") {
+      descriptor.import = addon.import
+    }
+
+    return descriptor
   }
 
   return null
+}
+
+function bareImportSpecifier(specifier) {
+  if (typeof specifier !== "string") return null
+
+  const value = specifier.trim()
+  if (!value || /^(?:https?:|\/\/|\.\.\/|\.\/)/.test(value)) return null
+
+  return value
+}
+
+async function importAddonModule(descriptor) {
+  if (descriptor.import == null) return true
+
+  const specifier = bareImportSpecifier(descriptor.import)
+  if (!specifier) {
+    console.warn(`[FlatPack TipTap] Addon "${descriptor.name}" import must be a bare specifier. Skipping.`)
+    return false
+  }
+
+  try {
+    await import(specifier)
+  } catch (error) {
+    console.warn(`[FlatPack TipTap] Addon "${descriptor.name}" failed to import "${specifier}".`, error)
+    return false
+  }
+
+  return true
 }
 
 function normalizeList(value) {
@@ -74,6 +108,8 @@ export async function resolveTiptapAddons(config) {
   }
 
   for (const descriptor of descriptors) {
+    if (!(await importAddonModule(descriptor))) continue
+
     const definition = getRegisteredTiptapAddon(descriptor.name)
 
     if (!definition) {

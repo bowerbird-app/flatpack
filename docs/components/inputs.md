@@ -431,7 +431,7 @@ Pass any of these keys inside `rich_text_options: { ... }`. All keys accept symb
 | `tables` | Boolean \| Hash | `false` | Enable Table toolbar button and table-keyboard shortcuts. |
 | `collaboration` | Boolean \| Hash | `false` | Enable Collaboration extension (requires `:full` preset). Pass Hash for provider config. |
 | `drag_handle` | Boolean | `false` | Enable drag-handle for block reordering (`:full` preset). |
-| `addons` | Array | `[]` | Opt into host-registered TipTap addons. Entries may be addon names or `{ name:, options: }` hashes. |
+| `addons` | Array | `[]` | Opt into host-registered TipTap addons. Entries may be addon names or `{ name:, import:, options: }` hashes. |
 | `extensions` | Hash | `{}` | Reserved for FlatPack-managed extension overrides. It does not load arbitrary host addons. |
 | `ui` | Hash | `{}` | Reserved for future UI customisation options. |
 | `placeholder` | String | `nil` | Placeholder text shown when the editor is empty (overrides the top-level `placeholder:` prop). |
@@ -489,7 +489,7 @@ If you use Importmap, pin any third-party TipTap package in your app's `config/i
   rich_text_options: {
     preset: :minimal,
     addons: [
-      { name: :tiptap_image, options: { inline: false } }
+      { name: "tiptap-image", options: { inline: false } }
     ],
     toolbar: ["bold", "italic", "image", "undo", "redo"]
   }
@@ -497,6 +497,25 @@ If you use Importmap, pin any third-party TipTap package in your app's `config/i
 ```
 
 Custom toolbar arrays may include registered addon tool names. They may also reuse existing FlatPack tools that depend on an addon-provided extension, like the built-in `image` toolbar button shown above. Addon bubble-menu tools are appended automatically when the addon is active and `bubble_menu: true`.
+
+The `name` string has to match `registerTiptapAddon`. A Ruby symbol such as `:tiptap_image` is serialized as `tiptap_image`, which does not match `tiptap-image`.
+
+To load the registration module only when an editor asks for it, add `import:` with a bare importmap specifier and leave that file out of the app entrypoint. Pin the file with `preload: false`.
+
+```erb
+<%= render FlatPack::TextArea::Component.new(
+  name: "article[notes]",
+  rich_text: true,
+  rich_text_options: {
+    preset: :minimal,
+    addons: [
+      { name: "lazy-highlight", import: "host_app/tiptap/highlight_addon" }
+    ]
+  }
+) %>
+```
+
+`resolveTiptapAddons` imports that specifier before it looks the addon up. `http:`, `https:`, `//`, `./`, and `../` are ignored. A failed import is ignored. The editor still boots with the built-in preset. An addon hash without `import:` still uses a module the entrypoint already imported.
 
 #### Where this code lives
 
@@ -522,8 +541,8 @@ So in a real consumer Rails app, the equivalent would be:
 2. Import `Image` from `@tiptap/extension-image` there.
 3. Import `registerTiptapAddon` from FlatPack there.
 4. Register the addon there.
-5. Import that file from the app's JS entrypoint.
-6. Pin the file and the TipTap package in the app's importmap if using Importmap.
+5. Pin the file and the TipTap package in the app's importmap with `preload: false`.
+6. Import that file from the app's JS entrypoint, or pass `import:` on the addon descriptor.
 
 #### Upgrading from older FlatPack versions
 

@@ -459,7 +459,7 @@ export default class extends Controller {
       ? `<span class="mt-1 block text-xs text-(--surface-muted-content-color)">${description}</span>`
       : ""
     const rightTextMarkup = rightText
-      ? `<span class="shrink-0 text-right text-xs text-(--surface-muted-content-color)">${rightText}</span>`
+      ? `<span class="min-w-0 truncate text-right text-xs text-(--surface-muted-content-color)">${rightText}</span>`
       : ""
 
     return `
@@ -474,7 +474,7 @@ export default class extends Controller {
             data-action="change->flat-pack--picker#handleSelectionChange"
           >
           ${leadingSlot}
-          <span class="min-w-0 flex-1">
+          <span class="flex-1">
             <span class="block truncate text-sm font-medium text-(--surface-content-color)">${title}</span>
             ${descriptionMarkup}
           </span>

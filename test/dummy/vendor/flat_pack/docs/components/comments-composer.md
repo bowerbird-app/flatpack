@@ -57,7 +57,7 @@ Enable `rich_text: true` when the comment flow needs TipTap formatting controls 
 
 Use `rich_text_options[:toolbar]` to control the editor toolbar inside the composer.
 
-If your app registers custom TipTap addons through `flat_pack/tiptap/addon_registry`, the composer can opt into them with `rich_text_options[:addons]`, and custom toolbar arrays may include those addon tool names.
+If your app registers custom TipTap addons through `flat_pack/tiptap/addon_registry`, the composer can opt into them with `rich_text_options[:addons]`, and custom toolbar arrays may include those addon tool names. An addon hash may include `import:` so the editor loads the registration module. See [Text area](inputs.md#custom-addons).
 
 ```erb
 <%= render FlatPack::Comments::Composer::Component.new(
