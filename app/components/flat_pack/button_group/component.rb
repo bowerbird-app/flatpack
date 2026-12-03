@@ -203,19 +203,20 @@ module FlatPack
               box-shadow: var(--shadow-sm);
             }
 
-            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > * {
+            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow) {
               width: auto;
               border-radius: 0;
               box-shadow: none;
               border-right-width: 0;
             }
 
-            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :first-child {
+            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):first-child {
               border-top-left-radius: var(--radius-md);
               border-bottom-left-radius: var(--radius-md);
             }
 
-            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :last-child {
+            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):last-child,
+            .fp-button-group-menu[data-collapse-at="#{pixels}"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):has(+ .fp-button-group__overflow) {
               border-top-right-radius: var(--radius-md);
               border-bottom-right-radius: var(--radius-md);
               border-right-width: 1px;
@@ -294,8 +295,9 @@ module FlatPack
 
         dropdown = FlatPack::Button::Dropdown::Component.new(
           **overflow_trigger_options,
-          style: overflow_trigger_style,
-          size: :sm,
+          style: :default,
+          size: :md,
+          round: true,
           class: "fp-button-group__overflow"
         )
         slots.each { |slot| dropdown.menu_html(menu_entry(slot)) }
@@ -353,10 +355,6 @@ module FlatPack
         return {} unless outlined?
 
         {fp_style: @style.to_s}
-      end
-
-      def overflow_trigger_style
-        outlined? ? :ghost : :secondary
       end
 
       def normalize_variant!(value)

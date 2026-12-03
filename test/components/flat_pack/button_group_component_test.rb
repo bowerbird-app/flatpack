@@ -145,9 +145,10 @@ module FlatPack
         end
 
         refute_includes rendered_content, "button-dropdown-target"
-        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > *'
-        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :first-child'
-        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :last-child'
+        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow)'
+        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):first-child'
+        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):last-child'
+        assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > :not(.fp-button-group__overflow):has(+ .fp-button-group__overflow)'
         assert_includes rendered_content, '.fp-button-group-menu[data-collapse-at="768"] > .fp-button-group-menu__row > .fp-button-dropdown'
 
         assert_selector ".fp-button-group-menu__row a.fp-button[href='/rename']", text: "Rename"
@@ -159,10 +160,11 @@ module FlatPack
 
         css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
         refute_includes css, 'data-flat-pack--button-dropdown-target="trigger"'
-        assert_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown > .fp-button-dropdown__trigger"
+        assert_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow) > .fp-button-dropdown__trigger"
         assert_includes css, "border-radius: inherit"
-        assert_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:last-child > .fp-button-dropdown__trigger"
+        assert_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown:not(.fp-button-group__overflow):last-child > .fp-button-dropdown__trigger"
         assert_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown,\n.fp-button-group-menu__row:not(.fp-button-group--outlined) > .fp-button-dropdown {\n  border-width: 0;\n}"
+        refute_includes css, ".fp-button-group:not(.fp-button-group--outlined) > .fp-button-dropdown > .fp-button-dropdown__trigger {"
       end
 
       def test_plain_group_joins_a_dropdown_on_its_root
@@ -462,23 +464,23 @@ module FlatPack
         assert_equal FlatPack::Button::StyleRegistry.invalid_style_message(:stacked), error.message
       end
 
-      def test_overflow_trigger_is_ghost_when_outlined_and_secondary_when_joined
+      def test_overflow_trigger_is_a_round_default_button
         render_inline(Component.new(variant: :outlined, visible: 1)) do |group|
           group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm))
           group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm))
         end
 
         assert_selector ".fp-button-group--outlined > .fp-button[data-fp-style=ghost]", text: "Edit"
-        assert_selector ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost][aria-label=More]"
-        assert_no_selector ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=secondary]"
+        assert_round_default_overflow_trigger(icon_only: true)
 
         render_inline(Component.new(variant: :joined, visible: 1)) do |group|
           group.button(FlatPack::Button::Component.new(text: "Edit", style: :secondary, size: :sm))
           group.button(FlatPack::Button::Component.new(text: "Archive", style: :secondary, size: :sm))
         end
 
-        assert_selector ".fp-button-group:not(.fp-button-group--outlined) .fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=secondary][aria-label=More]"
+        assert_round_default_overflow_trigger(icon_only: true)
         assert_no_selector ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost]"
+        assert_no_selector ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=secondary]"
       end
 
       def test_outlined_collapse_keeps_the_phone_menu_and_skips_joined_edges
@@ -493,7 +495,7 @@ module FlatPack
         assert_selector ".fp-button-group-menu__panel .fp-menu-row[href='/edit']", text: "Edit"
         assert_selector ".fp-button-group-menu__panel .fp-menu-row", text: "Archive"
         assert_no_selector ".fp-button-group-menu__panel .fp-button-group__overflow"
-        assert_selector ".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost][aria-label=More]"
+        assert_round_default_overflow_trigger(icon_only: true)
         refute_includes rendered_content, "border-radius: 0"
         refute_includes rendered_content, "border-right-width: 0"
         assert_includes rendered_content, "> .fp-button-group-menu__row {\n    display: inline-flex;\n  }"
@@ -505,7 +507,8 @@ module FlatPack
           group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm))
         end
 
-        trigger = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost]")
+        trigger = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=default]")
+        assert_round_default_overflow_trigger(icon_only: false)
         assert_equal ["span", "span"], trigger_child_names(trigger)
         assert_equal "More", trigger.find("span", match: :first).text
         assert_heroicon_html trigger.find("svg").native.inner_html, "chevron-down"
@@ -528,7 +531,7 @@ module FlatPack
           group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm))
         end
 
-        icon_only = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=ghost]")
+        icon_only = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=default]")
         assert_equal "More", icon_only["aria-label"]
         assert_equal ["svg"], trigger_child_names(icon_only)
         assert_heroicon_html icon_only.find("svg").native.inner_html, "archive-box"
@@ -538,7 +541,7 @@ module FlatPack
           group.button(FlatPack::Button::Component.new(text: "Share", style: :secondary, size: :sm))
         end
 
-        labeled = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=secondary]")
+        labeled = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=default]")
         assert_equal ["span", "span"], trigger_child_names(labeled)
         assert_equal "More", labeled.find("span", match: :first).text
         assert_heroicon_html labeled.find("svg").native.inner_html, "archive-box"
@@ -564,6 +567,29 @@ module FlatPack
       end
 
       private
+
+      def assert_round_default_overflow_trigger(icon_only:)
+        trigger = page.find(".fp-button-group__overflow > .fp-button-dropdown__trigger[data-fp-style=default]")
+        classes = trigger[:class].to_s
+        button = FlatPack::Button::Component
+
+        assert_equal "true", trigger["aria-haspopup"]
+        assert_equal "false", trigger["aria-expanded"]
+        assert_includes classes, button::ROUND_RADIUS_CLASS
+        refute_includes classes, "rounded-[var(--button-border-radius)]"
+        refute_includes classes, button::ROUND_ICON_ONLY_SIZES.fetch(:sm)
+
+        if icon_only
+          assert_equal "More", trigger["aria-label"]
+          assert_includes classes, button::ROUND_ICON_ONLY_SIZES.fetch(:md)
+          assert_includes classes, button::ICON_ONLY_SIZES.fetch(:md)
+          refute_includes classes, button::SIZES.fetch(:md)
+        else
+          assert_nil trigger["aria-label"]
+          assert_includes classes, button::SIZES.fetch(:md)
+          refute_includes classes, "button-round-size"
+        end
+      end
 
       def trigger_child_names(trigger)
         trigger.native.element_children.map(&:name)
