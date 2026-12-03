@@ -28,7 +28,6 @@
  */
 
 import { Controller }            from "@hotwired/stimulus"
-import { Editor }                from "@tiptap/core"
 import { buildExtensions }       from "flat_pack/tiptap/extension_registry"
 import { resolveTiptapAddons }   from "flat_pack/tiptap/addon_registry"
 import { buildToolbar,
@@ -38,6 +37,9 @@ import { buildBubbleMenu,
 import { flatPackCopy } from "flat_pack/copy"
 
 export default class extends Controller {
+  #destroyed = false
+  #initGeneration = 0
+
   static targets = [
     "editorContainer",  // ProseMirror mounts here
     "hiddenField",      // synchronized submission field
@@ -65,10 +67,13 @@ export default class extends Controller {
     // Guard: prevent duplicate initialization on Turbo page-restore or
     // reconnect without a preceding disconnect (rare but possible).
     if (this._editor) return
-    this.#initEditor()
+    this.#destroyed = false
+    this.#initGeneration += 1
+    this.#initEditor(this.#initGeneration)
   }
 
   disconnect() {
+    this.#destroyed = true
     this.#destroyEditor()
   }
 
@@ -100,7 +105,7 @@ export default class extends Controller {
 
   // ── Private ─────────────────────────────────────────────────────────────────
 
-  async #initEditor() {
+  async #initEditor(generation) {
     const opts = this.optionsValue
 
     // Resolve effective placeholder: component-level prop takes precedence
@@ -124,6 +129,16 @@ export default class extends Controller {
       floatingMenuElement: floatingMenuEl,
     }
 
+    let Editor
+    try {
+      ;({ Editor } = await import("@tiptap/core"))
+    } catch (err) {
+      console.error("[FlatPack TipTap] Failed to load the editor:", err)
+      return
+    }
+
+    if (this.#staleInit(generation)) return
+
     let extensions
     let addonState
     try {
@@ -132,6 +147,8 @@ export default class extends Controller {
         resolveTiptapAddons(extConfig),
       ])
 
+      if (this.#staleInit(generation)) return
+
       addonState = resolvedAddons
       extensions = [...baseExtensions, ...resolvedAddons.extensions]
     } catch (err) {
@@ -139,12 +156,14 @@ export default class extends Controller {
       return
     }
 
+    if (this.#staleInit(generation)) return
+
     const editable = !this.disabledValue && !opts.readonly
     const describedBy = [this.helpTextIdValue, this.hasErrorValue ? this.errorIdValue : null]
       .filter(Boolean)
       .join(" ")
 
-    this._editor = new Editor({
+    const editor = new Editor({
       element:    containerEl,
       extensions,
       content:    this.#parseInitialContent(opts),
@@ -194,13 +213,26 @@ export default class extends Controller {
       },
     })
 
+    if (this.#staleInit(generation)) {
+      editor.destroy()
+      return
+    }
+
+    this._editor = editor
+
     // Build toolbar after editor is created
     if (toolbarEl && opts.toolbar !== "none") {
       buildToolbar(toolbarEl, this._editor, opts, addonState?.toolbarTools || [])
     }
   }
 
+  #staleInit(generation) {
+    return this.#destroyed || generation !== this.#initGeneration
+  }
+
   #destroyEditor() {
+    this.#destroyed = true
+    this.#initGeneration += 1
     if (this._editor) {
       this._editor.destroy()
       this._editor = null
