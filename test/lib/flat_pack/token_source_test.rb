@@ -321,7 +321,7 @@ module FlatPack
       refute_includes rounded_block, "--chat-link-card-gap:"
       refute_match(/--chat-message-radius:\s*var\(--radius-full\)/, rounded_block)
       refute_match(/--form-control-radius:\s*var\(--radius-full\)/, rounded_block)
-      refute_includes rounded_block, "--search-input-radius"
+      assert_match(/--search-input-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--chip-border-radius:\s*var\(--radius-md\)/, rounded_block)
       assert_match(/--sidebar-item-radius:\s*var\(--radius-md\)/, rounded_block)
       assert_match(/--dropdown-item-radius:\s*var\(--radius-md\)/, rounded_block)

@@ -243,8 +243,47 @@ module FlatPack
 
         assert_selector "div[data-fp-grow='start']"
         assert_selector "button[aria-label='Find orders']"
-        assert_selector "span.left-3"
-        assert_selector "button.right-3"
+        assert_selector ".fp-search__icon"
+        refute_selector ".fp-search__icon.left-3"
+        assert_selector "button.left-3"
+        refute_selector "button.right-3"
+      end
+
+      def test_collapsible_icon_matches_the_round_button_at_every_size
+        %i[sm md lg].each do |size|
+          %i[end start].each do |grow|
+            render_inline(Component.new(collapsible: true, size: size, grow: grow, id: "#{grow}-#{size}"))
+
+            painted = FlatPack::Shared::IconComponent::SIZES.fetch(
+              FlatPack::Button::Component.painted_icon_size(size)
+            )
+            toggle = page.find("button.fp-search__toggle svg")
+            field = page.find(".fp-search__icon svg")
+            painted.split.each do |css_class|
+              assert_includes toggle[:class].split, css_class
+              assert_includes field[:class].split, css_class
+            end
+            assert_equal toggle[:class].split.grep(/\A[wh]-/).sort, field[:class].split.grep(/\A[wh]-/).sort
+          end
+        end
+      end
+
+      def test_collapsible_shell_transitions_the_properties_that_clamp_width
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        shell = css[/\.fp-search--collapsible \{.*?\}/m]
+        transition = shell[/transition-property:[^;]+/]
+
+        refute_nil transition
+        %w[width max-width min-width flex-grow flex-shrink flex-basis height].each do |property|
+          assert_includes transition, property
+        end
+        assert_includes shell, "transition-duration: var(--duration-base);"
+        assert_includes shell, "transition-timing-function: var(--easing-standard);"
+        assert_includes css, ".fp-search--collapsible[data-fp-grow=\"start\"] .fp-search__icon"
+        assert_includes css, ".fp-search--collapsible[data-fp-size=\"lg\"] .fp-search__icon"
+
+        reduced = css[/@media \(prefers-reduced-motion: reduce\) \{\s*\.fp-search--collapsible,/m]
+        refute_nil reduced
       end
 
       def test_invalid_grow_raises
@@ -262,9 +301,25 @@ module FlatPack
 
       def test_input_radius_is_painted_in_flatpack_css
         css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        variables = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
+        rounded = variables[/\[data-theme~="rounded"\]\s*\{(.*?)\}/m, 1]
+        toggle = css[/\.fp-search--collapsible \.fp-search__toggle \{.*?\}/m]
 
         assert_includes css, ".fp-search__input {\n  border-radius: var(--search-input-radius);\n}"
         assert_includes css, ".fp-search--round {\n  --search-input-radius: var(--radius-full);\n}"
+        assert_includes toggle, "border-radius: var(--search-input-radius);"
+        assert_match(/--search-input-radius:\s*var\(--radius-full\)/, rounded)
+        assert_match(/--search-input-radius:\s*var\(--form-control-radius\)/, variables)
+
+        render_inline(Component.new(
+          collapsible: true,
+          items: [{title: "Buttons", url: "/demo/buttons"}],
+          id: "radius-search"
+        ))
+        html = CGI.unescapeHTML(rendered_content)
+        assert_includes html, "focus:ring-inset"
+        assert_includes html, "rounded-[var(--menu-radius)]"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
       end
     end
   end
