@@ -4,6 +4,7 @@
 
 pin "application"
 pin "tiptap_demo_addons", to: "tiptap_demo_addons.js"
+pin "tiptap_lazy_addon", to: "tiptap_lazy_addon.js", preload: false
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"
@@ -24,46 +25,53 @@ pin "apexcharts", to: "https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexc
 # TipTap rich text editor dependencies.
 TIPTAP_VERSION = "2.27.2" unless defined?(TIPTAP_VERSION)
 
-pin "@tiptap/core", to: "https://esm.sh/@tiptap/core@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/starter-kit", to: "https://esm.sh/@tiptap/starter-kit@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-bubble-menu", to: "https://esm.sh/@tiptap/extension-bubble-menu@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-floating-menu", to: "https://esm.sh/@tiptap/extension-floating-menu@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-placeholder", to: "https://esm.sh/@tiptap/extension-placeholder@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-character-count", to: "https://esm.sh/@tiptap/extension-character-count@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-link", to: "https://esm.sh/@tiptap/extension-link@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-underline", to: "https://esm.sh/@tiptap/extension-underline@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-text-align", to: "https://esm.sh/@tiptap/extension-text-align@#{TIPTAP_VERSION}", preload: false
+# esm.sh resolves an extension peer range to a newer @tiptap/core than TIPTAP_VERSION.
+# ?deps= builds every extension against this core and @tiptap/pm. The core pin uses the
+# pm half of that query so it re-exports the same core.mjs the extensions import.
+# Do not mark @tiptap/pm external. Flatpack does not pin it, and the package root 404s.
+TIPTAP_EXTENSION_DEPS = "?deps=@tiptap/core@#{TIPTAP_VERSION},@tiptap/pm@#{TIPTAP_VERSION}" unless defined?(TIPTAP_EXTENSION_DEPS)
+TIPTAP_CORE_DEPS = "?deps=@tiptap/pm@#{TIPTAP_VERSION}" unless defined?(TIPTAP_CORE_DEPS)
+
+pin "@tiptap/core", to: "https://esm.sh/@tiptap/core@#{TIPTAP_VERSION}#{TIPTAP_CORE_DEPS}", preload: false
+pin "@tiptap/starter-kit", to: "https://esm.sh/@tiptap/starter-kit@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-bubble-menu", to: "https://esm.sh/@tiptap/extension-bubble-menu@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-floating-menu", to: "https://esm.sh/@tiptap/extension-floating-menu@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-placeholder", to: "https://esm.sh/@tiptap/extension-placeholder@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-character-count", to: "https://esm.sh/@tiptap/extension-character-count@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-link", to: "https://esm.sh/@tiptap/extension-link@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-underline", to: "https://esm.sh/@tiptap/extension-underline@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-text-align", to: "https://esm.sh/@tiptap/extension-text-align@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
 pin "lowlight", to: "https://esm.sh/lowlight@3", preload: false
-pin "@tiptap/extension-highlight", to: "https://esm.sh/@tiptap/extension-highlight@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-text-style", to: "https://esm.sh/@tiptap/extension-text-style@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-color", to: "https://esm.sh/@tiptap/extension-color@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-typography", to: "https://esm.sh/@tiptap/extension-typography@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-image", to: "https://esm.sh/@tiptap/extension-image@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-code-block-lowlight", to: "https://esm.sh/@tiptap/extension-code-block-lowlight@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-task-list", to: "https://esm.sh/@tiptap/extension-task-list@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-task-item", to: "https://esm.sh/@tiptap/extension-task-item@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-table", to: "https://esm.sh/@tiptap/extension-table@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-table-row", to: "https://esm.sh/@tiptap/extension-table-row@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-table-cell", to: "https://esm.sh/@tiptap/extension-table-cell@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-table-header", to: "https://esm.sh/@tiptap/extension-table-header@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-subscript", to: "https://esm.sh/@tiptap/extension-subscript@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-superscript", to: "https://esm.sh/@tiptap/extension-superscript@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-font-family", to: "https://esm.sh/@tiptap/extension-font-family@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-mention", to: "https://esm.sh/@tiptap/extension-mention@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-youtube", to: "https://esm.sh/@tiptap/extension-youtube@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-details", to: "https://esm.sh/@tiptap/extension-details@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-details-content", to: "https://esm.sh/@tiptap/extension-details-content@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-details-summary", to: "https://esm.sh/@tiptap/extension-details-summary@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-unique-id", to: "https://esm.sh/@tiptap/extension-unique-id@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-focus", to: "https://esm.sh/@tiptap/extension-focus@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-list-keymap", to: "https://esm.sh/@tiptap/extension-list-keymap@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-collaboration", to: "https://esm.sh/@tiptap/extension-collaboration@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-collaboration-cursor", to: "https://esm.sh/@tiptap/extension-collaboration-cursor@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-drag-handle", to: "https://esm.sh/@tiptap/extension-drag-handle@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-mathematics", to: "https://esm.sh/@tiptap/extension-mathematics@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-emoji", to: "https://esm.sh/@tiptap/extension-emoji@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-invisible-characters", to: "https://esm.sh/@tiptap/extension-invisible-characters@#{TIPTAP_VERSION}", preload: false
-pin "@tiptap/extension-table-of-contents", to: "https://esm.sh/@tiptap/extension-table-of-contents@#{TIPTAP_VERSION}", preload: false
+pin "@tiptap/extension-highlight", to: "https://esm.sh/@tiptap/extension-highlight@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-text-style", to: "https://esm.sh/@tiptap/extension-text-style@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-color", to: "https://esm.sh/@tiptap/extension-color@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-typography", to: "https://esm.sh/@tiptap/extension-typography@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-image", to: "https://esm.sh/@tiptap/extension-image@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-code-block-lowlight", to: "https://esm.sh/@tiptap/extension-code-block-lowlight@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-task-list", to: "https://esm.sh/@tiptap/extension-task-list@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-task-item", to: "https://esm.sh/@tiptap/extension-task-item@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-table", to: "https://esm.sh/@tiptap/extension-table@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-table-row", to: "https://esm.sh/@tiptap/extension-table-row@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-table-cell", to: "https://esm.sh/@tiptap/extension-table-cell@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-table-header", to: "https://esm.sh/@tiptap/extension-table-header@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-subscript", to: "https://esm.sh/@tiptap/extension-subscript@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-superscript", to: "https://esm.sh/@tiptap/extension-superscript@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-font-family", to: "https://esm.sh/@tiptap/extension-font-family@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-mention", to: "https://esm.sh/@tiptap/extension-mention@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-youtube", to: "https://esm.sh/@tiptap/extension-youtube@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-details", to: "https://esm.sh/@tiptap/extension-details@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-details-content", to: "https://esm.sh/@tiptap/extension-details-content@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-details-summary", to: "https://esm.sh/@tiptap/extension-details-summary@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-unique-id", to: "https://esm.sh/@tiptap/extension-unique-id@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-focus", to: "https://esm.sh/@tiptap/extension-focus@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-list-keymap", to: "https://esm.sh/@tiptap/extension-list-keymap@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-collaboration", to: "https://esm.sh/@tiptap/extension-collaboration@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-collaboration-cursor", to: "https://esm.sh/@tiptap/extension-collaboration-cursor@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-drag-handle", to: "https://esm.sh/@tiptap/extension-drag-handle@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-mathematics", to: "https://esm.sh/@tiptap/extension-mathematics@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-emoji", to: "https://esm.sh/@tiptap/extension-emoji@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-invisible-characters", to: "https://esm.sh/@tiptap/extension-invisible-characters@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
+pin "@tiptap/extension-table-of-contents", to: "https://esm.sh/@tiptap/extension-table-of-contents@#{TIPTAP_VERSION}#{TIPTAP_EXTENSION_DEPS}", preload: false
 
 # Importmap instance_evals this file inside Importmap::Map, so engine constants
 # must be looked up from the top-level namespace.
