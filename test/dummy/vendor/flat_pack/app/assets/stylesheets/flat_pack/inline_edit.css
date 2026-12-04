@@ -138,7 +138,6 @@
   }
 
   .fp-inline-edit--placement-top-right .fp-inline-edit__status {
-    top: var(--inline-edit-status-inset);
     right: var(--inline-edit-status-inset);
   }
 
@@ -148,7 +147,6 @@
   }
 
   .fp-inline-edit--placement-top-left .fp-inline-edit__status {
-    top: var(--inline-edit-status-inset);
     left: var(--inline-edit-status-inset);
   }
 
@@ -319,6 +317,15 @@
   display: flex;
   width: var(--inline-edit-status-size);
   height: var(--inline-edit-status-size);
+}
+
+/* A short single line centers the circle. A taller box clamps to the inset,
+ * so the mark stays on the first line. Unlayered so a utility `top` cannot
+ * pin it. Bottom corners keep `bottom` and are not in this rule.
+ */
+.fp-inline-edit--placement-top-right .fp-inline-edit__status,
+.fp-inline-edit--placement-top-left .fp-inline-edit__status {
+  top: clamp(0px, calc(50% - (var(--inline-edit-status-size) / 2)), var(--inline-edit-status-inset));
 }
 
 /* UA contenteditable forces pre-wrap. Pin the same wrap at rest so boxes match. */
