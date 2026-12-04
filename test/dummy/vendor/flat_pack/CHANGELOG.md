@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.24] - 2026-12-04
+
+### Fixed
+- The inline edit status circle on a top corner stays inside a short single-line field. Top left and top right center the circle when the field is short, and sit at `--inline-edit-status-inset` once the field is tall enough for that inset to be higher than the center. The mark stays on the first line. Bottom corners still use the inset from the bottom edge.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments and markup are unchanged.
+
 ## [0.2.23] - 2026-12-03
 
 ### Changed

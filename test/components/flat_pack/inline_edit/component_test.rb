@@ -46,7 +46,14 @@ module FlatPack
         assert_includes css, "padding-inline-end: calc(var(--fp-inline-edit-pad-inline) + var(--fp-inline-edit-gutter))"
         assert_includes css, "padding-block-end: calc(var(--fp-inline-edit-pad-block) + var(--fp-inline-edit-gutter))"
         assert_includes css, "--fp-inline-edit-gutter: calc(var(--inline-edit-status-size) + (2 * var(--inline-edit-status-inset)))"
-        assert_includes css, "top: var(--inline-edit-status-inset)"
+        layer_note = "/* Unlayered so these beat a host preflight"
+        layered = css.split(layer_note, 2).first
+        unlayered = css.split(layer_note, 2).last
+        top_clamp = "top: clamp(0px, calc(50% - (var(--inline-edit-status-size) / 2)), var(--inline-edit-status-inset));"
+        assert_includes unlayered, ".fp-inline-edit--placement-top-right .fp-inline-edit__status,\n.fp-inline-edit--placement-top-left .fp-inline-edit__status {\n  #{top_clamp}"
+        refute_includes layered, top_clamp
+        refute_includes css, "top: var(--inline-edit-status-inset)"
+        assert_includes css, "bottom: var(--inline-edit-status-inset)"
         assert_includes css, "translate: none"
         assert_includes css, ".fp-inline-edit--cue-highlight:not(.fp-inline-edit--wrapped):not(.is-error):not(.is-editing):hover"
         assert_includes css, ".fp-inline-edit--cue-underline:not(.is-editing):hover .fp-inline-edit__surface"
