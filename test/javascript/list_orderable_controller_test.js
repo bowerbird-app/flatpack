@@ -204,6 +204,7 @@ test('commitReorderTo reorders a list item and sends its UUID plus position', as
   assert.equal(fetchCalls[0].options.method, 'PATCH')
   assert.equal(fetchCalls[0].options.headers['Content-Type'], 'application/x-www-form-urlencoded; charset=UTF-8')
   assert.equal(fetchCalls[0].options.headers['X-CSRF-Token'], 'csrf-token')
+  assert.equal(fetchCalls[0].options.headers['Accept'], 'application/json')
   assert.equal(fetchCalls[0].options.body, 'moving_recording_id=uuid-3&target_position=1')
 
   assert.equal(element.events.length, 2)
@@ -595,6 +596,157 @@ test('arrow keys on the handle move a row', async () => {
 
   assert.equal(event.defaultPrevented, true)
   assert.equal(parent.children.map((item) => item.id).join(','), 'uuid-2,uuid-1,uuid-3')
+})
+
+function responseHeaders(contentType) {
+  return {
+    get(name) {
+      return String(name).toLowerCase() === 'content-type' ? contentType : null
+    }
+  }
+}
+
+function controllerReadyToSave(fetchImpl, {orderableResponse, turbo} = {}) {
+  const items = [buildItem('uuid-1'), buildItem('uuid-2')]
+  const parent = buildParent(items)
+  items.forEach((item) => { item.parentNode = parent })
+  const overrides = {fetch: fetchImpl}
+  if (turbo) overrides.Turbo = turbo
+
+  const element = buildElement(parent)
+  const controller = new (loadController(overrides))()
+  controller.element = element
+  controller.orderableUrlValue = '/demo/list/reorder'
+  controller.orderableMethodValue = 'PATCH'
+  controller.paramUuidNameValue = 'moving_recording_id'
+  controller.paramTargetPositionNameValue = 'target_position'
+  controller.hasOrderableUrlValue = true
+  if (orderableResponse) controller.orderableResponseValue = orderableResponse
+  controller.connect()
+  controller.draggedItem = items[1]
+  return {controller, element}
+}
+
+test('json save keeps Accept application/json and dispatches list:saved', async () => {
+  const fetchCalls = []
+  const rendered = []
+  const {controller, element} = controllerReadyToSave(async (url, options) => {
+    fetchCalls.push({url, options})
+    return {
+      ok: true,
+      headers: responseHeaders('application/json'),
+      json: async () => ({ok: true, item: {id: 'uuid-2', position: 2}})
+    }
+  }, {
+    orderableResponse: 'json',
+    turbo: {renderStreamMessage(html) { rendered.push(html) }}
+  })
+
+  await controller.saveOrder()
+
+  assert.equal(fetchCalls[0].options.headers.Accept, 'application/json')
+  assert.equal(fetchCalls[0].options.body, 'moving_recording_id=uuid-2&target_position=2')
+  assert.equal(fetchCalls[0].options.headers['X-CSRF-Token'], 'csrf-token')
+  assert.deepEqual(rendered, [])
+  assert.equal(element.events.at(-1).type, 'list:saved')
+  assert.deepEqual(element.events.at(-1).detail, {ok: true, item: {id: 'uuid-2', position: 2}})
+})
+
+test('json save dispatches list:error when the backend rejects the order', async () => {
+  const {controller, element} = controllerReadyToSave(async () => ({
+    ok: false,
+    headers: responseHeaders('application/json'),
+    json: async () => ({ok: false, error: 'Invalid list reorder payload'})
+  }))
+
+  await controller.saveOrder()
+
+  assert.equal(element.events.at(-1).type, 'list:error')
+  assert.deepEqual(element.events.at(-1).detail, {ok: false, error: 'Invalid list reorder payload'})
+})
+
+test('turbo_stream save renders the stream and dispatches list:saved', async () => {
+  const fetchCalls = []
+  const rendered = []
+  const html = '<turbo-stream action="update" target="list-order-stream-status"><template>Saved</template></turbo-stream>'
+  const {controller, element} = controllerReadyToSave(async (url, options) => {
+    fetchCalls.push({url, options})
+    return {
+      ok: true,
+      headers: responseHeaders('text/vnd.turbo-stream.html; charset=utf-8'),
+      text: async () => html,
+      json: async () => { throw new Error('not json') }
+    }
+  }, {
+    orderableResponse: 'turbo_stream',
+    turbo: {renderStreamMessage(message) { rendered.push(message) }}
+  })
+
+  await controller.saveOrder()
+
+  assert.equal(fetchCalls[0].url, '/demo/list/reorder')
+  assert.equal(fetchCalls[0].options.method, 'PATCH')
+  assert.equal(fetchCalls[0].options.headers.Accept, 'text/vnd.turbo-stream.html, application/json;q=0.5')
+  assert.equal(fetchCalls[0].options.headers['Content-Type'], 'application/x-www-form-urlencoded; charset=UTF-8')
+  assert.equal(fetchCalls[0].options.headers['X-CSRF-Token'], 'csrf-token')
+  assert.equal(fetchCalls[0].options.body, 'moving_recording_id=uuid-2&target_position=2')
+  assert.deepEqual(rendered, [html])
+  assert.equal(element.events.at(-1).type, 'list:saved')
+  assert.equal(element.events.at(-1).bubbles, true)
+  assert.equal(JSON.stringify(element.events.at(-1).detail), JSON.stringify({ok: true}))
+})
+
+test('turbo_stream save dispatches list:error when the response is not ok', async () => {
+  const rendered = []
+  const html = '<turbo-stream action="update" target="list-order-stream-status"><template>Could not save</template></turbo-stream>'
+  const {controller, element} = controllerReadyToSave(async () => ({
+    ok: false,
+    headers: responseHeaders('text/vnd.turbo-stream.html'),
+    text: async () => html
+  }), {
+    orderableResponse: 'turbo_stream',
+    turbo: {renderStreamMessage(message) { rendered.push(message) }}
+  })
+
+  await controller.saveOrder()
+
+  assert.deepEqual(rendered, [html])
+  assert.equal(element.events.at(-1).type, 'list:error')
+  assert.equal(
+    JSON.stringify(element.events.at(-1).detail),
+    JSON.stringify({ok: false, error: 'Unable to save list order'})
+  )
+})
+
+test('turbo_stream save dispatches list:error when Turbo is missing', async () => {
+  const {controller, element} = controllerReadyToSave(async () => ({
+    ok: true,
+    headers: responseHeaders('text/vnd.turbo-stream.html'),
+    text: async () => '<turbo-stream></turbo-stream>'
+  }), {orderableResponse: 'turbo_stream'})
+
+  await controller.saveOrder()
+
+  assert.equal(element.events.at(-1).type, 'list:error')
+  assert.equal(JSON.stringify(element.events.at(-1).detail), JSON.stringify({error: 'Unable to save list order'}))
+})
+
+test('turbo_stream save keeps JSON handling when the response is JSON', async () => {
+  const rendered = []
+  const {controller, element} = controllerReadyToSave(async () => ({
+    ok: true,
+    headers: responseHeaders('application/json'),
+    json: async () => ({ok: true, item: {id: 'uuid-2', position: 2}})
+  }), {
+    orderableResponse: 'turbo_stream',
+    turbo: {renderStreamMessage(html) { rendered.push(html) }}
+  })
+
+  await controller.saveOrder()
+
+  assert.deepEqual(rendered, [])
+  assert.equal(element.events.at(-1).type, 'list:saved')
+  assert.deepEqual(element.events.at(-1).detail, {ok: true, item: {id: 'uuid-2', position: 2}})
 })
 
 test('controller source uses spring tokens and reduced motion helper', () => {

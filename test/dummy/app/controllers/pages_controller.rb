@@ -296,19 +296,27 @@ class PagesController < ApplicationController
   def list_reorder
     item_id = params[:moving_recording_id].presence || params[:id].presence
     target_position = params[:target_position].presence || params[:position].presence
+    stream = request.format.turbo_stream?
 
     raise KeyError if item_id.blank? || target_position.blank?
 
-    render json: {
-      ok: true,
-      item: {
-        id: item_id.to_s,
-        position: target_position.to_i
-      },
-      method: request.method
-    }
+    if stream
+      saved_at = Time.current.strftime("%H:%M:%S")
+      position = target_position.to_i
+      render_list_reorder_stream("Saved at #{saved_at}. Now at position #{position}.")
+    else
+      render json: {
+        ok: true,
+        item: {id: item_id.to_s, position: target_position.to_i},
+        method: request.method
+      }
+    end
   rescue KeyError
-    render json: {ok: false, error: "Invalid list reorder payload"}, status: :unprocessable_entity
+    if stream
+      render_list_reorder_stream("Could not save that order.", status: :unprocessable_entity)
+    else
+      render json: {ok: false, error: "Invalid list reorder payload"}, status: :unprocessable_entity
+    end
   end
 
   def admin
@@ -1245,6 +1253,10 @@ class PagesController < ApplicationController
   end
 
   private
+
+  def render_list_reorder_stream(message, status: :ok)
+    render turbo_stream: turbo_stream.update("list-order-stream-status", message), status: status
+  end
 
   def load_default_chart_filter_demo
     @default_chart_filter_default_start_date = 30.days.ago.to_date.iso8601

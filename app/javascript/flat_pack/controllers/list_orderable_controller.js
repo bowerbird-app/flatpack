@@ -19,7 +19,8 @@ export default class extends Controller {
     orderableMethod: {type: String, default: "PATCH"},
     paramUuidName: {type: String, default: "id"},
     paramTargetPositionName: {type: String, default: "position"},
-    handleSelector: {type: String, default: ""}
+    handleSelector: {type: String, default: ""},
+    orderableResponse: {type: String, default: "json"}
   }
 
   connect() {
@@ -583,6 +584,9 @@ export default class extends Controller {
     const payload = new URLSearchParams()
     payload.set(this.paramUuidNameValue || "id", this.itemIdentifier(item) || "")
     payload.set(this.paramTargetPositionNameValue || "position", position.toString())
+    const accept = (this.orderableResponseValue === "turbo_stream")
+      ? "text/vnd.turbo-stream.html, application/json;q=0.5"
+      : "application/json"
 
     try {
       const response = await fetch(this.orderableUrlValue, {
@@ -590,10 +594,16 @@ export default class extends Controller {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
           "X-CSRF-Token": this.csrfToken,
-          "Accept": "application/json"
+          "Accept": accept
         },
         body: payload.toString()
       })
+
+      const contentType = response.headers?.get?.("content-type") || ""
+      if (contentType.toLowerCase().includes("text/vnd.turbo-stream.html")) {
+        await this.finishTurboStreamSave(response)
+        return
+      }
 
       const payloadBody = await response.json()
 
@@ -622,6 +632,34 @@ export default class extends Controller {
         this.saveOrder()
       }
     }
+  }
+
+  async finishTurboStreamSave(response) {
+    const html = await response.text()
+    const renderStreamMessage = globalThis.Turbo?.renderStreamMessage
+
+    if (typeof renderStreamMessage !== "function") {
+      this.element.dispatchEvent(new CustomEvent("list:error", {
+        detail: {error: "Unable to save list order"},
+        bubbles: true
+      }))
+      return
+    }
+
+    renderStreamMessage(html)
+
+    if (!response.ok) {
+      this.element.dispatchEvent(new CustomEvent("list:error", {
+        detail: {ok: false, error: "Unable to save list order"},
+        bubbles: true
+      }))
+      return
+    }
+
+    this.element.dispatchEvent(new CustomEvent("list:saved", {
+      detail: {ok: true},
+      bubbles: true
+    }))
   }
 
   get csrfToken() {

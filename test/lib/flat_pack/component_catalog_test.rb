@@ -144,6 +144,10 @@ module FlatPack
       assert_equal %w[sm md lg], stack_below.fetch(:enum)
       assert_nil stack_below.fetch(:default)
 
+      orderable_response = parameter_named(payload, "orderable_response")
+      assert_equal %w[json turbo_stream], orderable_response.fetch(:enum)
+      assert_equal "json", orderable_response.fetch(:default)
+
       item = FlatPack::ComponentCatalog.show("List::Item")
       key = parameter_named(item, "key")
 

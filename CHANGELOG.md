@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.28] - 2026-12-08
+
+### Added
+- `FlatPack::List::Component` accepts `orderable_response:`. `:json` is the default and still sends `Accept: application/json`. The data attribute stays off, so existing lists render the same markup. `:turbo_stream` sends `Accept: text/vnd.turbo-stream.html, application/json;q=0.5`. A `text/vnd.turbo-stream.html` response is passed to `Turbo.renderStreamMessage`. `list:saved` and `list:error` still fire. Any other value raises `ArgumentError`.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. There is no CSS change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- This is additive. Omit `orderable_response:` and the reorder request stays JSON. Pass `orderable_response: :turbo_stream` when the endpoint answers with a `format.turbo_stream` block.
+
 ## [0.2.27] - 2026-12-08
 
 ### Added
