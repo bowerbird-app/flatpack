@@ -3,7 +3,7 @@
   "updated_at": "2026-12-08",
   "gem": {
     "name": "flat_pack",
-    "version": "0.2.27"
+    "version": "0.2.28"
   },
   "compatibility": {
     "ruby": ">= 3.2.0",

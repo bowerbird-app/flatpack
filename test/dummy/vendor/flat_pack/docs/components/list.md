@@ -26,6 +26,7 @@ Use List when grouped items need consistent spacing and optional active-item sel
 | `orderable` | Boolean | `false` | no | Enables pointer-driven reordering via `flat-pack--list-orderable`. Not supported when `layout` is `:key_value`. |
 | `orderable_url` | String | `nil` | no | PATCH/PUT endpoint used to persist the new item position after drop. |
 | `orderable_method` | String/Symbol | `:patch` | no | Request method sent by the orderable controller. |
+| `orderable_response` | Symbol | `:json` | no | `:json` or `:turbo_stream`. `:json` asks for `application/json` and is omitted from the markup. `:turbo_stream` asks for a turbo stream, then falls back to JSON. Anything else raises `ArgumentError`. |
 | `param_uuid_name` | String | `"id"` | no | Form field name used for the dragged item UUID in orderable requests. |
 | `param_target_position_name` | String | `"position"` | no | Form field name used for the destination position in orderable requests. |
 | `handle_selector` | String | `nil` | no | CSS selector for the only element that can start a drag or keyboard move. Omit it to keep the whole row draggable, except links, buttons, and fields. |
@@ -64,6 +65,7 @@ Omit both and the item block is unchanged. A block next to `title:` or `subtitle
 - Row alignment via `align` (`:start`, `:center`, `:end`, `:baseline`).
 - Selectable behavior via `selectable: true`.
 - Orderable behavior via `orderable: true` and `orderable_url:`.
+- Orderable save format via `orderable_response:` (`:json` or `:turbo_stream`).
 - Key column `:fit` or a fixed CSS length, and an optional `stack_below` breakpoint.
 
 `layout: :key_value` renders a `<dl>`. Each item renders a `<div>` that contains one `<dt>` and one `<dd>`. The list is a grid. Each row uses subgrid, so icons share a column and keys share a column no matter how long a key is. `:fit` sets that key column to `max-content` (the widest key). `key_width: "10rem"` fixes it. Values wrap in their column. `trailing:` sits in a column at the end of the row. `spacing` and `divider` still apply. The divider is the same 1px `--surface-border-color` rule, with `border-radius: 0`. `--fp-list-key-width` is a runtime layout property on the list (from `key_width:`). It is not a theme token.
@@ -139,6 +141,35 @@ The root adds `.flat-pack-list--orderable` when `orderable: true`.
 <% end %>
 ```
 
+```erb
+<%= render FlatPack::List::Component.new(
+  orderable: true,
+  orderable_url: reorder_items_path,
+  orderable_response: :turbo_stream
+) do %>
+  <%= render FlatPack::List::Item.new(id: item.id) { item.name } %>
+<% end %>
+```
+
+`:json` is the default. The list does not emit `orderable-response` for that default, so existing markup stays the same. `:turbo_stream` sets `data-flat-pack--list-orderable-orderable-response-value="turbo_stream"`.
+
+The request body, method, and CSRF token stay the same in both modes. `:json` sends `Accept: application/json`. `:turbo_stream` sends `Accept: text/vnd.turbo-stream.html, application/json;q=0.5`. When the response `Content-Type` is `text/vnd.turbo-stream.html`, the controller reads the body and calls `Turbo.renderStreamMessage`. A JSON response still uses the JSON path. If Turbo is missing, the list dispatches `list:error` and does not throw.
+
+Respond with a `turbo_stream` format block. The stream can replace a status line. A JSON body is still accepted if the stream is not what you send back.
+
+```ruby
+def reorder
+  respond_to do |format|
+    format.turbo_stream do
+      render turbo_stream: turbo_stream.update(
+        "list-order-status",
+        "Saved at #{Time.current.strftime("%H:%M:%S")}."
+      )
+    end
+  end
+end
+```
+
 Persist runs only when `orderable_url` is set. Drop still reorders the list in the page if you omit the URL. A row with `data-orderable-unsaved="true"` also stays in the page and does not send the reorder request. `target_position` counts the other saved rows and leaves unsaved rows out of that number. `list:reordered` still reports the visual position. Pass `handle_selector:` when only a drag handle should start the move. Arrow Up and Arrow Down on that handle move the row. New rows added after connect are bound automatically.
 
 The orderable controller sends a form-encoded payload shaped like:
@@ -149,8 +180,8 @@ moving_recording_id=2b6f8d0d-3c1b-4ec0-9ed0-7a5d8d3b4e11&target_position=2
 
 ## Events
 - `list:reordered` fires immediately after the DOM order changes, with `detail.id` and `detail.position` for the dragged item.
-- `list:saved` fires after the backend returns `ok: true`.
-- `list:error` fires when the backend rejects the update or the request fails.
+- `list:saved` fires after a JSON body with `ok: true`, or after a turbo stream response is rendered. The JSON detail is that body. The stream detail is `{ok: true}`.
+- `list:error` fires when the backend rejects the update, the request fails, or a turbo stream response cannot be rendered because Turbo is missing. The detail is the JSON body when the server sent one, otherwise `{error: "Unable to save list order"}`. A failed stream response uses `{ok: false, error: "Unable to save list order"}`.
 
 ## Accessibility
 - `:items` renders semantic `<ul>`/`<ol>` with `role="list"`.

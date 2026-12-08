@@ -8,6 +8,7 @@ module FlatPack
       STYLES = %i[filled plain].freeze
       STACK_BELOWS = %i[sm md lg].freeze
       ALIGNS = %i[start center end baseline].freeze
+      ORDERABLE_RESPONSES = %i[json turbo_stream].freeze
       SPACINGS = {
         comfortable: {items: "gap-3", key_value: "gap-y-3"},
         dense: {items: "gap-1", key_value: "gap-y-1"},
@@ -28,6 +29,7 @@ module FlatPack
         orderable: false,
         orderable_url: nil,
         orderable_method: :patch,
+        orderable_response: :json,
         param_uuid_name: "id",
         param_target_position_name: "position",
         handle_selector: nil,
@@ -46,6 +48,7 @@ module FlatPack
         @orderable = orderable
         @orderable_url = orderable_url
         @orderable_method = orderable_method
+        @orderable_response = normalize_orderable_response(orderable_response)
         @param_uuid_name = param_uuid_name
         @param_target_position_name = param_target_position_name
         @handle_selector = handle_selector.presence
@@ -99,6 +102,9 @@ module FlatPack
 
         data[:flat_pack__list_orderable_orderable_url_value] = @orderable_url if @orderable_url.present?
         data[:flat_pack__list_orderable_orderable_method_value] = @orderable_method.to_s.upcase if @orderable_method.present?
+        if @orderable_response != :json
+          data[:flat_pack__list_orderable_orderable_response_value] = @orderable_response.to_s
+        end
         data[:flat_pack__list_orderable_param_uuid_name_value] = @param_uuid_name if @param_uuid_name.present?
         data[:flat_pack__list_orderable_param_target_position_name_value] = @param_target_position_name if @param_target_position_name.present?
         data[:flat_pack__list_orderable_handle_selector_value] = @handle_selector if @handle_selector.present?
@@ -151,6 +157,14 @@ module FlatPack
       def row_style_name?(style)
         name = style.to_s
         style.is_a?(String) && STYLES.include?(name.to_sym) && name == name.to_sym.to_s
+      end
+
+      def normalize_orderable_response(orderable_response)
+        name = orderable_response&.to_sym
+        return name if ORDERABLE_RESPONSES.include?(name)
+
+        detail = "#{orderable_response.inspect}. Must be one of: #{ORDERABLE_RESPONSES.join(", ")}."
+        raise ArgumentError, "Invalid orderable_response: #{detail}"
       end
 
       def normalize_style(style)

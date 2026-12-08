@@ -121,6 +121,34 @@ module FlatPack
         assert_selector "ul[data-action='click->flat-pack--list-selectable#activate']"
       end
 
+      def test_orderable_response_defaults_to_json_and_omits_the_value
+        render_inline(Component.new(
+          orderable: true,
+          orderable_url: "/demo/list/reorder"
+        )) { "content" }
+
+        html = page.native.to_html
+        assert_selector "ul[data-flat-pack--list-orderable-orderable-url-value='/demo/list/reorder']"
+        assert_selector "ul[data-flat-pack--list-orderable-orderable-method-value='PATCH']"
+        refute_includes html, "orderable-response-value"
+      end
+
+      def test_orderable_response_turbo_stream_sets_the_stimulus_value
+        render_inline(Component.new(
+          orderable: true,
+          orderable_url: "/demo/list/reorder",
+          orderable_response: :turbo_stream
+        )) { "content" }
+
+        assert_selector "ul[data-flat-pack--list-orderable-orderable-response-value='turbo_stream']"
+      end
+
+      def test_orderable_response_rejects_unknown_values
+        error = assert_raises(ArgumentError) { Component.new(orderable_response: :html) }
+
+        assert_equal "Invalid orderable_response: :html. Must be one of: json, turbo_stream.", error.message
+      end
+
       def test_enables_orderable_behavior_when_requested
         render_inline(Component.new(
           orderable: true,

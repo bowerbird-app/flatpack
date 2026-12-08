@@ -616,6 +616,67 @@
   ) %>
 </section>
 
+<section class="mb-12" id="orderable-list-stream">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Orderable List, Turbo Stream", anchor_link: true, subtitle: "Drop a row. The save writes itself back.") %>
+
+  <p class="text-(--surface-muted-content-color) mb-4">
+    This list asks for a turbo stream. The reply replaces the line under this note.
+  </p>
+
+  <p id="list-order-stream-status" class="mb-4 text-sm text-(--surface-content-color)">
+    Not saved yet.
+  </p>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body do %>
+      <%= render FlatPack::List::Component.new(
+        orderable: true,
+        orderable_url: demo_list_reorder_path,
+        orderable_response: :turbo_stream,
+        param_uuid_name: "moving_recording_id",
+        param_target_position_name: "target_position",
+        divider: true
+      ) do %>
+        <%= render FlatPack::List::Item.new(id: "1f0b9c2a-6d44-4a1e-8c31-0a9e5b7d1001") do %>
+          <div class="flex items-center justify-between flex-1">
+            <span class="font-medium">Mix the chorus</span>
+            <span class="text-sm text-[var(--surface-muted-content-color)]">Row 1</span>
+          </div>
+        <% end %>
+        <%= render FlatPack::List::Item.new(id: "2a6c8e14-7b55-4d2f-9a42-1b0f6c8e2002") do %>
+          <div class="flex items-center justify-between flex-1">
+            <span class="font-medium">Print the lyric sheet</span>
+            <span class="text-sm text-[var(--surface-muted-content-color)]">Row 2</span>
+          </div>
+        <% end %>
+        <%= render FlatPack::List::Item.new(id: "3b7d9f25-8c66-4e30-ab53-2c107d9f3003") do %>
+          <div class="flex items-center justify-between flex-1">
+            <span class="font-medium">Send the rough cut</span>
+            <span class="text-sm text-[var(--surface-muted-content-color)]">Row 3</span>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    class: "mt-6",
+    code: CGI.unescapeHTML(<<~'CODE'),
+      &lt;%= render FlatPack::List::Component.new(
+        orderable: true,
+        orderable_url: demo_list_reorder_path,
+        orderable_response: :turbo_stream,
+        param_uuid_name: &quot;moving_recording_id&quot;,
+        param_target_position_name: &quot;target_position&quot;
+      ) do %&gt;
+        &lt;%= render FlatPack::List::Item.new(id: item.id) { item.name } %&gt;
+      &lt;% end %&gt;
+    CODE
+    title: "Turbo Stream Orderable List",
+    separated: false
+  ) %>
+</section>
+
 <section class="mb-12" id="linked-list-items">
   <%= render FlatPack::SectionTitle::Component.new(title: "Linked List Items", anchor_link: true) %>
   

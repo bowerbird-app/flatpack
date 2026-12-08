@@ -32,6 +32,31 @@ class PagesListReorderTest < ActionDispatch::IntegrationTest
     assert_equal 1, payload["item"]["position"]
   end
 
+  test "returns a turbo stream when the reorder asks for one" do
+    patch demo_list_reorder_path,
+      params: {
+        moving_recording_id: "1f0b9c2a-6d44-4a1e-8c31-0a9e5b7d1001",
+        target_position: 1
+      },
+      headers: {"Accept" => "text/vnd.turbo-stream.html, application/json;q=0.5"}
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, "list-order-stream-status"
+    assert_includes response.body, "Saved at"
+    assert_includes response.body, "Now at position 1."
+  end
+
+  test "rejects a turbo stream reorder with an empty payload" do
+    patch demo_list_reorder_path,
+      params: {},
+      headers: {"Accept" => "text/vnd.turbo-stream.html, application/json;q=0.5"}
+
+    assert_response :unprocessable_entity
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_includes response.body, "Could not save that order."
+  end
+
   test "rejects malformed payloads" do
     patch demo_list_reorder_path, params: {}
 

@@ -312,6 +312,9 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Listen for Orderable Events"
     assert_includes response.body, "list:saved"
     assert_includes response.body, "list:error"
+    assert_includes response.body, "id=\"orderable-list-stream\""
+    assert_includes response.body, "orderable_response: :turbo_stream"
+    assert_includes response.body, "data-flat-pack--list-orderable-orderable-response-value=\"turbo_stream\""
   end
 
   test "list demo renders key and value rows" do
