@@ -501,6 +501,57 @@ module FlatPack
         assert_includes rendered_content, "> .fp-button-group-menu__row {\n    display: inline-flex;\n  }"
       end
 
+      def test_outlined_collapse_marks_a_row_that_is_only_overflow
+        render_inline(Component.new(variant: :outlined, collapse: :menu)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true)
+          group.button(FlatPack::Button::Component.new(text: "Delete", style: :danger, size: :sm), overflow: true)
+        end
+
+        row = page.find(".fp-button-group-menu__row")
+        assert_includes row[:class], "fp-button-group--outlined"
+        assert_includes row[:class], "fp-button-group--overflow-only"
+        assert_equal "true", row["data-overflow-only"]
+        assert_selector ".fp-button-group-menu[data-controller='flat-pack--button-group-menu'] > .fp-button-group-menu__trigger"
+        assert_selector ".fp-button-group-menu > .fp-button-group-menu__panel"
+        assert_selector ".fp-button-group-menu__row > .fp-button-group__overflow", count: 1
+        assert_no_selector ".fp-button-group-menu__row > .fp-button"
+
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        assert_includes css, <<~CSS
+          .fp-button-group-menu[data-collapse-at] > .fp-button-group--outlined.fp-button-group--overflow-only {
+            padding: 0;
+            border-width: 0;
+            background-color: transparent;
+            box-shadow: none;
+          }
+        CSS
+      end
+
+      def test_outlined_collapse_with_a_visible_item_keeps_the_shell
+        render_inline(Component.new(variant: :outlined, collapse: :menu)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm))
+          group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true)
+        end
+
+        row = page.find(".fp-button-group-menu__row")
+        refute_includes row[:class], "fp-button-group--overflow-only"
+        assert_nil row["data-overflow-only"]
+        assert_selector ".fp-button-group-menu__row > .fp-button", text: "Edit"
+        assert_selector ".fp-button-group-menu__row > .fp-button-group__overflow"
+      end
+
+      def test_non_collapse_group_does_not_mark_overflow_only
+        render_inline(Component.new(variant: :outlined, visible: 0)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true)
+        end
+
+        group = page.find(".fp-button-group")
+        refute_includes group[:class], "fp-button-group--overflow-only"
+        assert_nil group["data-overflow-only"]
+        assert_selector ".fp-button-group > .fp-button-group__overflow"
+        assert_no_selector ".fp-button-group-menu"
+      end
+
       def test_overflow_label_is_followed_by_the_chevron
         render_inline(Component.new(variant: :outlined, visible: 1, overflow_label: "More")) do |group|
           group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm))

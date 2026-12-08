@@ -104,6 +104,30 @@
   ) %>
 </section>
 
+<section class="mb-12" id="outlined-overflow-only">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Just the round button",
+    anchor_link: true,
+    subtitle: "Every action sits in the menu. The ring you see is the button."
+  ) %>
+  <div id="outlined-overflow-only-preview" class="mb-4 flex min-h-24 items-start">
+    <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, collapse: :menu) do |group| %>
+      <% group.button(FlatPack::Button::Component.new(text: "Duplicate", style: :ghost, size: :sm), overflow: true) %>
+      <% group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true) %>
+      <% group.button(FlatPack::Button::Component.new(text: "Delete", style: :danger, size: :sm), overflow: true) %>
+    <% end %>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, collapse: :menu) do |group| %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Duplicate", style: :ghost, size: :sm), overflow: true) %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true) %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Delete", style: :danger, size: :sm), overflow: true) %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <section class="mb-12" id="collapsing-menu">
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Collapses on a phone",
