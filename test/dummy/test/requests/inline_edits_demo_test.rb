@@ -9,6 +9,8 @@ class InlineEditsDemoTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, 'data-controller="flat-pack--inline-edit"'
     assert_includes response.body, "Summer field kit"
+    assert_includes response.body, "Ridge light"
+    assert_includes response.body, "On a dark field"
     assert_includes response.body, "Coast path notes"
     assert_includes response.body, "A long weekend pack you can still carry up the ridge"
     assert_includes response.body, "Untitled kit"

@@ -35,12 +35,15 @@ export default class extends Controller {
   #pointerActivated = false
   #emptyWidth = 0
   #widthLocked = false
+  #syncingTextCue = false
 
   connect() {
     this.decorateSurface()
     this.syncEmpty()
     this.syncField()
     this.bindStatusTooltip()
+    this.syncTextCue()
+    this.watchTextCue()
     this.captureRestWidth()
     if (this.#emptyWidth === 0 && typeof globalThis.requestAnimationFrame === "function") {
       globalThis.requestAnimationFrame(() => this.captureRestWidth())
@@ -55,6 +58,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.teardownTextCue()
     if (this.boundPointerEnter && this.element.removeEventListener) {
       this.element.removeEventListener("pointerenter", this.boundPointerEnter)
     }
@@ -75,6 +79,55 @@ export default class extends Controller {
       || this.element.querySelector("h1, h2, h3, h4, h5, h6")
       || this.element.querySelector("p")
       || this.element
+  }
+
+  syncTextCue() {
+    if (this.#syncingTextCue) return
+    const surface = this.surface
+    const view = this.element?.ownerDocument?.defaultView
+    if (!surface || !view || surface === this.element || typeof view.getComputedStyle !== "function") return
+    if (!surface.style || !this.element.style) return
+
+    this.#syncingTextCue = true
+    try {
+      surface.style.fontSize = ""
+      this.element.style.fontSize = ""
+      this.element.style.color = ""
+      const measured = view.getComputedStyle(surface)
+      const fontSize = measured.fontSize
+      const color = measured.color
+      if (fontSize) {
+        surface.style.fontSize = fontSize
+        this.element.style.fontSize = fontSize
+      }
+      if (color) this.element.style.color = color
+    } finally {
+      this.#syncingTextCue = false
+    }
+  }
+
+  watchTextCue() {
+    const view = this.element?.ownerDocument?.defaultView
+    if (!view || typeof view.addEventListener !== "function" || typeof view.getComputedStyle !== "function") return
+    this.boundTextCue = () => this.syncTextCue()
+    view.addEventListener("resize", this.boundTextCue)
+
+    const root = this.element.ownerDocument.documentElement
+    const Observer = view.MutationObserver
+    if (!root || typeof Observer !== "function") return
+
+    this.themeObserver = new Observer(() => this.syncTextCue())
+    this.themeObserver.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-theme"] })
+  }
+
+  teardownTextCue() {
+    const view = this.element?.ownerDocument?.defaultView
+    if (this.boundTextCue && view?.removeEventListener) {
+      view.removeEventListener("resize", this.boundTextCue)
+    }
+    this.boundTextCue = null
+    if (this.themeObserver) this.themeObserver.disconnect()
+    this.themeObserver = null
   }
 
   decorateSurface() {

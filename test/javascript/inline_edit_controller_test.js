@@ -505,3 +505,54 @@ test("activating an empty field locks its width and leaving edit clears the lock
   controller.cancel()
   assert.equal(surface.style.minWidth, "")
 })
+
+test("field cues copy the text size and colour", () => {
+  const {controller, surface, element} = buildController()
+  surface.computedStyle = {fontSize: "72px", color: "rgb(255, 255, 255)"}
+  element.style = {fontSize: "", color: ""}
+  element.ownerDocument = {
+    defaultView: {
+      getComputedStyle(node) {
+        return node.computedStyle || {fontSize: "16px", color: "rgb(0, 0, 0)"}
+      }
+    }
+  }
+  controller.syncTextCue()
+  assert.equal(surface.style.fontSize, "72px")
+  assert.equal(element.style.fontSize, "72px")
+  assert.equal(element.style.color, "rgb(255, 255, 255)")
+  assert.equal(surface.style.minWidth, "")
+})
+
+test("a theme change remeasures the text colour", () => {
+  const {controller, surface, element} = buildController()
+  surface.computedStyle = {fontSize: "36px", color: "rgb(51, 51, 51)"}
+  surface.style = {fontSize: ""}
+  element.style = {fontSize: "", color: ""}
+  let observer = null
+  element.ownerDocument = {
+    documentElement: {themeRoot: true},
+    defaultView: {
+      getComputedStyle(node) {
+        return node.computedStyle || {fontSize: "16px", color: "rgb(0, 0, 0)"}
+      },
+      addEventListener() {},
+      MutationObserver: class {
+        constructor(callback) {
+          this.callback = callback
+          observer = this
+        }
+        observe(root, options) { this.seen = {root, options} }
+        disconnect() { this.disconnected = true }
+      }
+    }
+  }
+  controller.watchTextCue()
+  assert.equal(observer.seen.root, element.ownerDocument.documentElement)
+  assert.equal(String(observer.seen.options.attributeFilter), "data-theme")
+  surface.computedStyle = {fontSize: "36px", color: "oklch(0.95 0.01 250)"}
+  observer.callback()
+  assert.equal(element.style.color, "oklch(0.95 0.01 250)")
+  controller.teardownTextCue()
+  assert.equal(observer.disconnected, true)
+})

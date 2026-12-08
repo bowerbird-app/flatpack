@@ -68,6 +68,28 @@ module FlatPack
         refute_includes css, ".fp-inline-edit__tick"
       end
 
+      def test_cues_follow_the_text_colour
+        css = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/inline_edit.css"))
+        variables = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css"))
+
+        assert_includes css, "caret-color: var(--inline-edit-caret-color);"
+        refute_includes css, "caret-color: var(--inline-edit-focus-color)"
+        assert_includes variables, "--inline-edit-caret-color: currentColor;"
+        assert_includes variables, "--inline-edit-caret-color: var(--inline-edit-caret-color);"
+        assert_includes variables, "--inline-edit-hover-bg: color-mix(in oklab, currentColor 12%, transparent);"
+        assert_includes variables, "--inline-edit-status-size: clamp(1.5rem, 0.7em, 3rem);"
+        assert_includes variables, "--inline-edit-focus-color: var(--color-primary);"
+        refute_includes variables, "color-mix(in oklab, var(--surface-content-color) 7%, transparent)"
+        refute_includes variables, "color-mix(in oklab, var(--surface-content-color) 9%, transparent)"
+        assert_includes css, "background-color: color-mix(in oklab, currentColor 16%, transparent);"
+        assert_includes css, "border: 1px solid color-mix(in oklab, currentColor 32%, transparent);"
+        assert_includes css, "color: currentColor;"
+        refute_includes css, "background-color: var(--surface-background-color);"
+        refute_includes css, "color: var(--surface-muted-content-color);"
+        assert_includes css, "color: var(--toast-success-icon-color)"
+        assert_includes css, "color: var(--toast-danger-icon-color)"
+      end
+
       def test_renders_heading_tag_with_value
         render_inline(Component.new(tag: :h1, name: "kit[title]", value: "Trail kit", label: "Kit title"))
 

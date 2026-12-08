@@ -26,7 +26,7 @@
     min-width: var(--inline-edit-min-width);
     cursor: text;
     outline: none;
-    caret-color: var(--inline-edit-focus-color);
+    caret-color: var(--inline-edit-caret-color);
     background-color: transparent;
     box-shadow: none;
     white-space: pre-wrap;
@@ -45,7 +45,7 @@
     line-height: inherit;
     letter-spacing: inherit;
     color: inherit;
-    caret-color: var(--inline-edit-focus-color);
+    caret-color: var(--inline-edit-caret-color);
   }
 
   .fp-inline-edit--wrapped .fp-inline-edit__surface {
@@ -162,9 +162,9 @@
     width: var(--inline-edit-status-size);
     height: var(--inline-edit-status-size);
     border-radius: var(--radius-full);
-    border: 1px solid color-mix(in oklab, var(--surface-content-color) 14%, transparent);
-    background-color: var(--surface-background-color);
-    color: var(--surface-muted-content-color);
+    border: 1px solid color-mix(in oklab, currentColor 32%, transparent);
+    background-color: color-mix(in oklab, currentColor 16%, transparent);
+    color: currentColor;
     opacity: 0;
     transform: scale(0.92);
     transition:
