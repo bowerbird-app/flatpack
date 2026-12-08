@@ -17,6 +17,10 @@ function loadModalController(documentStub, { reduceMotion = false } = {}) {
   const transformedSource = clickOutsideSource + "\n" + focusTrapSource + "\n" + source
     .replace('import { Controller } from "@hotwired/stimulus"', 'class Controller {}')
     .replace(
+      'import { registerFlatPackModalClose } from "controllers/flat_pack/modal_stream"',
+      'function registerFlatPackModalClose() {}'
+    )
+    .replace(
       'import { prefersReducedMotion, motionDuration, motionTransition } from "controllers/flat_pack/reduced_motion"',
       'function prefersReducedMotion() { return Boolean(globalThis.flatPackReduceMotion) }\nfunction motionDuration() { return globalThis.flatPackReduceMotion ? 0 : 300 }\nfunction motionTransition() { return "" }'
     )
@@ -173,9 +177,20 @@ function buildController({ buttons, hidden = false, documentStub, reduceMotion =
       classList,
       style: {},
       scrollTop: 40,
+      listeners: {},
       attributes: { 'aria-hidden': hidden ? 'true' : 'false' },
       setAttribute(name, value) { this.attributes[name] = value },
-      offsetHeight: 1
+      offsetHeight: 1,
+      addEventListener(type, handler) {
+        this.listeners[type] = this.listeners[type] || []
+        this.listeners[type].push(handler)
+      },
+      removeEventListener(type, handler) {
+        this.listeners[type] = (this.listeners[type] || []).filter((item) => item !== handler)
+      },
+      dispatchEvent(event) {
+        ;(this.listeners[event.type] || []).slice().forEach((handler) => handler(event))
+      }
     }
   })
 
@@ -567,6 +582,30 @@ test('open moves the overlay onto document.body and close puts it back', () => {
   assert.equal(controller.element.parentElement, home)
   assert.equal(controller.element.classList.contains('hidden'), true)
   assert.equal(doc.slots[0].removed, true)
+})
+
+test('a modal-close event closes a modal that is not navigable', () => {
+  const { controller } = buildController({ hidden: false })
+  controller.application = { getControllerForElementAndIdentifier() { return null } }
+  let closed = 0
+  controller.close = () => { closed += 1 }
+  controller.connect()
+
+  controller.element.dispatchEvent({ type: 'flat-pack:modal-close' })
+
+  assert.equal(closed, 1)
+})
+
+test('a modal-close event leaves close to the navigable controller', () => {
+  const { controller } = buildController({ hidden: false })
+  controller.application = { getControllerForElementAndIdentifier() { return {} } }
+  let closed = 0
+  controller.close = () => { closed += 1 }
+  controller.connect()
+
+  controller.element.dispatchEvent({ type: 'flat-pack:modal-close' })
+
+  assert.equal(closed, 0)
 })
 
 test('turbo:before-cache puts the open overlay back in its slot', () => {

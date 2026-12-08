@@ -1,0 +1,22 @@
+<%= flat_pack_modal_screen(modal_id: ModalNotesController::MODAL_ID, title: @title) do %>
+  <%= render FlatPack::Stack::Component.new(gap: :md) do %>
+    <%= render "form", screen: @screen, field_title: @field_title, error: @error %>
+
+    <% if @screen != "detail" %>
+      <%= render FlatPack::Cluster::Component.new(gap: :sm) do %>
+        <%= render FlatPack::Button::Component.new(
+          text: "Add a detail",
+          href: demo_modal_note_detail_path,
+          style: :secondary,
+          data: {fp_nav: "push"}
+        ) %>
+        <%= render FlatPack::Button::Component.new(
+          text: "This link fails",
+          href: demo_modal_note_broken_path,
+          style: :ghost,
+          data: {fp_nav: "push"}
+        ) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -152,6 +152,40 @@ While a screen loads, the kit spinner and skeleton sit over the body. A request 
 
 Navigation lives in `flat-pack--navigable`, attached next to `flat-pack--modal` only when `navigable: true`. Drawer can reuse that controller later. `header` and `body` slots are invalid with `navigable: true`; screens supply title, body, and actions.
 
+## Close after a save
+
+A form inside the dialog can close it after a successful save. The response is a Turbo Stream. The host does not add JavaScript.
+
+```ruby
+def update
+  title = params.dig(:note, :title).to_s.strip
+  if title.blank?
+    render :edit, status: :unprocessable_entity, formats: [:html]
+    return
+  end
+
+  render turbo_stream: [
+    turbo_stream.replace(
+      "note-status",
+      render_to_string(
+        FlatPack::Badge::Component.new(id: "note-status", text: "Saved", style: :success)
+      )
+    ),
+    turbo_stream.flat_pack_modal_close("note-modal", toast: { text: "Note saved", style: :success })
+  ]
+end
+```
+
+`flat_pack_modal_close` runs the same close path as the header control. History resets, focus returns to the control that opened the dialog, and the scroll lock drops. That is true when `navigable` is on and when it is off. An id that is not on the page does nothing.
+
+`toast:` is optional. When you pass it, `text` is required and `style` is a [Toast](toast.md) style (`:info`, `:success`, `:warning`, or `:danger`). The default style is `:info`. The text is escaped plain text. The toast is appended to the page's [Toast Region](toasts.md). If the page has no region, the action creates one with that component's classes and live-region attributes, then reuses it. Omit `toast:` and no toast is shown.
+
+A navigable form that returns `422` renders that response into the frame. The errors stay on the screen. The history stack is left as it was. `5xx` and a network failure still show the error panel with **Try again**.
+
+`data-fp-nav="close"` is unchanged. It still closes without submitting the form.
+
+The dummy page is `/demo/modals/note`.
+
 ## Overlay scroll and insets
 Opening a modal moves the overlay to `document.body` (the same slot pattern as Drawer) and locks `document.body` (`overflow: hidden` and `overscroll-behavior: none`, same lock count as Drawer and Command palette). The overlay is not clipped to the scrolling pane, and it is not scoped to that pane. The frost is `z-[var(--z-scrim)]` and the dialog wrapper is `z-[var(--z-modal)]`, so both cover the sidebar and the top nav. Close and `turbo:before-cache` put the overlay back in its slot. Focus and the scroll lock survive the move. The overlay itself is `overflow-y-auto` and uses `overscroll-behavior: contain`, so a fling does not scroll the page underneath. The dim and the blur sit on a fixed sibling of the dialog (`pointer-events: none`). That sibling is not an ancestor of the menu, so `backdrop-filter` leaves the menu's fixed position on the viewport. Clicks on the dim still use the layer inside the scrolling wrapper. On `turbo:before-cache` the controller hides itself immediately (no exit animation) and releases its own lock count, so a restored page is never an open dialog or a stuck `overflow: hidden`. Nested open modals each decrement once. A close already in flight does not decrement again.
 

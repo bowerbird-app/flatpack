@@ -1,0 +1,29 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Save a note",
+  subtitle: "Save from the dialog. A blank title stays open. A real title closes it."
+) %>
+
+<%= render FlatPack::Stack::Component.new(gap: :md) do %>
+  <%= render FlatPack::Text::Component.new(
+    text: "The page behind the dialog has no toast yet. A saved note adds one.",
+    style: :muted
+  ) %>
+
+  <%= render FlatPack::Cluster::Component.new(gap: :sm, align: :center) do %>
+    <%= render FlatPack::Badge::Component.new(id: "note-status", text: "Not saved", style: :default) %>
+    <%= render FlatPack::Button::Component.new(
+      id: "write-note",
+      text: "Write a note",
+      style: :primary,
+      data: {action: "click->flat-pack--modal#open", "modal-id": ModalNotesController::MODAL_ID}
+    ) %>
+  <% end %>
+<% end %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: ModalNotesController::MODAL_ID,
+  title: "Write a note",
+  size: :md,
+  navigable: true,
+  src: demo_modal_note_edit_path
+) %>

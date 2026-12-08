@@ -187,6 +187,11 @@ Rails.application.routes.draw do
 
   # New component demos
   get "demo/modals", to: "pages#modals"
+  get "demo/modals/note", to: "modal_notes#show", as: :demo_modal_note
+  get "demo/modals/note/edit", to: "modal_notes#edit", as: :demo_modal_note_edit
+  get "demo/modals/note/detail", to: "modal_notes#detail", as: :demo_modal_note_detail
+  patch "demo/modals/note", to: "modal_notes#update"
+  get "demo/modals/note/broken", to: "modal_notes#broken", as: :demo_modal_note_broken
   get "demo/modals/gallery_editor", to: "gallery_editor#gallery", as: :demo_gallery_editor
   get "demo/modals/gallery_editor/missing", to: "gallery_editor#missing", as: :demo_gallery_editor_missing
   get "demo/modals/gallery_editor/:id/photographer", to: "gallery_editor#photographer", as: :demo_gallery_editor_photographer

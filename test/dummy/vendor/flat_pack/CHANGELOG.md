@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.27] - 2026-12-08
+
+### Added
+- Close a modal from a Turbo Stream with `turbo_stream.flat_pack_modal_close(modal_id)`. Optional `toast: { text:, style: }` appends a `FlatPack::Toast` into the page's `FlatPack::Toasts::Region`. If the page has no region, the action creates one with that component's classes and live-region attributes, then reuses it. A missing modal id does nothing. The action uses the modal's close path, so history, focus, and the scroll lock match a header close. Navigable and plain modals both work.
+- A `422` inside a navigable modal renders into the frame, so validation errors stay on the screen. `5xx` and network failures still show the error panel.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. There is no CSS change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing modals are unchanged. `data-fp-nav="close"` still closes without submitting the form.
+- After a save, respond with `turbo_stream.flat_pack_modal_close("modal_id", toast: { text: "Note saved", style: :success })`. `style` is `:info`, `:success`, `:warning`, or `:danger`. Omit `toast:` and no toast is shown. Toast text is escaped.
+
 ## [0.2.26] - 2026-12-08
 
 ### Fixed

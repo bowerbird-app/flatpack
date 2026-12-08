@@ -1,5 +1,6 @@
 // FlatPack Modal Stimulus Controller
 import { Controller } from "@hotwired/stimulus"
+import { registerFlatPackModalClose } from "controllers/flat_pack/modal_stream"
 import { prefersReducedMotion, motionDuration, motionTransition } from "controllers/flat_pack/reduced_motion"
 import {
   applyTriggerOriginStart,
@@ -22,6 +23,8 @@ export default class extends Controller {
   }
 
   connect() {
+    registerFlatPackModalClose()
+    this.bindStreamClose()
     const rejoining = this.element.parentElement === document.body
     if (rejoining) {
       this.adoptSession()
@@ -48,6 +51,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.unbindStreamClose()
     document.removeEventListener("click", this.handleDocumentTriggerClick)
     document.removeEventListener("turbo:before-cache", this.handleTurboBeforeCache)
     this.clearHideTimeout()
@@ -118,6 +122,31 @@ export default class extends Controller {
 
     this.rememberSession()
     setTimeout(() => this.trapFocus(), 100)
+  }
+
+  bindStreamClose() {
+    if (!this.boundStreamClose) {
+      this.boundStreamClose = () => this.handleStreamClose()
+    }
+    if (typeof this.element.addEventListener === "function") {
+      this.element.addEventListener("flat-pack:modal-close", this.boundStreamClose)
+    }
+  }
+
+  unbindStreamClose() {
+    if (!this.boundStreamClose || typeof this.element.removeEventListener !== "function") return
+    this.element.removeEventListener("flat-pack:modal-close", this.boundStreamClose)
+  }
+
+  // Navigable owns the close so history and the frame reset with the overlay.
+  handleStreamClose() {
+    const application = this.application
+    if (application && typeof application.getControllerForElementAndIdentifier === "function") {
+      const navigable = application.getControllerForElementAndIdentifier(this.element, "flat-pack--navigable")
+      if (navigable) return
+    }
+
+    this.close()
   }
 
   // Close modal. Exit is shorter than enter and uses the accelerate easing.
