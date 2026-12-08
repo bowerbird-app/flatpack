@@ -99,15 +99,21 @@ module FlatPack
           role: "group",
           aria: {label: group_label}
         }
-        style_data = outlined_style_data
-        attributes[:data] = style_data if style_data.any?
+        data = outlined_style_data
+        data[:overflow_only] = true if overflow_only?
+        attributes[:data] = data if data.any?
         attributes
       end
 
       def row_classes
         names = ["fp-button-group-menu__row"]
         names << "fp-button-group--outlined" if outlined?
+        names << "fp-button-group--overflow-only" if overflow_only?
         names.join(" ")
+      end
+
+      def overflow_only?
+        row_slots.empty? && overflow_slots.any?
       end
 
       def panel_attributes

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.26] - 2026-12-08
+
+### Fixed
+- An outlined `FlatPack::ButtonGroup` with `collapse: :menu` no longer draws a second ring when every child is in the overflow menu. The wide row gets `fp-button-group--overflow-only` and `data-overflow-only="true"`. That row drops its border, padding, background, and shadow. The overflow button keeps its own ring. A row with any visible action, a joined group, and the phone menu stay as they were.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Arguments and markup stay the same. A host that painted `.fp-button-group--outlined` while it only wrapped the overflow button will see that shell chrome gone.
+
 ## [0.2.25] - 2026-12-08
 
 ### Fixed
