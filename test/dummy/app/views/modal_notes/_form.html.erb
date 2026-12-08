@@ -1,0 +1,13 @@
+<%= form_with url: demo_modal_note_path, method: :patch do %>
+  <%= hidden_field_tag :screen, screen %>
+  <%= render FlatPack::Stack::Component.new(gap: :md) do %>
+    <%= render FlatPack::TextInput::Component.new(
+      name: "note[title]",
+      label: "Title",
+      value: field_title,
+      error: error,
+      placeholder: "Evening plans"
+    ) %>
+    <%= render FlatPack::Button::Component.new(text: "Save", type: "submit", style: :primary) %>
+  <% end %>
+<% end %>

@@ -623,6 +623,19 @@
   ) %>
 </section>
 
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Close after save",
+    anchor_link: true,
+    subtitle: "The server closes the dialog after a successful save, and can show a toast."
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Open the save demo",
+    href: demo_modal_note_path,
+    style: :primary
+  ) %>
+</section>
+
 <!-- Grow from the button -->
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(

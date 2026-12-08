@@ -440,16 +440,19 @@ test('a frame-targeted form submission shows the loader', () => {
 test('failed responses and missing frames show the error state', () => {
   const {controller, error, loading, frame} = buildController()
   frame.attributes.id = 'gallery-editor-screen'
-
-  controller.onBeforeFetchResponse({
+  const event = {
     target: frame,
+    prevented: false,
     preventDefault() { this.prevented = true },
     detail: {
       fetchOptions: {headers: {'Turbo-Frame': 'gallery-editor-screen'}},
       fetchResponse: {response: {ok: false, status: 500}}
     }
-  })
+  }
 
+  controller.onBeforeFetchResponse(event)
+
+  assert.equal(event.prevented, true)
   assert.equal(error.hidden, false)
   assert.equal(loading.hidden, true)
 
@@ -491,6 +494,68 @@ test('clicking push preventDefaults and visits without pushState', () => {
   assert.equal(event.prevented, true)
   assert.equal(frame.src, '/gallery/1')
   assert.equal(element.contains(link), true)
+})
+
+test('a 422 response stays in the frame and keeps history', () => {
+  const {controller, error, element} = buildController()
+  controller.stack = [{url: '/gallery', focus: null}]
+  controller.currentUrl = '/gallery/1'
+  const event = {
+    target: element,
+    prevented: false,
+    preventDefault() { this.prevented = true },
+    detail: {
+      fetchOptions: {headers: {'Turbo-Frame': 'gallery-editor-screen'}},
+      fetchResponse: {response: {ok: false, status: 422, headers: {get: () => 'text/html'}}}
+    }
+  }
+
+  controller.onBeforeFetchResponse(event)
+
+  assert.equal(event.prevented, false)
+  assert.equal(error.hidden, true)
+  assert.equal(controller.stack.length, 1)
+  assert.equal(controller.currentUrl, '/gallery/1')
+})
+
+test('a turbo stream response leaves rendering to Turbo and clears the loader', () => {
+  const {controller, error, loading, frame, element} = buildController()
+  const event = {
+    target: frame,
+    prevented: false,
+    preventDefault() { this.prevented = true },
+    detail: {
+      fetchOptions: {headers: {'Turbo-Frame': 'gallery-editor-screen'}},
+      fetchResponse: {
+        response: {
+          ok: true,
+          status: 200,
+          headers: {get: () => 'text/vnd.turbo-stream.html; charset=utf-8'}
+        }
+      }
+    }
+  }
+
+  controller.onBeforeFetchResponse(event)
+
+  assert.equal(event.prevented, false)
+  assert.equal(error.hidden, true)
+  assert.equal(loading.hidden, true)
+  assert.equal(element.getAttribute('data-fp-navigable-busy'), null)
+})
+
+test('a modal-close event clears history and closes the overlay', () => {
+  const {controller, element} = buildController()
+  controller.stack = [{url: '/gallery/1', focus: null}]
+  controller.currentUrl = '/gallery/1'
+  let overlayClosed = false
+  controller.closeOverlay = () => { overlayClosed = true }
+
+  element.dispatchEvent(new CustomEvent('flat-pack:modal-close'))
+
+  assert.equal(overlayClosed, true)
+  assert.equal(controller.stack.length, 0)
+  assert.equal(controller.currentUrl, '/gallery')
 })
 
 test('before-visit can cancel navigation', () => {

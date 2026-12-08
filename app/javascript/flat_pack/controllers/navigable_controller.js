@@ -31,6 +31,11 @@ function prefetchRequest(headers) {
   return purpose != null && purpose.trim().toLowerCase() === "prefetch"
 }
 
+function isStreamResponse(response) {
+  const type = headerValue(response && response.headers, "Content-Type")
+  return type != null && type.toLowerCase().includes("text/vnd.turbo-stream.html")
+}
+
 export default class extends Controller {
   static targets = ["frame", "title", "backButton", "headerActions", "footer", "loading", "error", "liveRegion"]
   static values = {
@@ -38,6 +43,7 @@ export default class extends Controller {
   }
 
   connect() {
+    this.bindStreamClose()
     this.stack = []
     this.currentUrl = this.srcValue
     this.pendingAction = null
@@ -55,6 +61,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.unbindStreamClose()
     if (this.observer) {
       this.observer.disconnect()
       this.observer = null
@@ -135,7 +142,12 @@ export default class extends Controller {
     if (!this.isOurRequest(event)) return
 
     const response = event.detail && event.detail.fetchResponse && event.detail.fetchResponse.response
-    if (!response || response.ok) return
+    if (!response) return
+    if (response.ok) {
+      if (isStreamResponse(response)) this.hideLoading()
+      return
+    }
+    if (response.status === 422) return
 
     event.preventDefault()
     this.showError()
@@ -177,6 +189,20 @@ export default class extends Controller {
     this.currentUrl = entry.url
     this.updateBackButton()
     this.visit(entry.url)
+  }
+
+  bindStreamClose() {
+    if (!this.boundStreamClose) {
+      this.boundStreamClose = () => this.close()
+    }
+    if (typeof this.element.addEventListener === "function") {
+      this.element.addEventListener("flat-pack:modal-close", this.boundStreamClose)
+    }
+  }
+
+  unbindStreamClose() {
+    if (!this.boundStreamClose || typeof this.element.removeEventListener !== "function") return
+    this.element.removeEventListener("flat-pack:modal-close", this.boundStreamClose)
   }
 
   close() {

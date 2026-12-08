@@ -4,7 +4,7 @@
 Provide a fixed-position stacking region for rendering multiple toast notifications.
 
 ## When to use
-Use Toast Region as the shared container where toast instances are appended/managed. [`FlatPack::Flash::Component`](flash.md) with `as: :toast` renders this region around one toast per message.
+Use Toast Region as the shared container where toast instances are appended/managed. [`FlatPack::Flash::Component`](flash.md) with `as: :toast` renders this region around one toast per message. `turbo_stream.flat_pack_modal_close` can append one toast here after a modal closes. See [Modal](modal.md#close-after-a-save). If the page has no region, that action creates one with this component's classes and live-region attributes, then reuses it.
 
 ## Class
 - Primary: `FlatPack::Toasts::Region::Component`

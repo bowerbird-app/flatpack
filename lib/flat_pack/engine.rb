@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails"
+require "flat_pack/modal_stream"
 require "view_component/errors"
 require "view_component"
 require "view_component/slotable"
@@ -41,6 +42,12 @@ module FlatPack
 
     initializer "flat_pack.return_to" do |app|
       app.config.middleware.use FlatPack::ReturnTo::Middleware
+    end
+
+    initializer "flat_pack.modal_stream" do
+      ActiveSupport.on_load(:turbo_streams_tag_builder) do
+        include FlatPack::ModalStream::TagBuilder
+      end
     end
 
     initializer "flat_pack.copy_helper" do
