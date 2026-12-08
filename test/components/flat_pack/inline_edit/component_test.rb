@@ -68,6 +68,32 @@ module FlatPack
         refute_includes css, ".fp-inline-edit__tick"
       end
 
+      def test_cues_follow_the_text_colour
+        css = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/inline_edit.css"))
+        variables = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css"))
+
+        assert_includes css, "caret-color: var(--inline-edit-caret-color);"
+        refute_includes css, "caret-color: var(--inline-edit-focus-color)"
+        assert_includes variables, "--inline-edit-caret-color: currentColor;"
+        assert_includes variables, "--inline-edit-caret-color: var(--inline-edit-caret-color);"
+        assert_includes variables, "--inline-edit-hover-bg: color-mix(in oklab, currentColor 12%, transparent);"
+        assert_includes variables, "--inline-edit-status-size: clamp(1.5rem, 0.7em, 3rem);"
+        assert_includes variables, "--inline-edit-radius: var(--radius-sm);"
+        assert_includes variables, "--inline-edit-radius: var(--radius-xl);"
+        assert_includes css, "border-radius: var(--inline-edit-radius);"
+        refute_includes css, "border-radius: var(--radius-sm);"
+        assert_includes variables, "--inline-edit-focus-color: var(--color-primary);"
+        refute_includes variables, "color-mix(in oklab, var(--surface-content-color) 7%, transparent)"
+        refute_includes variables, "color-mix(in oklab, var(--surface-content-color) 9%, transparent)"
+        assert_includes css, "background-color: color-mix(in oklab, currentColor 16%, transparent);"
+        assert_includes css, "border: 1px solid color-mix(in oklab, currentColor 32%, transparent);"
+        assert_includes css, "color: currentColor;"
+        refute_includes css, "background-color: var(--surface-background-color);"
+        refute_includes css, "color: var(--surface-muted-content-color);"
+        assert_includes css, "color: var(--toast-success-icon-color)"
+        assert_includes css, "color: var(--toast-danger-icon-color)"
+      end
+
       def test_renders_heading_tag_with_value
         render_inline(Component.new(tag: :h1, name: "kit[title]", value: "Trail kit", label: "Kit title"))
 
@@ -245,6 +271,32 @@ module FlatPack
       def test_rejects_unknown_cue
         error = assert_raises(ArgumentError) { Component.new(name: "kit[title]", cue: :glow) }
         assert_match(/cue/, error.message)
+      end
+
+      def test_radius_defaults_to_the_theme_token
+        render_inline(Component.new(name: "kit[title]", value: "Trail"))
+
+        refute_includes page.native.to_html, "--inline-edit-radius"
+      end
+
+      def test_radius_sets_the_token_on_the_field
+        render_inline(Component.new(name: "kit[title]", value: "Trail", radius: :full, style: "color: white"))
+
+        html = page.native.to_html
+        assert_includes html, "color: white"
+        assert_includes html, "--inline-edit-radius: var(--radius-full)"
+      end
+
+      def test_radius_steps
+        {none: "0", sm: "var(--radius-sm)", md: "var(--radius-md)", lg: "var(--radius-lg)"}.each do |step, value|
+          render_inline(Component.new(name: "kit[title]", value: "Trail", radius: step))
+          assert_includes page.native.to_html, "--inline-edit-radius: #{value}"
+        end
+      end
+
+      def test_rejects_unknown_radius
+        error = assert_raises(ArgumentError) { Component.new(name: "kit[title]", radius: :xxl) }
+        assert_match(/radius/, error.message)
       end
 
       def test_rejects_unknown_method

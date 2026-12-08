@@ -20,7 +20,7 @@
  *   --tabs-pill-corner-radius, --card-radius, --menu-radius, --popover-radius, --modal-radius,
  *   --alert-border-radius, --toast-border-radius, --chat-composer-radius,
  *   --chat-message-radius, --chat-message-padding-x, --chat-message-padding-y,
- *   --sidebar-item-radius, --dropdown-item-radius) are also bare :root,
+ *   --sidebar-item-radius, --dropdown-item-radius, --inline-edit-radius) are also bare :root,
  *   then overridden on [data-theme~="rounded"]. Restating the moderate value on [data-theme]
  *   would snap a dark region inside rounded back to the compact inset or the moderate corner.
  * [data-theme~="…"] named blocks override only tokens that differ. Dark and ocean inherit spacing and shape.
@@ -153,6 +153,8 @@
   --z-drawer: var(--z-drawer);
   --z-skip-link: var(--z-skip-link);
   --inline-edit-cue-color: var(--inline-edit-cue-color);
+  --inline-edit-caret-color: var(--inline-edit-caret-color);
+  --inline-edit-radius: var(--inline-edit-radius);
   --inline-edit-focus-color: var(--inline-edit-focus-color);
   --inline-edit-error-color: var(--inline-edit-error-color);
   --inline-edit-placeholder-color: var(--inline-edit-placeholder-color);
@@ -1150,12 +1152,13 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --z-drawer: 70;
   --z-skip-link: 100;
   --inline-edit-cue-color: color-mix(in oklab, var(--surface-content-color) 28%, transparent);
+  --inline-edit-caret-color: currentColor;
   --inline-edit-focus-color: var(--color-primary);
   --inline-edit-error-color: var(--color-error);
   --inline-edit-placeholder-color: var(--surface-muted-content-color);
   --inline-edit-placeholder-hover-color: color-mix(in oklab, var(--surface-content-color) 42%, var(--surface-muted-content-color));
-  --inline-edit-hover-bg: color-mix(in oklab, var(--surface-content-color) 7%, transparent);
-  --inline-edit-status-size: 1.5rem;
+  --inline-edit-hover-bg: color-mix(in oklab, currentColor 12%, transparent);
+  --inline-edit-status-size: clamp(1.5rem, 0.7em, 3rem);
   --inline-edit-status-inset: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   /* Floor for every surface. An empty field locks to its placeholder width while editing. */
   --inline-edit-min-width: 8ch;
@@ -2056,6 +2059,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --card-border-width: 1px;
   --card-shadow: none;
   --card-radius: var(--radius-lg);
+  --inline-edit-radius: var(--radius-sm);
   --menu-radius: var(--radius-lg);
   --popover-radius: var(--menu-radius);
   --modal-radius: var(--radius-lg);
@@ -2131,7 +2135,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --inline-edit-error-color: var(--color-error);
   --inline-edit-placeholder-color: var(--surface-muted-content-color);
   --inline-edit-placeholder-hover-color: color-mix(in oklab, var(--surface-content-color) 48%, var(--surface-muted-content-color));
-  --inline-edit-hover-bg: color-mix(in oklab, var(--surface-content-color) 9%, transparent);
+  --inline-edit-hover-bg: color-mix(in oklab, currentColor 12%, transparent);
   /* Hover and muted share one lightness, so the sent bubble sits a step above them. */
   --chat-message-outgoing-background-color: oklch(0.36 0.015 250);
 }
@@ -2210,6 +2214,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --card-border-width: 0;
   --card-shadow: var(--shadow-sm);
   --card-radius: var(--radius-xl);
+  --inline-edit-radius: var(--radius-xl);
   --menu-radius: var(--radius-xl);
   --popover-radius: var(--radius-xl);
   --modal-radius: var(--radius-xl);

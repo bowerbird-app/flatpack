@@ -2,6 +2,9 @@ const { test, expect } = require("@playwright/test")
 
 const DEMO_SURFACES = [
   "#title [role='textbox']",
+  "#dark-hero [role='textbox']",
+  "#full-radius [role='textbox']",
+  "#wrap [role='textbox']",
   "#page-title [role='textbox']",
   "#hero [role='textbox']",
   "#plain [role='textbox']",
