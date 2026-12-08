@@ -9,6 +9,14 @@ module FlatPack
       TAGS = %i[span h1 h2 h3 h4 h5 h6 p div].freeze
       CUES = %i[highlight tint underline none].freeze
       PLACEMENTS = %i[top_right bottom_right top_left bottom_left].freeze
+      RADII = %i[none sm md lg full].freeze
+      RADIUS_VALUES = {
+        none: "0",
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        full: "var(--radius-full)"
+      }.freeze
       METHODS = %i[patch put post].freeze
       BLOCK_TAGS = %i[h1 h2 h3 h4 h5 h6 p div].freeze
 
@@ -26,6 +34,7 @@ module FlatPack
         save_on_blur: true,
         cue: :highlight,
         placement: :top_right,
+        radius: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -33,6 +42,7 @@ module FlatPack
         @mode = mode.to_sym
         @cue = cue.to_sym
         @placement = placement.to_sym
+        @radius = radius&.to_sym
         @method = method.to_sym
         @required = boolean_flag(required)
         @save_on_blur = boolean_flag(save_on_blur)
@@ -49,6 +59,7 @@ module FlatPack
         validate_tag!
         validate_cue!
         validate_placement!
+        validate_radius!
         validate_method!
         validate_maxlength!
       end
@@ -79,6 +90,11 @@ module FlatPack
         attrs = {class: wrapper_classes, data: wrapper_data}
         extras = html_attributes
         extras = extras.except(:class) unless wrapped?
+        declaration = radius_declaration
+        if declaration
+          existing = extras.delete(:style) || extras.delete("style")
+          extras[:style] = existing.present? ? "#{existing.to_s.sub(/;\s*\z/, "")}; #{declaration}" : declaration
+        end
         attrs.merge(extras)
       end
 
@@ -311,6 +327,18 @@ module FlatPack
         return if PLACEMENTS.include?(@placement)
 
         raise ArgumentError, "Invalid placement: #{@placement}. Must be one of: #{PLACEMENTS.join(", ")}"
+      end
+
+      def validate_radius!
+        return if @radius.nil? || RADII.include?(@radius)
+
+        raise ArgumentError, "Invalid radius: #{@radius}. Must be one of: #{RADII.join(", ")}"
+      end
+
+      def radius_declaration
+        return if @radius.nil?
+
+        "--inline-edit-radius: #{RADIUS_VALUES.fetch(@radius)}"
       end
 
       def validate_method!

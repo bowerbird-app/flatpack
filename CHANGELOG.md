@@ -10,11 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.25] - 2026-12-08
 
 ### Fixed
+- Inline edit wash corners use `--inline-edit-radius`. The default is `--radius-sm`. The rounded theme uses `--radius-xl`. `radius:` on the component (`:none`, `:sm`, `:md`, `:lg`, `:full`) sets the token on that field. Omit it and the theme token stays.
 - Inline edit cues follow the text they sit on. The caret uses `--inline-edit-caret-color`, which defaults to the text colour. The hover wash is a 12% mix of that colour. The pencil is the same colour, on a translucent wash of it with a fine border. Saving keeps the spinner in the text colour. Saved and error keep the success and danger icon colours on that wash. The status mark scales with the type (`clamp(1.5rem, 0.7em, 3rem)`), so body text stays at the old size and a display title stops growing. The gutter still uses that size. A short field still centers the mark. A resize or a theme change measures the text again.
 
 ### Upgrade notes
 - Bump the gem and reload Flatpack CSS and JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- Arguments and markup are unchanged. `--inline-edit-focus-color` is still the brand colour. The caret no longer reads it. Set `--inline-edit-caret-color` to colour the caret. `--inline-edit-hover-bg` and `--inline-edit-status-size` still override the new defaults. Set them on a parent.
+- Existing arguments and markup still work. `radius:` is new and optional. Omit it and the field keeps the theme corner. Set `--inline-edit-radius` on a parent to change that corner. `--inline-edit-focus-color` is still the brand colour. The caret no longer reads it. Set `--inline-edit-caret-color` to colour the caret. `--inline-edit-hover-bg` and `--inline-edit-status-size` still override the new defaults. Set them on a parent.
 - The development bundle updates `websocket-driver` to 0.9.2. A host app does not pick that up from the gem.
 
 ## [0.2.24] - 2026-12-04

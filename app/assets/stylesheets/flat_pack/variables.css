@@ -20,7 +20,7 @@
  *   --tabs-pill-corner-radius, --card-radius, --menu-radius, --popover-radius, --modal-radius,
  *   --alert-border-radius, --toast-border-radius, --chat-composer-radius,
  *   --chat-message-radius, --chat-message-padding-x, --chat-message-padding-y,
- *   --sidebar-item-radius, --dropdown-item-radius) are also bare :root,
+ *   --sidebar-item-radius, --dropdown-item-radius, --inline-edit-radius) are also bare :root,
  *   then overridden on [data-theme~="rounded"]. Restating the moderate value on [data-theme]
  *   would snap a dark region inside rounded back to the compact inset or the moderate corner.
  * [data-theme~="…"] named blocks override only tokens that differ. Dark and ocean inherit spacing and shape.
@@ -154,6 +154,7 @@
   --z-skip-link: var(--z-skip-link);
   --inline-edit-cue-color: var(--inline-edit-cue-color);
   --inline-edit-caret-color: var(--inline-edit-caret-color);
+  --inline-edit-radius: var(--inline-edit-radius);
   --inline-edit-focus-color: var(--inline-edit-focus-color);
   --inline-edit-error-color: var(--inline-edit-error-color);
   --inline-edit-placeholder-color: var(--inline-edit-placeholder-color);
@@ -2058,6 +2059,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --card-border-width: 1px;
   --card-shadow: none;
   --card-radius: var(--radius-lg);
+  --inline-edit-radius: var(--radius-sm);
   --menu-radius: var(--radius-lg);
   --popover-radius: var(--menu-radius);
   --modal-radius: var(--radius-lg);
@@ -2212,6 +2214,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --card-border-width: 0;
   --card-shadow: var(--shadow-sm);
   --card-radius: var(--radius-xl);
+  --inline-edit-radius: var(--radius-xl);
   --menu-radius: var(--radius-xl);
   --popover-radius: var(--radius-xl);
   --modal-radius: var(--radius-xl);

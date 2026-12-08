@@ -11,7 +11,7 @@
     position: relative;
     min-width: calc(var(--inline-edit-status-size) + (2 * var(--inline-edit-status-inset)));
     max-width: 100%;
-    border-radius: var(--radius-sm);
+    border-radius: var(--inline-edit-radius);
     transition: background-color var(--duration-fast) var(--easing-standard);
   }
 
@@ -49,7 +49,8 @@
   }
 
   .fp-inline-edit--wrapped .fp-inline-edit__surface {
-    border-radius: var(--radius-sm);
+    display: block;
+    border-radius: var(--inline-edit-radius);
     transition:
       background-color var(--duration-fast) var(--easing-standard),
       text-decoration-color var(--duration-fast) var(--easing-standard);

@@ -187,6 +187,7 @@ module FlatPack
         --chat-message-padding-y
         --sidebar-item-radius
         --dropdown-item-radius
+        --inline-edit-radius
       ].each do |token|
         refute_match(
           /#{Regexp.escape(token)}\s*:/,
@@ -282,6 +283,7 @@ module FlatPack
       assert_match(/--badge-radius:\s*var\(--radius-md\)/, scale_block)
       assert_match(/--tabs-pill-corner-radius:\s*var\(--radius-md\)/, scale_block)
       assert_match(/--card-radius:\s*var\(--radius-lg\)/, scale_block)
+      assert_match(/--inline-edit-radius:\s*var\(--radius-sm\)/, scale_block)
       assert_match(/--card-border-width:\s*1px/, scale_block)
       assert_match(/--card-shadow:\s*none/, scale_block)
       refute_includes root_block, "--card-border-width:"
@@ -327,6 +329,7 @@ module FlatPack
       assert_match(/--dropdown-item-radius:\s*var\(--radius-md\)/, rounded_block)
       refute_match(/--chip-border-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--card-radius:\s*var\(--radius-xl\)/, rounded_block)
+      assert_match(/--inline-edit-radius:\s*var\(--radius-xl\)/, rounded_block)
       assert_match(/--card-border-width:\s*0;/, rounded_block)
       assert_match(/--card-shadow:\s*var\(--shadow-sm\)/, rounded_block)
       assert_match(/--menu-radius:\s*var\(--radius-xl\)/, rounded_block)

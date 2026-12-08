@@ -47,6 +47,22 @@
   </div>
 </section>
 
+<section class="mb-12" id="full-radius">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "A full corner",
+    anchor_link: true,
+    subtitle: "This field asks for a pill. The theme corner stays on the others."
+  ) %>
+  <%= render FlatPack::InlineEdit::Component.new(
+    tag: :h2,
+    value: "Meadow kit",
+    name: "kit[full_radius]",
+    update_url: demo_inline_edit_path,
+    label: "Pill title",
+    radius: :full
+  ) %>
+</section>
+
 <section class="mb-12" id="wrap">
   <%= render FlatPack::SectionTitle::Component.new(
     title: "A heading that wraps",
