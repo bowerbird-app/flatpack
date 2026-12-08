@@ -31,6 +31,7 @@ Use Button Group when a compact row of related actions belongs together. Use `:j
 ## Variants
 - Joined (`variant: :joined`, the default). The group rounds the outer corners and drops the shared edge on each direct child. The overflow trigger is not a segment. It is a round medium default button, with a small gap after the closed row.
 - Outlined (`variant: :outlined`). Desktop only. The container sets `data-fp-style` from `style:` (default `:default`). Fill is `--fp-button-background`. Border is `--fp-button-border`. For `:default` those are the surface background and the surface border. Small padding and a small gap. No merged borders, no edge stripping, and no zeroed inner radii. The container radius is `--button-group-radius`: `--radius-md` on the default theme, `--radius-full` (a pill) on rounded. Pass `style: :ghost` on each button when they should read as links. Ghost hover follows `--button-border-radius` on the button, which is the same pill on rounded. The group does not restyle the button. The overflow trigger is the same round medium default button as on a joined group.
+- Outlined, and every child is in the overflow menu (`collapse: :menu`). The wide row has `fp-button-group--overflow-only` and `data-overflow-only="true"`. The shell drops its border, padding, background, and shadow. The overflow button keeps its own ring. A visible child keeps the shell. `collapse: false` does not add the class. The phone menu is unchanged.
 - Collapsing menu (`collapse: :menu`). Wide viewport: the row for the chosen variant, trigger hidden. Narrow viewport: the trigger is visible, the panel stays hidden until opened, then one menu. With `menu_label`, the trigger is that word and a trailing icon. Without it, the trigger is the icon alone. Escape and a click outside close it. A click inside the panel does not. The phone menu does not draw the outline.
 - Overflow menu. The first `visible` children stay in the row. The rest sit in a trailing dropdown. The trigger is a round icon button when it has no label, the same shape as a page nav back or close control, and a round medium default button with the label and a trailing icon when `overflow_label` is set. `overflow: true` on a child puts it in that menu even when it is among the first `visible`. `overflow: false` keeps it in the row even when it comes later. Visible children keep their order. Overflow children keep theirs. With `collapse: :menu`, the phone menu still lists every child once, in the order they were added. The overflow dropdown is part of the wide row, so it is hidden on a phone. Without `collapse: :menu`, the overflow dropdown stays in the row.
 
@@ -70,6 +71,15 @@ The same frame with overflow. Edit and Share stay in the row. Omit `overflow_lab
   <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
   <% group.button(FlatPack::Button::Component.new(text: "Duplicate", style: :ghost, size: :sm)) %>
   <% group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm)) %>
+<% end %>
+```
+
+Every action in the overflow menu. On a wide screen the row is the round button. On a phone it is the menu trigger.
+
+```erb
+<%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, collapse: :menu) do |group| %>
+  <% group.button(FlatPack::Button::Component.new(text: "Duplicate", style: :ghost, size: :sm), overflow: true) %>
+  <% group.button(FlatPack::Button::Component.new(text: "Archive", style: :ghost, size: :sm), overflow: true) %>
 <% end %>
 ```
 

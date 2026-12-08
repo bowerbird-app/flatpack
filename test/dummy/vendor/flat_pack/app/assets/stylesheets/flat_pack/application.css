@@ -6206,6 +6206,16 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   box-shadow: none;
 }
 
+/* Joined collapse groups print a shadow onto every wide row at this
+   collapse_at. The attribute selector beats that tag. An empty outlined
+   shell would keep a second ring around the overflow button. */
+.fp-button-group-menu[data-collapse-at] > .fp-button-group--outlined.fp-button-group--overflow-only {
+  padding: 0;
+  border-width: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
 .fp-button-dropdown__menu {
   z-index: var(--z-modal);
   max-height: var(--dropdown-max-height, calc(100dvh - var(--dropdown-viewport-margin, 2rem)));
