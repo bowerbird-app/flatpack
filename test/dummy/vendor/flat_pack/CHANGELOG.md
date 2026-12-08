@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Bump the gem and reload Flatpack CSS and JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - Arguments and markup are unchanged. `--inline-edit-focus-color` is still the brand colour. The caret no longer reads it. Set `--inline-edit-caret-color` to colour the caret. `--inline-edit-hover-bg` and `--inline-edit-status-size` still override the new defaults. Set them on a parent.
+- The development bundle updates `websocket-driver` to 0.9.2. A host app does not pick that up from the gem.
 
 ## [0.2.24] - 2026-12-04
 
