@@ -518,10 +518,8 @@ test('a 422 response stays in the frame and keeps history', () => {
   assert.equal(controller.currentUrl, '/gallery/1')
 })
 
-test('a turbo stream response is rendered instead of the error panel', async () => {
+test('a turbo stream response leaves rendering to Turbo and clears the loader', () => {
   const {controller, error, loading, frame, element} = buildController()
-  let rendered = null
-  controller.streamRenderer = () => (html) => { rendered = html }
   const event = {
     target: frame,
     prevented: false,
@@ -532,20 +530,17 @@ test('a turbo stream response is rendered instead of the error panel', async () 
         response: {
           ok: true,
           status: 200,
-          headers: {get: () => 'text/vnd.turbo-stream.html; charset=utf-8'},
-          clone() { return this },
-          text: async () => '<turbo-stream action="flat_pack_modal_close" target="gallery-editor"></turbo-stream>'
+          headers: {get: () => 'text/vnd.turbo-stream.html; charset=utf-8'}
         }
       }
     }
   }
 
-  await controller.onBeforeFetchResponse(event)
+  controller.onBeforeFetchResponse(event)
 
-  assert.equal(event.prevented, true)
+  assert.equal(event.prevented, false)
   assert.equal(error.hidden, true)
   assert.equal(loading.hidden, true)
-  assert.equal(rendered.includes('flat_pack_modal_close'), true)
   assert.equal(element.getAttribute('data-fp-navigable-busy'), null)
 })
 

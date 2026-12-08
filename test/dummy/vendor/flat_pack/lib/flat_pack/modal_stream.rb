@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module FlatPack
-  # One Turbo Stream action that closes a modal and, when asked, appends a toast.
   module ModalStream
     TOAST_KEYS = %i[text style].freeze
 

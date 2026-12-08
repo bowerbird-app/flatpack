@@ -35,6 +35,7 @@ class ModalCloseStreamTest < ActionDispatch::SystemTestCase
     assert_selector "#note-status", text: "Saved"
     assert_selector ".fp-toast-region", text: "Note saved"
     assert_equal 1, region_count
+    assert_equal 1, toast_count
     assert_equal "write-note", focused_id
     assert_nil lock_count
     assert_not_equal "hidden", page.evaluate_script("document.body.style.overflow")
@@ -48,7 +49,7 @@ class ModalCloseStreamTest < ActionDispatch::SystemTestCase
 
     assert_selector "#note-modal.hidden", visible: :all, wait: 5
     assert_equal 1, region_count
-    assert_selector "[data-controller='flat-pack--toast']", text: "Note saved", minimum: 1
+    assert_equal 2, toast_count
   end
 
   test "a server error shows the error panel inside the open dialog" do
@@ -72,6 +73,10 @@ class ModalCloseStreamTest < ActionDispatch::SystemTestCase
 
   def region_count
     page.evaluate_script("document.querySelectorAll('.fp-toast-region').length")
+  end
+
+  def toast_count
+    page.evaluate_script("document.querySelectorAll('[data-controller=\"flat-pack--toast\"]').length")
   end
 
   def focused_id

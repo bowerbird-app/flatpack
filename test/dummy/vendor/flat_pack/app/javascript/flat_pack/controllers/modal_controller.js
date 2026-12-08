@@ -138,7 +138,6 @@ export default class extends Controller {
     this.element.removeEventListener("flat-pack:modal-close", this.boundStreamClose)
   }
 
-  // Navigable owns the close so history and the frame reset with the overlay.
   handleStreamClose() {
     const application = this.application
     if (application && typeof application.getControllerForElementAndIdentifier === "function") {

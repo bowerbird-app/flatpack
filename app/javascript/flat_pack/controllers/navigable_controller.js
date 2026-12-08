@@ -144,15 +144,9 @@ export default class extends Controller {
     const response = event.detail && event.detail.fetchResponse && event.detail.fetchResponse.response
     if (!response) return
     if (response.ok) {
-      // A frame request that returns a turbo-stream document never contains the frame.
-      // Turbo then fires frame-missing. Render the stream and skip that error panel.
-      if (isStreamResponse(response)) {
-        event.preventDefault()
-        return this.renderStreamResponse(response)
-      }
+      if (isStreamResponse(response)) this.hideLoading()
       return
     }
-    // 422 is the form with errors. Let Turbo paint it into the frame.
     if (response.status === 422) return
 
     event.preventDefault()
@@ -215,32 +209,6 @@ export default class extends Controller {
     this.clearHistory()
     this.resetFrame()
     this.closeOverlay()
-  }
-
-  renderStreamResponse(response) {
-    const source = typeof response.clone === "function" ? response.clone() : response
-    if (!source || typeof source.text !== "function") {
-      this.showError()
-      return Promise.resolve()
-    }
-
-    return Promise.resolve(source.text()).then((html) => {
-      const render = this.streamRenderer()
-      if (typeof render !== "function") {
-        this.showError()
-        return
-      }
-
-      render(html || "")
-      this.hideLoading()
-    }).catch(() => {
-      this.showError()
-    })
-  }
-
-  streamRenderer() {
-    const turbo = typeof window !== "undefined" ? window.Turbo : null
-    return turbo && turbo.renderStreamMessage
   }
 
   retry() {
