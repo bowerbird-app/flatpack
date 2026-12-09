@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.30] - 2026-12-09
+
+### Fixed
+- html_safe chat content is no longer double-escaped. Sent and received bubbles keep that flag when they trim the text, so an apostrophe escaped once stays single-escaped and a link stays a link. Plain text is still escaped.
+
+### Upgrade notes
+- Bump the gem. There is no CSS or JavaScript change. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A bubble that receives html_safe content now renders that HTML. Plain strings stay escaped.
+
 ## [0.2.29] - 2026-12-08
 
 ### Added
