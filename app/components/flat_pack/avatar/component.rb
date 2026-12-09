@@ -34,6 +34,15 @@ module FlatPack
         away: "bg-[var(--avatar-status-away-color)]"
       }.freeze
 
+      # Tailwind CSS scanning requires these classes to be present as string literals.
+      # DO NOT REMOVE - These duplicates ensure CSS generation:
+      # "bg-[var(--avatar-background-color)] text-[var(--avatar-text-color)]" "bg-[var(--avatar-background-surface-color)] text-[var(--avatar-text-surface-color)]" "bg-[var(--avatar-background-primary-color)] text-[var(--avatar-text-primary-color)]"
+      BACKGROUNDS = {
+        muted: "bg-[var(--avatar-background-color)] text-[var(--avatar-text-color)]",
+        surface: "bg-[var(--avatar-background-surface-color)] text-[var(--avatar-text-surface-color)]",
+        primary: "bg-[var(--avatar-background-primary-color)] text-[var(--avatar-text-primary-color)]"
+      }.freeze
+
       def initialize(
         src: nil,
         alt: nil,
@@ -42,6 +51,7 @@ module FlatPack
         icon: nil,
         size: :md,
         shape: :circle,
+        background: :muted,
         status: nil,
         href: nil,
         show_tooltip: true,
@@ -58,6 +68,7 @@ module FlatPack
         @icon = icon
         @size = size.to_sym
         @shape = shape.to_sym
+        @background = background.to_sym
         @status = status&.to_sym
         @href = href
         @show_tooltip = ActiveModel::Type::Boolean.new.cast(show_tooltip)
@@ -65,6 +76,7 @@ module FlatPack
 
         validate_size!
         validate_shape!
+        validate_background!
         validate_status! if @status
       end
 
@@ -107,7 +119,7 @@ module FlatPack
         classes(
           "relative inline-flex items-center justify-center shrink-0",
           @status ? "overflow-visible" : "overflow-hidden",
-          "bg-[var(--avatar-background-color)] text-[var(--avatar-text-color)]",
+          BACKGROUNDS.fetch(@background),
           "font-medium select-none aspect-square",
           SIZES.fetch(@size),
           SHAPES.fetch(@shape),
@@ -230,6 +242,11 @@ module FlatPack
       def validate_shape!
         return if SHAPES.key?(@shape)
         raise ArgumentError, "Invalid shape: #{@shape}. Must be one of: #{SHAPES.keys.join(", ")}"
+      end
+
+      def validate_background!
+        return if BACKGROUNDS.key?(@background)
+        raise ArgumentError, "Invalid background: #{@background}. Must be one of: #{BACKGROUNDS.keys.join(", ")}"
       end
 
       def validate_status!

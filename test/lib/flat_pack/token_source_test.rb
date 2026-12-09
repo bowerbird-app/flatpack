@@ -474,6 +474,10 @@ module FlatPack
         "--chat-message-outgoing-read-receipt-color" => "var(--surface-muted-content-color)",
         "--avatar-background-color" => "var(--surface-muted-background-color)",
         "--avatar-text-color" => "var(--surface-content-color)",
+        "--avatar-background-surface-color" => "var(--surface-background-color)",
+        "--avatar-text-surface-color" => "var(--surface-content-color)",
+        "--avatar-background-primary-color" => "color-mix(in oklab, var(--color-primary) 18%, var(--surface-background-color))",
+        "--avatar-text-primary-color" => "color-mix(in oklab, var(--color-primary) 55%, var(--surface-content-color))",
         "--search-input-background-color" => "var(--surface-background-color)"
       }.each do |token, value|
         assert_match(/#{Regexp.escape(token)}:\s*#{Regexp.escape(value)}/, root_block)
@@ -488,6 +492,10 @@ module FlatPack
       refute_includes dark_block, "--sidebar-item-hover-background-color"
       refute_includes dark_block, "--chat-message-incoming-background-color"
       refute_includes dark_block, "--avatar-background-color"
+      refute_includes dark_block, "--avatar-background-surface-color"
+      refute_includes dark_block, "--avatar-text-surface-color"
+      refute_includes dark_block, "--avatar-background-primary-color"
+      refute_includes dark_block, "--avatar-text-primary-color"
     end
 
     test "outgoing chat is a neutral surface and dark and ocean keep it apart from incoming" do

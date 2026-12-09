@@ -19,6 +19,7 @@ Use Avatar in navigation, lists, comments, and profile surfaces where a compact 
 | `icon` | String, Symbol, nil | `nil` | no | Heroicons v2 name rendered when there is no `src` and no initials, e.g. `"photo"`. Same `icon:` API as Button. Omit to keep the person glyph. |
 | `size` | Symbol | `:md` | no | Size: `:xs`, `:sm`, `:md`, `:lg`, `:xl`, `:"2xl"`; invalid values raise `ArgumentError`. |
 | `shape` | Symbol | `:circle` | no | Shape: `:circle`, `:rounded`, `:square`; invalid values raise `ArgumentError`. |
+| `background` | Symbol | `:muted` | no | Initials and icon fill: `:muted`, `:surface`, `:primary`. Invalid values raise `ArgumentError`. A photo covers the fill. |
 | `status` | Symbol | `nil` | no | Status dot: `:online`, `:offline`, `:busy`, `:away`; invalid values raise `ArgumentError`. |
 | `href` | String | `nil` | no | When present, renders as a link (`<a>`); otherwise renders as `<span>`. |
 | `show_tooltip` | Boolean | `true` | no | Renders a tooltip from `name` or `alt` when identity text is present. Boolean-like values such as `"false"` are cast. |
@@ -31,6 +32,7 @@ None.
 ## Variants
 - Sizes: `:xs`, `:sm`, `:md`, `:lg`, `:xl`, `:"2xl"`.
 - Shapes: `:circle`, `:rounded`, `:square`.
+- Backgrounds: `:muted` (default, `--avatar-background-color`), `:surface` (raised surface, so initials stay visible on a shaded card), `:primary` (soft mix of `--color-primary`).
 - Status: `:online`, `:offline`, `:busy`, `:away`.
 
 ## Example
@@ -59,6 +61,16 @@ Disable the automatic tooltip when the avatar is already labelled by nearby cont
   icon: "photo",
   size: :md,
   shape: :square
+) %>
+```
+
+On a shaded or muted card, the default fill matches the card. Use `:surface` or `:primary` so the circle stays visible. A caller class such as `bg-white` is dropped by Tailwind's class merge.
+
+```erb
+<%= render FlatPack::Avatar::Component.new(
+  name: "Mina Cho",
+  background: :surface,
+  show_tooltip: false
 ) %>
 ```
 
