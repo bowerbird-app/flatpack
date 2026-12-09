@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.32] - 2026-12-09
+
+### Fixed
+- `FlatPack::Chat::Header` gives the leftover width to the title. The title column is `min-w-0 flex-1`, between the back control and the right-hand actions. A long title stays on one line and ends in an ellipsis. The right actions are `shrink-0`, so they stay at the end and do not shrink. An inline edit in that title keeps its pencil, and the words no longer break mid-word. `.fp-inline-edit` still uses `max-width: 100%`.
+
+### Upgrade notes
+- Bump the gem. `min-w-0`, `flex-1`, `truncate`, and `shrink-0` are already in the kit. There is no new CSS or JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The title column grows into free space and truncates. A layout that expected that column to stay as wide as the words will see it fill the row instead.
+
 ## [0.2.31] - 2026-12-09
 
 ### Fixed
