@@ -19,6 +19,12 @@ module FlatPack
         # "shrink-0 w-min items-center justify-end"
         RIGHT_PART_BASE = "shrink-0 w-min items-center justify-end"
 
+        # Title area for the plain bar and the split header part. Chat CSS
+        # truncates an inline edit here. The part attribute stays on the split
+        # part only.
+        # "fp-chat-panel-header" "min-w-0"
+        HEADER_AREA_CLASS = "fp-chat-panel-header min-w-0"
+
         def initialize(**system_arguments)
           super
         end
@@ -83,10 +89,11 @@ module FlatPack
           end
         end
 
+        # "flex-1"
         def render_header_part
           content_tag(
             :div,
-            class: "min-w-0 flex-1",
+            class: [HEADER_AREA_CLASS, "flex-1"].join(" "),
             data: {flat_pack_chat_panel_part: "header"}
           ) do
             header.to_s
@@ -158,7 +165,7 @@ module FlatPack
         end
 
         def header_classes
-          classes(*header_chrome_classes)
+          classes(HEADER_AREA_CLASS, *header_chrome_classes)
         end
 
         # "flex items-center" "sm:hidden"
@@ -175,6 +182,7 @@ module FlatPack
 
         def header_chrome_classes
           [
+            "min-w-0",
             "flex-shrink-0",
             "border-b border-[var(--chat-header-border-color)]",
             "bg-[var(--chat-header-background-color)]"

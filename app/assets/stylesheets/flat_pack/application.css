@@ -3488,6 +3488,42 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   padding-block: 1rem;
 }
 
+/* One-line titles in the chat panel header. Unlayered so this beats
+ * .fp-inline-edit__surface { white-space: pre-wrap } and
+ * .fp-inline-edit--block { width: fit-content }. The class sits on the plain
+ * header and on the split title part, with or without the part attribute.
+ * While editing, the line scrolls sideways. Inline edits elsewhere still wrap.
+ */
+.fp-chat-panel-header {
+  min-width: 0;
+}
+
+.fp-chat-panel-header .fp-inline-edit {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.fp-chat-panel-header .fp-inline-edit__surface,
+.fp-chat-panel-header .fp-inline-edit__surface[contenteditable="true"],
+.fp-chat-panel-header .fp-inline-edit__surface[contenteditable="plaintext-only"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fp-chat-panel-header .fp-inline-edit.is-editing .fp-inline-edit__surface,
+.fp-chat-panel-header .fp-inline-edit.is-editing .fp-inline-edit__surface[contenteditable="true"],
+.fp-chat-panel-header .fp-inline-edit.is-editing .fp-inline-edit__surface[contenteditable="plaintext-only"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-overflow: clip;
+}
+
 .fp-chat-jump {
   --button-secondary-background-color: var(--chat-jump-button-background-color);
   --button-secondary-hover-background-color: var(--chat-jump-button-hover-background-color);

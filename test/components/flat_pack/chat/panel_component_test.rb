@@ -38,7 +38,7 @@ module FlatPack
           end
 
           assert_equal(
-            %(<div class="flex flex-col h-full min-h-0 overflow-hidden"><div class="flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]">Header</div>Messages<div class="shrink-0">Composer</div></div>),
+            %(<div class="flex flex-col h-full min-h-0 overflow-hidden"><div class="fp-chat-panel-header min-w-0 flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]">Header</div>Messages<div class="shrink-0">Composer</div></div>),
             rendered_content
           )
           assert_no_selector "[data-flat-pack-chat-panel-part]"
@@ -54,12 +54,12 @@ module FlatPack
           parts = wrapper.element_children
 
           assert_equal(
-            "flex items-center flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]",
+            "flex items-center min-w-0 flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]",
             wrapper["class"]
           )
           assert_equal 2, parts.length
           assert_equal "header", parts[0]["data-flat-pack-chat-panel-part"]
-          assert_equal "min-w-0 flex-1", parts[0]["class"]
+          assert_equal "fp-chat-panel-header min-w-0 flex-1", parts[0]["class"]
           assert_equal "Header", parts[0].text
           assert_equal "right-header", parts[1]["data-flat-pack-chat-panel-part"]
           assert_equal "flex shrink-0 w-min items-center justify-end", parts[1]["class"]
@@ -97,7 +97,7 @@ module FlatPack
           assert_equal "custom-panel gap-4 flex flex-col h-full min-h-0 overflow-hidden", root["class"]
           refute_includes header["class"], "custom-panel"
           refute_includes header["class"], "gap-4"
-          assert_equal "min-w-0 flex-1", header["class"]
+          assert_equal "fp-chat-panel-header min-w-0 flex-1", header["class"]
           assert_equal "flex shrink-0 w-min items-center justify-end", actions["class"]
         end
 
@@ -112,7 +112,7 @@ module FlatPack
           actions = page.native.at_css("[data-flat-pack-chat-panel-part='right-header']")
 
           assert_includes wrapper["class"], "items-center"
-          assert_equal "min-w-0 flex-1", header["class"]
+          assert_equal "fp-chat-panel-header min-w-0 flex-1", header["class"]
           refute_includes header["class"].split, "flex"
           refute_includes header["class"].split, "items-center"
           assert_includes actions["class"], "items-center"
@@ -161,13 +161,13 @@ module FlatPack
           parts = wrapper.element_children
 
           assert_equal(
-            "flex items-center flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]",
+            "flex items-center min-w-0 flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]",
             wrapper["class"]
           )
           refute_includes wrapper["class"], "sm:hidden"
           assert_equal 3, parts.length
           assert_equal "header", parts[0]["data-flat-pack-chat-panel-part"]
-          assert_equal "min-w-0 flex-1", parts[0]["class"]
+          assert_equal "fp-chat-panel-header min-w-0 flex-1", parts[0]["class"]
           assert_equal "right-header", parts[1]["data-flat-pack-chat-panel-part"]
           assert_equal "hidden sm:flex shrink-0 w-min items-center justify-end", parts[1]["class"]
           assert_equal "Desktop", parts[1].text
@@ -220,6 +220,35 @@ module FlatPack
           assert_includes mobile["class"], "w-min"
           assert_no_selector "[data-flat-pack-chat-panel-part='right-header']"
           assert_no_selector "[data-flat-pack-chat-panel-part='header']"
+        end
+
+        def test_header_area_truncates_inline_edits_on_plain_and_split_bars
+          render_inline(Component.new) do |panel|
+            panel.header { "Title" }
+          end
+
+          plain = page.native.at_css("div.border-b")
+          assert_includes plain["class"].split, "fp-chat-panel-header"
+          assert_includes plain["class"].split, "min-w-0"
+          assert_nil plain["data-flat-pack-chat-panel-part"]
+
+          render_inline(Component.new) do |panel|
+            panel.header { "Title" }
+            panel.right_header { "Actions" }
+          end
+
+          title = page.native.at_css("[data-flat-pack-chat-panel-part='header']")
+          actions = page.native.at_css("[data-flat-pack-chat-panel-part='right-header']")
+          assert_includes title["class"].split, "fp-chat-panel-header"
+          assert_includes title["class"].split, "min-w-0"
+          refute_includes actions["class"], "fp-chat-panel-header"
+
+          css = File.read(FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css"))
+          assert_includes css, ".fp-chat-panel-header .fp-inline-edit__surface"
+          assert_includes css, "text-overflow: ellipsis"
+          assert_includes css, "white-space: nowrap"
+          assert_includes css, ".fp-chat-panel-header .fp-inline-edit.is-editing .fp-inline-edit__surface"
+          assert_includes css, "overflow-x: auto"
         end
 
         def test_applies_header_container_styles
