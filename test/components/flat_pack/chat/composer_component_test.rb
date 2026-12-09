@@ -139,6 +139,7 @@ module FlatPack
           render_inline(Component.new)
 
           assert_includes rendered_content, "rounded-[var(--chat-composer-radius)]"
+          assert_selector "[data-flat-pack-chat-composer]"
         end
 
         def test_aligns_textarea_and_actions_vertically

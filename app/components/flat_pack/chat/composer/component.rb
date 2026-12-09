@@ -158,7 +158,8 @@ module FlatPack
 
         def composer_attributes
           merge_attributes(
-            class: composer_classes
+            class: composer_classes,
+            data: {flat_pack_chat_composer: true}
           )
         end
 

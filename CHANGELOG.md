@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.31] - 2026-12-09
+
+### Fixed
+- Rounded chat inputs no longer clip the first and last lines as they grow. `TextArea` `variant: :chat` stays a pill on one line. Taller text softens the field and the composer shell to `--radius-xl` and gives the field `1rem` of block padding. Deleting back to one line restores the pill. Other themes are unchanged.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS and JavaScript. There are no new Tailwind classes. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+
 ## [0.2.30] - 2026-12-09
 
 ### Fixed

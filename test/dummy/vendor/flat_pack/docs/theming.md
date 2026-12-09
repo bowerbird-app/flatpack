@@ -248,7 +248,7 @@ The shape scale lives on bare `:root`, same as `--space-*`. Component radii alia
 | `--sidebar-float-radius` | `--radius-lg` | `--radius-xxxl` |
 | `--sidebar-item-radius` | `--radius-lg` | `--radius-md` |
 | `--dropdown-item-radius` | `--radius-sm` | `--radius-md` |
-| `--chat-composer-radius` | `--radius-lg` | `--radius-full` |
+| `--chat-composer-radius` | `--radius-lg` | `--radius-full`. A multi-line `TextArea` `variant: :chat` sets `--radius-xl` on the composer until the text is one line again. |
 | `--chat-message-radius` | `--radius-md` | `1.125rem` (18px). No radius step equals 18px, so the rounded block sets the length directly. |
 | `--chat-message-padding-x` | `1rem` | `0.875rem` (14px) |
 | `--chat-message-padding-y` | `0.5rem` | `0.625rem` (10px) |

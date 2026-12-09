@@ -251,7 +251,8 @@ module FlatPack
             flat_pack__text_area_submit_on_enter_value: @submit_on_enter,
             flat_pack__text_area_min_characters_value: @min_characters,
             flat_pack__text_area_max_characters_value: @max_characters,
-            flat_pack__text_area_character_count_enabled_value: @character_count
+            flat_pack__text_area_character_count_enabled_value: @character_count,
+            flat_pack__text_area_chat_value: (true if chat_variant?)
           }.compact
         }
       end
