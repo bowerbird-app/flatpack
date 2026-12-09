@@ -38,7 +38,7 @@ module FlatPack
           end
 
           assert_equal(
-            %(<div class="flex flex-col h-full min-h-0 overflow-hidden"><div class="flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]">Header</div>MessagesComposer</div>),
+            %(<div class="flex flex-col h-full min-h-0 overflow-hidden"><div class="flex-shrink-0 border-b border-[var(--chat-header-border-color)] bg-[var(--chat-header-background-color)]">Header</div>Messages<div class="shrink-0">Composer</div></div>),
             rendered_content
           )
           assert_no_selector "[data-flat-pack-chat-panel-part]"

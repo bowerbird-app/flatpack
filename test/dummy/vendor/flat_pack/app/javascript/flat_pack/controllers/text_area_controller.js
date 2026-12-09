@@ -36,6 +36,7 @@ export default class extends Controller {
     if (!this.autogrowValue) {
       this.textareaTarget.style.height = ""
       this.#setChatMultiLine(false)
+      this.#alignComposer(false)
       return
     }
 
@@ -53,6 +54,8 @@ export default class extends Controller {
       this.#expandChat(textarea)
       return
     }
+
+    this.#alignComposer(this.#contentHeight(textarea) > this.#lineHeight(textarea) + 1)
 
     // Set the height to match the content
     textarea.style.height = `${textarea.scrollHeight}px`
@@ -100,6 +103,7 @@ export default class extends Controller {
     const multiLine = this.#contentHeight(textarea) > lineHeight + 1
 
     this.#setChatMultiLine(multiLine)
+    this.#alignComposer(multiLine)
 
     if (!multiLine) {
       // Equals the current scrollHeight, so a one-line field keeps the
@@ -148,6 +152,16 @@ export default class extends Controller {
 
     const shell = this.element.closest("[data-flat-pack-chat-composer]") || this.element
     shell.toggleAttribute("data-flat-pack-chat-multiline", multiLine)
+  }
+
+  // Side controls stay centered on one line and sit on the last line after that.
+  #alignComposer(multiLine) {
+    const composer = this.element.closest?.("[data-flat-pack-chat-composer]")
+    const row = composer?.querySelector?.("[data-flat-pack-composer-controls]")
+    if (!row) return
+
+    row.classList.toggle("items-end", multiLine)
+    row.classList.toggle("items-center", !multiLine)
   }
 
   #isVisible(element) {

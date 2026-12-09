@@ -142,10 +142,11 @@ module FlatPack
           assert_selector "[data-flat-pack-chat-composer]"
         end
 
-        def test_aligns_textarea_and_actions_vertically
+        def test_aligns_side_controls_with_the_last_line
           render_inline(Component.new)
 
-          assert_selector "div.flex.items-center.gap-2"
+          assert_selector "[data-flat-pack-composer-controls].flex.items-center.gap-2"
+          refute_selector "[data-flat-pack-composer-controls].items-end"
           assert_includes rendered_content, "min-h-[var(--chat-composer-control-height)]"
           assert_includes rendered_content, "py-[var(--chat-composer-control-padding-y)]"
           assert_includes rendered_content, "self-stretch"

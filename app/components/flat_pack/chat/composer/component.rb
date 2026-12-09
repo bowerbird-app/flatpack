@@ -22,7 +22,7 @@ module FlatPack
           content_tag(:div, **composer_attributes) do
             safe_join([
               render_attachments_section,
-              content_tag(:div, class: composer_controls_classes) do
+              content_tag(:div, class: composer_controls_classes, data: {flat_pack_composer_controls: true}) do
                 safe_join([
                   render_left_section,
                   render_center_section,
@@ -172,6 +172,8 @@ module FlatPack
         end
 
         def composer_controls_classes
+          # One line stays centered. The text area controller switches this
+          # row to items-end once the text is taller than one line.
           classes(
             "flex items-center gap-2",
             "[--button-icon-only-padding-md:var(--chat-composer-control-padding-y)]",

@@ -84,10 +84,14 @@ function buildShell(textarea) {
   return shell
 }
 
-function buildController({ chat = false, content = 20, autogrow = true, composer = true, multiline = false } = {}) {
+function buildController({ chat = false, content = 20, autogrow = true, composer = true, multiline = false, row = null } = {}) {
   const ControllerClass = loadController()
   const textarea = buildTextarea({ content })
   const shell = buildShell(textarea)
+  shell.querySelector = (selector) => {
+    if (selector === "[data-flat-pack-composer-controls]") return row
+    return null
+  }
   const element = {
     closest(selector) {
       if (selector === "[data-flat-pack-chat-composer]" && composer) return shell
@@ -150,6 +154,35 @@ test("deleting back to one line drops the extra padding instead of keeping it", 
   assert.equal(textarea.padding, 12)
   assert.equal(textarea.style.height, "44px")
   assert.notEqual(textarea.style.height, "52px")
+})
+
+test("side controls sit on the last line and stay centered on one line", () => {
+  const classes = new Set(["items-center"])
+  const row = {
+    classList: {
+      toggle(name, force) {
+        if (force) classes.add(name)
+        else classes.delete(name)
+      }
+    }
+  }
+  const { controller } = buildController({
+    chat: true,
+    content: 80,
+    composer: true,
+    row
+  })
+
+  controller.autoExpand()
+
+  assert.equal(classes.has("items-end"), true)
+  assert.equal(classes.has("items-center"), false)
+
+  controller.textareaTarget.content = 20
+  controller.autoExpand()
+
+  assert.equal(classes.has("items-end"), false)
+  assert.equal(classes.has("items-center"), true)
 })
 
 test("a chat field outside a composer marks its own wrapper", () => {
