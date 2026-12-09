@@ -4,6 +4,9 @@ import { flatPackCopy } from "flat_pack/copy"
 import { onClickOutside } from "flat_pack/click_outside"
 import { createRemoteQuery } from "flat_pack/remote_query"
 import { allowlistedIconSvg } from "flat_pack/svg_markup"
+import { applyFixedPosition, place, readEdgeOffset, watchViewport } from "flat_pack/positioning"
+
+const MENU_GAP = 4
 
 export default class extends Controller {
   static targets = ["trigger", "dropdown", "hiddenInput", "hiddenInputs", "searchInput", "optionsList", "chevron", "chip", "placeholder", "chipsContainer", "searchStatus", "searchHint", "loadingState", "emptyState", "nestedCheckbox", "valueLabel", "valueIcon"]
@@ -31,15 +34,21 @@ export default class extends Controller {
     this.syncSelectedState()
     this.setSearchState(this.searchModeValue === "remote" ? "hint" : "idle")
     this.isOpen = false
+    this.menuPlacement = "bottom"
+    this.viewportWatch = watchViewport(() => {
+      if (this.isOpen) this.positionMenu()
+    })
 
     this.outsideClick = onClickOutside(document, () => this.close(), {
-      roots: () => this.element
+      roots: () => [this.element, this.dropdownTarget]
     })
     this.outsideClick.add()
   }
 
   disconnect() {
     cancelOverlayHide(this.dropdownTarget)
+    this.viewportWatch?.remove()
+    this.hideMenu()
     this.outsideClick?.remove()
     this.remote?.stop()
   }
@@ -59,7 +68,11 @@ export default class extends Controller {
     this.isOpen = true
     this.triggerTarget.setAttribute("aria-expanded", "true")
     this.chevronTarget.style.transform = "rotate(180deg)"
-    playOverlayEnter(this.dropdownTarget, { placement: "bottom" })
+    this.showMenu()
+    playOverlayEnter(this.dropdownTarget, {
+      beforeAnimate: () => this.positionMenu()
+    })
+    this.viewportWatch?.add()
 
     if (this.searchableValue && this.hasSearchInputTarget) {
       this.searchInputTarget.focus()
@@ -78,7 +91,11 @@ export default class extends Controller {
     this.isOpen = false
     this.triggerTarget.setAttribute("aria-expanded", "false")
     this.chevronTarget.style.transform = "rotate(0deg)"
-    playOverlayExit(this.dropdownTarget, { placement: "bottom" })
+    this.viewportWatch?.remove()
+    playOverlayExit(this.dropdownTarget, {
+      placement: this.menuPlacement || "bottom",
+      onHidden: () => this.hideMenu()
+    })
 
     if (this.hasSearchInputTarget) {
       this.searchInputTarget.value = ""
@@ -88,6 +105,47 @@ export default class extends Controller {
     if (this.searchModeValue === "remote") {
       this.setSearchState("hint")
     }
+  }
+
+  showMenu() {
+    const menu = this.dropdownTarget
+    if (!menu || typeof menu.showPopover !== "function") return
+    if (typeof menu.matches === "function" && menu.matches(":popover-open")) return
+
+    menu.showPopover()
+  }
+
+  hideMenu() {
+    const menu = this.dropdownTarget
+    if (!menu || typeof menu.hidePopover !== "function") return
+    if (typeof menu.matches === "function" && !menu.matches(":popover-open")) return
+
+    menu.hidePopover()
+  }
+
+  positionMenu() {
+    const menu = this.dropdownTarget
+    const trigger = this.triggerTarget
+    if (!menu || !trigger || typeof trigger.getBoundingClientRect !== "function") return "bottom"
+    if (typeof menu.getBoundingClientRect !== "function" || typeof window === "undefined") return "bottom"
+
+    const triggerBox = trigger.getBoundingClientRect()
+    menu.style.width = `${triggerBox.width}px`
+    menu.style.right = "auto"
+    menu.style.bottom = "auto"
+
+    const edge = readEdgeOffset(menu)
+    const menuBox = menu.getBoundingClientRect()
+    const placed = place(
+      triggerBox,
+      { width: triggerBox.width, height: menuBox.height },
+      { width: window.innerWidth, height: window.innerHeight },
+      { placement: "bottom", gap: MENU_GAP, edge, flip: true, stickToEdge: true }
+    )
+
+    applyFixedPosition(menu, placed)
+    this.menuPlacement = placed.placement === "top" ? "top" : "bottom"
+    return this.menuPlacement
   }
 
   selectOption(event) {

@@ -213,6 +213,46 @@
   ) %>
 </section>
 
+<section id="stacked-in-an-accordion" class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Stacked in an accordion",
+    anchor_link: true,
+    subtitle: "One searchable multiselect per row."
+  ) %>
+
+  <%= render FlatPack::Accordion::Component.new do |accordion| %>
+    <% accordion.item(id: "session-credits", title: "Session credits", open: true) do %>
+      <div class="space-y-[var(--stack-gap-md)]">
+        <% [
+          ["Lead", "session_lead"],
+          ["Harmony", "session_harmony"],
+          ["Rhythm", "session_rhythm"],
+          ["Bass", "session_bass"]
+        ].each do |label, name| %>
+          <%= render FlatPack::Select::Component.new(
+            name: name,
+            id: name,
+            options: [
+              ["Vocals", "vocals"],
+              ["Guitar", "guitar"],
+              ["Bass", "bass"],
+              ["Drums", "drums"],
+              ["Keys", "keys"],
+              ["Sax", "sax"],
+              ["Trumpet", "trumpet"],
+              ["Violin", "violin"]
+            ],
+            label: label,
+            placeholder: "Pick parts",
+            searchable: true,
+            multiple: true
+          ) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</section>
+
 <section id="select-with-icons" class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Icons",

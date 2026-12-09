@@ -158,7 +158,8 @@ module FlatPack
         refute_selector "select"
         assert_selector "input[type='hidden'][name='color']", visible: false
         assert_selector "button[data-action='flat-pack--select#toggle']"
-        assert_selector "div[data-flat-pack--select-target='dropdown']", visible: false
+        assert_selector "div[data-flat-pack--select-target='dropdown'][popover='manual']", visible: false
+        assert_selector "div[data-flat-pack--select-target='dropdown'].inset-auto.m-0.overflow-visible.p-0.text-inherit", visible: false
         assert_selector "input[data-flat-pack--select-target='searchInput']", visible: false
       end
 

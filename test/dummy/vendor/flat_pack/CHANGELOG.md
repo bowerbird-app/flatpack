@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.33] - 2026-12-09
+
+### Fixed
+- `FlatPack::Select` draws its custom menu in the browser top layer. The menu is `popover="manual"` and is placed on the trigger with the shared overlay helper: the same width as the field, below it, flipping above when the viewport is short. Scroll and resize while it is open keep it with the field. An ancestor with `overflow: hidden`, such as `FlatPack::Accordion`, no longer clips it, and a later row can no longer paint over a multiselect menu after the search box blurs. Multiselect still stays open after a pick. Outside clicks, including a click that lands in the menu, behave as before.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. Rebuild Tailwind so `inset-auto` is generated. `m-0`, `p-0`, `h-auto`, `overflow-visible`, and `text-inherit` reset the popover's user-agent margin, padding, height, overflow, and color. Do not rerun `flat_pack:install`.
+- The menu is no longer `absolute` inside the field. A host rule that positioned `.flat-pack-select-wrapper` to lift the menu can go. The accordion does not need `overflow: visible`.
+
 ## [0.2.32] - 2026-12-09
 
 ### Fixed

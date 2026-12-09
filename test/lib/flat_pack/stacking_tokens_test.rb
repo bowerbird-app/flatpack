@@ -51,7 +51,6 @@ module FlatPack
     test "listed components use the matching token class" do
       expectations = {
         "app/components/flat_pack/overlay/item.rb" => "z-[var(--z-overlay)]",
-        "app/components/flat_pack/select/component.rb" => "z-[var(--z-dropdown)]",
         "app/components/flat_pack/search/component.rb" => "z-[var(--z-dropdown)]",
         "app/components/flat_pack/popover/component.rb" => "z-[var(--z-dropdown)]",
         "app/components/flat_pack/combobox/component.rb" => "z-[var(--z-dropdown)]",
@@ -85,6 +84,8 @@ module FlatPack
 
       refute_includes overlay, "z-10"
       refute_includes select, "z-10"
+      refute_includes select, "z-[var(--z-dropdown)]"
+      assert_includes select, 'popover: "manual"'
       refute_includes search, "z-20"
     end
   end
