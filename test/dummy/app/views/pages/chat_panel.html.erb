@@ -108,4 +108,59 @@
   </section>
 
   <%= render "pages/chat_panel_right_header_example" %>
+
+  <% editable_title = "Press center conversation with the Riverside studio quarterly launch planning committee, Alicia Chen, Mina Cho, and the full design chat group about the autumn catalogue, the embargo date, and the public press kit for every partner" %>
+
+  <section id="chat-panel-inline-edit" class="mb-12">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "Editable title",
+      anchor_link: true,
+      subtitle: "A long title stays on one line. Click it, and the line scrolls as you type."
+    ) %>
+
+    <div class="mb-6 mt-6 space-y-6">
+      <div id="chat-panel-inline-edit-plain">
+        <p class="mb-2 text-sm font-semibold">Plain header</p>
+        <div class="overflow-hidden rounded-lg border border-(--surface-border-color) bg-(--surface-background-color)">
+          <%= render FlatPack::Chat::Panel::Component.new do |panel| %>
+            <% panel.header do %>
+              <div class="p-4">
+                <%= render FlatPack::InlineEdit::Component.new(
+                  tag: :h2,
+                  value: editable_title,
+                  name: "conversation[title]",
+                  label: "Conversation title",
+                  class: "m-0 text-base font-semibold text-(--surface-content-color)"
+                ) %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <div id="chat-panel-inline-edit-split">
+        <p class="mb-2 text-sm font-semibold">Split header</p>
+        <div class="overflow-hidden rounded-lg border border-(--surface-border-color) bg-(--surface-background-color)">
+          <%= render FlatPack::Chat::Panel::Component.new do |panel| %>
+            <% panel.header do %>
+              <div class="p-4">
+                <%= render FlatPack::InlineEdit::Component.new(
+                  tag: :h2,
+                  value: editable_title,
+                  name: "conversation[split_title]",
+                  label: "Conversation title",
+                  class: "m-0 text-base font-semibold text-(--surface-content-color)"
+                ) %>
+              </div>
+            <% end %>
+            <% panel.right_header do %>
+              <div class="flex items-center gap-2 whitespace-nowrap p-4">
+                <%= render FlatPack::Button::Component.new(icon: "dots", icon_only: true, style: :ghost, size: :sm, title: "More", aria: { label: "More conversation actions" }) %>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>

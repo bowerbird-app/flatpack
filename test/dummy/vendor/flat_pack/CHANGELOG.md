@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.34] - 2026-12-09
+
+### Fixed
+- An inline edit in a `Chat::Panel` header stays on one line and ends in an ellipsis. This covers the plain header and the split header (`right_header` or `right_header_mobile`). The header and the inline edit use `min-width: 0`, so a long title truncates instead of wrapping onto extra lines. While you edit, the line scrolls sideways. Inline edits outside that header still wrap.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no new JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A host rule on `[data-flat-pack-chat-panel-part=header] .fp-inline-edit` only reached the split header. Flatpack now truncates an inline edit in both headers. That host rule can go.
+
 ## [0.2.33] - 2026-12-09
 
 ### Fixed
