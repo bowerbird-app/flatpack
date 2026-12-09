@@ -121,6 +121,38 @@ module FlatPack
           refute_includes rendered_content, "flat-pack--chat-timestamp-reveal"
         end
 
+        def test_renders_html_safe_content_once
+          body = "#{ERB::Util.html_escape("it's ready")} <a href=\"/notes\">notes</a>".html_safe
+
+          render_inline(Component.new(state: :sent)) { body }
+
+          html = rendered_content
+          assert_includes html, "it&#39;s ready"
+          assert_includes html, '<a href="/notes">notes</a>'
+          refute_includes html, "&amp;#39;"
+        end
+
+        def test_escapes_plain_string_content
+          render_inline(Component.new(state: :sent)) { "it's <script>alert(1)</script>" }
+
+          html = rendered_content
+          assert_includes html, "it&#39;s"
+          assert_includes html, "&lt;script&gt;"
+          refute_includes html, "<script>"
+          refute_includes html, "&amp;#39;"
+        end
+
+        def test_trims_whitespace_around_html_safe_content
+          body = "  #{ERB::Util.html_escape("it's ready")} <a href=\"/notes\">notes</a>  ".html_safe
+
+          render_inline(Component.new(state: :sent)) { body }
+
+          html = rendered_content
+          assert_includes html, "it&#39;s ready <a href=\"/notes\">notes</a>"
+          refute_includes html, "  it&#39;s ready"
+          refute_includes html, "notes</a>  "
+        end
+
         def test_does_not_expose_with_prefixed_slot_helpers
           component = Component.new(state: :sent)
 

@@ -112,7 +112,9 @@ module FlatPack
         end
 
         def normalized_content
-          content.to_s.strip
+          text = content.to_s
+          stripped = text.strip
+          text.html_safe? ? stripped.html_safe : stripped
         end
 
         def render_message_surface(include_meta:)
@@ -126,11 +128,12 @@ module FlatPack
         end
 
         def render_bubble
-          return unless bubble_content?
+          text = normalized_content
+          return unless text.present? || attachments?
 
           content_tag(:div, class: bubble_classes) do
             safe_join([
-              (content_tag(:div, normalized_content, class: "break-words whitespace-pre-line") if normalized_content.present?),
+              (content_tag(:div, text, class: "break-words whitespace-pre-line") if text.present?),
               render_attachments
             ].compact)
           end
@@ -150,10 +153,6 @@ module FlatPack
           content_tag(:div, class: "mt-2 space-y-2 max-w-[75%] sm:max-w-[500px]") do
             safe_join(media_attachments)
           end
-        end
-
-        def bubble_content?
-          normalized_content.present? || attachments?
         end
 
         def render_meta_section
