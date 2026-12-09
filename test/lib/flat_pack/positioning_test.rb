@@ -25,7 +25,7 @@ module FlatPack
       assert status.success?, stdout
     end
 
-    test "popover, button dropdown, date picker, and collection editor place through the shared helper" do
+    test "popover, button dropdown, date picker, collection editor, and select place through the shared helper" do
       helper = FlatPack::Engine.root.join("app/javascript/flat_pack/positioning.js").read
       popover = controller_source("popover_controller.js")
       dropdown = controller_source("button_dropdown_controller.js")
@@ -80,6 +80,18 @@ module FlatPack
       refute_includes collection, "rect.bottom + 4"
       refute_includes collection, 'document.addEventListener("scroll"'
       refute_includes collection, 'window.addEventListener("resize"'
+
+      select = controller_source("select_controller.js")
+      assert_includes select, 'from "flat_pack/positioning"'
+      assert_includes select, "MENU_GAP = 4"
+      assert_includes select, 'placement: "bottom"'
+      assert_includes select, "flip: true"
+      assert_includes select, "stickToEdge: true"
+      assert_includes select, "readEdgeOffset(menu)"
+      assert_includes select, "showPopover"
+      assert_includes select, "hidePopover"
+      refute_includes select, 'window.addEventListener("scroll"'
+      refute_includes select, 'window.addEventListener("resize"'
 
       tooltip = controller_source("tooltip_controller.js")
       refute_includes tooltip, 'from "flat_pack/positioning"'

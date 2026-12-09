@@ -1,4 +1,5 @@
 let activeDocument
+let activeWindow
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -131,6 +132,22 @@ class FakeElement {
     if (node === this) return true
     return this.children.some((child) => child === node || child.contains?.(node))
   }
+
+  getBoundingClientRect() {
+    return this.box || { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }
+  }
+
+  showPopover() {
+    this.popoverOpen = true
+  }
+
+  hidePopover() {
+    this.popoverOpen = false
+  }
+
+  matches(selector) {
+    return selector === ':popover-open' && this.popoverOpen === true
+  }
 }
 
 function flatten(element) {
@@ -242,11 +259,14 @@ function cancelOverlayHide() {}`
     )
     .replace(/import \{[^}]+\} from "flat_pack\/click_outside"\n/, "")
     .replace(/import \{[^}]+\} from "flat_pack\/remote_query"\n/, "")
+    .replace(/import \{[^}]+\} from "flat_pack\/positioning"\n/, "")
     .replace('export default class extends Controller', 'class SelectController extends Controller') + '\nmodule.exports = SelectController\n'
   const clickOutsidePath = path.join(__dirname, '..', '..', 'app', 'javascript', 'flat_pack', 'click_outside.js')
   const clickOutsideSource = fs.readFileSync(clickOutsidePath, 'utf8').replaceAll('export function ', 'function ')
   const remoteQueryPath = path.join(__dirname, '..', '..', 'app', 'javascript', 'flat_pack', 'remote_query.js')
   const remoteQuerySource = fs.readFileSync(remoteQueryPath, 'utf8').replaceAll('export function ', 'function ')
+  const positioningPath = path.join(__dirname, '..', '..', 'app', 'javascript', 'flat_pack', 'positioning.js')
+  const positioningSource = fs.readFileSync(positioningPath, 'utf8').replaceAll('export function ', 'function ')
 
   activeDocument = {
     listeners: [],
@@ -286,7 +306,15 @@ function cancelOverlayHide() {}`
       return { querySelector: (selector) => parseMarkup(markup).querySelector(selector) }
     }
   }
-  vm.runInNewContext(clickOutsideSource + '\n' + remoteQuerySource + '\n' + svgMarkupSource + '\n' + transformedSource, context, { filename: filePath })
+  activeWindow = {
+    innerWidth: 800,
+    innerHeight: 600,
+    addEventListener() {},
+    removeEventListener() {}
+  }
+  context.window = activeWindow
+
+  vm.runInNewContext(clickOutsideSource + '\n' + remoteQuerySource + '\n' + positioningSource + '\n' + svgMarkupSource + '\n' + transformedSource, context, { filename: filePath })
 
   return context.module.exports
 }
@@ -601,4 +629,29 @@ test('outside click closes, a click inside the trigger does not, and disconnect 
   click(new FakeElement('div'))
   assert.equal(controller.isOpen, true)
   assert.equal(activeDocument.listeners.some((entry) => entry.type === 'click'), false)
+})
+
+test('the menu opens in the top layer, matches the field width, and flips above a low field', () => {
+  const controller = buildController({ nested: false })
+  controller.triggerTarget.box = { top: 100, left: 16, right: 216, bottom: 140, width: 200, height: 40 }
+  controller.dropdownTarget.box = { top: 0, left: 0, right: 200, bottom: 180, width: 200, height: 180 }
+
+  controller.open()
+
+  assert.equal(controller.dropdownTarget.popoverOpen, true)
+  assert.equal(controller.dropdownTarget.style.position, 'fixed')
+  assert.equal(controller.dropdownTarget.style.width, '200px')
+  assert.equal(controller.dropdownTarget.style.top, '144px')
+  assert.equal(controller.dropdownTarget.style.left, '16px')
+  assert.equal(controller.menuPlacement, 'bottom')
+
+  controller.close()
+  assert.equal(controller.dropdownTarget.popoverOpen, false)
+
+  controller.triggerTarget.box = { top: 520, left: 16, right: 216, bottom: 560, width: 200, height: 40 }
+  activeWindow.innerHeight = 600
+  controller.open()
+
+  assert.equal(controller.menuPlacement, 'top')
+  assert.equal(controller.dropdownTarget.style.top, '336px')
 })

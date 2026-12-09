@@ -267,7 +267,8 @@ module FlatPack
         content_tag(:div,
           class: dropdown_classes,
           data: {flat_pack__select_target: "dropdown"},
-          role: "listbox") do
+          role: "listbox",
+          popover: "manual") do
           safe_join([
             render_search_input,
             render_options_list,
@@ -444,7 +445,7 @@ module FlatPack
       end
 
       def dropdown_classes
-        "fp-menu-surface absolute z-[var(--z-dropdown)] mt-1 w-full hidden rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] shadow-lg"
+        "fp-menu-surface inset-auto m-0 hidden h-auto w-full overflow-visible rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-0 text-inherit shadow-lg"
       end
 
       def search_input_classes
