@@ -120,6 +120,21 @@ test('playOverlayEnter unhides and fades in from the trigger offset', () => {
   assert.equal(element.style.transform, 'none')
 })
 
+test('playOverlayEnter uses a placement returned by beforeAnimate', () => {
+  const { playOverlayEnter } = loadReducedMotion(media(false), {
+    requestAnimationFrame: () => {}
+  })
+  const element = overlayElement()
+
+  playOverlayEnter(element, {
+    placement: 'bottom',
+    beforeAnimate: () => 'top'
+  })
+
+  assert.equal(element.style.transformOrigin, 'bottom center')
+  assert.equal(element.style.transform, 'translateY(4px)')
+})
+
 test('playOverlayEnter skips the spatial offset when motion is reduced', () => {
   const { playOverlayEnter } = loadReducedMotion(media(true))
   const element = overlayElement()

@@ -69,9 +69,9 @@ export default class extends Controller {
     this.triggerTarget.setAttribute("aria-expanded", "true")
     this.chevronTarget.style.transform = "rotate(180deg)"
     this.showMenu()
-    this.dropdownTarget.classList.remove("hidden")
-    const placement = this.positionMenu()
-    playOverlayEnter(this.dropdownTarget, { placement })
+    playOverlayEnter(this.dropdownTarget, {
+      beforeAnimate: () => this.positionMenu()
+    })
     this.viewportWatch?.add()
 
     if (this.searchableValue && this.hasSearchInputTarget) {

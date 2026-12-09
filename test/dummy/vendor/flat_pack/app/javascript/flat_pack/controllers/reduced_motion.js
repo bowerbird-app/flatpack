@@ -117,20 +117,25 @@ export function playOverlayEnter(element, { placement = "bottom", interrupt = fa
   const resume = interrupt || cancelOverlayHide(element)
   element.classList.remove("hidden")
 
+  const resolvePlacement = () => {
+    const returned = beforeAnimate?.()
+    return typeof returned === "string" ? returned : placement
+  }
+
   if (!resume) {
     element.style.transition = "none"
     element.style.opacity = "0"
     element.style.transform = "none"
-    beforeAnimate?.()
-    element.style.transformOrigin = overlayOrigin(placement)
+    const motionPlacement = resolvePlacement()
+    element.style.transformOrigin = overlayOrigin(motionPlacement)
     void element.offsetHeight
 
     if (!prefersReducedMotion()) {
-      element.style.transform = overlayEnterOffset(placement)
+      element.style.transform = overlayEnterOffset(motionPlacement)
       void element.offsetHeight
     }
   } else {
-    beforeAnimate?.()
+    resolvePlacement()
   }
 
   element.style.transition = motionTransition(

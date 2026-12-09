@@ -253,7 +253,7 @@ function loadController() {
     .replace('import { flatPackCopy } from "flat_pack/copy"', 'function flatPackCopy(key, vars = {}) { const t = ({ "select.remove": "Remove %{label}" })[key] || key; return String(t).replace(/%\\{(\\w+)\\}/g, (_, n) => vars[n] == null ? "" : String(vars[n])) }')
     .replace(
       'import { playOverlayEnter, playOverlayExit, cancelOverlayHide } from "controllers/flat_pack/reduced_motion"',
-      `function playOverlayEnter(element) { element.classList.remove("hidden") }
+      `function playOverlayEnter(element, options = {}) { element.classList.remove("hidden"); options.beforeAnimate?.() }
 function playOverlayExit(element, options = {}) { element.classList.add("hidden"); options.onHidden?.(); return 0 }
 function cancelOverlayHide() {}`
     )
