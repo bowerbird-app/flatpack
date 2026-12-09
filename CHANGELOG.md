@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Rounded chat inputs no longer clip the first and last lines as they grow. `TextArea` `variant: :chat` stays a pill on one line. Taller text softens the field and the composer shell to `--radius-xl` and gives the field `1rem` of block padding. Deleting back to one line restores the pill. Other themes are unchanged.
 - Chat composer side controls sit on the last line as the field grows. A one-line composer stays centred, because the controls and the field share the control height. In a panel the composer does not shrink, so a fixed-height column grows the field upward. Every theme uses this alignment.
+- The chat demo composer uses `variant: :chat`. A hardcoded `rounded-lg` class was drawing the small corner instead of `--chat-composer-radius`, so the rounded theme was not a pill.
 
 ### Upgrade notes
 - Bump the gem and reload Flatpack CSS and JavaScript. `items-end` and `shrink-0` are already in the kit. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
