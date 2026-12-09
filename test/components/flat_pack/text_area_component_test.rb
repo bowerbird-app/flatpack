@@ -313,6 +313,7 @@ module FlatPack
         assert_includes html, "py-[var(--form-control-padding-y)]"
         refute_includes html, "rounded-[var(--chat-composer-radius)]"
         refute_includes html, "min-h-[var(--chat-composer-control-height)]"
+        refute_selector "[data-flat-pack--text-area-chat-value]"
         assert_selector "textarea[rows='3']"
       end
 
@@ -322,6 +323,7 @@ module FlatPack
         html = page.native.to_html
         assert_selector "textarea[name='chat[message]'][rows='1'][placeholder='Write a message...']"
         assert_selector "div[data-flat-pack--text-area-autogrow-value='true']"
+        assert_selector "div[data-flat-pack--text-area-chat-value='true']"
         assert_includes html, "min-h-[var(--chat-composer-control-height)]"
         assert_includes html, "max-h-32"
         assert_includes html, "rounded-[var(--chat-composer-radius)]"

@@ -3475,6 +3475,19 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   color: var(--toast-dismiss-hover-text-color);
 }
 
+/* Rounded chat fields are pills. A full radius on a field taller than one
+   line clips the first and last lines. The flag sits on the composer shell
+   when there is one, so the shell and the field share --chat-composer-radius.
+   Other themes do not read this flag. */
+[data-theme~="rounded"] [data-flat-pack-chat-multiline] {
+  --chat-composer-radius: var(--radius-xl);
+}
+
+[data-theme~="rounded"] [data-flat-pack-chat-multiline] textarea {
+  --chat-composer-control-padding-y: 1rem;
+  padding-block: 1rem;
+}
+
 .fp-chat-jump {
   --button-secondary-background-color: var(--chat-jump-button-background-color);
   --button-secondary-hover-background-color: var(--chat-jump-button-hover-background-color);

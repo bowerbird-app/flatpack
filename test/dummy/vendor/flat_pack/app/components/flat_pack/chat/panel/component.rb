@@ -135,8 +135,12 @@ module FlatPack
           messages.to_s
         end
 
+        # The field grows upward in a fixed-height column. The message list
+        # keeps flex-1 and gives up the space. The composer does not shrink.
         def render_composer_section
-          composer.to_s
+          content_tag(:div, class: "shrink-0") do
+            composer.to_s
+          end
         end
 
         def panel_attributes
