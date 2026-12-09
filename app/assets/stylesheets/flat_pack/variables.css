@@ -673,6 +673,10 @@
   --toast-danger-icon-color: var(--toast-danger-icon-color);
   --avatar-background-color: var(--avatar-background-color);
   --avatar-text-color: var(--avatar-text-color);
+  --avatar-background-surface-color: var(--avatar-background-surface-color);
+  --avatar-text-surface-color: var(--avatar-text-surface-color);
+  --avatar-background-primary-color: var(--avatar-background-primary-color);
+  --avatar-text-primary-color: var(--avatar-text-primary-color);
   --avatar-link-hover-opacity: var(--avatar-link-hover-opacity);
   --avatar-radius-circle: var(--avatar-radius-circle);
   --avatar-radius-rounded: var(--avatar-radius-rounded);
@@ -1710,6 +1714,10 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --toast-danger-icon-color: var(--alert-danger-icon-color);
   --avatar-background-color: var(--surface-muted-background-color);
   --avatar-text-color: var(--surface-content-color);
+  --avatar-background-surface-color: var(--surface-background-color);
+  --avatar-text-surface-color: var(--surface-content-color);
+  --avatar-background-primary-color: color-mix(in oklab, var(--color-primary) 18%, var(--surface-background-color));
+  --avatar-text-primary-color: color-mix(in oklab, var(--color-primary) 55%, var(--surface-content-color));
   --avatar-link-hover-opacity: 0.8;
   --avatar-radius-circle: 9999px;
   --avatar-radius-rounded: var(--radius-xl);

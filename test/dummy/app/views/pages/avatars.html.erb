@@ -378,6 +378,76 @@
     ) %>
   </section>
 
+  <%
+    avatar_fills = [
+      [:muted, "Muted"],
+      [:surface, "Surface"],
+      [:primary, "Primary"]
+    ]
+  %>
+
+  <section class="mb-12" id="fills">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "On a shaded card",
+      anchor_link: true,
+      subtitle: "Muted initials blend into the card. Surface and primary stay visible."
+    ) %>
+    <%= render FlatPack::Card::Component.new(background: :shaded, border: :none, padding: :lg) do %>
+      <div class="flex flex-wrap items-end gap-8">
+        <% avatar_fills.each do |fill, label| %>
+          <div class="flex flex-col items-center gap-2">
+            <%= render FlatPack::Avatar::Component.new(name: "Mina Cho", size: :lg, background: fill, show_tooltip: false) %>
+            <%= render FlatPack::Text::Component.new(text: label, size: :sm, style: :muted, as: :span) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <%= render FlatPack::CodeBlock::Component.new(
+      title: "Avatar fills (ERB)",
+      snippets: [
+        {
+          label: "Muted",
+          language: "erb",
+          code: <<~CODE
+            #{erb_output_open} render FlatPack::Avatar::Component.new(name: "Mina Cho", size: :lg, background: :muted, show_tooltip: false) #{erb_tag_close}
+          CODE
+        },
+        {
+          label: "Surface",
+          language: "erb",
+          code: <<~CODE
+            #{erb_output_open} render FlatPack::Avatar::Component.new(name: "Mina Cho", size: :lg, background: :surface, show_tooltip: false) #{erb_tag_close}
+          CODE
+        },
+        {
+          label: "Primary",
+          language: "erb",
+          code: <<~CODE
+            #{erb_output_open} render FlatPack::Avatar::Component.new(name: "Mina Cho", size: :lg, background: :primary, show_tooltip: false) #{erb_tag_close}
+          CODE
+        }
+      ]
+    ) %>
+  </section>
+
+  <section class="mb-12 rounded-[var(--radius-lg)] bg-[var(--surface-page-background-color)] p-6 text-[var(--surface-content-color)]" id="fills-dark" data-theme="dark">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "Same fills in the dark",
+      anchor_link: true,
+      subtitle: "The dark theme keeps the three fills apart on a shaded card."
+    ) %>
+    <%= render FlatPack::Card::Component.new(background: :shaded, border: :none, padding: :lg) do %>
+      <div class="flex flex-wrap items-end gap-8">
+        <% avatar_fills.each do |fill, label| %>
+          <div class="flex flex-col items-center gap-2">
+            <%= render FlatPack::Avatar::Component.new(name: "Mina Cho", size: :lg, background: fill, show_tooltip: false) %>
+            <%= render FlatPack::Text::Component.new(text: label, size: :sm, style: :muted, as: :span) %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
 <%= render "shared/related_demos",
     links: [{text: "Avatar Groups", href: demo_avatar_groups_path}] %>
 </div>

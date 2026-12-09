@@ -143,6 +143,44 @@ module FlatPack
         assert_includes page.native.to_html, "aspect-square"
       end
 
+      def test_default_background_matches_the_muted_fill
+        render_inline(Component.new(name: "Test"))
+
+        assert_includes page.native.to_html, Component::BACKGROUNDS.fetch(:muted)
+        refute_includes page.native.to_html, "bg-[var(--avatar-background-surface-color)]"
+        refute_includes page.native.to_html, "bg-[var(--avatar-background-primary-color)]"
+      end
+
+      def test_image_avatar_keeps_the_muted_fill_when_background_is_omitted
+        render_inline(Component.new(src: "https://example.com/avatar.jpg", alt: "User"))
+
+        assert_includes page.native.to_html, Component::BACKGROUNDS.fetch(:muted)
+        assert_includes page.native.to_html, "block h-full w-full object-cover"
+      end
+
+      def test_renders_each_background_fill
+        Component::BACKGROUNDS.each do |background, class_name|
+          render_inline(Component.new(name: "Test", background: background))
+
+          assert_includes page.native.to_html, class_name
+        end
+      end
+
+      def test_accepts_background_as_a_string
+        render_inline(Component.new(name: "Test", background: "surface"))
+
+        assert_includes page.native.to_html, Component::BACKGROUNDS.fetch(:surface)
+      end
+
+      def test_raises_error_for_invalid_background
+        error = assert_raises(ArgumentError) do
+          Component.new(name: "Test", background: :invalid)
+        end
+
+        assert_includes error.message, "Invalid background: invalid"
+        assert_includes error.message, "muted, surface, primary"
+      end
+
       def test_applies_size_fallback_style_for_lg
         render_inline(Component.new(name: "Test", size: :lg))
 

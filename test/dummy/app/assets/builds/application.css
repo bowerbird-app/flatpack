@@ -2363,6 +2363,12 @@
   .bg-\[var\(--avatar-background-color\)\] {
     background-color: var(--avatar-background-color);
   }
+  .bg-\[var\(--avatar-background-primary-color\)\] {
+    background-color: var(--avatar-background-primary-color);
+  }
+  .bg-\[var\(--avatar-background-surface-color\)\] {
+    background-color: var(--avatar-background-surface-color);
+  }
   .bg-\[var\(--avatar-status-away-color\)\] {
     background-color: var(--avatar-status-away-color);
   }
@@ -3561,6 +3567,12 @@
   }
   .text-\[var\(--avatar-text-color\)\] {
     color: var(--avatar-text-color);
+  }
+  .text-\[var\(--avatar-text-primary-color\)\] {
+    color: var(--avatar-text-primary-color);
+  }
+  .text-\[var\(--avatar-text-surface-color\)\] {
+    color: var(--avatar-text-surface-color);
   }
   .text-\[var\(--badge-danger-text-color\)\] {
     color: var(--badge-danger-text-color);

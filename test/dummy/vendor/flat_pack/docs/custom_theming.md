@@ -806,6 +806,10 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --toast-danger-icon-color: var(--alert-danger-icon-color);
   --avatar-background-color: var(--surface-muted-background-color);
   --avatar-text-color: var(--surface-content-color);
+  --avatar-background-surface-color: var(--surface-background-color);
+  --avatar-text-surface-color: var(--surface-content-color);
+  --avatar-background-primary-color: color-mix(in oklab, var(--color-primary) 18%, var(--surface-background-color));
+  --avatar-text-primary-color: color-mix(in oklab, var(--color-primary) 55%, var(--surface-content-color));
   --avatar-link-hover-opacity: 0.8;
   --avatar-radius-circle: 9999px;
   --avatar-radius-rounded: var(--radius-xl);
@@ -976,7 +980,7 @@ The source of truth remains `app/assets/stylesheets/flat_pack/variables.css` in 
 - `:root, [data-theme] {}` contains the default rounded / charcoal palette and component aliases.
 - `[data-theme~="dark"]` and `[data-theme~="ocean"]` are **override-only** — they list tokens that differ from the default and inherit the spacing scale. `[data-theme~="rounded"]` shifts the scale. Component aliases re-resolve on `[data-theme]`.
 
-When FlatPack adds a new **semantic** token, copy it into your host theme if you need a different value. Component aliases that are `var(--semantic)` do not need to be re-copied. `--color-ring` follows `--color-primary`. `--sidebar-item-active-*`, `--top-nav-item-active-*`, list, pill, table, and pagination selected fills follow `--surface-active-*`. Hover fills follow `--surface-hover-background-color`. Outgoing chat does too: background is `--surface-hover-background-color`, text is `--surface-content-color`. Incoming stays the muted surface. The shipped dark and ocean themes set `--chat-message-outgoing-background-color` because those hover surfaces do not separate the two bubbles. Set that one token when your own hover and muted fills match. Timestamps and read receipts stay on `--surface-muted-content-color`. Set those semantic tokens once. Set a component token only when that one control should diverge.
+When FlatPack adds a new **semantic** token, copy it into your host theme if you need a different value. Component aliases that are `var(--semantic)` do not need to be re-copied. Avatar initials use `--avatar-background-color` (the muted surface). `background: :surface` reads `--avatar-background-surface-color`. `background: :primary` reads a soft mix of `--color-primary` into the surface, with `--avatar-text-primary-color` for the letters. Dark does not restate those aliases. They follow the surface and primary tokens that theme already sets. `--color-ring` follows `--color-primary`. `--sidebar-item-active-*`, `--top-nav-item-active-*`, list, pill, table, and pagination selected fills follow `--surface-active-*`. Hover fills follow `--surface-hover-background-color`. Outgoing chat does too: background is `--surface-hover-background-color`, text is `--surface-content-color`. Incoming stays the muted surface. The shipped dark and ocean themes set `--chat-message-outgoing-background-color` because those hover surfaces do not separate the two bubbles. Set that one token when your own hover and muted fills match. Timestamps and read receipts stay on `--surface-muted-content-color`. Set those semantic tokens once. Set a component token only when that one control should diverge.
 
 ## Practical Editing Order
 

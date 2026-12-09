@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.29] - 2026-12-08
+
+### Added
+- `FlatPack::Avatar::Component` accepts `background:`. `:muted` is the default and the markup matches the previous initials fill (`--avatar-background-color`). `:surface` fills from `--surface-background-color`, so initials stay visible on a shaded or muted card. `:primary` uses a soft mix of `--color-primary` with `--avatar-text-primary-color`. Any other value raises `ArgumentError`. A photo still covers the fill. Passing a `bg-[...]` class still loses to Tailwind's class merge.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS so the new avatar tokens exist.
+- Rebuild Tailwind if you use `background: :surface` or `background: :primary`. Those fills are new class strings. Omit `background:` and existing avatars keep the same markup. A rebuild is not required for them.
+- There is no JavaScript change. Do not rerun `flat_pack:install`.
+
 ## [0.2.28] - 2026-12-08
 
 ### Added

@@ -332,6 +332,14 @@ module FlatPack
       assert_equal FlatPack::Avatar::Component::SHAPES.keys.map(&:to_s), shape.fetch(:enum)
     end
 
+    test "show Avatar binds BACKGROUNDS to background" do
+      payload = FlatPack::ComponentCatalog.show("Avatar::Component")
+      background = parameter_named(payload, "background")
+
+      assert_equal FlatPack::Avatar::Component::BACKGROUNDS.keys.map(&:to_s), background.fetch(:enum)
+      assert_equal "muted", background.fetch(:default)
+    end
+
     test "show Tooltip binds PLACEMENTS to placement" do
       payload = FlatPack::ComponentCatalog.show("Tooltip::Component")
       placement = parameter_named(payload, "placement")

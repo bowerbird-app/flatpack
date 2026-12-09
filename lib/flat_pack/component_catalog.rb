@@ -48,6 +48,7 @@ module FlatPack
       {constant: :STATES, kwargs: %i[state]},
       {constant: :PLACEMENTS, kwargs: %i[placement]},
       {constant: :SHAPES, kwargs: %i[shape]},
+      {constant: :BACKGROUNDS, kwargs: %i[background]},
       {constant: :ORIENTATIONS, kwargs: %i[orientation]},
       {constant: :MODES, kwargs: %i[mode]},
       {constant: :STATUSES, kwargs: %i[status]},

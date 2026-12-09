@@ -402,6 +402,9 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Avatar Tooltips (ERB)"
     assert_includes response.body, "No Tooltip"
     assert_includes response.body, "show_tooltip: false"
+    assert_includes response.body, "On a shaded card"
+    assert_includes response.body, "background: :surface"
+    assert_includes response.body, "background: :primary"
   end
 
   test "modal filter demo renders inline filters table example" do
