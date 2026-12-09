@@ -27,7 +27,7 @@ High-use interaction props:
 
 | name | type | default | required | description |
 |---|---|---|---|---|
-| `FlatPack::Chat::Header::Component#title` | String | `nil` | yes | Header title text. |
+| `FlatPack::Chat::Header::Component#title` | String | `nil` | yes | Header title text. The title column is `min-w-0 flex-1`, so it fills the space between the back control and the right actions. The text is `truncate`: one line, then an ellipsis. The right slot is `shrink-0` and stays at the end. |
 | `FlatPack::Chat::Header::Component#avatar_mode` | Symbol | `:auto` | no | Avatar mode: `:auto`, `:person`, `:group`. |
 | `FlatPack::Chat::MessageList::Component#stick_to_bottom` | Boolean | `true` | no | Auto-stick to latest message behavior. |
 | `FlatPack::Chat::MessageList::Component#history_url` | String | `nil` | no | Endpoint for older-message loading. |

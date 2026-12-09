@@ -13,6 +13,26 @@ module FlatPack
           assert_text "14 members"
         end
 
+        def test_title_column_fills_free_width_and_truncates
+          render_inline(Component.new(
+            title: "Design Team",
+            subtitle: "14 members",
+            back_href: "/chat-groups",
+            back_label: nil,
+            back_tooltip: "Back to chat groups"
+          )) do |header|
+            header.right { "Actions" }
+          end
+
+          title = page.find("h2", text: "Design Team")
+          assert_includes title[:class].split, "truncate"
+          assert_equal "min-w-0 flex-1", title.find(:xpath, "..")[:class]
+
+          actions = page.find("div.shrink-0", text: "Actions")
+          assert_includes actions[:class].split, "shrink-0"
+          refute_includes actions[:class].split, "flex-1"
+        end
+
         def test_renders_back_button_when_back_href_present
           render_inline(Component.new(title: "Design Team", back_href: "/chat-groups", back_label: "Back to chat groups"))
 

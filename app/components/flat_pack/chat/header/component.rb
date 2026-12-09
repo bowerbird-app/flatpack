@@ -104,7 +104,7 @@ module FlatPack
         def render_right_section
           return unless right?
 
-          content_tag(:div, class: "flex items-center gap-2") do
+          content_tag(:div, class: "flex shrink-0 items-center gap-2") do
             right.to_s
           end
         end
@@ -148,7 +148,7 @@ module FlatPack
         end
 
         def render_text_content
-          content_tag(:div, class: "min-w-0") do
+          content_tag(:div, class: "min-w-0 flex-1") do
             safe_join([
               content_tag(:h2, @title, class: title_classes),
               render_subtitle,
