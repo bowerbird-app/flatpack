@@ -672,6 +672,36 @@ test("dragstart inside the viewport stays cancelled while swipe is on", () => {
   assert.equal(skipped.defaulted, undefined)
 })
 
+test("lostpointercapture from the pressed link does not cancel a swipe the viewport still holds", () => {
+  const slides = quietSlides()
+  const { controller, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/night-drive") })
+
+  pointerDown(controller, target)
+  pointerMove(controller, { x: 20, y: 40 })
+  viewport.hasPointerCapture = () => true
+  controller.pointerCancelHandler({ type: "lostpointercapture", pointerId: 1 })
+  assert.equal(controller.pointerStartX, 300)
+
+  pointerUp(controller, { x: 20, y: 40 })
+  assert.equal(controller.currentIndex, 1)
+})
+
+test("lostpointercapture cancels a link swipe after the viewport releases the pointer", () => {
+  const slides = quietSlides()
+  const { controller, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/night-drive") })
+
+  pointerDown(controller, target)
+  pointerMove(controller, { x: 20, y: 40 })
+  viewport.hasPointerCapture = () => false
+  controller.pointerCancelHandler({ type: "lostpointercapture", pointerId: 1 })
+  assert.equal(controller.pointerStartX, null)
+
+  pointerUp(controller, { x: 20, y: 40 })
+  assert.equal(controller.currentIndex, 0)
+})
+
 test("a swipe on the slide background still captures the pointer on pointerdown", () => {
   const { controller, viewport, slides } = mount()
   const target = clickTarget({ slide: slides[0] })

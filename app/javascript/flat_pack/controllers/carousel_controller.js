@@ -38,6 +38,8 @@ export default class extends Controller {
     this.pointerStartX = null
     this.pointerStartY = null
     this.pointerLastX = null
+    this.pointerStartedOnLink = false
+    this.pointerDragCommitted = false
     this.isLightboxOpen = false
     this.suppressLightboxClick = false
     this.swipeClickSuppressTimer = null
@@ -355,15 +357,17 @@ export default class extends Controller {
         return
       }
 
+      const startedOnLink = this.#startedOnPlainLink(event.target)
       this.activePointerId = event.pointerId
       this.pointerStartX = event.clientX
       this.pointerStartY = event.clientY
       this.pointerLastX = event.clientX
+      this.pointerStartedOnLink = startedOnLink
+      this.pointerDragCommitted = !startedOnLink
 
-      if (typeof this.viewportTarget.setPointerCapture === "function") {
-        this.viewportTarget.setPointerCapture(event.pointerId)
-      }
+      if (startedOnLink) return
 
+      this.#captureSwipePointer(event.pointerId)
       if (event.pointerType === "mouse") {
         this.viewportTarget.classList.add("cursor-grabbing")
       }
@@ -377,10 +381,14 @@ export default class extends Controller {
       this.pointerLastX = event.clientX
       const deltaX = event.clientX - this.pointerStartX
       const deltaY = event.clientY - this.pointerStartY
+      if (Math.abs(deltaX) <= Math.abs(deltaY)) return
 
-      if (Math.abs(deltaX) > Math.abs(deltaY)) {
-        event.preventDefault()
+      if (this.pointerStartedOnLink && !this.pointerDragCommitted) {
+        if (Math.abs(deltaX) < this.#swipeThresholdPx()) return
+        this.#commitPointerDrag(event)
       }
+
+      event.preventDefault()
     }
 
     this.pointerUpHandler = (event) => {
@@ -406,7 +414,12 @@ export default class extends Controller {
       }
     }
 
-    this.pointerCancelHandler = () => {
+    this.pointerCancelHandler = (event) => {
+      // lostpointercapture bubbles from the element that held the browser's implicit capture.
+      if (event?.type === "lostpointercapture" && this.viewportTarget.hasPointerCapture?.(event.pointerId)) {
+        return
+      }
+
       this.#resetPointerDragState()
     }
 
@@ -417,10 +430,15 @@ export default class extends Controller {
         return
       }
 
+      const startedOnLink = this.#startedOnPlainLink(event.target)
       this.pointerStartX = event.clientX
       this.pointerStartY = event.clientY
       this.pointerLastX = event.clientX
-      this.viewportTarget.classList.add("cursor-grabbing")
+      this.pointerStartedOnLink = startedOnLink
+      this.pointerDragCommitted = !startedOnLink
+      if (!startedOnLink) {
+        this.viewportTarget.classList.add("cursor-grabbing")
+      }
     }
 
     this.mouseMoveHandler = (event) => {
@@ -431,10 +449,15 @@ export default class extends Controller {
       this.pointerLastX = event.clientX
       const deltaX = event.clientX - this.pointerStartX
       const deltaY = event.clientY - this.pointerStartY
+      if (Math.abs(deltaX) <= Math.abs(deltaY)) return
 
-      if (Math.abs(deltaX) > Math.abs(deltaY)) {
-        event.preventDefault()
+      if (this.pointerStartedOnLink && !this.pointerDragCommitted) {
+        if (Math.abs(deltaX) < this.#swipeThresholdPx()) return
+        this.pointerDragCommitted = true
+        this.viewportTarget.classList.add("cursor-grabbing")
       }
+
+      event.preventDefault()
     }
 
     this.mouseUpHandler = (event) => {
@@ -888,9 +911,28 @@ export default class extends Controller {
     return node === this.lightboxToggleTarget || Boolean(this.lightboxToggleTarget.contains?.(node))
   }
 
+  #swipeControl(target) {
+    return target?.closest?.("button, a, input, select, textarea, summary, video, [role='button']") || null
+  }
+
+  #isPlainLink(node) {
+    if (!node || node.tagName !== "A") return false
+    if (String(node.getAttribute?.("role") || "").toLowerCase() === "button") return false
+
+    const href = node.getAttribute?.("href")
+    return typeof href === "string" && href.length > 0
+  }
+
+  #startedOnPlainLink(target) {
+    return this.#isPlainLink(this.#swipeControl(target))
+  }
+
   #isInteractiveElement(target) {
     // Ignore only true interactive controls so the viewport's own data-action doesn't block swipe start.
-    return Boolean(target?.closest?.("button, a, input, select, textarea, summary, video, [role='button']"))
+    const match = this.#swipeControl(target)
+    if (!match) return false
+
+    return !this.#isPlainLink(match)
   }
 
   #blurFocusedControlButton() {
@@ -933,9 +975,26 @@ export default class extends Controller {
     this.pointerStartX = null
     this.pointerStartY = null
     this.pointerLastX = null
+    this.pointerStartedOnLink = false
+    this.pointerDragCommitted = false
 
     if (this.hasViewportTarget) {
       this.viewportTarget.classList.remove("cursor-grabbing")
+    }
+  }
+
+  #captureSwipePointer(pointerId) {
+    if (pointerId == null) return
+    if (typeof this.viewportTarget.setPointerCapture !== "function") return
+
+    this.viewportTarget.setPointerCapture(pointerId)
+  }
+
+  #commitPointerDrag(event) {
+    this.pointerDragCommitted = true
+    this.#captureSwipePointer(event.pointerId)
+    if (event.pointerType === "mouse") {
+      this.viewportTarget.classList.add("cursor-grabbing")
     }
   }
 

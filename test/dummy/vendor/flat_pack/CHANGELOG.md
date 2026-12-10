@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.39] - 2026-12-10
+
+### Fixed
+- A carousel swipe can start on a plain link. A `FlatPack::Card` with `clickable: true` and `href:` no longer blocks the gesture, including a row with `side_preview: true` and several slides in view. A tap still follows the link. A sideways swipe past the threshold moves the slide and cancels that click. Buttons, fields, `summary`, `video`, and `[role=button]` still do not start a swipe. A vertical finger movement still scrolls the page.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack JavaScript. There is no new CSS. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A whole-card link inside a carousel can be swiped. A button inside a slide still does not start a swipe. A short press on the link still navigates.
+
 ## [0.2.38] - 2026-12-10
 
 ### Added
