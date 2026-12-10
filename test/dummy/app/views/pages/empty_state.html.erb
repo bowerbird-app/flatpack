@@ -166,6 +166,56 @@
   </div>
 </section>
 
+<section class="mb-12" id="centred-visual">
+  <%= render FlatPack::SectionTitle::Component.new(title: "A centred icon", anchor_link: true, subtitle: "An icon in the visual block sits in the middle, with the title.") %>
+  <div id="centred-visual-preview" class="border border-[var(--surface-border-color)] rounded-[var(--radius-lg)]">
+    <%= render FlatPack::EmptyState::Component.new(
+      title: "Inbox is clear",
+      description: "New messages land here."
+    ) do |empty| %>
+      <% empty.visual do %>
+        <%= render FlatPack::Shared::IconComponent.new(name: :inbox, size: :xl) %>
+      <% end %>
+      <% empty.item do %>
+        <%= render FlatPack::Button::Component.new(text: "Write a message", style: :primary) %>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+
+<section class="mb-12" id="confirm">
+  <%= render FlatPack::SectionTitle::Component.new(title: "A confirmation", anchor_link: true, subtitle: "A success icon, with no extra padding, inside a dialog.") %>
+  <div class="mb-4">
+    <%= render FlatPack::Button::Component.new(
+      text: "Show confirmation",
+      style: :primary,
+      data: {action: "click->flat-pack--modal#open", "modal-id": "empty-state-confirm"}
+    ) %>
+  </div>
+  <%= render FlatPack::Modal::Component.new(id: "empty-state-confirm", title: "Saved", size: :sm) do |modal| %>
+    <% modal.body do %>
+      <%= render FlatPack::EmptyState::Component.new(
+        title: "You're all set",
+        description: "We'll email the receipt.",
+        icon: "check-circle",
+        icon_variant: :solid,
+        icon_size: :xl,
+        icon_tone: :success,
+        padding: :none,
+        size: :sm
+      ) do |empty| %>
+        <% empty.item do %>
+          <%= render FlatPack::Button::Component.new(
+            text: "Done",
+            style: :primary,
+            data: {action: "click->flat-pack--modal#close"}
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
 <section class="mb-12" id="image">
   <%= render FlatPack::SectionTitle::Component.new(title: "A picture", anchor_link: true, subtitle: "Media keeps the picture's own shape. It sits in the same measure as the words.") %>
   <div id="image-preview" class="border border-[var(--surface-border-color)] rounded-[var(--radius-lg)]">

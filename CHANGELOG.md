@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.38] - 2026-12-10
+
+### Added
+- `FlatPack::EmptyState::Component` accepts `icon_tone:`. `:muted` is the default. The icon class stays `text-[var(--surface-muted-content-color)]`. `:success`, `:warning`, and `:danger` use the alert icon colours. `:primary` uses `--color-primary`. Those tokens follow light and dark. Omit `icon_tone:` and the markup matches the previous icon. It requires `icon:`. Any other value raises `ArgumentError`.
+- `padding: :none` removes the root's vertical and horizontal padding. Omit `padding:` and `size` still sets it. Any other value raises `ArgumentError`.
+- A `visual` block centres a narrow child, such as an icon. A child with `w-full` still fills the row.
+
+### Upgrade notes
+- Bump the gem. The new classes are already in the kit. There is no new token and no JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Omit `icon_tone:` and `padding:` and an existing empty state keeps the same markup. A narrow `visual` that sat on the left now sits in the centre. A full-width visual still fills the row.
+
 ## [0.2.37] - 2026-12-10
 
 ### Added

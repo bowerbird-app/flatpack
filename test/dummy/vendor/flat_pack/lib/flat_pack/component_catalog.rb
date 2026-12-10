@@ -79,6 +79,7 @@ module FlatPack
       {constant: :AS, kwargs: %i[as]},
       {constant: :ICON_VARIANTS, kwargs: %i[icon_variant]},
       {constant: :ICON_STYLES, kwargs: %i[icon_style]},
+      {constant: :ICON_TONES, kwargs: %i[icon_tone]},
       {constant: :REVEALS, kwargs: %i[reveal]},
       {constant: :DELAYS, kwargs: %i[delay]},
       {constant: :FORMATS, kwargs: %i[format]},
