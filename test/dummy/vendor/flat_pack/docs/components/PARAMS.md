@@ -74,6 +74,7 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Collection item floor | `min_item_width` | Collection `layout: :grid` only. A CSS length such as `"14rem"` (the default). Sets `--fp-collection-min-item-width`. Not Table `min_width`. |
 | Collection gap | `gap` | Collection and Masonry: `:sm`, `:md`, `:lg` (`gap-2`, `gap-4`, `gap-6`). Grid, Stack, and Cluster share `FlatPack::Shared::Flex` and map those names to `--stack-gap-sm`, `--stack-gap-md`, and `--stack-gap-lg`. |
 | Button label lines | `lines` | `FlatPack::Button::Component`. `1` (default) or `2`. Clamps the label with an ellipsis. ReadMore `lines` is the clamp budget, a positive integer of line boxes (default `4`). |
+| Button cross alignment | `cross_align` | `FlatPack::Button::Component` only. Omit it. One line stays centred. `lines: 2` stays top-aligned. `:center` centres the icon, the label, and the trailing slot. The label can still wrap. Not Button `align`. |
 | Button icon artwork | `icon_variant` | Heroicon weight on a button-family leading icon, a Menu Collapse header, a collapsed dropdown row, and EmptyState `icon:`. `:outline`, `:solid`, `:mini`, `:micro`. Omit to use `default_icon_variant`. |
 | Button icon colour | `icon_style` | `nil` inherits the row text through `currentColor`. `:primary`, `:success`, `:warning`, `:danger` use `--button-icon-*` tokens. The same names colour a Menu Collapse header and each collapsed dropdown row. |
 | Button icon-only | `icon_only` | `FlatPack::Button::Component` and `FlatPack::Button::Dropdown`. `true`, `false`, or `:below_md`. `:below_md` is icon-only under the `md` breakpoint and a labelled control from `md` up. `text:` is required for `:below_md`. |
@@ -203,7 +204,8 @@ Planned family docs live under `docs/components/billing*.md`. When implementing 
 - Do not pass Text `as: :h2`. Headings use `FlatPack::Heading::Component`. Do not pass Collection `:nav` or Flash `:toast` to Text `as`.
 - Do not pass EmptyState `size` (`:sm`, `:md`, `:lg`) to `icon_size` and expect the same glyph. `icon_size` is the IconComponent scale. `size: :md` draws a `:lg` icon unless `icon_size` is set.
 - Do not pass `graphic` to EmptyState, and do not pass `visual` and `media` together. Markup is `visual`. An image is `media`. `icon:` is the default when neither is set. A block replaces the icon.
-- Do not pass Grid `:stretch` or Hero `:left` to Button `align`. Button accepts `:center` and `:start`.
+- Do not pass Grid `:stretch` or Hero `:left` to Button `align`. Button accepts `:center` and `:start`. Do not pass those to `cross_align`. Omit `cross_align`, or pass `:center`.
+- Do not pass Avatar `:rounded` or `:square` to Badge `shape`. Badge `shape` is `:pill` (default) or `:circle`.
 - Do not pass Collection `min_item_width` to Table, or a Table column `min_width` to Collection.
 - Do not add a colour `style` or an item class to Collection. Hosts style the items.
 - Button `title` is the full-text tooltip. Do not use it as a heading. Button `label` is not the visible string; use `text`.

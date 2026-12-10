@@ -32,6 +32,7 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 | `type` | String | `"button"` | no | Native button type for button mode: `button`, `submit`, `reset`. Form mode (`url:`) always uses `submit`. |
 | `align` | Symbol | `:center` | no | `:center` keeps the label in the middle. `:start` left-aligns it and lets the label fill the remaining space (`flex-1 min-w-0`). |
 | `lines` | Integer | `1` | no | `1` or `2`. Clamps the label with an ellipsis. `2` top-aligns the row so a wrapped label and the trailing slot share the first line. |
+| `cross_align` | Symbol, nil | `nil` | no | Omit it and the row stays as it is today: centred on one line, top-aligned when `lines` is `2`. `:center` centres the icon, the label, and the trailing slot. A long label still wraps to two lines. Anything else raises `ArgumentError`. |
 | `current` | Boolean | `false` | no | Marks the control with the neutral active surface (`.fp-button-current`), including a primary button. On a link, also sets `aria-current="page"`. |
 | `title` | String, nil | `nil` | no | Full label for the tooltip when `lines` clamps the visible text. |
 | `**system_arguments` | Hash | `{}` | no | Forwarded HTML attributes/classes/data/aria. |
@@ -54,6 +55,7 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 - Icon colour: omit `icon_style` (button text), or `:primary`, `:success`, `:warning`, `:danger`
 - Label alignment: `:center` (default), `:start`
 - Label lines: `1` (default), `2`
+- Cross alignment: omit it, or `:center`
 
 ## Host-registered styles
 The seven built-in styles are kit-owned. Do not override `--color-primary` (or other theme tokens) to recolour one button. Register a style to recolour one button. A host or third-party gem registers a named colourway, then paints it with local `--fp-button-*` tokens.
@@ -259,6 +261,22 @@ A menu row leaves the label at the start, clamps it to two lines, and parks a co
 ) do |button| %>
   <% button.with_trailing do %>
     <%= render FlatPack::Badge::Component.new(text: "12", size: :sm) %>
+  <% end %>
+<% end %>
+```
+
+Pass `cross_align: :center` when the icon, the wrapped label, and the count should share a midline. `shape: :circle` on the count makes one digit a circle. Omit both and the row stays top-aligned, with the count as a pill.
+
+```erb
+<%= render FlatPack::Button::Component.new(
+  text: "Logos and lockups for print, screen, and social",
+  icon: "swatch",
+  align: :start,
+  lines: 2,
+  cross_align: :center
+) do |button| %>
+  <% button.with_trailing do %>
+    <%= render FlatPack::Badge::Component.new(text: "8", size: :sm, shape: :circle) %>
   <% end %>
 <% end %>
 ```

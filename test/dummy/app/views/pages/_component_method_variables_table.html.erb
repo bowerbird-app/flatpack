@@ -52,7 +52,8 @@
       variables: [
         { variable: "text", accepts: "String (required)", example: "text: \"New\"" },
         { variable: "style", accepts: ":default, :primary, :success, :warning, :danger, :info", example: "style: :danger" },
-        { variable: "size", accepts: ":xs, :sm, :md, :lg", example: "size: :xs" }
+        { variable: "size", accepts: ":xs, :sm, :md, :lg", example: "size: :xs" },
+        { variable: "shape", accepts: ":pill, :circle", example: "shape: :circle" }
       ]
     },
     billing_plan_summary: {
@@ -208,6 +209,7 @@
         { variable: "disabled", accepts: "true, false", example: "disabled: true" },
         { variable: "align", accepts: ":center, :start", example: "align: :start" },
         { variable: "lines", accepts: "1, 2", example: "lines: 2" },
+        { variable: "cross_align", accepts: "omit, or :center", example: "cross_align: :center" },
         { variable: "current", accepts: "true, false", example: "current: true" },
         { variable: "title", accepts: "String or nil", example: "title: \"Logos and lockups for print and screen\"" },
         { variable: "leading", accepts: "slot block", example: "button.with_leading { render FlatPack::Avatar::Component.new(initials: \"NW\", alt: \"\", show_tooltip: false) }" },
