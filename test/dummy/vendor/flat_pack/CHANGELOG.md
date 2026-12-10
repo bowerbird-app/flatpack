@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.35] - 2026-12-10
+
+### Fixed
+- Masonry items are blocks, so Chrome uses every configured column. A short row no longer stops early and leaves the right-hand columns empty. This applies to `order: :columns` and to the `order: :rows` column fallback before JavaScript measures. The gap between stacked items stays the bottom margin. After rows mode measures, the grid layout is unchanged.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no new JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A host rule that sets masonry items back to `inline-block` brings the empty columns back in Chrome.
+
 ## [0.2.34] - 2026-12-09
 
 ### Fixed

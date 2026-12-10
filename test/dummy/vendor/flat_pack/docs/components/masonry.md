@@ -29,8 +29,8 @@ Default block content is also accepted: each direct child is a cell.
 
 | variant | description |
 |---------|-------------|
-| `order: :columns` | Pure CSS multi-column layout. No JavaScript. Eyes read down a column, then the next. |
-| `order: :rows` | Left-to-right reading order. Uses native CSS masonry when the browser has it. Otherwise CSS columns first, then a Stimulus controller measures heights and sets grid-row spans. |
+| `order: :columns` | Pure CSS multi-column layout. No JavaScript. Eyes read down a column, then the next. Items are blocks, so a short row still reaches every column. |
+| `order: :rows` | Left-to-right reading order. Uses native CSS masonry when the browser has it. Otherwise the same block columns first, then a Stimulus controller measures heights and sets grid-row spans. |
 
 ## Example
 
