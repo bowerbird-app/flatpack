@@ -164,7 +164,8 @@ function mount(options = {}) {
   viewport.classList = classList()
   viewport.clientWidth = 400
   viewport.contains = () => false
-  viewport.setPointerCapture = () => {}
+  viewport.pointerCaptures = []
+  viewport.setPointerCapture = (id) => { viewport.pointerCaptures.push(id) }
   viewport.releasePointerCapture = () => {}
   viewport.hasPointerCapture = () => false
   const slides = options.slides || [slide(0), slide(1), slide(2)]
@@ -212,6 +213,56 @@ function swipe(controller, target) {
     pointerType: "touch",
     clientX: 20,
     clientY: 20
+  })
+}
+
+function controlNode(tagName, attrs = {}) {
+  return {
+    tagName,
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null
+    }
+  }
+}
+
+function plainLink(href = "/night-drive") {
+  return controlNode("A", { href })
+}
+
+function quietSlides() {
+  return [0, 1, 2].map((index) => slide(index, { enabled: false }))
+}
+
+function pointerDown(controller, target, { x = 300, y = 40, pointerType = "touch", pointerId = 1 } = {}) {
+  controller.pointerDownHandler({
+    pointerId,
+    pointerType,
+    button: 0,
+    isPrimary: true,
+    clientX: x,
+    clientY: y,
+    target
+  })
+}
+
+function pointerMove(controller, { x = 20, y = 40, pointerType = "touch", pointerId = 1 } = {}) {
+  const event = {
+    pointerId,
+    pointerType,
+    clientX: x,
+    clientY: y,
+    preventDefault() { this.defaulted = true }
+  }
+  controller.pointerMoveHandler(event)
+  return event
+}
+
+function pointerUp(controller, { x = 20, y = 40, pointerType = "touch", pointerId = 1 } = {}) {
+  controller.pointerUpHandler({
+    pointerId,
+    pointerType,
+    clientX: x,
+    clientY: y
   })
 }
 
@@ -468,4 +519,165 @@ test("disconnect removes the click and close listeners", () => {
     detail: { group: "wall" }
   }))
   assert.equal(opens.length, 0)
+})
+
+test("a swipe that starts on a plain link moves the slide and cancels the link click", () => {
+  const slides = quietSlides()
+  const { controller, root, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/night-drive") })
+
+  pointerDown(controller, target)
+  assert.equal(controller.pointerStartX, 300)
+  assert.equal(viewport.pointerCaptures.length, 0)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), false)
+
+  const move = pointerMove(controller, { x: 20, y: 40 })
+  assert.equal(viewport.pointerCaptures.length, 1)
+  assert.equal(viewport.pointerCaptures[0], 1)
+  assert.equal(move.defaulted, true)
+
+  pointerUp(controller, { x: 20, y: 40 })
+  assert.equal(controller.currentIndex, 1)
+
+  const event = click(root, target)
+  assert.equal(event.defaulted, true)
+  assert.equal(event.stopped, true)
+  assert.equal(controller.suppressLightboxClick, false)
+})
+
+test("a mouse pointer drag that starts on a plain link captures only after the swipe threshold", () => {
+  const slides = quietSlides()
+  const { controller, root, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/studio") })
+
+  pointerDown(controller, target, { pointerType: "mouse" })
+  assert.equal(viewport.pointerCaptures.length, 0)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), false)
+
+  const move = pointerMove(controller, { x: 20, y: 40, pointerType: "mouse" })
+  assert.equal(viewport.pointerCaptures.length, 1)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), true)
+  assert.equal(move.defaulted, true)
+
+  pointerUp(controller, { x: 20, y: 40, pointerType: "mouse" })
+  controller.mouseUpHandler({ clientX: 20, clientY: 40 })
+  assert.equal(controller.currentIndex, 1)
+
+  const event = click(root, target)
+  assert.equal(event.defaulted, true)
+  assert.equal(event.stopped, true)
+})
+
+test("a tap on a plain link tracks the pointer, does not move, and leaves the click alone", () => {
+  const slides = quietSlides()
+  const { controller, root, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/night-drive") })
+
+  pointerDown(controller, target, { x: 80, y: 40 })
+  assert.equal(controller.pointerStartX, 80)
+  const move = pointerMove(controller, { x: 90, y: 44 })
+  pointerUp(controller, { x: 90, y: 44 })
+
+  assert.equal(viewport.pointerCaptures.length, 0)
+  assert.equal(move.defaulted, undefined)
+  assert.equal(controller.currentIndex, 0)
+  assert.equal(controller.suppressLightboxClick, false)
+
+  const event = click(root, target)
+  assert.equal(event.defaulted, undefined)
+  assert.equal(event.stopped, undefined)
+
+  const modified = click(root, target, { metaKey: true })
+  assert.equal(modified.defaulted, undefined)
+  const ctrl = click(root, target, { ctrlKey: true })
+  assert.equal(ctrl.defaulted, undefined)
+})
+
+test("a vertical move on a plain link does not capture or move the slide", () => {
+  const slides = quietSlides()
+  const { controller, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/night-drive") })
+
+  pointerDown(controller, target, { x: 40, y: 40 })
+  const move = pointerMove(controller, { x: 50, y: 180 })
+  pointerUp(controller, { x: 50, y: 180 })
+
+  assert.equal(viewport.pointerCaptures.length, 0)
+  assert.equal(move.defaulted, undefined)
+  assert.equal(controller.currentIndex, 0)
+})
+
+test("a swipe that starts on a button, a role button, or a non-link control does not start", () => {
+  const slides = quietSlides()
+  const blockers = [
+    controlNode("BUTTON"),
+    controlNode("A", { href: "/night-drive", role: "button" }),
+    controlNode("A", { role: "button" }),
+    controlNode("A"),
+    controlNode("A", { href: "" }),
+    controlNode("INPUT"),
+    controlNode("SELECT"),
+    controlNode("TEXTAREA"),
+    controlNode("SUMMARY"),
+    controlNode("VIDEO"),
+    controlNode("DIV", { role: "button" })
+  ]
+
+  blockers.forEach((control) => {
+    const { controller, viewport } = mount({ slides })
+    const target = clickTarget({ slide: slides[0], control })
+    pointerDown(controller, target)
+    pointerMove(controller, { x: 20, y: 40 })
+    pointerUp(controller, { x: 20, y: 40 })
+    assert.equal(controller.pointerStartX, null)
+    assert.equal(controller.currentIndex, 0)
+    assert.equal(viewport.pointerCaptures.length, 0)
+  })
+})
+
+test("a mouse drag without pointer events that starts on a plain link moves once and cancels the click", () => {
+  const slides = quietSlides()
+  const { controller, root, viewport } = mount({ slides })
+  const target = clickTarget({ slide: slides[0], control: plainLink("/studio") })
+
+  controller.mouseDownHandler({ button: 0, clientX: 300, clientY: 40, target })
+  assert.equal(controller.pointerStartX, 300)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), false)
+
+  const move = {
+    clientX: 20,
+    clientY: 40,
+    preventDefault() { this.defaulted = true }
+  }
+  controller.mouseMoveHandler(move)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), true)
+  assert.equal(move.defaulted, true)
+
+  controller.mouseUpHandler({ clientX: 20, clientY: 40 })
+  assert.equal(controller.currentIndex, 1)
+
+  const event = click(root, target)
+  assert.equal(event.defaulted, true)
+})
+
+test("dragstart inside the viewport stays cancelled while swipe is on", () => {
+  const { controller } = mount()
+  const event = { preventDefault() { this.defaulted = true } }
+  controller.dragStartHandler(event)
+  assert.equal(event.defaulted, true)
+
+  const off = mount({ touchSwipe: false })
+  const skipped = { preventDefault() { this.defaulted = true } }
+  off.controller.dragStartHandler(skipped)
+  assert.equal(skipped.defaulted, undefined)
+})
+
+test("a swipe on the slide background still captures the pointer on pointerdown", () => {
+  const { controller, viewport, slides } = mount()
+  const target = clickTarget({ slide: slides[0] })
+
+  pointerDown(controller, target, { pointerType: "mouse", pointerId: 7 })
+  assert.equal(viewport.pointerCaptures.length, 1)
+  assert.equal(viewport.pointerCaptures[0], 7)
+  assert.equal(viewport.classList.contains("cursor-grabbing"), true)
 })
