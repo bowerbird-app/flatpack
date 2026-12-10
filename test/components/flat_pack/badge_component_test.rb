@@ -184,8 +184,8 @@ module FlatPack
         circle_blocks.each do |block|
           refute_includes block, "0.5px"
         end
-        assert_includes css, "min-width: var(--fp-badge-circle-size);"
-        assert_includes css, "height: var(--fp-badge-circle-size);"
+        assert_includes css, "min-width: calc(((var(--badge-padding-y-sm) + 0.25em) * 2) + (1em * var(--badge-leading-sm)) + 2px);"
+        assert_includes css, "height: calc(((var(--badge-padding-y-sm) + 0.25em) * 2) + (1em * var(--badge-leading-sm)) + 2px);"
         assert_includes css, "padding: 0 0.25em;"
         assert_includes css, "border-radius: var(--radius-full);"
         assert_includes css, "width: max-content;"

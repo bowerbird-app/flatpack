@@ -2521,35 +2521,36 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
  * apply. Text wider than the height grows sideways and stays a pill.
  * The 2px is the 1px border on each side. min-height: 0 keeps a flex row
  * from stretching the circle to the font's minimum content size.
+ * :md has no type-size class, so the base rule is that size.
  */
 .fp-badge-circle {
-  --fp-badge-circle-pad: var(--badge-padding-y-md);
-  --fp-badge-circle-leading: var(--type-pill-leading);
-  --fp-badge-circle-size: calc((var(--fp-badge-circle-pad) * 2) + (1em * var(--fp-badge-circle-leading)) + 2px);
   box-sizing: border-box;
   width: max-content;
-  min-width: var(--fp-badge-circle-size);
-  height: var(--fp-badge-circle-size);
+  min-width: calc((var(--badge-padding-y-md) * 2) + (1em * var(--type-pill-leading)) + 2px);
+  height: calc((var(--badge-padding-y-md) * 2) + (1em * var(--type-pill-leading)) + 2px);
   min-height: 0;
   padding: 0 0.25em;
-  line-height: var(--fp-badge-circle-leading);
+  line-height: var(--type-pill-leading);
   border-radius: var(--radius-full);
   white-space: nowrap;
 }
 
 .fp-badge-circle.fp-type-size-xs {
-  --fp-badge-circle-pad: calc(var(--badge-padding-y-xs) + 0.25em);
-  --fp-badge-circle-leading: var(--badge-leading-xs);
+  min-width: calc(((var(--badge-padding-y-xs) + 0.25em) * 2) + (1em * var(--badge-leading-xs)) + 2px);
+  height: calc(((var(--badge-padding-y-xs) + 0.25em) * 2) + (1em * var(--badge-leading-xs)) + 2px);
+  line-height: var(--badge-leading-xs);
 }
 
 .fp-badge-circle.fp-type-size-sm {
-  --fp-badge-circle-pad: calc(var(--badge-padding-y-sm) + 0.25em);
-  --fp-badge-circle-leading: var(--badge-leading-sm);
+  min-width: calc(((var(--badge-padding-y-sm) + 0.25em) * 2) + (1em * var(--badge-leading-sm)) + 2px);
+  height: calc(((var(--badge-padding-y-sm) + 0.25em) * 2) + (1em * var(--badge-leading-sm)) + 2px);
+  line-height: var(--badge-leading-sm);
 }
 
 .fp-badge-circle.fp-type-size-lg {
-  --fp-badge-circle-pad: var(--badge-padding-y-lg);
-  --fp-badge-circle-leading: var(--type-pill-leading);
+  min-width: calc((var(--badge-padding-y-lg) * 2) + (1em * var(--type-pill-leading)) + 2px);
+  height: calc((var(--badge-padding-y-lg) * 2) + (1em * var(--type-pill-leading)) + 2px);
+  line-height: var(--type-pill-leading);
 }
 
 .fp-type-size-xs { font-size: 0.625rem; }
