@@ -25,12 +25,28 @@ module FlatPack
         lg: "fp-type-size-lg px-[var(--badge-padding-x-lg)] py-[var(--badge-padding-y-lg)]"
       }.freeze
 
+      # Circle skips the pill padding utilities. Those utilities are what the
+      # small-pill rule uses to add the 0.5px top shift. The type size stays.
+      CIRCLE_TYPE = {
+        xs: "fp-type-size-xs",
+        sm: "fp-type-size-sm",
+        md: nil,
+        lg: "fp-type-size-lg"
+      }.freeze
+
+      # "justify-center" centres the count. It is already in the kit.
+      SHAPES = {
+        pill: nil,
+        circle: "fp-badge-circle justify-center"
+      }.freeze
+
       def initialize(
         text:,
         style: :default,
         size: :md,
         dot: false,
         removable: false,
+        shape: :pill,
         **system_arguments
       )
         super(**system_arguments)
@@ -39,10 +55,12 @@ module FlatPack
         @size = size.to_sym
         @dot = dot
         @removable = removable
+        @shape = shape.to_sym
 
         validate_text!
         validate_style!
         validate_size!
+        validate_shape!
       end
 
       def call
@@ -95,8 +113,15 @@ module FlatPack
           "rounded-[var(--badge-radius)] fp-type-pill",
           "transition-[color,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--easing-standard)]",
           VARIANTS.fetch(@style),
-          SIZES.fetch(@size)
+          size_classes,
+          SHAPES.fetch(@shape)
         )
+      end
+
+      def size_classes
+        return CIRCLE_TYPE.fetch(@size) if @shape == :circle
+
+        SIZES.fetch(@size)
       end
 
       def dot_classes
@@ -116,6 +141,12 @@ module FlatPack
       def validate_size!
         return if SIZES.key?(@size)
         raise ArgumentError, "Invalid size: #{@size}. Must be one of: #{SIZES.keys.join(", ")}"
+      end
+
+      def validate_shape!
+        return if SHAPES.key?(@shape)
+
+        raise ArgumentError, "Invalid shape: #{@shape}. Must be one of: #{SHAPES.keys.join(", ")}"
       end
     end
   end

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.37] - 2026-12-10
+
+### Added
+- `FlatPack::Button::Component` accepts `cross_align: :center`. A two-line button top-aligns the icon, the label, and the trailing slot. `:center` centres them on the row. A long label still wraps to two lines. Omit it and the button renders as before.
+- `FlatPack::Badge::Component` accepts `shape: :circle`. A short count is as wide as it is tall, the text is centred, and the extra top padding does not apply. Text wider than that height keeps the height and grows sideways, so it stays a pill. `:pill` is the default and matches today's badge. A dot or a remove button widens it the same way.
+
+### Upgrade notes
+- Bump the gem and reload Flatpack CSS. There is no new JavaScript. `items-center` is already in the kit. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Omit `cross_align` and `shape` and the markup matches 0.2.36. Pass `cross_align: :center` on a `lines: 2` button when the icon and the count should share a midline. Pass `shape: :circle` on a short count.
+
 ## [0.2.36] - 2026-12-10
 
 ### Fixed

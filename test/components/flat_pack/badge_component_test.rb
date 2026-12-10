@@ -152,6 +152,60 @@ module FlatPack
         end
       end
 
+      def test_default_shape_is_the_pill
+        render_inline(Component.new(text: "8", size: :sm))
+
+        html = page.native.to_html
+        assert_includes html, "px-[var(--badge-padding-x-sm)]"
+        assert_includes html, "py-[var(--badge-padding-y-sm)]"
+        refute_includes html, "fp-badge-circle"
+      end
+
+      def test_pill_shape_matches_the_default_markup
+        render_inline(Component.new(text: "8", size: :sm))
+        default_html = page.native.to_html
+
+        render_inline(Component.new(text: "8", size: :sm, shape: :pill))
+
+        assert_equal default_html, page.native.to_html
+      end
+
+      def test_circle_shape_centres_a_digit_without_the_pill_padding_shift
+        render_inline(Component.new(text: "8", size: :sm, shape: :circle))
+
+        html = page.native.to_html
+        assert_selector "span.fp-badge-circle.justify-center.fp-type-size-sm", text: "8"
+        refute_includes html, "px-[var(--badge-padding-x-sm)]"
+        refute_includes html, "py-[var(--badge-padding-y-sm)]"
+
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        circle_blocks = css.scan(/\.fp-badge-circle[^{]*\{[^}]*\}/)
+        assert circle_blocks.any?
+        circle_blocks.each do |block|
+          refute_includes block, "0.5px"
+        end
+        assert_includes css, "min-width: var(--fp-badge-circle-size);"
+        assert_includes css, "height: var(--fp-badge-circle-size);"
+        assert_includes css, "padding: 0 0.25em;"
+        assert_includes css, "border-radius: var(--radius-full);"
+        assert_includes css, "width: max-content;"
+      end
+
+      def test_circle_keeps_a_longer_count_in_the_badge
+        render_inline(Component.new(text: "99+", size: :sm, shape: :circle))
+
+        assert_selector "span.fp-badge-circle", text: "99+"
+      end
+
+      def test_raises_error_for_invalid_shape
+        error = assert_raises(ArgumentError) do
+          Component.new(text: "8", shape: :square)
+        end
+
+        assert_match(/shape/, error.message)
+        assert_match(/circle/, error.message)
+      end
+
       def test_raises_error_without_text
         assert_raises(ArgumentError) do
           Component.new

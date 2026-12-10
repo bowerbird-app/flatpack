@@ -580,6 +580,54 @@ module FlatPack
         assert_includes page.native.to_html, "focus-visible:ring-2"
       end
 
+      def test_cross_align_center_centres_a_two_line_row_and_the_trailing_slot
+        render_inline(Component.new(
+          text: "Logos and lockups",
+          icon: "photo",
+          align: :start,
+          lines: 2,
+          cross_align: :center
+        )) do |button|
+          button.with_trailing { count_badge }
+        end
+
+        button = page.find("button")
+        children = button.native.element_children
+        assert_includes button["class"], "items-center"
+        refute_includes button["class"], "items-start"
+        assert_includes children[1]["class"], "line-clamp-2"
+        assert_includes children[2]["class"], "shrink-0"
+        refute_includes children[2]["class"], "self-start"
+        assert_equal "12", children[2].text
+      end
+
+      def test_cross_align_center_on_one_line_matches_the_default_classes
+        render_inline(Component.new(text: "Save", icon: "photo"))
+        default_classes = page.find("button")["class"].split.sort
+
+        render_inline(Component.new(text: "Save", icon: "photo", cross_align: :center))
+        centered_classes = page.find("button")["class"].split.sort
+
+        assert_equal default_classes, centered_classes
+      end
+
+      def test_cross_align_accepts_a_string
+        render_inline(Component.new(text: "Logos", lines: 2, cross_align: "center"))
+
+        assert_selector "button.items-center"
+        refute_selector "button.items-start"
+        assert_selector "button > span.line-clamp-2", text: "Logos"
+      end
+
+      def test_invalid_cross_align_raises
+        error = assert_raises(ArgumentError) do
+          Component.new(text: "Save", cross_align: :start)
+        end
+
+        assert_match(/cross_align/, error.message)
+        assert_match(/:center/, error.message)
+      end
+
       def test_leading_icon_stays_hidden_from_assistive_tech
         render_inline(Component.new(text: "Search", icon: "magnifying-glass"))
 

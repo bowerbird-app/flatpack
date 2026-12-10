@@ -693,6 +693,77 @@
     ) %>
   </section>
 
+  <section class="mb-12" id="cross-align">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "Centred row",
+      anchor_link: true,
+      subtitle: "The icon, the words, and the count share a midline."
+    ) %>
+    <div id="cross-align-compare" class="mb-4 flex max-w-xl flex-col gap-3">
+      <div id="cross-align-default" class="max-w-sm">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Default</p>
+        <%= render FlatPack::Button::Component.new(
+          text: "Logos",
+          icon: "swatch",
+          align: :start,
+          lines: 2,
+          style: :secondary
+        ) do |button| %>
+          <% button.with_trailing do %>
+            <%= render FlatPack::Badge::Component.new(text: "8", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+      <div id="cross-align-center" class="max-w-sm">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Centred</p>
+        <%= render FlatPack::Button::Component.new(
+          text: "Logos",
+          icon: "swatch",
+          align: :start,
+          lines: 2,
+          cross_align: :center,
+          style: :secondary
+        ) do |button| %>
+          <% button.with_trailing do %>
+            <%= render FlatPack::Badge::Component.new(text: "8", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+      <div id="cross-align-wrap" class="max-w-sm">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Two lines, centred</p>
+        <%= render FlatPack::Button::Component.new(
+          text: "Logos and lockups for print, screen, and social",
+          icon: "swatch",
+          align: :start,
+          lines: 2,
+          cross_align: :center,
+          style: :secondary
+        ) do |button| %>
+          <% button.with_trailing do %>
+            <%= render FlatPack::Badge::Component.new(text: "8", size: :sm) %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    <%= render FlatPack::CodeBlock::Component.new(
+      code: CGI.unescapeHTML(<<~'CODE'),
+        &lt;%= render FlatPack::Button::Component.new(
+          text: "Logos and lockups for print, screen, and social",
+          icon: "swatch",
+          align: :start,
+          lines: 2,
+          cross_align: :center,
+          style: :secondary
+        ) do |button| %&gt;
+          &lt;% button.with_trailing do %&gt;
+            &lt;%= render FlatPack::Badge::Component.new(text: "8", size: :sm, shape: :circle) %&gt;
+          &lt;% end %&gt;
+        &lt;% end %&gt;
+      CODE
+      class: "mt-4"
+    ) %>
+  </section>
+
 <%= render "shared/related_demos",
     subtitle: "Sibling button-family components live on their own pages.",
     links: [

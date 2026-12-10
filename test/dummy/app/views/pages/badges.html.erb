@@ -57,6 +57,31 @@
     ) %>
   </section>
 
+  <section class="mb-12" id="badge-circle">
+    <%= render FlatPack::SectionTitle::Component.new(title: "Circle counts", anchor_link: true, subtitle: "One digit is a circle. A longer count grows into a pill.") %>
+    <div id="badge-circle-compare" class="mb-4 flex flex-wrap items-center gap-6">
+      <div id="badge-circle-default">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Default</p>
+        <%= render FlatPack::Badge::Component.new(text: "8", size: :sm) %>
+      </div>
+      <div id="badge-circle-shape">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Circle</p>
+        <%= render FlatPack::Badge::Component.new(text: "8", size: :sm, shape: :circle) %>
+      </div>
+      <div id="badge-circle-wide">
+        <p class="mb-2 text-sm text-(--surface-muted-content-color)">Longer</p>
+        <%= render FlatPack::Badge::Component.new(text: "99+", size: :sm, shape: :circle) %>
+      </div>
+    </div>
+    <%= render FlatPack::CodeBlock::Component.new(
+      code: CGI.unescapeHTML(<<~'CODE')
+        &lt;%= render FlatPack::Badge::Component.new(text: "8", size: :sm) %&gt;
+        &lt;%= render FlatPack::Badge::Component.new(text: "8", size: :sm, shape: :circle) %&gt;
+        &lt;%= render FlatPack::Badge::Component.new(text: "99+", size: :sm, shape: :circle) %&gt;
+      CODE
+    ) %>
+  </section>
+
   <!-- Badges with Dots -->
   <section class="mb-12">
     <%= render FlatPack::SectionTitle::Component.new(title: "Badges with Indicator Dots", anchor_link: true, subtitle: "Examples for Badges with Indicator Dots.") %>

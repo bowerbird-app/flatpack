@@ -125,6 +125,12 @@ module FlatPack
         2 => "shrink-0 self-start"
       }.freeze
 
+      # Omit cross_align and a two-line row stays top-aligned. :center centres
+      # the icon, the label, and the trailing slot. The label can still wrap.
+      CROSS_ALIGNS = {
+        center: "items-center"
+      }.freeze
+
       ICON_VARIANTS = IconOptions::VARIANTS
       ICON_STYLES = IconOptions::STYLES
 
@@ -153,6 +159,7 @@ module FlatPack
         type: "button",
         align: :center,
         lines: 1,
+        cross_align: nil,
         current: false,
         title: nil,
         **system_arguments
@@ -175,6 +182,7 @@ module FlatPack
         @type = type
         @align = align.to_sym
         @lines = lines
+        @cross_align = cross_align&.to_sym
         @current = current
         @title = title
 
@@ -206,6 +214,7 @@ module FlatPack
         validate_content!
         validate_align!
         validate_lines!
+        validate_cross_align!
         validate_current!
         validate_title!
       end
@@ -373,7 +382,7 @@ module FlatPack
       end
 
       def trailing_classes
-        box = TRAILING_CLASSES.fetch(@lines)
+        box = centered_cross_align? ? "shrink-0" : TRAILING_CLASSES.fetch(@lines)
         return "#{box} #{TRAILING_BELOW_MD}" if icon_only_below_md?
 
         box
@@ -510,7 +519,13 @@ module FlatPack
       end
 
       def cross_align_class
+        return "items-center" if centered_cross_align?
+
         (@lines == 2) ? "items-start" : "items-center"
+      end
+
+      def centered_cross_align?
+        @cross_align == :center
       end
 
       def label_classes
@@ -631,6 +646,12 @@ module FlatPack
         return if LINES.key?(@lines)
 
         raise ArgumentError, "Invalid lines: #{@lines.inspect}. Must be 1 or 2."
+      end
+
+      def validate_cross_align!
+        return if @cross_align.nil? || CROSS_ALIGNS.key?(@cross_align)
+
+        raise ArgumentError, "Invalid cross_align: #{@cross_align.inspect}. Omit it, or pass :center."
       end
 
       def validate_current!
