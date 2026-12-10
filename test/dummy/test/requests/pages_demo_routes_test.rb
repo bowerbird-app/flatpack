@@ -1494,6 +1494,11 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">Example</th>"
     assert_includes response.body, "Theme Tokens"
     assert_includes response.body, "--carousel-viewport-background-color"
+    assert_includes response.body, 'aria-label="Linked cards"'
+    assert_includes response.body, 'data-flat-pack--carousel-items-per-view-desktop-value="4"'
+    assert_includes response.body, 'data-flat-pack--carousel-items-per-view-tablet-value="2"'
+    assert_includes response.body, 'data-flat-pack--carousel-items-per-view-mobile-value="1"'
+    assert_includes response.body, 'href="/demo/buttons"'
   end
 
   test "sidebar includes carousel demo entry" do

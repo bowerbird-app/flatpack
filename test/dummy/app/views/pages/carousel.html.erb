@@ -85,6 +85,73 @@
   ) %>
 </section>
 
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Linked cards", anchor_link: true, subtitle: "Swipe the row. Tap a card to open it.") %>
+  <%
+    linked_cards = [
+      {title: "Night drive", href: "/demo/buttons", art: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=640&h=640&q=80"},
+      {title: "Studio notes", href: "/demo/links", art: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=640&h=640&q=80"},
+      {title: "City static", href: "/demo/forms", art: "https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?auto=format&fit=crop&w=640&h=640&q=80"},
+      {title: "After hours", href: "/demo/billing", art: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=640&h=640&q=80"},
+      {title: "Late set", href: "/demo/brand_theme", art: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=640&h=640&q=80"},
+      {title: "Encore", href: "/demo/icons", art: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=640&h=640&q=80"}
+    ]
+  %>
+  <div class="mb-4">
+    <%= render FlatPack::Carousel::Component.new(
+      side_preview: true,
+      items_per_view_desktop: 4,
+      items_per_view_tablet: 2,
+      items_per_view_mobile: 1,
+      show_indicators: false,
+      show_counter: false,
+      show_captions: false,
+      aria_label: "Linked cards"
+    ) do |carousel| %>
+      <% linked_cards.each do |episode| %>
+        <% carousel.with_item do %>
+          <%= render FlatPack::Card::Component.new(clickable: true, href: episode[:href], hover: :strong, padding: :none, class: "min-w-0") do |card| %>
+            <% card.media(aspect_ratio: "1/1", padding: :none) do %>
+              <%= image_tag episode[:art], alt: "", class: "h-full w-full object-cover" %>
+            <% end %>
+            <% card.body do %>
+              <%= render FlatPack::Text::Component.new(text: episode[:title], weight: :medium) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+  <p class="mb-3 text-sm text-(--surface-muted-content-color)">
+    Four cards on a wide screen, two on a tablet, one on a phone, with a peek of the next card. Swipe the picture. Tap it to open the page.
+  </p>
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-(--surface-muted-content-color)">Code Example</p>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Carousel::Component.new(
+        side_preview: true,
+        items_per_view_desktop: 4,
+        items_per_view_tablet: 2,
+        items_per_view_mobile: 1,
+        show_indicators: false,
+        show_counter: false,
+        show_captions: false
+      ) do |carousel| %&gt;
+        &lt;% carousel.with_item do %&gt;
+          &lt;%= render FlatPack::Card::Component.new(clickable: true, href: episode_path, hover: :strong, padding: :none) do |card| %&gt;
+            &lt;% card.media(aspect_ratio: "1/1", padding: :none) do %&gt;
+              &lt;%= image_tag episode_art_url, alt: "" %&gt;
+            &lt;% end %&gt;
+            &lt;% card.body do %&gt;
+              &lt;%= render FlatPack::Text::Component.new(text: "Night drive", weight: :medium) %&gt;
+            &lt;% end %&gt;
+          &lt;% end %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <!-- Basic Carousel -->
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Basic Carousel", anchor_link: true, subtitle: "Examples for Basic Carousel.") %>
