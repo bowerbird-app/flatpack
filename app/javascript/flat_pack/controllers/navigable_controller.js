@@ -58,9 +58,11 @@ export default class extends Controller {
     }
 
     this.updateBackButton()
+    this.bindOpeningTitle()
   }
 
   disconnect() {
+    this.unbindOpeningTitle()
     this.unbindStreamClose()
     if (this.observer) {
       this.observer.disconnect()
@@ -313,10 +315,7 @@ export default class extends Controller {
 
     const screen = this.frameTarget.querySelector("[data-fp-screen]")
     const title = screen ? screen.getAttribute("data-title") : null
-    if (title != null && this.hasTitleTarget) {
-      this.titleTarget.textContent = title
-      if (this.hasLiveRegionTarget) this.liveRegionTarget.textContent = title
-    }
+    if (title != null) this.setTitle(title)
 
     this.moveSlot(screen, "[data-fp-screen-header-actions]", this.hasHeaderActionsTarget ? this.headerActionsTarget : null)
     this.moveSlot(screen, "[data-fp-screen-footer]", this.hasFooterTarget ? this.footerTarget : null)
@@ -327,6 +326,7 @@ export default class extends Controller {
   }
 
   clearChrome() {
+    this.setTitle("")
     if (this.hasHeaderActionsTarget && typeof this.headerActionsTarget.replaceChildren === "function") {
       this.headerActionsTarget.replaceChildren()
     }
@@ -334,6 +334,51 @@ export default class extends Controller {
       if (typeof this.footerTarget.replaceChildren === "function") this.footerTarget.replaceChildren()
       this.toggleHidden(this.footerTarget, true)
     }
+  }
+
+  setTitle(title) {
+    if (this.hasTitleTarget) this.titleTarget.textContent = title
+    if (this.hasLiveRegionTarget) this.liveRegionTarget.textContent = title
+  }
+
+  bindOpeningTitle() {
+    if (this.boundOpeningTitle) return
+    if (typeof document === "undefined" || typeof document.addEventListener !== "function") return
+
+    this.boundOpeningTitle = (event) => this.rememberOpeningTitle(event)
+    document.addEventListener("click", this.boundOpeningTitle, true)
+  }
+
+  unbindOpeningTitle() {
+    if (!this.boundOpeningTitle) return
+    if (typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+      document.removeEventListener("click", this.boundOpeningTitle, true)
+    }
+    this.boundOpeningTitle = null
+  }
+
+  // Capture runs before the modal opens, so the heading is ready on the first paint.
+  // A trigger without data-modal-title leaves the heading alone. Close still clears it.
+  rememberOpeningTitle(event) {
+    const trigger = this.openingTrigger(event)
+    if (!trigger) return
+
+    const title = trigger.getAttribute("data-modal-title")
+    if (title == null || title === "") return
+
+    this.setTitle(title)
+  }
+
+  openingTrigger(event) {
+    let node = event && event.target
+    if (node && node.nodeType === 3) node = node.parentElement || node.parentNode
+    if (!node || typeof node.closest !== "function") return null
+
+    const trigger = node.closest("[data-modal-id]")
+    if (!trigger || typeof trigger.getAttribute !== "function") return null
+    if (trigger.getAttribute("data-modal-id") !== this.element.id) return null
+
+    return trigger
   }
 
   moveSlot(screen, selector, destination) {

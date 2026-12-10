@@ -81,6 +81,7 @@ class FakeNode {
   matches(selector) {
     if (selector === '[data-fp-nav]') return Boolean(this.dataset.fpNav || this.attributes['data-fp-nav'])
     if (selector === '[data-fp-screen]') return Boolean(this.dataset.fpScreen || this.attributes['data-fp-screen'])
+    if (selector === '[data-modal-id]') return this.hasAttribute('data-modal-id')
     if (selector === '[data-fp-screen-header-actions]' || selector === '[data-fp-screen-header-actions]') {
       return this.hasAttribute('data-fp-screen-header-actions')
     }
@@ -308,6 +309,55 @@ test('close and onClosed clear history and reset the frame to src', () => {
   assert.equal(backButton.hidden, true)
   assert.equal(frame.getAttribute('src'), '/gallery')
   assert.equal(frame.hasAttribute('complete'), false)
+})
+
+test('open A, close, open B shows B while B is loading', () => {
+  const {controller, frame, title, liveRegion, loading, element} = buildController()
+  element.setAttribute('id', 'kit')
+  frame.appendChild(screenNode('Stats'))
+  controller.applyScreenChrome()
+  assert.equal(title.textContent, 'Stats')
+  assert.equal(liveRegion.textContent, 'Stats')
+
+  controller.onClosed()
+  assert.equal(title.textContent, '')
+  assert.equal(liveRegion.textContent, '')
+
+  const files = new FakeNode('button')
+  files.setAttribute('data-modal-id', 'kit')
+  files.setAttribute('data-modal-title', 'Files')
+  const label = new FakeNode('span')
+  label.parentNode = files
+  files.children.push(label)
+
+  controller.rememberOpeningTitle({target: label})
+  controller.onOpened()
+
+  assert.equal(title.textContent, 'Files')
+  assert.equal(liveRegion.textContent, 'Files')
+  assertScreenLoading(loading, frame, element)
+
+  frame.replaceChildren(screenNode('File library'))
+  controller.onFrameLoad({target: frame})
+  assert.equal(title.textContent, 'File library')
+  assert.equal(liveRegion.textContent, 'File library')
+})
+
+test('a trigger without data-modal-title does not bring back the previous title', () => {
+  const {controller, frame, title, liveRegion, loading, element} = buildController()
+  element.setAttribute('id', 'kit')
+  frame.appendChild(screenNode('Stats'))
+  controller.applyScreenChrome()
+  controller.onClosed()
+
+  const plain = new FakeNode('button')
+  plain.setAttribute('data-modal-id', 'kit')
+  controller.rememberOpeningTitle({target: plain})
+  controller.onOpened()
+
+  assert.equal(title.textContent, '')
+  assert.equal(liveRegion.textContent, '')
+  assertScreenLoading(loading, frame, element)
 })
 
 test('title, live region, and footer update from the current screen', () => {
