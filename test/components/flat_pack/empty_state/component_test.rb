@@ -358,6 +358,95 @@ module FlatPack
         assert_includes error.message, "Invalid title_size"
       end
 
+      def test_default_icon_tone_matches_the_muted_class
+        render_inline(Component.new(title: "Nothing here", icon: :inbox))
+
+        html = page.native.to_html
+        assert_includes html, "text-[var(--surface-muted-content-color)]"
+        assert_includes html, "py-[var(--empty-state-padding-y-md)]"
+        assert_includes html, "px-[var(--empty-state-padding-x-md)]"
+        refute_includes html, "text-[var(--alert-success-icon-color)]"
+        refute_includes html, "text-[var(--alert-warning-icon-color)]"
+        refute_includes html, "text-[var(--alert-danger-icon-color)]"
+        refute_includes html, "text-[var(--color-primary)]"
+      end
+
+      def test_explicit_muted_tone_matches_the_default_icon_class
+        render_inline(Component.new(title: "Nothing here", icon: :inbox, icon_tone: :muted))
+
+        assert_includes page.native.to_html, "text-[var(--surface-muted-content-color)]"
+        refute_includes page.native.to_html, "text-[var(--alert-success-icon-color)]"
+      end
+
+      def test_icon_tones
+        {
+          success: "text-[var(--alert-success-icon-color)]",
+          warning: "text-[var(--alert-warning-icon-color)]",
+          danger: "text-[var(--alert-danger-icon-color)]",
+          primary: "text-[var(--color-primary)]"
+        }.each do |tone, css_class|
+          render_inline(Component.new(title: "Nothing here", icon: :inbox, icon_tone: tone))
+
+          html = page.native.to_html
+          assert_includes html, css_class
+          refute_includes html, "text-[var(--surface-muted-content-color)]"
+        end
+      end
+
+      def test_icon_tone_requires_an_icon
+        error = assert_raises(ArgumentError) do
+          Component.new(title: "Nothing here", icon_tone: :success)
+        end
+
+        assert_includes error.message, "icon_tone requires icon"
+      end
+
+      def test_raises_for_invalid_icon_tone
+        error = assert_raises(ArgumentError) do
+          Component.new(title: "Nothing here", icon: :inbox, icon_tone: :info)
+        end
+
+        assert_includes error.message, "Invalid icon_tone"
+      end
+
+      def test_padding_none_removes_root_padding
+        render_inline(Component.new(title: "Nothing here", padding: :none, size: :lg))
+
+        root = page.find(".fp-empty-state")
+        refute_includes root[:class].to_s, "py-[var(--empty-state-padding-y-"
+        refute_includes root[:class].to_s, "px-[var(--empty-state-padding-x-"
+        assert_includes root[:class].to_s, "fp-empty-state"
+      end
+
+      def test_raises_for_invalid_padding
+        error = assert_raises(ArgumentError) do
+          Component.new(title: "Nothing here", padding: :sm)
+        end
+
+        assert_includes error.message, "Invalid padding"
+      end
+
+      def test_custom_visual_centers_a_narrow_icon_and_keeps_a_full_width_child
+        view = vc_test_controller.view_context
+
+        render_inline(Component.new(title: "Empty")) do |component|
+          component.visual do
+            view.safe_join([
+              view.render(FlatPack::Shared::IconComponent.new(name: :inbox, size: :xl)),
+              view.content_tag(:div, "Wide mark", class: "w-full")
+            ])
+          end
+        end
+
+        slot = page.find(".fp-empty-state > div > div")
+        assert_includes slot[:class], "flex"
+        assert_includes slot[:class], "flex-col"
+        assert_includes slot[:class], "items-center"
+        assert_includes slot[:class], "w-full"
+        assert_selector "svg.block"
+        assert_selector ".fp-empty-state > div > div.flex.items-center > div.w-full", text: "Wide mark"
+      end
+
       def test_padding_tokens_are_space_times_density
         css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
 

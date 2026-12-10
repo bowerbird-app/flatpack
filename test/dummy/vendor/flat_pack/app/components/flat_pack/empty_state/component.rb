@@ -16,6 +16,9 @@ module FlatPack
       # "text-[length:var(--text-lg)]" "text-[length:var(--text-xl)]" "text-[length:var(--text-2xl)]"
       # "fp-display" "fp-text-balance" "fp-text-pretty" "font-semibold"
       # "w-full" "min-w-0" "flex" "flex-col" "items-center" "justify-center" "text-center"
+      # "text-[var(--surface-muted-content-color)]" "text-[var(--alert-success-icon-color)]"
+      # "text-[var(--alert-warning-icon-color)]" "text-[var(--alert-danger-icon-color)]"
+      # "text-[var(--color-primary)]"
       SIZES = {
         sm: {
           padding: "py-[var(--empty-state-padding-y-sm)] px-[var(--empty-state-padding-x-sm)]",
@@ -81,6 +84,20 @@ module FlatPack
       LAYOUTS = %i[wrap stack].freeze
       ICON_VARIANTS = FlatPack::Shared::IconComponent::VIEWBOXES.keys.freeze
 
+      # Alert icon colours stay readable on a plain surface. Dark retunes the fills they mix.
+      ICON_TONES = {
+        muted: "text-[var(--surface-muted-content-color)]",
+        success: "text-[var(--alert-success-icon-color)]",
+        warning: "text-[var(--alert-warning-icon-color)]",
+        danger: "text-[var(--alert-danger-icon-color)]",
+        primary: "text-[var(--color-primary)]"
+      }.freeze
+
+      PADDINGS = %i[none].freeze
+
+      # items-center centres a narrow child. A child with width 100% still fills the row.
+      VISUAL_SLOT_CLASSES = "flex w-full flex-col items-center"
+
       renders_one :visual
       renders_many :items
 
@@ -98,8 +115,10 @@ module FlatPack
         title_size: nil,
         description_size: nil,
         icon_size: nil,
+        icon_tone: nil,
         width: :md,
         layout: :wrap,
+        padding: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -111,18 +130,22 @@ module FlatPack
         @title_size = title_size&.to_sym
         @description_size = description_size&.to_sym
         @icon_size = icon_size&.to_sym
+        @icon_tone = icon_tone&.to_sym
         @width = width.to_sym
         @layout = layout.to_sym
+        @padding = padding&.to_sym
 
         validate_title!
         validate_icon!
         validate_icon_variant!
         validate_icon_size!
+        validate_icon_tone!
         validate_size!
         validate_title_size!
         validate_description_size!
         validate_width!
         validate_layout!
+        validate_padding!
       end
 
       def call
@@ -174,8 +197,14 @@ module FlatPack
           "items-center",
           "justify-center",
           "text-center",
-          size_config.fetch(:padding)
+          padding_classes
         )
+      end
+
+      def padding_classes
+        return if @padding == :none
+
+        size_config.fetch(:padding)
       end
 
       def render_visual
@@ -196,7 +225,7 @@ module FlatPack
       # so only one of those is set. Either one replaces the icon.
       def visual_body
         if visual?
-          content_tag(:div, visual, class: "w-full")
+          content_tag(:div, visual, class: VISUAL_SLOT_CLASSES)
         elsif @picture
           content_tag(:div, render(@picture), class: media_classes)
         else
@@ -212,7 +241,7 @@ module FlatPack
         arguments = {
           name: @icon,
           size: resolved_icon_size,
-          class: "text-[var(--surface-muted-content-color)]"
+          class: ICON_TONES.fetch(resolved_icon_tone)
         }
         arguments[:variant] = @icon_variant if @icon_variant
 
@@ -258,6 +287,10 @@ module FlatPack
 
       def resolved_icon_size
         @icon_size || DEFAULT_ICON_SIZE.fetch(@size)
+      end
+
+      def resolved_icon_tone
+        @icon_tone || :muted
       end
 
       def display_title?
@@ -362,6 +395,16 @@ module FlatPack
         raise ArgumentError, "Invalid icon_size: #{@icon_size.inspect}. Must be one of: #{ICON_SIZES.join(", ")}."
       end
 
+      def validate_icon_tone!
+        if @icon_tone && @icon.nil?
+          raise ArgumentError, "icon_tone requires icon."
+        end
+        return if @icon_tone.nil?
+        return if ICON_TONES.key?(@icon_tone)
+
+        raise ArgumentError, "Invalid icon_tone: #{@icon_tone.inspect}. Must be one of: #{ICON_TONES.keys.join(", ")}."
+      end
+
       def validate_width!
         return if WIDTHS.key?(@width)
 
@@ -372,6 +415,13 @@ module FlatPack
         return if LAYOUTS.include?(@layout)
 
         raise ArgumentError, "Invalid layout: #{@layout.inspect}. Must be one of: #{LAYOUTS.join(", ")}."
+      end
+
+      def validate_padding!
+        return if @padding.nil?
+        return if PADDINGS.include?(@padding)
+
+        raise ArgumentError, "Invalid padding: #{@padding.inspect}. Must be one of: #{PADDINGS.join(", ")}."
       end
 
       def claim_visual!(source)

@@ -18,6 +18,8 @@ Use Empty State when a surface is blank and the person can act: create the first
 | `icon` | Symbol/String/false | `nil` | no | Kit icon name (`:inbox`, `:search`, or any `IconComponent` name). Pass `false` or omit to skip. A `visual` block or `media` replaces it. |
 | `icon_variant` | Symbol | `nil` | no | Heroicon weight for `icon`: `:outline`, `:solid`, `:mini`, `:micro`. Omit to use `default_icon_variant`. Requires `icon`. |
 | `icon_size` | Symbol | from `size` | no | IconComponent size: `:sm`, `:md`, `:lg`, `:xl`. Requires `icon`. Omit and `:sm` maps to `:md`, `:md` to `:lg`, `:lg` to `:xl`. A `media` image does not use this. It stays on `width:`. |
+| `icon_tone` | Symbol | `:muted` | no | Icon ink. `:muted` is `--surface-muted-content-color`. `:success`, `:warning`, and `:danger` use the alert icon colours (`--alert-success-icon-color`, `--alert-warning-icon-color`, `--alert-danger-icon-color`). `:primary` is `--color-primary`. Requires `icon`. Omit it and the icon class matches `:muted`. Any other value raises `ArgumentError`. |
+| `padding` | Symbol | from `size` | no | `:none` removes the root's vertical and horizontal padding. Omit it and `size` still sets `--empty-state-padding-*`. Any other value raises `ArgumentError`. |
 | `size` | Symbol | `:md` | no | Preset for padding, gaps, icon, title, and description: `:sm`, `:md`, `:lg`. Padding and gaps read `--empty-state-*` tokens, which are `calc(var(--space-N) * var(--density))`. |
 | `title_size` | Symbol | from `size` | no | Heading step: `:xs`, `:sm`, `:base`, `:lg`, `:xl`, `:xxl`, or `:display`. `:display` uses `.fp-display`. Omit and `:sm` maps to `:base`, `:md` to `:lg`, `:lg` to `:xl`. Not Hero `title_size`. |
 | `description_size` | Symbol | from `size` | no | Sentence step: `:sm`, `:md`, `:lg`, or `:xl` (`--text-sm`, `--text-base`, `--text-lg`, `--text-xl`). Omit and it follows `size` under those same names. Not `title_size`. |
@@ -29,13 +31,13 @@ Use Empty State when a surface is blank and the person can act: create the first
 | name | type | required | description |
 |---|---|---|---|
 | `item` | slot | no | One action. Repeat it. The items render in a Collection using `layout`. |
-| `visual` | slot | no | Freeform markup above the title. It spans the empty state, so a large composition fits. Not cropped. Replaces `icon`. |
+| `visual` | slot | no | Freeform markup above the title. A narrow child, such as an icon, is centred. A child with `w-full` still fills the row. Not cropped. Replaces `icon`. |
 | `media` | method | no | Fills that same visual with one `FlatPack::Media::Component` (`src`, `alt`, `width`, `height`). The image keeps that aspect ratio and is capped by `width:`. Not a second slot. Replaces `icon`. |
 
 Pass `visual` or `media`, not both.
 
 ## Width
-The root is a block-level flex column. It sets no width and no max-width, so in normal flow it stretches to the full width of its container. Only the description used to be capped (`max-w-md`). `width:` now caps the whole text block, centred in that full-width root. A `visual` block stays full width of the root so a hero can be wider than the words. A `media` image uses the same cap as the text.
+The root is a block-level flex column. It sets no width and no max-width, so in normal flow it stretches to the full width of its container. Only the description used to be capped (`max-w-md`). `width:` now caps the whole text block, centred in that full-width root. A `visual` block stays full width of the root so a hero can be wider than the words. Inside that row, narrow children are centred. Give a full-bleed child `w-full`. A `media` image uses the same cap as the text.
 
 ## Variants
 - `size:` `:sm`, `:md`, `:lg` sets padding, gaps, the icon, the title, and the description together.
@@ -44,6 +46,8 @@ The root is a block-level flex column. It sets no width and no max-width, so in 
 - `width:` `:sm`, `:md`, `:lg`, `:full` for the text measure. A media image uses this cap, not `icon_size`.
 - `title_size:` including `:display` for a cover heading.
 - `description_size:` `:sm` (`--text-sm`), `:md` (`--text-base`), `:lg` (`--text-lg`), `:xl` (`--text-xl`). The default sentence is one step larger than the old mapping: a medium empty state uses `--text-base`.
+- `icon_tone:` `:muted` (default), `:success`, `:warning`, `:danger`, `:primary`.
+- `padding:` omit to follow `size`, or `:none` when the parent already has padding, such as a modal body.
 
 ## Example
 ```erb
@@ -85,6 +89,29 @@ A large opening:
 <% end %>
 ```
 
+A confirmation inside a modal. The dialog already pads the body, so the empty state adds none.
+
+```erb
+<%= render FlatPack::EmptyState::Component.new(
+  title: "You're all set",
+  description: "We'll email the receipt.",
+  icon: "check-circle",
+  icon_variant: :solid,
+  icon_size: :xl,
+  icon_tone: :success,
+  padding: :none,
+  size: :sm
+) %>
+```
+
+An icon in the visual block sits in the centre. A wide child keeps `w-full`.
+
+```erb
+<% state.visual do %>
+  <%= render FlatPack::Shared::IconComponent.new(name: :inbox, size: :xl) %>
+<% end %>
+```
+
 A larger sentence on the medium preset:
 
 ```erb
@@ -98,7 +125,7 @@ A larger sentence on the medium preset:
 ## Empty then content
 The root is `.fp-empty-state`. It fades and rises a few pixels on `--duration-slow` / `--easing-enter` (`@starting-style`). When the first item arrives, hide the empty panel and show content with `.fp-content-enter` so the swap uses the same motion. Reduced motion snaps with no transform.
 
-Dummy `/demo/empty_state` has a Show empty / Show content toggle, an icon, an image, a `visual` block, width, stacked actions, a large opening, each `size`, and a `description_size` override.
+Dummy `/demo/empty_state` has a Show empty / Show content toggle, an icon, an image, a `visual` block, a centred custom icon, a confirmation inside a modal (`icon_tone: :success`, `padding: :none`), width, stacked actions, a large opening, each `size`, and a `description_size` override.
 
 ## Accessibility
 - Title and description are semantic text. The title is an `h3`.
