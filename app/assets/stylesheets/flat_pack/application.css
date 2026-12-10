@@ -4686,10 +4686,10 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   break-inside: avoid;
   -webkit-column-break-inside: avoid;
   page-break-inside: avoid;
-  display: inline-block;
+  /* Chrome balances inline-block items into fewer columns than column-count. */
+  display: block;
   width: 100%;
   margin: 0 0 var(--fp-masonry-gap);
-  vertical-align: top;
   min-width: 0;
 }
 
@@ -4702,10 +4702,10 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
     break-inside: avoid;
     -webkit-column-break-inside: avoid;
     page-break-inside: avoid;
-    display: inline-block;
+    /* Same block box as columns mode, until rows layout is ready. */
+    display: block;
     width: 100%;
     margin: 0 0 var(--fp-masonry-gap);
-    vertical-align: top;
     min-width: 0;
   }
 }
