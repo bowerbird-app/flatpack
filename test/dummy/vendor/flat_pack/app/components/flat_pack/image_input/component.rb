@@ -86,7 +86,7 @@ module FlatPack
       private
 
       def render_stage
-        content_tag(:div, **stage_attributes) do
+        stage = content_tag(:div, **stage_attributes) do
           safe_join([
             render_surface,
             render_clear_button,
@@ -94,6 +94,11 @@ module FlatPack
             content
           ].compact)
         end
+        return stage unless @disabled
+
+        # The stage uses pointer-events-none, so the cursor has to live on a
+        # parent that still receives the hover.
+        content_tag(:div, stage, class: "inline-block cursor-not-allowed")
       end
 
       def render_surface
@@ -178,6 +183,7 @@ module FlatPack
           SIZES.fetch(@size),
           SHAPES.fetch(@shape),
           "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+          (@disabled ? "cursor-not-allowed" : "cursor-pointer"),
           (@error.present? ? "ring-2 ring-[var(--color-error)]" : nil)
         ].compact.join(" ")
       end

@@ -22,7 +22,7 @@ Use Image Input when the field stores one picture and the person should see that
 | `icon` | String | `"camera"` | no | Heroicon shown when there is no picture. |
 | `edit_icon` | String | `"pencil"` | no | Heroicon shown over a picture. |
 | `accept` | String | `"image/*"` | no | File input `accept`. `nil` omits the attribute. Dangerous extensions such as `.exe` raise `ArgumentError`. |
-| `disabled` | Boolean | `false` | no | Disables the file input and the clear button. The picture still shows. |
+| `disabled` | Boolean | `false` | no | Disables the file input and the clear button. The picture still shows. The surface uses `cursor-not-allowed`. |
 | `required` | Boolean | `false` | no | Sets `required` on the file input. |
 | `label` | String | `nil` | no | Visible label. `for` matches the file input id. |
 | `help_text` | String | `nil` | no | Help text under the control. There is no `hint` alias. |
@@ -40,6 +40,7 @@ The component block renders inside the stage, after the file input, preview, and
 - Shapes: `:circle`, `:rounded`, `:square`.
 - Sizes: `:md`, `:lg`, `:xl`, `:"2xl"`, `:wide`.
 - The empty state is a filled surface (`--avatar-background-color`) clipped to the shape. It has no border. Focus, hover, and drag-over draw `outline-primary` on that surface. An error draws `ring-2` in `--color-error` on the same surface.
+- The surface is a label. It uses `cursor-pointer` for every shape and size. A disabled surface uses `cursor-not-allowed`. The file input stays `sr-only`.
 
 ## Example
 ```erb
@@ -74,7 +75,7 @@ A second clear after a revert removes the persisted picture. Cancelling a replac
 - Help text and error ids are in `aria-describedby`. An error sets `aria-invalid="true"` on the file input.
 - The file input is `sr-only` and stays focusable. Focus draws `outline-primary` on the surface.
 - The clear button is named "Remove image". The overlay icon does not take the click.
-- A disabled stage sets `aria-disabled="true"`.
+- A disabled stage sets `aria-disabled="true"` and `pointer-events-none`. The cursor sits on a parent of that stage so the hover reads as not-allowed.
 
 ## Dependencies
 - Stimulus controller `flat-pack--image-input` (`app/javascript/flat_pack/controllers/image_input_controller.js`), lazy-loaded by the existing controllers pin.
