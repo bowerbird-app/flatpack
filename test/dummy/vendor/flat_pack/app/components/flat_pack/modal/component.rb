@@ -69,6 +69,7 @@ module FlatPack
         navigable: false,
         src: nil,
         origin: :center,
+        body_class: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -85,6 +86,7 @@ module FlatPack
         @navigable = navigable
         @src = src
         @origin = (origin || :center).to_sym
+        @body_class = body_class
 
         validate_id!
         validate_size!
@@ -421,9 +423,17 @@ module FlatPack
           {class: body_classes}
         end
 
+        attributes[:class] = merge_body_class(attributes[:class])
         height_style = body_style
         attributes[:style] = height_style if height_style.present?
         attributes
+      end
+
+      def merge_body_class(class_name)
+        extra = @body_class
+        return class_name if extra.blank?
+
+        FlatPack::ClassMerger.merge("#{class_name} #{extra}")
       end
 
       def body_scrolls?
@@ -532,28 +542,16 @@ module FlatPack
       end
 
       def body_classes
-        if navigable?
-          classes(
-            "flat-pack-modal__body",
-            "min-h-0",
-            "relative",
-            body_layout_class,
-            body_overflow_class,
-            "pt-[var(--modal-padding)]",
-            "text-sm",
-            "text-[var(--modal-body-color)]"
-          )
-        else
-          classes(
-            "flat-pack-modal__body",
-            "min-h-0",
-            body_layout_class,
-            body_overflow_class,
-            "pt-[var(--modal-padding)]",
-            "text-sm",
-            "text-[var(--modal-body-color)]"
-          )
-        end
+        classes(
+          "flat-pack-modal__body",
+          "min-h-0",
+          ("relative" if navigable?),
+          body_layout_class,
+          body_overflow_class,
+          "pt-[var(--modal-padding)]",
+          "text-sm",
+          "text-[var(--modal-body-color)]"
+        )
       end
 
       def body_layout_class

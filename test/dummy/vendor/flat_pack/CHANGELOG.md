@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+- `FlatPack::Modal::Component` accepts `body_class:`. The classes are merged onto the modal body with `FlatPack::ClassMerger` (`tailwind_merge`) and win over the default body padding. `body_class: "pt-0"` drops `pt-[var(--modal-padding)]` on that modal. Omit it, or pass nil or blank, and the rendered HTML matches 0.2.39. This is additive. There is no breaking change.
+
+### Upgrade notes
+- Minor bump. Bump the gem. There is no new CSS and no new JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing modal calls keep the same markup. Pass `body_class:` only when that one body should override the default padding.
+
 ## [0.2.39] - 2026-12-10
 
 ### Fixed
