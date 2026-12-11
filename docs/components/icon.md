@@ -24,6 +24,7 @@ Use Icon when a component needs a Heroicon. Pass `icon:` on components that alre
 | `animate` | Symbol or nil | `nil` | no | Optional `flat-pack--svg-motion` preset. |
 | `trigger` | Symbol | `:hover` | no | One of the svg-motion triggers. Used only when `animate` is set. |
 | `class` | String | `nil` | no | Merged onto the SVG. `fp-red-dot` appends `circle.fp-red-dot-indicator`. |
+| `optical_nudge` | Boolean | `true` | no | `true` adds `-translate-y-0.5` for names in `OPTICAL_NUDGES` so the artwork sits with adjacent text. `false` omits that class. The SVG is otherwise unchanged. Anything other than `true` or `false` raises `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | Extra HTML attributes. `data` and `aria` merge. |
 
 ## Slots
@@ -47,6 +48,8 @@ None.
 ```
 
 An unknown name, after alias lookup, raises `ArgumentError` in development and test. In other environments it logs `[FlatPack] Unknown heroicon: "..."` and renders an empty SVG with the same size, viewBox, and variant attributes. An invalid size or variant raises in every environment.
+
+Handle-heavy artwork (`magnifying-glass`, `magnifying-glass-plus`, `magnifying-glass-minus`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` when `optical_nudge` is true (the default). That lift lines the glyph up with text. Omit the class with `optical_nudge: false` when the glyph sits alone, as `FlatPack::Button::Component` does for `icon_only: true`. Add other names to `OPTICAL_NUDGES` instead of per-component CSS.
 
 Remote select items and picker items that draw an icon include `icon_svg`, the HTML from this component. A name alone does not become a glyph in the browser.
 

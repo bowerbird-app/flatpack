@@ -126,6 +126,31 @@ module FlatPack
         assert_includes CGI.unescapeHTML(rendered_content), "-translate-y-0.5"
       end
 
+      def test_optical_nudge_true_matches_the_default_markup
+        render_inline(IconComponent.new(name: "magnifying-glass"))
+        default_markup = rendered_content
+
+        render_inline(IconComponent.new(name: "magnifying-glass", optical_nudge: true))
+
+        assert_equal default_markup, rendered_content
+        assert_includes CGI.unescapeHTML(rendered_content), "-translate-y-0.5"
+      end
+
+      def test_optical_nudge_false_omits_the_class
+        render_inline(IconComponent.new(name: "magnifying-glass", optical_nudge: false))
+
+        assert_selector "svg.block.shrink-0.w-5.h-5"
+        refute_includes rendered_content, "translate-y-0.5"
+      end
+
+      def test_invalid_optical_nudge_raises
+        error = assert_raises(ArgumentError) do
+          IconComponent.new(name: "magnifying-glass", optical_nudge: :no)
+        end
+
+        assert_match(/optical_nudge/, error.message)
+      end
+
       def test_search_alias_gets_the_same_optical_nudge
         render_inline(IconComponent.new(name: "magnifying-glass-plus"))
 

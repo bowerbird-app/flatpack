@@ -123,6 +123,7 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Character definition | `definition` | `FlatPack::AnimatedCharacter::Component` only. A Hash of `parts` and `states`. Not a raw SVG string. |
 | Character mood | `state` | `FlatPack::AnimatedCharacter::Component` only. A state name from `definition`, such as `:idle` or `:blink`. Not billing `status`. |
 | Icon motion | `animate` | `FlatPack::Shared::IconComponent` only. `:wiggle`, `:pop`, `:draw`, `:spin`, `:nudge`. |
+| Icon optical nudge | `optical_nudge` | `FlatPack::Shared::IconComponent` only. `true` (default) adds `-translate-y-0.5` for handle-heavy names. `false` omits it. Icon-only buttons pass `false`. |
 | Icon motion trigger | `trigger` | `FlatPack::Shared::IconComponent` only, with `animate`. `:hover` (default), `:click`, or `:mount`. |
 | Combobox leading icon | `icon` | `FlatPack::Combobox::Component` only for this row. Optional IconComponent name drawn inside the field, before the text. The trailing chevron stays. Not a search-only variant. |
 | Hero cover step | `title_size` | Hero only. Opt-in `FlatPack::HeroTitle::Component` size (`:md`, `:lg`, `:xl`, `:xxl`) for the headline. Omit to keep today's default or `size: :display` mapping. Not EmptyState `title_size`. |

@@ -152,7 +152,7 @@ This means:
 - Icon names follow [Heroicons v2](https://heroicons.com) canonical names (e.g. `magnifying-glass`, `cog-6-tooth`, `exclamation-triangle`). A set of legacy shorthand aliases (e.g. `search`, `settings`, `alert`) are mapped internally for backward compatibility.
 - An unknown name raises in development and test. Elsewhere it logs a warning and renders an empty SVG.
 - `class: "fp-red-dot"` appends `circle.fp-red-dot-indicator`.
-- Handle-heavy artwork (`magnifying-glass`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` via `IconComponent::OPTICAL_NUDGES`. Add names there instead of per-component CSS.
+- Handle-heavy artwork (`magnifying-glass`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` via `IconComponent::OPTICAL_NUDGES` when `optical_nudge` is true (the default). `optical_nudge: false` omits it. `Button` passes false for `icon_only: true`. Add names there instead of per-component CSS.
 - Names that include `-left` or `-right` as a travel or alignment direction get `fp-icon-directional` and flip in `[dir="rtl"]` with CSS `scale` (so a translate nudge still applies). Chat-bubble tails (`chat-bubble-left*`) are excluded. Vertical chevrons, checks, and media playback do not flip.
 - Remote select and picker JSON that draws an icon sends `icon_svg`. `flat_pack/svg_markup` keeps `svg`, `path`, `circle`, `g`, `rect`, `line`, `polyline`, `polygon`, and `ellipse`.
 

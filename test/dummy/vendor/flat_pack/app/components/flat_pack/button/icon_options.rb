@@ -40,7 +40,7 @@ module FlatPack
         raise ArgumentError, "Invalid icon_style: #{icon_style.inspect}. Must be one of: #{STYLES.keys.join(", ")}."
       end
 
-      def component_arguments(name:, size:, icon_variant:, icon_style:)
+      def component_arguments(name:, size:, icon_variant:, icon_style:, optical_nudge: true)
         arguments = {
           name: name,
           size: size,
@@ -48,6 +48,7 @@ module FlatPack
         }
         arguments[:variant] = icon_variant if icon_variant
         arguments[:data] = {icon_style: icon_style.to_s} if icon_style
+        arguments[:optical_nudge] = false unless optical_nudge
         arguments
       end
 
