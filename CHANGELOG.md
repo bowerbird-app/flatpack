@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-11
+
+### Fixed
+- `FlatPack::ImageInput::Component` shows a pointer on the clickable picture surface. The file input stays `sr-only`, so the surface carries `cursor-pointer` for every shape and size. A disabled surface carries `cursor-not-allowed`. Clicks and drops stay ignored.
+
+### Upgrade notes
+- Patch bump. Bump the gem. Those cursor utilities are already in the kit. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Every image input surface shows a pointer. A disabled one shows not-allowed.
+
 ## [0.3.1] - 2026-12-11
 
 ### Fixed

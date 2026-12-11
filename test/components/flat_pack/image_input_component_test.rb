@@ -124,6 +124,36 @@ module FlatPack
         assert_selector "img[src='/masonry/studio.svg'][alt='Logo']"
       end
 
+      def test_clickable_surface_uses_a_pointer_cursor
+        %i[circle rounded square].each do |shape|
+          render_inline(Component.new(name: "photo", shape: shape, size: :md))
+
+          surface = page.find("label.group")
+          assert_includes surface[:class], "cursor-pointer"
+          refute_includes surface[:class], "cursor-not-allowed"
+        end
+
+        render_inline(Component.new(name: "logo", shape: :rounded, size: :wide))
+        assert_includes page.find("label.group")[:class], "cursor-pointer"
+      end
+
+      def test_disabled_surface_does_not_use_a_pointer_cursor
+        render_inline(Component.new(
+          name: "avatar_disabled",
+          src: PORTRAIT,
+          alt: "A person",
+          label: "Locked",
+          disabled: true
+        ))
+
+        surface = page.find("label.group")
+        refute_includes surface[:class], "cursor-pointer"
+        assert_includes surface[:class], "cursor-not-allowed"
+        hit = page.find("[aria-disabled='true']").find(:xpath, "..")
+        assert_includes hit[:class], "cursor-not-allowed"
+        refute_includes hit[:class], "cursor-pointer"
+      end
+
       def test_disabled_and_required
         render_inline(Component.new(
           name: "avatar_disabled",
