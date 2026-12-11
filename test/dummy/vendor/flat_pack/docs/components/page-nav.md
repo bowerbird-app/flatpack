@@ -200,9 +200,9 @@ An in-page fragment is left alone. A Turbo frame navigation is left alone. `data
 
 The controller does not listen to Turbo. It does not cancel a visit, replace it, or issue another one. A link click rewrites `href` before Turbo reads it. A form submit adds a hidden `return_to` field. The destination is the form action. A submit button with `formaction` uses that URL instead. The rendered response, including a 201 page and a 422 re-render, receives that field, and the layout shows the close control from it. A programmatic `Turbo.visit` does not gain the parameter. Browser back and forward do not go through the controller.
 
-`FlatPack::ReturnTo::Middleware` is inserted by the engine. On a same-origin 3xx, it adds the current request's safe `return_to` to `Location` when the header does not already have one and the target path is not the anchor. `304` is left alone. An external `Location` is left alone.
+`FlatPack::ReturnTo::Middleware` is inserted by the engine. On a same-origin 3xx, it adds the controller's safe `return_to` to `Location` when the header does not already have one and the target path is not the anchor. The value is that controller's `params[:return_to]` after `before_action` filters. A filter that deletes the parameter leaves it off the redirect. A filter that rewrites it is the value that is copied. The middleware does not read the raw query string or the request body. `304` is left alone. An external `Location` is left alone.
 
-`FlatPack::ReturnTo.origin_url` and the middleware both pass `params[:return_to]` through `url_from`. A blank parameter returns nil. Rails returns nil when it rejects the URL. A protocol-relative URL, another host, a `javascript:` URL, a backslash host, an encoded host, and an empty value are ignored. A relative path and a same-host absolute URL are kept.
+`FlatPack::ReturnTo.origin_url` reads the same controller parameter. Both pass it through `url_from`. A blank parameter returns nil. Rails returns nil when it rejects the URL. A protocol-relative URL, another host, a `javascript:` URL, a backslash host, an encoded host, and an empty value are ignored. A relative path and a same-host absolute URL are kept.
 
 `FlatPack::ReturnTo` is a controller concern. The engine does not include it. Include it on the controller that should send the person back to the anchor.
 

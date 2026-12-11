@@ -224,6 +224,9 @@ Rails.application.routes.draw do
   post "demo/page_nav/carry/close", to: "page_nav_flow#close", as: :demo_page_nav_carry_close
   post "demo/page_nav/carry/code", to: "page_nav_flow#code", as: :demo_page_nav_carry_code
   post "demo/page_nav/carry/code_check", to: "page_nav_flow#code_check", as: :demo_page_nav_carry_code_check
+  post "demo/return_to/plain", to: "return_to_policy#plain", as: :demo_return_to_plain
+  post "demo/return_to/stripped", to: "return_to_policy#stripped", as: :demo_return_to_stripped
+  post "demo/return_to/rewritten", to: "return_to_policy#rewritten", as: :demo_return_to_rewritten
   get "demo/text/content", to: "pages#text_content"
   get "demo/text/quote", to: "pages#text_quote"
   get "demo/empty_state", to: "pages#empty_state"

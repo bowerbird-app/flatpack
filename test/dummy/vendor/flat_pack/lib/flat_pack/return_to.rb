@@ -5,9 +5,11 @@ require "uri"
 module FlatPack
   # Carries a same-origin `return_to` across one redirect.
   #
-  # `origin_url` and the middleware both pass the parameter through
+  # The value is the controller's `params[:return_to]` after its filters
+  # run. `origin_url` reads that same parameter. Both pass it through
   # `url_from`. A blank value, another host, a protocol-relative URL,
-  # and a non-path such as `javascript:` are dropped.
+  # and a non-path such as `javascript:` are dropped. The raw query
+  # string and the request body are not read.
   module ReturnTo
     extend ActiveSupport::Concern
 
@@ -44,13 +46,23 @@ module FlatPack
       return if location.blank?
 
       request = ActionDispatch::Request.new(env)
-      anchor = safe_url(request, request.params["return_to"])
+      anchor = safe_url(request, controller_return_to(request))
       return if anchor.blank?
       return unless same_origin?(request, location)
       return if query_key?(location, "return_to")
       return if same_path?(location, anchor)
 
       replace_header(headers, "location", add_query(location, "return_to", anchor))
+    end
+
+    # Rails stores the controller on the request during dispatch. Its
+    # `params` are the copy a `before_action` can delete or rewrite.
+    # `request.params` is the original query and body, so it is ignored.
+    def self.controller_return_to(request)
+      controller = request.controller_instance
+      return unless controller.respond_to?(:params)
+
+      controller.params[:return_to]
     end
 
     def self.same_origin?(request, location)
@@ -124,6 +136,7 @@ module FlatPack
       updated
     end
 
-    private_class_method :redirect?, :path_only, :query_key?, :add_query, :read_header, :replace_header
+    private_class_method :controller_return_to, :redirect?, :path_only, :query_key?, :add_query,
+      :read_header, :replace_header
   end
 end
