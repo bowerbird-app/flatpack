@@ -117,6 +117,25 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
   end
 
+  test "a controller that leaves return_to alone keeps it on the redirect" do
+    post demo_return_to_plain_path, params: {return_to: "/demo/page_nav/carry"}
+
+    assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
+  end
+
+  test "a before_action that deletes return_to keeps it off the redirect" do
+    post demo_return_to_stripped_path, params: {return_to: "/demo/page_nav/carry"}
+
+    assert_redirected_to "/demo/page_nav/carry/done"
+    refute_includes response.location.to_s, "return_to"
+  end
+
+  test "a before_action that rewrites return_to is what the redirect carries" do
+    post demo_return_to_rewritten_path, params: {return_to: "/demo/page_nav/carry"}
+
+    assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fforms"
+  end
+
   test "post with a same-host absolute return_to keeps it on the redirect" do
     url = "http://www.example.com/demo/forms"
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-11
+
+### Fixed
+- A same-origin redirect carries `return_to` from the controller's `params` after filters run. `FlatPack::ReturnTo::Middleware` used to read the original query string and request body, so a `before_action` that deleted or rewrote `params[:return_to]` lost that change on the next `Location`. The middleware now reads the controller's parameter. A deleted value stays off the redirect. A rewritten value is the one that is copied. A controller that leaves the parameter alone still carries it.
+
+### Upgrade notes
+- Patch bump. Bump the gem. There is no new CSS and no new JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Hosts that sanitize `return_to` in a `before_action` keep that result on the next same-origin redirect. Hosts that do not touch `params[:return_to]` keep the same redirect as 0.3.2.
+
 ## [0.3.2] - 2026-12-11
 
 ### Fixed

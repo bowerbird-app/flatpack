@@ -89,14 +89,58 @@ module FlatPack
       assert_equal "/next", headers["Location"]
     end
 
+    test "a controller that deletes return_to is not overridden by the raw query" do
+      _status, headers = invoke(302, "/next", {"return_to" => "/home"}, controller_return_to: nil)
+
+      assert_equal "/next", headers["Location"]
+    end
+
+    test "a controller that rewrites return_to wins over the raw query" do
+      _status, headers = invoke(
+        302,
+        "/next",
+        {"return_to" => "/home"},
+        controller_return_to: "/studio"
+      )
+
+      assert_equal "/next?return_to=%2Fstudio", headers["Location"]
+    end
+
+    test "a raw return_to is ignored when the request has no controller" do
+      app = lambda do |_env|
+        [302, {"Content-Type" => "text/html", "Location" => "/next"}, ["ok"]]
+      end
+      env = Rack::MockRequest.env_for(
+        "http://www.example.com/start",
+        params: {"return_to" => "/home"}
+      )
+      _status, headers, _body = FlatPack::ReturnTo::Middleware.new(app).call(env)
+
+      assert_equal "/next", headers["Location"]
+    end
+
     private
 
-    def invoke(status, location, params, method: "GET")
-      app = lambda do |_env|
+    def invoke(status, location, params, method: "GET", controller_return_to: :from_request)
+      published = controller_return_to
+      published = params["return_to"] if published == :from_request
+      app = lambda do |env|
+        request = ActionDispatch::Request.new(env)
+        request.controller_instance = ControllerDouble.new(published)
         [status, {"Content-Type" => "text/html", "Location" => location}, ["ok"]]
       end
       env = Rack::MockRequest.env_for("http://www.example.com/start", method: method, params: params)
       FlatPack::ReturnTo::Middleware.new(app).call(env)
+    end
+
+    class ControllerDouble
+      def initialize(return_to)
+        @return_to = return_to
+      end
+
+      def params
+        {return_to: @return_to}
+      end
     end
   end
 end
