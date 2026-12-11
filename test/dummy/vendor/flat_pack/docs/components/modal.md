@@ -28,6 +28,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `navigable` | Boolean | `false` | no | Opt-in multi-screen navigation. Off keeps today’s markup and behaviour. |
 | `src` | String | `nil` | with `navigable` | Turbo Frame URL loaded lazily on open. Required when `navigable: true`. Relative, `http`, and `https` only. Not a clickable `href`. |
 | `origin` | Symbol | `:center` | no | Enter/exit origin. `:center` is today’s fade and scale (markup unchanged). `:trigger` grows the panel out of the control that opened it and shrinks back on close. Not a shape morph. |
+| `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes merged into modal root element. |
 
 ## Slots
@@ -53,6 +54,16 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
   <% modal.footer do %>
     <%= render FlatPack::Button::Component.new(text: "Cancel", style: :secondary) %>
     <%= render FlatPack::Button::Component.new(text: "Send invite") %>
+  <% end %>
+<% end %>
+```
+
+Drop the body's top padding on one modal:
+
+```erb
+<%= render FlatPack::Modal::Component.new(id: "invite-modal", title: "Invite member", body_class: "pt-0") do |modal| %>
+  <% modal.body do %>
+    <p class="text-sm">The body sits against the header.</p>
   <% end %>
 <% end %>
 ```

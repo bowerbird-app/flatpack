@@ -16,6 +16,10 @@ class PagesGalleryEditorDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'data-fp-nav="retry"'
     refute_includes response.body, 'data-fp-nav="push"'
     assert_select "#basic-modal[data-controller='flat-pack--modal']"
+    assert_includes css_select("#basic-modal .flat-pack-modal__body").first["class"], "pt-[var(--modal-padding)]"
+    flush_body = css_select("#flush-top-modal .flat-pack-modal__body").first["class"]
+    assert_includes flush_body, "pt-0"
+    refute_includes flush_body, "pt-[var(--modal-padding)]"
     assert_select "#basic-modal:not([data-flat-pack--modal-origin-value])"
     assert_select "#gallery-editor[data-controller='flat-pack--modal flat-pack--navigable']"
     assert_select "#gallery-editor:not([data-flat-pack--modal-origin-value])"

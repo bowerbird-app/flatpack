@@ -7,11 +7,16 @@
 <%= render "pages/component_method_variables_table", component: :modal %>
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Basic Modal", anchor_link: true, subtitle: "Examples for Basic Modal.") %>
-  <div class="mb-4">
+  <div class="mb-4 flex flex-wrap gap-3">
     <%= render FlatPack::Button::Component.new(
       text: "Open Modal",
       style: :primary,
       data: { action: "click->flat-pack--modal#open", "modal-id": "basic-modal" }
+    ) %>
+    <%= render FlatPack::Button::Component.new(
+      text: "Flush top",
+      style: :secondary,
+      data: { action: "click->flat-pack--modal#open", "modal-id": "flush-top-modal" }
     ) %>
   </div>
   
@@ -36,6 +41,24 @@
       <%= render FlatPack::Button::Component.new(
         text: "Confirm",
         style: :primary,
+        data: { action: "click->flat-pack--modal#close" }
+      ) %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::Modal::Component.new(id: "flush-top-modal", size: :md, body_class: "pt-0") do |modal| %>
+    <% modal.header do %>
+      <h2 class="text-xl font-semibold">Flush top</h2>
+    <% end %>
+    <% modal.body do %>
+      <p class="text-(--surface-content-color)">
+        This body has no top padding. It sits against the header.
+      </p>
+    <% end %>
+    <% modal.footer do %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Close",
+        style: :secondary,
         data: { action: "click->flat-pack--modal#close" }
       ) %>
     <% end %>

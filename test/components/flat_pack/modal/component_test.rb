@@ -567,6 +567,90 @@ module FlatPack
 
         assert_equal "scrollbar must be :hidden or :visible", error.message
       end
+
+      def test_blank_body_class_matches_the_markup_without_the_argument
+        render_default_body
+        expected = page.native.to_html
+
+        assert_equal DEFAULT_BODY_CLASS, page.find(".flat-pack-modal__body")[:class]
+        assert_equal file_fixture("modal_default_markup.html").binread, expected
+
+        [nil, "", "   "].each do |body_class|
+          render_default_body(body_class: body_class)
+
+          assert_equal expected, page.native.to_html, "body_class: #{body_class.inspect}"
+        end
+      end
+
+      def test_body_class_pt_0_replaces_the_default_top_padding
+        render_default_body(body_class: "pt-0")
+
+        assert_equal(
+          "flat-pack-modal__body min-h-0 flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll pt-0",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+      end
+
+      def test_body_class_p_0_and_py_0_drop_the_default_top_padding
+        render_default_body(body_class: "p-0")
+        assert_equal(
+          "flat-pack-modal__body min-h-0 flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll p-0",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+
+        render_default_body(body_class: "py-0")
+        assert_equal(
+          "flat-pack-modal__body min-h-0 flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll py-0",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+      end
+
+      def test_body_class_keeps_defaults_when_the_utility_does_not_conflict
+        render_default_body(body_class: "gap-2")
+
+        assert_equal "#{DEFAULT_BODY_CLASS} gap-2", page.find(".flat-pack-modal__body")[:class]
+      end
+
+      def test_body_class_appends_a_horizontal_padding_without_dropping_the_top
+        render_default_body(body_class: "px-4")
+
+        assert_equal "#{DEFAULT_BODY_CLASS} px-4", page.find(".flat-pack-modal__body")[:class]
+      end
+
+      def test_body_class_is_appended_on_a_navigable_body
+        render_inline(Component.new(
+          id: "gallery-editor",
+          title: "Gallery",
+          navigable: true,
+          src: "/demo/modals/gallery_editor",
+          body_class: "pt-0"
+        ))
+
+        assert_equal(
+          "flat-pack-modal__body min-h-0 relative flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll pt-0",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+      end
+
+      def test_body_class_py_0_drops_top_padding_when_the_page_scrolls
+        render_inline(Component.new(id: "my-modal", scroll: :page, body_class: "py-0")) do |component|
+          component.body { "Tall" }
+        end
+
+        assert_equal(
+          "flat-pack-modal__body min-h-0 flex-1 text-sm text-[var(--modal-body-color)] py-0",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+      end
+
+      DEFAULT_BODY_CLASS = "flat-pack-modal__body min-h-0 flex-1 overflow-y-auto pt-[var(--modal-padding)] text-sm text-[var(--modal-body-color)] fp-pane-scroll"
+
+      def render_default_body(**options)
+        render_inline(Component.new(id: "my-modal", **options)) do |component|
+          component.body { "Modal content" }
+        end
+      end
+      private :render_default_body
     end
   end
 end
