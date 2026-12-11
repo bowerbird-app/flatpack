@@ -445,7 +445,8 @@ module FlatPack
             name: @icon,
             size: icon_size,
             icon_variant: @icon_variant,
-            icon_style: @icon_style
+            icon_style: @icon_style,
+            optical_nudge: !icon_only_fixed?
           )
         )
       end

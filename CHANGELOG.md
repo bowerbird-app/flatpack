@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
+### Fixed
+- An icon-only button centres handle-heavy icons. `magnifying-glass` and the other names in `IconComponent::OPTICAL_NUDGES` still get `-translate-y-0.5` when text sits beside the glyph. `FlatPack::Button::Component` with `icon_only: true` passes `optical_nudge: false`, so that 2px lift is not applied inside the circle. The collapsible search toggle is that button. A labelled button, including `icon_only: :below_md`, keeps the nudge. `IconComponent` still nudges by default.
+
+### Upgrade notes
+- Patch bump. Bump the gem. There is no new CSS and no new JavaScript. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Icon-only buttons drop `-translate-y-0.5` on those icons. A button with a visible label keeps it. Pass `optical_nudge: false` when a host draws the glyph alone.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

@@ -207,6 +207,16 @@ module FlatPack
         end
       end
 
+      def test_collapsible_round_toggle_skips_the_optical_nudge
+        render_inline(Component.new(collapsible: true, round: true, id: "round-search"))
+
+        toggle = page.find("button.fp-search__toggle svg")
+        field = page.find(".fp-search__icon svg")
+
+        refute_includes toggle[:class].to_s, "translate-y-0.5"
+        assert_includes field[:class].to_s, "-translate-y-0.5"
+      end
+
       def test_collapsible_renders_a_round_search_button
         render_inline(Component.new(collapsible: true, id: "kit-search"))
 

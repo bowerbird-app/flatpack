@@ -88,16 +88,18 @@ module FlatPack
         "keyboard" => "rectangle-group"
       }.freeze
 
-      def initialize(name:, size: :md, variant: nil, animate: nil, trigger: :hover, **system_arguments)
+      def initialize(name:, size: :md, variant: nil, animate: nil, trigger: :hover, optical_nudge: true, **system_arguments)
         super(**system_arguments)
         @name = name
         @size = size.to_sym
         @variant = normalize_variant(variant)
         @animate = animate&.to_sym
         @trigger = trigger.to_sym
+        @optical_nudge = optical_nudge
 
         validate_size!
         validate_motion!
+        validate_optical_nudge!
       end
 
       def call
@@ -167,7 +169,15 @@ module FlatPack
       end
 
       def optical_nudge_class
+        return unless @optical_nudge
+
         OPTICAL_NUDGES[heroicon_name]
+      end
+
+      def validate_optical_nudge!
+        return if @optical_nudge == true || @optical_nudge == false
+
+        raise ArgumentError, "Invalid optical_nudge: #{@optical_nudge.inspect}. Must be true or false."
       end
 
       def directional_class

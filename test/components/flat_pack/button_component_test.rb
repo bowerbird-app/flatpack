@@ -858,6 +858,30 @@ module FlatPack
         end
       end
 
+      def test_icon_only_round_magnifying_glass_skips_the_optical_nudge
+        render_inline(Component.new(icon: "magnifying-glass", icon_only: true, round: true, aria: {label: "Search"}))
+
+        refute_includes page.find("button svg")[:class].to_s, "translate-y-0.5"
+      end
+
+      def test_magnifying_glass_beside_text_keeps_the_optical_nudge
+        render_inline(Component.new(text: "Search", icon: "magnifying-glass"))
+
+        assert_includes page.find("button svg")[:class].to_s, "-translate-y-0.5"
+      end
+
+      def test_round_label_keeps_the_optical_nudge_beside_text
+        render_inline(Component.new(text: "Search", icon: "magnifying-glass", round: true))
+
+        assert_includes page.find("button svg")[:class].to_s, "-translate-y-0.5"
+      end
+
+      def test_icon_only_below_md_keeps_the_optical_nudge_beside_text
+        render_inline(Component.new(text: "Search", icon: "magnifying-glass", icon_only: :below_md, round: true))
+
+        assert_includes page.find("button svg")[:class].to_s, "-translate-y-0.5"
+      end
+
       def test_icon_only_without_round_keeps_theme_radius_and_padding
         render_inline(Component.new(icon: "bell", icon_only: true, aria: {label: "Notifications"}))
 
