@@ -7,11 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-12
+
 ### Changed
 - Single-line form fields use the same vertical padding as a medium button. `--form-control-padding-y` is `round(nearest, calc(var(--space-2) * var(--density)), 1px)`, the same step as `--button-padding-y-md`. `TextArea` uses the same token.
 
 ### Upgrade notes
-- No version bump. The class is still `py-[var(--form-control-padding-y)]`. Do not rebuild Tailwind for this change. Do not rerun `flat_pack:install` unless the host copies `variables.css` by hand. Copy the new token if it does.
+- Patch bump. Bump the gem. The class is still `py-[var(--form-control-padding-y)]`. Do not rebuild Tailwind for this change. Do not rerun `flat_pack:install` unless the host copies `variables.css` by hand. Copy the new token if it does.
 - At the default density a single-line field loses 4px of padding on the top and 4px on the bottom. A multiline field shortens by the same amount. `:sm`, `:md`, and `:lg` buttons stay as they are.
 
 ## [0.3.4] - 2026-12-12
