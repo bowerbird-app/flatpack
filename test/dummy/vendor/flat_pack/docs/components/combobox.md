@@ -8,6 +8,7 @@ Use Combobox when the list is long enough to search. Use Select for a short nati
 
 ## Class
 - Primary: `FlatPack::Combobox::Component`
+- The field uses `fp-type-control` and `--form-control-padding-y`, the same type and vertical padding as a single-line input and a default `:md` button.
 
 ## Props
 | name | type | default | required | description |

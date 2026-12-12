@@ -14,6 +14,7 @@ module FlatPack
         ))
 
         assert_selector "input[role='combobox'][aria-expanded='false'][spellcheck='false']"
+        assert_selector "input[role='combobox'].fp-type-control"
         assert_selector "label", text: "City"
         assert_selector "[role='listbox']"
         assert_selector "[role='option']", text: "Melbourne"

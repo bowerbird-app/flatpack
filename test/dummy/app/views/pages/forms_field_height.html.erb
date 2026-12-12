@@ -1,0 +1,76 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Same height",
+  subtitle: "A single-line field sits level with a medium button."
+) %>
+
+<% showcase = [
+  {id: "email", label: "Email", kind: :email},
+  {id: "name", label: "Name", kind: :text},
+  {id: "role", label: "Role", kind: :select},
+  {id: "password", label: "Password", kind: :password},
+  {id: "search", label: "Search", kind: :search}
+] %>
+
+<% rest = [
+  {id: "phone", label: "Phone", kind: :phone},
+  {id: "url", label: "Link", kind: :url},
+  {id: "number", label: "Count", kind: :number},
+  {id: "date", label: "Date", kind: :date},
+  {id: "time", label: "Time", kind: :time},
+  {id: "datetime", label: "Date and time", kind: :datetime},
+  {id: "icon", label: "Icon", kind: :icon},
+  {id: "city", label: "City", kind: :combobox, shapes: [false]},
+  {id: "notes", label: "Notes", kind: :notes, shapes: [false]}
+] %>
+
+<section class="mb-12" id="field-height-showcase">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Side by side", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <% showcase.each do |row| %>
+        <%= render FlatPack::Text::Component.new(text: row[:label], size: :sm, weight: :medium) %>
+        <% [false, true].each do |round| %>
+          <div data-pair="<%= row[:id] %>-<%= round ? "pill" : "standard" %>">
+            <%= render FlatPack::Cluster::Component.new(align: :center, gap: :sm) do %>
+              <div class="min-w-0 w-72 max-w-full">
+                <%= render "pages/field_height_control", kind: row[:kind], id: "#{row[:id]}_#{round ? "pill" : "standard"}", round: round %>
+              </div>
+              <div class="shrink-0" data-pair-action>
+                <%= render FlatPack::Button::Component.new(text: "Continue", type: "button", round: round) %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="field-height-rest">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "The other fields",
+    subtitle: "Icons, the clear control, and the chevron stay centred. Notes stay a paragraph.",
+    anchor_link: true
+  ) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <% rest.each do |row| %>
+        <%= render FlatPack::Text::Component.new(text: row[:label], size: :sm, weight: :medium) %>
+        <% (row[:shapes] || [false, true]).each do |round| %>
+          <div data-pair="<%= row[:id] %>-<%= round ? "pill" : "standard" %>">
+            <%= render FlatPack::Cluster::Component.new(align: :center, gap: :sm) do %>
+              <div class="min-w-0 w-72 max-w-full">
+                <%= render "pages/field_height_control", kind: row[:kind], id: "#{row[:id]}_#{round ? "pill" : "standard"}", round: round %>
+              </div>
+              <div class="shrink-0" data-pair-action>
+                <%= render FlatPack::Button::Component.new(text: "Continue", type: "button", round: round) %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

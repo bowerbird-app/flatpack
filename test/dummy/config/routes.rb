@@ -110,6 +110,7 @@ Rails.application.routes.draw do
   get "demo/billing/status_alert", to: "pages#billing_status_alert"
   get "demo/forms", to: "pages#forms"
   get "demo/forms/text_input", to: "pages#forms_text_input"
+  get "demo/forms/field_height", to: "pages#forms_field_height"
   get "demo/forms/password_input", to: "pages#forms_password_input"
   get "demo/forms/email_input", to: "pages#forms_email_input"
   get "demo/forms/phone_input", to: "pages#forms_phone_input"

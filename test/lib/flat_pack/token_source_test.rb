@@ -50,8 +50,13 @@ module FlatPack
       assert_match(/--duration-fast:\s*150ms/, root_block)
       assert_match(/--easing-standard:\s*cubic-bezier/, root_block)
       assert_match(/--button-padding-x-md:\s*round\(nearest, calc\(var\(--space-4\) \* var\(--density\)\), 1px\)/, root_block)
+      assert_match(/--button-padding-y-md:\s*round\(nearest, calc\(var\(--space-2\) \* var\(--density\)\), 1px\)/, root_block)
       assert_match(/--form-control-padding-x:\s*round\(nearest, calc\(var\(--space-4\) \* var\(--density\)\), 1px\)/, root_block)
-      assert_match(/--form-control-padding-y:\s*round\(nearest, calc\(var\(--space-3\) \* var\(--density\)\), 1px\)/, root_block)
+      assert_match(/--form-control-padding-y:\s*round\(nearest, calc\(var\(--space-2\) \* var\(--density\)\), 1px\)/, root_block)
+      form_padding_y = root_block[/--form-control-padding-y:\s*([^;]+);/, 1]
+      button_padding_y_md = root_block[/--button-padding-y-md:\s*([^;]+);/, 1]
+      assert_equal button_padding_y_md, form_padding_y
+      refute_match(/--form-control-padding-y:/, rounded_body)
       refute_includes root_block, "--space-1:"
       refute_includes root_block, "--density:"
       refute_includes root_block, "--dropdown-padding:"
