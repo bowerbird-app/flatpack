@@ -28,6 +28,7 @@ Common props used across most input components:
 | `help_text` | String | `nil` | no | Optional plain-text guidance. Text inputs render it below the control. Checkbox and Switch render it under the label, beside the control. RadioGroup renders it under the group. Same muted text style as character counts. Only plain `String` values are accepted; HTML-like content is escaped as text. |
 | `error` | String | `nil` | no | Error message; enables invalid styling and `aria-describedby`. Checkbox and Switch render it in the same column as the label. RadioGroup renders it under the group. |
 | `chrome` | Symbol | `:field` | no | `:field` keeps the bordered control. `:cell` drops the border, radius, and background so a collection editor cell can draw them. Text input, email, phone, URL, number, password, search, text area, date, time, date-time, select, and icon picker accept it. Any other name raises `ArgumentError`. |
+| `round` | Boolean | `false` | no | `true` uses `--form-control-round-radius` (`--radius-full` on every theme). A single-line field becomes a pill. Pair it with `Button` `round: true`. `false` keeps `--form-control-radius`. `chrome: :cell` stays `rounded-none`. Anything other than `true` or `false` raises `ArgumentError`. Text input, email, phone, URL, number, password, search, date, time, date-time, select, and icon picker accept it. `TextArea` does not. Horizontal padding stays `--form-control-padding-x`. |
 | `disabled` | Boolean | `false` | no | Disables interaction and submission for the control. |
 | `required` | Boolean | `false` | no | Marks the control as required. |
 | `**system_arguments` | Hash | `{}` | no | Standard HTML attributes (`id`, `class`, `data`, `aria`, etc.). |
@@ -101,6 +102,7 @@ Most inputs have no slots. `FileInput` has an `actions` slot for host controls b
 - Remote Select mode (`search_mode: :remote`) fetches options from `search_endpoint` with `search_param`
 - Combobox `search_mode: :remote` uses that same request and `{ "items": [{ "label", "value" }] }` body. Combobox rows may also include `subtitle` and a flat `data` hash. `search_params:` is sent with every request. See [Combobox](combobox.md).
 - `chrome: :cell` on those same controls removes the control border. The collection editor cell draws the line, the focus ring, and the error ring. Select menus and their search field keep their own border. A normal form omits `chrome` and stays bordered.
+- `round: true` on a single-line field uses `--form-control-round-radius`. The default stays `--form-control-radius`. `TextArea` raises `ArgumentError` if you pass `round:`. A searchable select's closed trigger follows `round:`. The search field inside the menu stays on `--form-control-radius`.
 
 ## Example
 ```erb
@@ -111,6 +113,18 @@ Most inputs have no slots. `FileInput` has an `actions` slot for host controls b
   help_text: "Use the address where you receive account updates.",
   required: true
 ) %>
+```
+
+A pill field sits next to a pill button. Omit `round:` and the field keeps the theme corner.
+
+```erb
+<%= render FlatPack::EmailInput::Component.new(
+  name: "signup[email]",
+  label: "Email",
+  placeholder: "you@example.com",
+  round: true
+) %>
+<%= render FlatPack::Button::Component.new(text: "Subscribe", type: "submit", style: :primary, round: true) %>
 ```
 
 ```erb

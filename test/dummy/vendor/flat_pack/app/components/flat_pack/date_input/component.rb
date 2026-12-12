@@ -23,10 +23,12 @@ module FlatPack
         max: nil,
         picker: :native,
         chrome: :field,
+        round: false,
         preset_name: nil,
         **system_arguments
       )
         assign_control_chrome!(chrome)
+        assign_control_round!(round)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name

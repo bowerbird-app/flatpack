@@ -19,9 +19,11 @@ module FlatPack
         error: nil,
         help_text: nil,
         chrome: :field,
+        round: false,
         **system_arguments
       )
         assign_control_chrome!(chrome)
+        assign_control_round!(round)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name

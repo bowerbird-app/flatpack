@@ -42,6 +42,8 @@ module FlatPack
         variant: :default,
         **system_arguments
       )
+        raise ArgumentError, "TextArea does not accept round:" if system_arguments.key?(:round)
+
         assign_control_chrome!(chrome)
         @custom_class = system_arguments[:class]
         super(**system_arguments)

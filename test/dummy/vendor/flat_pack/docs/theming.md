@@ -242,6 +242,7 @@ The shape scale lives on bare `:root`, same as `--space-*`. Component radii alia
 | `--button-group-radius` | `--radius-md` | `--radius-full` |
 | `--button-round-border-radius` | `--radius-full` | `--radius-full` (not remapped) |
 | `--form-control-radius` | `--radius-md` | `1rem` |
+| `--form-control-round-radius` | `--radius-full` | `--radius-full` (not remapped). Single-line `round: true` |
 | `--search-input-radius` | `var(--form-control-radius)` | follows `--form-control-radius` (not remapped). `Search` `round: true` sets `--radius-full` |
 | `--badge-radius`, `--tabs-pill-corner-radius` | `--radius-md` | `--radius-full` |
 | `--chip-border-radius` | `--radius-md` | `--radius-md` |
@@ -263,7 +264,7 @@ Rounded sets `--sidebar-float-radius` to `--radius-xxxl` (2.5rem, 40px). The ite
 
 Sent and received chat bubbles use `--chat-message-radius` and `--chat-message-padding-*`. Those padding tokens are lengths, not `--space-*` steps, so rounded's larger spacing scale does not inflate the bubble. Charcoal, dark, and ocean keep `1rem` / `0.5rem` (today's `px-4 py-2`) and `--radius-md`.
 
-Inputs, select, textarea, and the date range trigger use `--form-control-radius`. Search fields use `--search-input-radius`, which aliases that token unless `round: true`. On rounded `--form-control-radius` is `1rem` (16px). No radius step equals `1rem`, so the rounded block sets the length directly. Other themes keep `--radius-md` (8px). `--checkbox-radius` is `--radius-xs`. `--comments-inline-input-radius` follows `--form-control-radius`. `--media-radius`, accordion, collapse, and the collection editor follow `--card-radius`. Drawers use `--modal-radius`.
+Inputs, select, textarea, and the date range trigger use `--form-control-radius`. Single-line fields accept `round: true` and then use `--form-control-round-radius`, which stays `--radius-full` on every theme. `TextArea` does not accept `round:`. Horizontal padding stays `--form-control-padding-x`. Search fields use `--search-input-radius`, which aliases `--form-control-radius`. Search `round: true` sets that alias to `--radius-full`. On rounded `--form-control-radius` is `1rem` (16px). No radius step equals `1rem`, so the rounded block sets the length directly. Other themes keep `--radius-md` (8px). `--checkbox-radius` is `--radius-xs`. `--comments-inline-input-radius` follows `--form-control-radius`. `--media-radius`, accordion, collapse, and the collection editor follow `--card-radius`. Drawers use `--modal-radius`.
 
 Kit surfaces use `rounded-[var(--radius-sm)]` through `rounded-[var(--radius-xl)]`, `rounded-[var(--radius-full)]`, or the component alias. Rich text toolbar buttons and bubble chrome use `var(--radius-md, 0.5rem)` / `var(--radius-sm, 0.25rem)`. The editor field corners use `--form-control-radius`. Do not use Tailwind's `rounded-sm` / `rounded-md` / `rounded-lg` / `rounded-xl` / `rounded-2xl` in kit components. Those names share `--radius-*` with FlatPack and hide which scale is in play. `rounded-full` stays on true circles: avatar circle, status dots, typing dots, stepper and timeline markers, switch, radio, spinner artwork, carousel dots, and the FAB. `rounded-none` stays on segmented inner edges and collection-editor cells.
 

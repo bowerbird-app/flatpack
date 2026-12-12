@@ -86,8 +86,9 @@ module FlatPack
       class Probe < FlatPack::BaseComponent
         include FlatPack::FormField::ControlStyles
 
-        def initialize(error: false, custom_class: nil, chrome: :field, **kwargs)
+        def initialize(error: false, custom_class: nil, chrome: :field, round: false, **kwargs)
           assign_control_chrome!(chrome)
+          assign_control_round!(round)
           @error = error
           @custom_class = custom_class
           super(**kwargs)
@@ -185,6 +186,115 @@ module FlatPack
         input = page.find("input")
         assert_includes input[:class], "border-[var(--surface-border-color)]"
         refute_includes input[:class], "border-0"
+      end
+
+      def test_default_radius_class_is_the_field_token
+        render_inline(Probe.new)
+
+        html = page.native.to_html
+        assert_includes html, "rounded-[var(--form-control-radius)]"
+        refute_includes html, "rounded-[var(--form-control-round-radius)]"
+      end
+
+      def test_round_uses_the_pill_token
+        render_inline(Probe.new(round: true))
+
+        html = page.native.to_html
+        assert_includes html, "rounded-[var(--form-control-round-radius)]"
+        refute_includes html, "rounded-[var(--form-control-radius)]"
+      end
+
+      def test_round_with_cell_chrome_stays_square
+        render_inline(Probe.new(chrome: :cell, round: true))
+
+        html = page.native.to_html
+        assert_includes html, "rounded-none"
+        refute_includes html, "rounded-[var(--form-control-round-radius)]"
+        refute_includes html, "rounded-[var(--form-control-radius)]"
+      end
+
+      def test_invalid_round_raises
+        error = assert_raises(ArgumentError) { Probe.new(round: :pill) }
+        assert_equal "Invalid round: :pill. Must be true or false.", error.message
+
+        error = assert_raises(ArgumentError) { Probe.new(round: nil) }
+        assert_equal "Invalid round: nil. Must be true or false.", error.message
+      end
+
+      def test_single_line_controls_emit_the_pill_radius
+        single_line_controls.each do |component_class, kwargs, selector|
+          render_inline(component_class.new(**kwargs))
+          control = page.find(selector)
+          assert_includes control[:class], "rounded-[var(--form-control-radius)]", component_class.name
+          refute_includes control[:class], "rounded-[var(--form-control-round-radius)]", component_class.name
+
+          render_inline(component_class.new(**kwargs, round: true))
+          control = page.find(selector)
+          assert_includes control[:class], "rounded-[var(--form-control-round-radius)]", component_class.name
+          refute_includes control[:class], "rounded-[var(--form-control-radius)]", component_class.name
+        end
+      end
+
+      def test_round_cell_chrome_on_a_text_input_stays_square
+        render_inline(FlatPack::TextInput::Component.new(name: "role", chrome: :cell, round: true))
+
+        input = page.find("input")
+        assert_includes input[:class], "rounded-none"
+        refute_includes input[:class], "form-control-round-radius"
+      end
+
+      def test_searchable_select_trigger_uses_the_pill_radius
+        render_inline(FlatPack::Select::Component.new(
+          name: "role",
+          options: ["Designer"],
+          searchable: true,
+          round: true
+        ))
+
+        trigger = page.find("button.flat-pack-select-trigger")
+        assert_includes trigger[:class], "rounded-[var(--form-control-round-radius)]"
+        search = page.find("[data-flat-pack--select-target='searchInput']")
+        assert_includes search[:class], "rounded-[var(--form-control-radius)]"
+        refute_includes search[:class], "rounded-[var(--form-control-round-radius)]"
+      end
+
+      def test_date_picker_trigger_uses_the_pill_radius
+        render_inline(FlatPack::DateInput::Component.new(
+          name: "on",
+          picker: :flatpack_date_picker,
+          round: true
+        ))
+
+        trigger = page.find("input[readonly]")
+        assert_includes trigger[:class], "rounded-[var(--form-control-round-radius)]"
+      end
+
+      def test_text_area_does_not_accept_round
+        error = assert_raises(ArgumentError) { FlatPack::TextArea::Component.new(name: "notes", round: true) }
+        assert_equal "TextArea does not accept round:", error.message
+
+        error = assert_raises(ArgumentError) { FlatPack::TextArea::Component.new(name: "notes", round: false) }
+        assert_equal "TextArea does not accept round:", error.message
+
+        names = FlatPack::TextArea::Component.instance_method(:initialize).parameters.map(&:last)
+        refute_includes names, :round
+      end
+
+      def single_line_controls
+        [
+          [FlatPack::TextInput::Component, {name: "title"}, "input"],
+          [FlatPack::EmailInput::Component, {name: "email"}, "input"],
+          [FlatPack::PhoneInput::Component, {name: "phone"}, "input"],
+          [FlatPack::UrlInput::Component, {name: "site"}, "input"],
+          [FlatPack::NumberInput::Component, {name: "qty"}, "input"],
+          [FlatPack::PasswordInput::Component, {name: "secret"}, "input"],
+          [FlatPack::SearchInput::Component, {name: "q"}, "input"],
+          [FlatPack::DateInput::Component, {name: "on"}, "input[type='date']"],
+          [FlatPack::TimeInput::Component, {name: "at"}, "input"],
+          [FlatPack::DateTimeInput::Component, {name: "when"}, "input"],
+          [FlatPack::Select::Component, {name: "role", options: ["Designer"]}, "select"],
+          [FlatPack::IconPicker::Component, {name: "icon", icons: %w[star]}, "button.fp-icon-picker__trigger"]
+        ]
       end
     end
 

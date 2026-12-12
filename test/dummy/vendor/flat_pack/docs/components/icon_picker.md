@@ -23,6 +23,7 @@ Use Icon picker when a person should see the glyph, not a long list of names. A 
 | `include_blank` | Boolean, String | `false` | no | `true` adds a None choice. A String uses that label. Anything else raises `ArgumentError`. |
 | `show_name` | Boolean, nil | `true` for `:field`, `false` for `:cell` | no | When true, the closed trigger shows the icon name beside the glyph. A selected cell stays icon-only unless this is true. An empty trigger still shows the placeholder. |
 | `chrome` | Symbol | `:field` | no | `:field` is the bordered control. `:cell` drops the border, radius, and background. Anything else raises `ArgumentError`. |
+| `round` | Boolean | `false` | no | `true` uses `--form-control-round-radius` so the closed trigger is a pill. `false` keeps `--form-control-radius`. `chrome: :cell` stays `rounded-none`. Anything other than `true` or `false` raises `ArgumentError`. |
 | `disabled` | Boolean | `false` | no | Disables the trigger and the hidden input. |
 | `required` | Boolean | `false` | no | Sets `required` on the hidden input. |
 | `error` | String, nil | `nil` | no | Error message under the control. Marks the trigger and the hidden input `aria-invalid`. |

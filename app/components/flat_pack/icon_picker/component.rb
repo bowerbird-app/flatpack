@@ -20,6 +20,7 @@ module FlatPack
         include_blank: false,
         show_name: nil,
         chrome: :field,
+        round: false,
         disabled: false,
         required: false,
         error: nil,
@@ -27,6 +28,7 @@ module FlatPack
         **system_arguments
       )
         assign_control_chrome!(chrome)
+        assign_control_round!(round)
         @supplied_id = system_arguments.delete(:id)
         @custom_class = system_arguments.delete(:class)
         super(**system_arguments)

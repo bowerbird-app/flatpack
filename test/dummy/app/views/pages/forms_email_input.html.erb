@@ -60,3 +60,71 @@
     title: "Email Input Examples"
   ) %>
 </section>
+
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Pill signup",
+    subtitle: "round: true on the field and the button. The first field keeps the usual corner.",
+    anchor_link: true
+  ) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <%= render FlatPack::EmailInput::Component.new(
+        name: "signup_compare",
+        label: "Email",
+        placeholder: "you@example.com"
+      ) %>
+
+      <div class="flex flex-wrap items-end gap-[var(--stack-gap-sm)]">
+        <div class="min-w-0 flex-1">
+          <%= render FlatPack::EmailInput::Component.new(
+            name: "signup_email",
+            label: "Email",
+            placeholder: "you@example.com",
+            round: true
+          ) %>
+        </div>
+        <%= render FlatPack::Button::Component.new(
+          text: "Subscribe",
+          type: "button",
+          style: :primary,
+          round: true
+        ) %>
+      </div>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12 rounded-[var(--radius-lg)] bg-[var(--surface-page-background-color)] p-6 text-[var(--surface-content-color)]" data-theme="dark">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Same pair in the dark",
+    subtitle: "The pill field and the pill button keep their shape.",
+    anchor_link: true
+  ) %>
+
+  <div class="space-y-[var(--stack-gap-md)]">
+    <%= render FlatPack::EmailInput::Component.new(
+      name: "signup_compare_dark",
+      label: "Email",
+      placeholder: "you@example.com"
+    ) %>
+
+    <div class="flex flex-wrap items-end gap-[var(--stack-gap-sm)]">
+      <div class="min-w-0 flex-1">
+        <%= render FlatPack::EmailInput::Component.new(
+          name: "signup_email_dark",
+          label: "Email",
+          placeholder: "you@example.com",
+          round: true
+        ) %>
+      </div>
+      <%= render FlatPack::Button::Component.new(
+        text: "Subscribe",
+        type: "button",
+        style: :primary,
+        round: true
+      ) %>
+    </div>
+  </div>
+</section>
