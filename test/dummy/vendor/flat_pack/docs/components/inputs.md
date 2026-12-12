@@ -13,6 +13,7 @@ Use these components when you need FlatPack-styled form controls with consistent
 - One picture with a preview and a remove control is [Image Input](image_input.md).
 - A dropzone or a button that picks files is [File Input](file_input.md). The host uploads them.
 - Internal (not a host-facing API): text-like inputs and Select compose `FlatPack::FormField::Component` for the shared label / help_text / error wrapper, and `FlatPack::FormField::ControlStyles` for the box class list that uses `--form-control-padding-x` and `--form-control-padding-y`. Keep rendering the public input components above — do not switch hosts to FormField.
+- A single-line field and a default `:md` `FlatPack::Button::Component` share a height. `--form-control-padding-y` uses the same `--space-2` step as `--button-padding-y-md`. Both use `fp-type-control` and a 1px border. `round: true` changes the corner. The height stays with the padding token. `TextArea` uses the same padding and stays multiline.
 - Related Stimulus controller: `flat-pack--nested-multiselect` for legacy hierarchical checkbox groups that submit hidden inputs.
 - Related docs: [Fieldset](fieldset.md) (`FlatPack::Fieldset::Component`) for a titled group of controls, [Range Input](range-input.md) (`FlatPack::RangeInput::Component`), [Combobox](combobox.md) (`FlatPack::Combobox::Component`), [Color Swatch](color-swatch.md) (`FlatPack::ColorSwatch::Component`), [Font Swatch](font-swatch.md) (`FlatPack::FontSwatch::Component`)
 

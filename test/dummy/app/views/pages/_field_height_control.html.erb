@@ -1,0 +1,40 @@
+<% name = "height_#{id}" %>
+<% case kind %>
+<% when :email %>
+  <%= render FlatPack::EmailInput::Component.new(name: name, placeholder: "you@example.com", round: round) %>
+<% when :text %>
+  <%= render FlatPack::TextInput::Component.new(name: name, placeholder: "Ada Lovelace", round: round) %>
+<% when :select %>
+  <%= render FlatPack::Select::Component.new(name: name, options: ["Editor", "Admin"], value: "Editor", round: round) %>
+<% when :password %>
+  <%= render FlatPack::PasswordInput::Component.new(name: name, value: "correct horse", round: round) %>
+<% when :search %>
+  <%= render FlatPack::SearchInput::Component.new(name: name, value: "Maps", placeholder: "Search", round: round) %>
+<% when :phone %>
+  <%= render FlatPack::PhoneInput::Component.new(name: name, placeholder: "555 0100", round: round) %>
+<% when :url %>
+  <%= render FlatPack::UrlInput::Component.new(name: name, placeholder: "https://example.com", round: round) %>
+<% when :number %>
+  <%= render FlatPack::NumberInput::Component.new(name: name, value: 12, round: round) %>
+<% when :date %>
+  <%= render FlatPack::DateInput::Component.new(name: name, value: "2026-06-01", round: round) %>
+<% when :time %>
+  <%= render FlatPack::TimeInput::Component.new(name: name, value: "09:30", round: round) %>
+<% when :datetime %>
+  <%= render FlatPack::DateTimeInput::Component.new(name: name, value: "2026-06-01T09:30", round: round) %>
+<% when :icon %>
+  <%= render FlatPack::IconPicker::Component.new(name: name, id: name, value: "star", round: round) %>
+<% when :combobox %>
+  <%= render FlatPack::Combobox::Component.new(
+    name: name,
+    id: name,
+    value: "melbourne",
+    placeholder: "City",
+    options: [
+      {value: "melbourne", label: "Melbourne"},
+      {value: "sydney", label: "Sydney"}
+    ]
+  ) %>
+<% when :notes %>
+  <%= render FlatPack::TextArea::Component.new(name: name, placeholder: "A short note") %>
+<% end %>

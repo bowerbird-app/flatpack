@@ -93,6 +93,7 @@ class DemoCatalog
           children: [
             {title: "Submit Buttons", search_title: "Forms", path: "/demo/forms", description: "Form submit patterns with HTTP methods", icon: :square},
             {title: "Text Input", path: "/demo/forms/text_input", description: "Single-line text input examples", icon: :type},
+            {title: "Same height", path: "/demo/forms/field_height", description: "Single-line fields beside a medium button", icon: :type},
             {title: "Password Input", path: "/demo/forms/password_input", description: "Masked text input with visibility toggle", icon: :settings},
             {title: "Email Input", path: "/demo/forms/email_input", description: "Email-specific input examples", icon: :type},
             {title: "Phone Input", path: "/demo/forms/phone_input", description: "Telephone input examples", icon: :type},

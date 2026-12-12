@@ -24,6 +24,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/billing/status_alert
     /demo/forms
     /demo/forms/text_input
+    /demo/forms/field_height
     /demo/forms/password_input
     /demo/forms/email_input
     /demo/forms/phone_input

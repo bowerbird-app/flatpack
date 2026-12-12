@@ -241,7 +241,7 @@ module FlatPack
 
       def input_classes
         [
-          "min-w-0 flex-1 bg-transparent text-sm text-[var(--surface-content-color)]",
+          "min-w-0 flex-1 bg-transparent fp-type-control text-[var(--surface-content-color)]",
           "placeholder:text-[var(--surface-muted-content-color)] outline-none",
           ("pl-1" if @icon.present?)
         ].compact.join(" ")

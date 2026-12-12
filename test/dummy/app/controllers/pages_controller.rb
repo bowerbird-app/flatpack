@@ -458,6 +458,9 @@ class PagesController < ApplicationController
   def forms_text_input
   end
 
+  def forms_field_height
+  end
+
   def forms_password_input
   end
 
