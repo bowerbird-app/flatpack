@@ -1215,6 +1215,7 @@
         { variable: "min_characters", accepts: "Integer or nil", example: "min_characters: 20" },
         { variable: "max_characters", accepts: "Integer or nil", example: "max_characters: 60" },
         { variable: "chrome", accepts: ":field, :cell", example: "chrome: :cell" },
+        { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "**system_arguments", accepts: "Hash", example: "id: \"email\", class: \"w-full\", data: { testid: \"email-input\" }" }
       ]
     },
@@ -1265,6 +1266,7 @@
         { variable: "required", accepts: "true, false", example: "required: true" },
         { variable: "error", accepts: "String or nil", example: "error: \"Please select at least one option\"" },
         { variable: "chrome", accepts: ":field, :cell", example: "chrome: :cell" },
+        { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "**system_arguments", accepts: "Hash", example: "id: \"country-select\", class: \"w-full\", data: { testid: \"country-select\" }" }
       ]
     },
@@ -1322,6 +1324,7 @@
         { variable: "picker", accepts: ":native, :flatpack_date_picker", example: "picker: :flatpack_date_picker" },
         { variable: "preset_name", accepts: "String or nil", example: "preset_name: \"billing_anchor_preset\"" },
         { variable: "chrome", accepts: ":field, :cell", example: "chrome: :cell" },
+        { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "**system_arguments", accepts: "Hash", example: "id: \"reporting-period\", class: \"w-full\", data: { testid: \"date-input\" }" }
       ]
     },
@@ -1361,6 +1364,7 @@
         { variable: "min", accepts: "String, Time, DateTime, Date, nil", example: "min: \"2026-01-01T09:00\"" },
         { variable: "max", accepts: "String, Time, DateTime, Date, nil", example: "max: \"2026-12-31T17:00\"" },
         { variable: "chrome", accepts: ":field, :cell", example: "chrome: :cell" },
+        { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "**system_arguments", accepts: "Hash", example: "id: \"starts-at\", class: \"w-full\", data: { testid: \"date-time-input\" }" }
       ]
     },

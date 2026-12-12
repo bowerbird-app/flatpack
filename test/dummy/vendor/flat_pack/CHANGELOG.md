@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-12
+
+### Added
+- Single-line form fields accept `round: false`. `true` uses `--form-control-round-radius` (`--radius-full` on every theme) so the field is a pill. Pair it with `FlatPack::Button::Component` `round: true`. `false` keeps `rounded-[var(--form-control-radius)]`. `chrome: :cell` stays `rounded-none`. Anything other than `true` or `false` raises `ArgumentError`. Text input, email, phone, URL, number, password, search, date, time, date-time, select, and icon picker accept it. `TextArea` raises `ArgumentError` if you pass `round:`. Horizontal padding stays `--form-control-padding-x`.
+
+### Upgrade notes
+- Patch bump. Bump the gem. Rebuild host Tailwind so `rounded-[var(--form-control-round-radius)]` is generated. The new token ships in `flat_pack/variables`. Do not rerun `flat_pack:install` unless the host copies that file by hand.
+- Existing fields omit `round:` and render the same classes as 0.3.3. Pass `round: true` only where the field should match a pill button.
+
 ## [0.3.3] - 2026-12-11
 
 ### Fixed

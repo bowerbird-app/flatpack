@@ -30,6 +30,7 @@
  *   so data-theme="rounded dark" keeps the rounded wash. Buttons, badges, tabs, and the
  *   outlined button group become pills.
  *   Form controls use 1rem (16px). No radius step equals 1rem, so the value is literal.
+ *   Single-line round: true uses --form-control-round-radius, which stays --radius-full.
  *   Chips and menu item highlights stay --radius-md.
  *   The rounded sidebar highlight is the float radius minus the item inset.
  *   Cards, menus, popovers, modals, alerts, and toasts step up to --radius-xl.
@@ -750,6 +751,7 @@
   --radius-xxxl: var(--radius-xxxl);
   --radius-full: var(--radius-full);
   --form-control-radius: var(--form-control-radius);
+  --form-control-round-radius: var(--form-control-round-radius);
   --badge-radius: var(--badge-radius);
   --card-radius: var(--card-radius);
   --menu-radius: var(--menu-radius);
@@ -2059,6 +2061,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --button-group-radius: var(--radius-md);
   --button-round-border-radius: var(--radius-full);
   --form-control-radius: var(--radius-md);
+  --form-control-round-radius: var(--radius-full);
   --chip-border-radius: var(--radius-md);
   --sidebar-item-radius: var(--radius-lg);
   --dropdown-item-radius: var(--radius-sm);

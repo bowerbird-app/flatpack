@@ -1990,6 +1990,9 @@
   .rounded-\[var\(--form-control-radius\)\] {
     border-radius: var(--form-control-radius);
   }
+  .rounded-\[var\(--form-control-round-radius\)\] {
+    border-radius: var(--form-control-round-radius);
+  }
   .rounded-\[var\(--media-radius\)\] {
     border-radius: var(--media-radius);
   }

@@ -177,6 +177,7 @@ Text-like inputs share the `flat-pack-input` CSS class (Select uses `flat-pack-s
 - Error state styling
 - Focus ring for accessibility
 - `chrome:` (`:field` by default, or `:cell`) on the controls that include `FormField::ControlStyles`. `:cell` omits the border, radius, background, and focus ring so a collection editor cell can draw them.
+- `round:` (`false` by default) on those same controls except `TextArea`. `true` uses `--form-control-round-radius` (`--radius-full`). `false` keeps `--form-control-radius`. `chrome: :cell` stays `rounded-none`. `TextArea` raises `ArgumentError` if you pass `round:`.
 
 Hosts should keep calling the public input components (`TextInput`, `Select`, etc.). `FormField` is an internal composition detail, not a new public component to switch to.
 

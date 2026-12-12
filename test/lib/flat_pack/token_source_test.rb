@@ -275,6 +275,7 @@ module FlatPack
       assert_match(/--button-group-radius:\s*var\(--radius-md\)/, scale_block)
       assert_match(/--button-round-border-radius:\s*var\(--radius-full\)/, scale_block)
       assert_match(/--form-control-radius:\s*var\(--radius-md\)/, scale_block)
+      assert_match(/--form-control-round-radius:\s*var\(--radius-full\)/, scale_block)
       assert_match(/--search-input-radius:\s*var\(--form-control-radius\)/, root_block)
       refute_includes scale_block, "--search-input-radius:"
       assert_match(/--chip-border-radius:\s*var\(--radius-md\)/, scale_block)
@@ -294,6 +295,7 @@ module FlatPack
       refute_includes root_block, "--button-border-radius:"
       refute_includes root_block, "--button-group-radius:"
       refute_includes root_block, "--button-round-border-radius:"
+      refute_includes root_block, "--form-control-round-radius:"
       assert_match(/--button-round-size-sm:\s*max\(var\(--hit-target-min\), calc\(\(var\(--button-icon-only-padding-sm\) \* 2\) \+ 1rem \+ 2px\)\)/, root_block)
       assert_match(/--button-round-size-md:\s*max\(var\(--hit-target-min\), calc\(\(var\(--button-icon-only-padding-md\) \* 2\) \+ 1\.25rem \+ 2px\)\)/, root_block)
       assert_match(/--button-round-size-lg:\s*max\(var\(--hit-target-min\), calc\(\(var\(--button-icon-only-padding-lg\) \* 2\) \+ 1\.5rem \+ 2px\)\)/, root_block)
@@ -313,6 +315,7 @@ module FlatPack
       assert_match(/--button-border-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--button-group-radius:\s*var\(--radius-full\)/, rounded_block)
       refute_includes rounded_block, "--button-round-border-radius"
+      refute_includes rounded_block, "--form-control-round-radius"
       assert_match(/--form-control-radius:\s*1rem/, rounded_block)
       assert_match(/--chat-message-radius:\s*1\.125rem/, rounded_block)
       assert_match(/--chat-message-padding-x:\s*0\.875rem/, rounded_block)
