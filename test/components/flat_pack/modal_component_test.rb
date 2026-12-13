@@ -26,6 +26,27 @@ module FlatPack
         assert_includes html, "fp-hit-target"
       end
 
+      def test_caller_controller_and_action_merge_with_modal_defaults
+        render_inline(Component.new(
+          id: "clip-modal",
+          title: "Clip",
+          data: {
+            controller: "video-modal",
+            action: "flat-pack:modal-closed->video-modal#stop",
+            clip_id: "abc"
+          }
+        )) do |modal|
+          modal.body { "Play the clip." }
+        end
+
+        assert_selector "[data-controller='video-modal flat-pack--modal']"
+        assert_selector "[data-action*='flat-pack:modal-closed->video-modal#stop']"
+        assert_selector "[data-action*='keydown.tab->flat-pack--modal#handleKeydown']"
+        assert_selector "[data-action*='keydown.esc->flat-pack--modal#close']"
+        assert_selector "[data-clip-id='abc']"
+        assert_selector "[data-flat-pack--modal-close-on-backdrop-value]"
+      end
+
       def test_tab_trap_stays_wired_when_escape_close_is_disabled
         render_inline(Component.new(id: "locked-modal", title: "Locked", close_on_escape: false)) do |modal|
           modal.body { "Tab still cycles inside the dialog." }

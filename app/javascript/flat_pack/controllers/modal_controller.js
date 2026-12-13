@@ -86,6 +86,7 @@ export default class extends Controller {
     this.element.classList.remove("hidden")
     this.element.classList.add("flex")
     this.element.setAttribute("aria-hidden", "false")
+    this.dispatchLifecycle("flat-pack:modal-opened")
     this.element.scrollTop = 0
     this.element.offsetHeight
 
@@ -153,6 +154,7 @@ export default class extends Controller {
     if (this.element.classList.contains("hidden") || this.closing) return
 
     this.closing = true
+    this.dispatchLifecycle("flat-pack:modal-closed")
     this.clearHideTimeout()
     this.clearSettle()
     this.applyExitMotion()
@@ -197,10 +199,16 @@ export default class extends Controller {
   handleTurboBeforeCache() {
     if (this.element.classList.contains("hidden") && !this.closing) return
 
+    const alreadyClosing = this.closing
+    const holdsLock = !alreadyClosing && this.element.classList.contains("flex")
+    if (!alreadyClosing) {
+      this.closing = true
+      this.dispatchLifecycle("flat-pack:modal-closed")
+    }
+
     this.clearHideTimeout()
     this.clearSettle()
 
-    const holdsLock = !this.closing && this.element.classList.contains("flex")
     this.closing = false
     this.usedTriggerOrigin = false
 
@@ -467,6 +475,12 @@ export default class extends Controller {
 
     clearTimeout(this.hideTimeout)
     this.hideTimeout = null
+  }
+
+  dispatchLifecycle(name) {
+    if (typeof CustomEvent !== "function" || typeof this.element.dispatchEvent !== "function") return
+
+    this.element.dispatchEvent(new CustomEvent(name, { bubbles: true }))
   }
 }
 

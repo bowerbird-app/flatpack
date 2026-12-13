@@ -105,11 +105,7 @@ module FlatPack
         extra_data = merge_data_attributes(extra_data, motion[:data])
       end
 
-      merged_data = if motion
-        merge_data_attributes(data_attributes, extra_data)
-      else
-        data_attributes.merge(extra_data)
-      end
+      merged_data = merge_attribute_data(data_attributes, extra_data)
 
       {
         class: classes(extra_class),
@@ -165,6 +161,31 @@ module FlatPack
 
       data[:flat_pack__form_validation_type_value] = type if type
       data
+    end
+
+    # Join controller and action tokens, and keep every other key in Hash#merge order.
+    # merge_data_attributes appends those two keys, which reshuffles rendered tags.
+    def merge_attribute_data(existing_data, additional_data)
+      existing = existing_data || {}
+      additional = additional_data || {}
+      merged = merge_data_attributes(existing, additional)
+      ordered = existing.merge(additional)
+
+      %i[controller action].each do |key|
+        string_key = key.to_s
+        token = merged[key] || merged[string_key]
+        if ordered.key?(string_key) && !ordered.key?(key)
+          token ? ordered[string_key] = token : ordered.delete(string_key)
+        elsif token
+          ordered.delete(string_key)
+          ordered[key] = token
+        else
+          ordered.delete(key)
+          ordered.delete(string_key)
+        end
+      end
+
+      ordered
     end
 
     def merge_data_attributes(existing_data, additional_data)

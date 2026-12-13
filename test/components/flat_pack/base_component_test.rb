@@ -89,6 +89,31 @@ module FlatPack
       refute_selector "span[data-controller]"
     end
 
+    class HostDataComponent < BaseComponent
+      def call
+        content_tag(:div, "Host", **merge_attributes(
+          data: {
+            controller: "flat-pack--modal",
+            action: "keydown.esc->flat-pack--modal#close"
+          }
+        ))
+      end
+    end
+
+    test "merge_attributes joins caller controller and action tokens without motion" do
+      render_inline(HostDataComponent.new(
+        data: {
+          controller: "video-modal",
+          action: "flat-pack:modal-closed->video-modal#stop",
+          clip_id: "abc"
+        }
+      ))
+
+      assert_selector "[data-controller='video-modal flat-pack--modal']"
+      assert_selector "[data-action='flat-pack:modal-closed->video-modal#stop keydown.esc->flat-pack--modal#close']"
+      assert_selector "[data-clip-id='abc']"
+    end
+
     test "omitting reveal leaves the root alone" do
       render_inline(TestComponent.new(id: "plain"))
 

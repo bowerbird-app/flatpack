@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-13
+
+### Added
+- `flat-pack--modal` dispatches `flat-pack:modal-opened` and `flat-pack:modal-closed` on the modal root. Both bubble. `opened` fires when `open()` shows the modal. `closed` fires at the start of `close()`, before the exit timeout, and when `turbo:before-cache` snaps an open modal shut. A second `open()` on an already open modal does not fire. A close already in flight does not fire `closed` again. `flat-pack:overlay-settled` and the inbound `flat-pack:modal-close` command stay as they are.
+
+### Fixed
+- `FlatPack::BaseComponent#merge_attributes` joins caller `data-controller` and `data-action` tokens with the component's own tokens when no motion argument is set. A `data:` hash on `FlatPack::Modal::Component` keeps the host controller and its open and close actions.
+
+### Upgrade notes
+- Patch bump. Bump the gem. The modal controller dispatches two new events. Hosts that copy `modal_controller.js` by hand should take the new file. Do not rebuild Tailwind. Do not rerun `flat_pack:install` unless the host copies that controller by hand.
+- Hosts that passed `data-controller` or `data-action` and expected those values to replace the component's tokens now get both, in that order (caller tokens, then the component tokens). Hosts that omit those keys render the same attributes as before.
+- Listen for `flat-pack:modal-opened` and `flat-pack:modal-closed` on the modal root. `flat-pack:modal-close` is still the inbound close command.
+
 ## [0.3.5] - 2026-12-12
 
 ### Changed
