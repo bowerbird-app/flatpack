@@ -29,7 +29,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `src` | String | `nil` | with `navigable` | Turbo Frame URL loaded lazily on open. Required when `navigable: true`. Relative, `http`, and `https` only. Not a clickable `href`. |
 | `origin` | Symbol | `:center` | no | Enter/exit origin. `:center` is today’s fade and scale (markup unchanged). `:trigger` grows the panel out of the control that opened it and shrinks back on close. Not a shape morph. |
 | `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
-| `**system_arguments` | Hash | `{}` | no | HTML attributes merged into modal root element. |
+| `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
 
 ## Slots
 | name | type | required | description |
@@ -172,6 +172,35 @@ While a screen loads, the kit spinner and skeleton sit over the body. A request 
 
 Navigation lives in `flat-pack--navigable`, attached next to `flat-pack--modal` only when `navigable: true`. Drawer can reuse that controller later. `header` and `body` slots are invalid with `navigable: true`; screens supply title, body, and actions.
 
+## Open and close events
+
+The modal root dispatches these events. Each one bubbles.
+
+`flat-pack:modal-opened` fires from `open()` after the root is visible (`hidden` is removed and `aria-hidden` is `false`). A later `open()` while the modal is already open and not closing does not fire again. An `open()` that interrupts a close does fire.
+
+`flat-pack:modal-closed` fires at the start of `close()`, before the exit timeout. A host can stop playback while the panel is still leaving. `turbo:before-cache` fires the same event when it snaps an open modal shut. If `close()` already started, that snap does not fire a second time.
+
+`flat-pack:overlay-settled` still fires on the dialog after the enter transition. `flat-pack:modal-close` is the inbound command from `flat_pack_modal_close`. It is a different event. Listening for `flat-pack:modal-closed` does not close the modal.
+
+A host controller on the same root receives both events. Pass it through `data:`:
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "clip-modal",
+  title: "Clip",
+  data: {
+    controller: "clip-player",
+    action: "flat-pack:modal-opened->clip-player#mount flat-pack:modal-closed->clip-player#stop"
+  }
+) do |modal| %>
+  <% modal.body do %>
+    <p class="text-sm">The player mounts when the dialog opens and stops when it closes.</p>
+  <% end %>
+<% end %>
+```
+
+The root `data-controller` is `clip-player flat-pack--modal`. The root `data-action` keeps the host actions and the modal actions (`keydown.tab`, and `keydown.esc` when escape close is on).
+
 ## Close after a save
 
 A form inside the dialog can close it after a successful save. The response is a Turbo Stream. The host does not add JavaScript.
@@ -207,7 +236,7 @@ A navigable form that returns `422` renders that response into the frame. The er
 The dummy page is `/demo/modals/note`.
 
 ## Overlay scroll and insets
-Opening a modal moves the overlay to `document.body` (the same slot pattern as Drawer) and locks `document.body` (`overflow: hidden` and `overscroll-behavior: none`, same lock count as Drawer and Command palette). The overlay is not clipped to the scrolling pane, and it is not scoped to that pane. The frost is `z-[var(--z-scrim)]` and the dialog wrapper is `z-[var(--z-modal)]`, so both cover the sidebar and the top nav. Close and `turbo:before-cache` put the overlay back in its slot. Focus and the scroll lock survive the move. The overlay itself is `overflow-y-auto` and uses `overscroll-behavior: contain`, so a fling does not scroll the page underneath. The dim and the blur sit on a fixed sibling of the dialog (`pointer-events: none`). That sibling is not an ancestor of the menu, so `backdrop-filter` leaves the menu's fixed position on the viewport. Clicks on the dim still use the layer inside the scrolling wrapper. On `turbo:before-cache` the controller hides itself immediately (no exit animation) and releases its own lock count, so a restored page is never an open dialog or a stuck `overflow: hidden`. Nested open modals each decrement once. A close already in flight does not decrement again.
+Opening a modal moves the overlay to `document.body` (the same slot pattern as Drawer) and locks `document.body` (`overflow: hidden` and `overscroll-behavior: none`, same lock count as Drawer and Command palette). The overlay is not clipped to the scrolling pane, and it is not scoped to that pane. The frost is `z-[var(--z-scrim)]` and the dialog wrapper is `z-[var(--z-modal)]`, so both cover the sidebar and the top nav. Close and `turbo:before-cache` put the overlay back in its slot. Focus and the scroll lock survive the move. The overlay itself is `overflow-y-auto` and uses `overscroll-behavior: contain`, so a fling does not scroll the page underneath. The dim and the blur sit on a fixed sibling of the dialog (`pointer-events: none`). That sibling is not an ancestor of the menu, so `backdrop-filter` leaves the menu's fixed position on the viewport. Clicks on the dim still use the layer inside the scrolling wrapper. On `turbo:before-cache` the controller hides itself immediately (no exit animation), dispatches `flat-pack:modal-closed` when the modal was open and not already closing, and releases its own lock count, so a restored page is never an open dialog or a stuck `overflow: hidden`. Nested open modals each decrement once. A close already in flight does not decrement again.
 
 `scroll: :body` (default) keeps today’s card: the dialog is capped with `.fp-modal-dialog-cap` (`100dvh` minus padding, `100vh` fallback) and `.flat-pack-modal__body` scrolls inside.
 
