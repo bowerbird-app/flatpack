@@ -608,6 +608,132 @@ test('a modal-close event leaves close to the navigable controller', () => {
   assert.equal(closed, 0)
 })
 
+function listen(controller, type) {
+  const events = []
+  controller.element.addEventListener(type, (event) => events.push(event))
+  return events
+}
+
+test('open dispatches flat-pack:modal-opened once', () => {
+  const { controller } = buildController({ hidden: true })
+  const opened = listen(controller, 'flat-pack:modal-opened')
+
+  controller.open()
+
+  assert.equal(opened.length, 1)
+  assert.equal(opened[0].type, 'flat-pack:modal-opened')
+  assert.equal(opened[0].bubbles, true)
+  assert.equal(controller.element.classList.contains('hidden'), false)
+  assert.equal(controller.element.attributes['aria-hidden'], 'false')
+
+  controller.open()
+  assert.equal(opened.length, 1)
+})
+
+test('open while a close is in flight dispatches flat-pack:modal-opened again', () => {
+  const { controller } = buildController({ hidden: true })
+  const opened = listen(controller, 'flat-pack:modal-opened')
+
+  controller.open()
+  controller.close()
+  controller.open()
+
+  assert.equal(opened.length, 2)
+})
+
+test('header close and Escape dispatch flat-pack:modal-closed before the hide timeout', () => {
+  const { controller, documentStub } = buildController({ hidden: false })
+  const closed = listen(controller, 'flat-pack:modal-closed')
+
+  controller.close()
+
+  assert.equal(closed.length, 1)
+  assert.equal(closed[0].type, 'flat-pack:modal-closed')
+  assert.equal(closed[0].bubbles, true)
+  assert.equal(controller.closing, true)
+  assert.equal(controller.element.classList.contains('hidden'), false)
+  assert.equal(documentStub.scheduled.filter(Boolean).length > 0, true)
+
+  controller.close()
+  assert.equal(closed.length, 1)
+})
+
+test('flat-pack:modal-closed does not re-enter close', () => {
+  const { controller } = buildController({ hidden: false })
+  let calls = 0
+  controller.element.addEventListener('flat-pack:modal-closed', () => {
+    calls += 1
+    controller.close()
+  })
+
+  controller.close()
+
+  assert.equal(calls, 1)
+  assert.equal(controller.closing, true)
+})
+
+test('a backdrop click dispatches flat-pack:modal-closed and a click inside does not', () => {
+  const { controller } = buildController({ hidden: false })
+  controller.closeOnBackdropValue = true
+  const closed = listen(controller, 'flat-pack:modal-closed')
+  const backdrop = { id: 'backdrop' }
+
+  controller.clickBackdrop({ target: backdrop, currentTarget: backdrop })
+  assert.equal(closed.length, 1)
+
+  controller.clickBackdrop({ target: { id: 'dialog' }, currentTarget: backdrop })
+  assert.equal(closed.length, 1)
+})
+
+test('flat-pack:modal-close dispatches flat-pack:modal-closed once and the lifecycle event does not close', () => {
+  const { controller } = buildController({ hidden: false })
+  controller.application = { getControllerForElementAndIdentifier() { return null } }
+  const closed = listen(controller, 'flat-pack:modal-closed')
+  controller.connect()
+
+  controller.element.dispatchEvent({ type: 'flat-pack:modal-closed', bubbles: true })
+  assert.equal(closed.length, 1)
+  assert.equal(controller.closing, false)
+  assert.equal(controller.element.classList.contains('hidden'), false)
+
+  controller.element.dispatchEvent({ type: 'flat-pack:modal-close' })
+  assert.equal(closed.length, 2)
+  assert.equal(controller.closing, true)
+
+  controller.element.dispatchEvent({ type: 'flat-pack:modal-close' })
+  assert.equal(closed.length, 2)
+})
+
+test('turbo:before-cache dispatches flat-pack:modal-closed once for an open modal', () => {
+  const { controller } = buildController({ hidden: true })
+  const closed = listen(controller, 'flat-pack:modal-closed')
+
+  controller.open()
+  controller.handleTurboBeforeCache()
+
+  assert.equal(closed.length, 1)
+  assert.equal(closed[0].bubbles, true)
+  assert.equal(controller.element.classList.contains('hidden'), true)
+  assert.equal(controller.closing, false)
+
+  controller.handleTurboBeforeCache()
+  assert.equal(closed.length, 1)
+})
+
+test('turbo:before-cache skips flat-pack:modal-closed when a close is already in flight', () => {
+  const { controller } = buildController({ hidden: false })
+  const closed = listen(controller, 'flat-pack:modal-closed')
+
+  controller.close()
+  assert.equal(closed.length, 1)
+
+  controller.handleTurboBeforeCache()
+
+  assert.equal(closed.length, 1)
+  assert.equal(controller.element.classList.contains('hidden'), true)
+  assert.equal(controller.closing, false)
+})
+
 test('turbo:before-cache puts the open overlay back in its slot', () => {
   const doc = portalDocument()
   const { controller } = buildController({ hidden: true, documentStub: doc })
