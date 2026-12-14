@@ -6,7 +6,8 @@ require "test_helper"
 #
 # Fixtures were rendered from tag v0.1.311
 # (c289e1ee98b96005e2d2d587aa87f17b4bfb6f99) in a worktree of that tag,
-# before the shared DatePicker panel extraction. This file only compares.
+# before the shared DatePicker panel extraction. Date range trigger classes
+# follow FormField::ControlStyles (v0.3.8). This file only compares.
 # It does not rewrite fixtures.
 module FlatPack
   module DateRangePresetProbe
