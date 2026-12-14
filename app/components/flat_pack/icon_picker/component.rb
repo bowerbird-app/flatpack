@@ -21,6 +21,7 @@ module FlatPack
         show_name: nil,
         chrome: :field,
         round: false,
+        size: :md,
         disabled: false,
         required: false,
         error: nil,
@@ -29,6 +30,7 @@ module FlatPack
       )
         assign_control_chrome!(chrome)
         assign_control_round!(round)
+        assign_control_size!(size)
         @supplied_id = system_arguments.delete(:id)
         @custom_class = system_arguments.delete(:class)
         super(**system_arguments)
@@ -118,7 +120,7 @@ module FlatPack
       def render_trigger_icon
         content_tag(:span, class: "inline-flex shrink-0", hidden: @selected_name.blank?, data: {flat_pack__icon_picker_target: "valueIcon"}) do
           if @selected_name.present?
-            render FlatPack::Shared::IconComponent.new(name: @selected_name, size: :sm, variant: @variant)
+            render FlatPack::Shared::IconComponent.new(name: @selected_name, size: control_icon_size, variant: @variant)
           end
         end
       end
@@ -126,10 +128,10 @@ module FlatPack
       def render_chevron
         return if cell_chrome?
 
-        content_tag(:span, class: "pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3") do
+        content_tag(:span, class: "pointer-events-none absolute inset-y-0 right-0 flex items-center #{control_trailing_icon_padding_class}") do
           render FlatPack::Shared::IconComponent.new(
             name: "chevron-down",
-            size: :sm,
+            size: control_icon_size,
             class: "text-[var(--surface-muted-content-color)]"
           )
         end
@@ -256,7 +258,7 @@ module FlatPack
             "inline-flex",
             "items-center",
             "text-left",
-            ("pr-10" unless cell_chrome?)
+            (control_trailing_padding_class unless cell_chrome?)
           ]
         )
       end

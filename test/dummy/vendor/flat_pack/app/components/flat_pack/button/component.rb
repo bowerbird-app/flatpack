@@ -6,9 +6,9 @@ module FlatPack
       SCHEMES = StyleRegistry::BUILT_IN.transform_values { |config| config.fetch(:press) }.freeze
 
       SIZES = {
-        sm: "px-[var(--button-padding-x-sm)] py-[var(--button-padding-y-sm)] fp-type-size-sm",
-        md: "px-[var(--button-padding-x-md)] py-[var(--button-padding-y-md)]",
-        lg: "px-[var(--button-padding-x-lg)] py-[var(--button-padding-y-lg)] fp-type-size-lg"
+        sm: "px-[var(--control-padding-x-sm)] py-[var(--control-padding-y-sm)] fp-control-size-sm",
+        md: "px-[var(--control-padding-x-md)] py-[var(--control-padding-y-md)] fp-control-size-md",
+        lg: "px-[var(--control-padding-x-lg)] py-[var(--control-padding-y-lg)] fp-control-size-lg"
       }.freeze
 
       ICON_ONLY_SIZES = {
@@ -45,9 +45,9 @@ module FlatPack
       # "max-md:h-[var(--button-round-size-md)]" "max-md:w-[var(--button-round-size-md)]"
       # "max-md:h-[var(--button-round-size-lg)]" "max-md:w-[var(--button-round-size-lg)]"
       # "max-md:min-h-[var(--hit-target-min)]" "max-md:min-w-[var(--hit-target-min)]"
-      # "md:px-[var(--button-padding-x-sm)]" "md:py-[var(--button-padding-y-sm)]" "md:fp-type-size-sm"
-      # "md:px-[var(--button-padding-x-md)]" "md:py-[var(--button-padding-y-md)]"
-      # "md:px-[var(--button-padding-x-lg)]" "md:py-[var(--button-padding-y-lg)]" "md:fp-type-size-lg"
+      # "md:px-[var(--control-padding-x-sm)]" "md:py-[var(--control-padding-y-sm)]" "md:fp-control-size-sm"
+      # "md:px-[var(--control-padding-x-md)]" "md:py-[var(--control-padding-y-md)]" "md:fp-control-size-md"
+      # "md:px-[var(--control-padding-x-lg)]" "md:py-[var(--control-padding-y-lg)]" "md:fp-control-size-lg"
       # "max-md:sr-only" "max-md:hidden" "max-md:absolute" "max-md:inset-0" "max-md:overflow-hidden"
       # "md:h-6" "md:w-6" "md:h-8" "md:w-8" "md:h-10" "md:w-10"
       # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10" "absolute" "inset-0" "overflow-hidden" "relative"
@@ -71,9 +71,9 @@ module FlatPack
       }.freeze
 
       RESPONSIVE_SIZES = {
-        sm: "md:px-[var(--button-padding-x-sm)] md:py-[var(--button-padding-y-sm)] md:fp-type-size-sm",
-        md: "md:px-[var(--button-padding-x-md)] md:py-[var(--button-padding-y-md)]",
-        lg: "md:px-[var(--button-padding-x-lg)] md:py-[var(--button-padding-y-lg)] md:fp-type-size-lg"
+        sm: "md:px-[var(--control-padding-x-sm)] md:py-[var(--control-padding-y-sm)] md:fp-control-size-sm",
+        md: "md:px-[var(--control-padding-x-md)] md:py-[var(--control-padding-y-md)] md:fp-control-size-md",
+        lg: "md:px-[var(--control-padding-x-lg)] md:py-[var(--control-padding-y-lg)] md:fp-control-size-lg"
       }.freeze
 
       # Same boxes as Avatar xs / sm / md. Two letters need that room; the icon

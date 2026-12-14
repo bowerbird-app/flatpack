@@ -345,7 +345,7 @@ module FlatPack
         ))
 
         assert_selector "button.custom-file-button[data-fp-style='secondary']", text: "Choose"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-sm)]"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-sm)]"
         assert_includes page.native.to_html, "rounded-[var(--button-round-border-radius)]"
         assert_selector "button svg"
         assert_selector "[data-flat-pack--file-input-show-list-value='false']"

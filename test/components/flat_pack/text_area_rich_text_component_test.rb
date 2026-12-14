@@ -150,8 +150,8 @@ module FlatPack
         assert_includes html, "flat-pack-richtext-editor"
         assert_includes html, "border-[var(--surface-border-color)]"
         assert_match(/flat-pack-richtext-editor[^"]*\bborder\b/, html)
-        assert_includes html, "px-[var(--form-control-padding-x)]"
-        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "px-[var(--control-padding-x-md)]"
+        assert_includes html, "py-[var(--control-padding-y-md)]"
         refute_includes html, "border-[var(--color-error)]"
       end
 
@@ -162,7 +162,7 @@ module FlatPack
         assert_includes html, "rounded-[var(--chat-composer-radius)]"
         assert_includes html, "py-[var(--chat-composer-control-padding-y)]"
         assert_includes html, "border-[var(--chat-input-border-color)]"
-        refute_includes html, "py-[var(--form-control-padding-y)]"
+        refute_includes html, "py-[var(--control-padding-y-md)]"
       end
 
       def test_rich_text_cell_chrome_drops_the_editor_border
@@ -171,7 +171,7 @@ module FlatPack
         html = page.native.to_html
         assert_includes html, "flat-pack-richtext-editor--cell"
         assert_includes html, "border-0"
-        assert_includes html, "px-[var(--form-control-padding-x)]"
+        assert_includes html, "px-[var(--control-padding-x-md)]"
         refute_includes html, "border-[var(--surface-border-color)]"
         refute_includes html, "border-[var(--color-error)]"
       end

@@ -52,7 +52,7 @@ module FlatPack
         assert_selector "span.mt-2[data-flat-pack--clipboard-target-value='.invite']"
         assert_selector "span[data-flat-pack--clipboard-timeout-value='0']"
         assert_selector "button[data-fp-style='primary'].fp-button-raised"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-sm)]"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-sm)]"
       end
 
       def test_disabled_lands_on_the_button

@@ -588,6 +588,7 @@ test('a selected value icon renders in the closed control', () => {
 
   assert.equal(label.textContent, 'Rails')
   assert.equal(iconSlot.classList.contains('hidden'), false)
+  assert.equal(iconSlot.classList.contains('inline-flex'), true)
   assert.equal(iconSlot.children.length, 1)
   assert.notEqual(iconSlot.children[0], glyph)
   assert.equal(iconSlot.children[0].innerMarkup, '<path d="M4 4"/>')

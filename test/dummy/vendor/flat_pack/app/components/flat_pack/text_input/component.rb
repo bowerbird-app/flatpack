@@ -25,10 +25,12 @@ module FlatPack
         max_characters: nil,
         chrome: :field,
         round: false,
+        size: :md,
         **system_arguments
       )
         assign_control_chrome!(chrome)
         assign_control_round!(round)
+        assign_control_size!(size)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name
@@ -126,7 +128,7 @@ module FlatPack
         form_control_classes(
           error: @error,
           custom_class: @custom_class,
-          extra: (@quick_copy ? ["pr-10"] : [])
+          extra: (@quick_copy ? [control_trailing_padding_class] : [])
         )
       end
 

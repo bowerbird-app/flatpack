@@ -177,7 +177,7 @@ module FlatPack
           classes(
             "flex items-center gap-2",
             "[--button-icon-only-padding-md:var(--chat-composer-control-padding-y)]",
-            "[--button-padding-y-md:var(--chat-composer-control-padding-y)]",
+            "[--control-padding-y-md:var(--chat-composer-control-padding-y)]",
             "[&_.flat-pack-input-wrapper]:flex",
             "[&_.flat-pack-input-wrapper]:items-stretch",
             "[&_.flat-pack-input-wrapper]:h-full",

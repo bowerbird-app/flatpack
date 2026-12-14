@@ -20,10 +20,12 @@ module FlatPack
         help_text: nil,
         chrome: :field,
         round: false,
+        size: :md,
         **system_arguments
       )
         assign_control_chrome!(chrome)
         assign_control_round!(round)
+        assign_control_size!(size)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name
@@ -79,7 +81,7 @@ module FlatPack
       end
 
       def render_x_icon
-        render FlatPack::Shared::IconComponent.new(name: "x-mark", size: :sm)
+        render FlatPack::Shared::IconComponent.new(name: "x-mark", size: control_icon_size)
       end
 
       def input_attributes
@@ -113,12 +115,12 @@ module FlatPack
         form_control_classes(
           error: @error,
           custom_class: @custom_class,
-          extra: ["pr-10"]
+          extra: [control_trailing_padding_class]
         )
       end
 
       def clear_button_classes
-        "absolute right-3 top-1/2 -translate-y-1/2 text-[var(--surface-muted-content-color)] hover:text-[var(--surface-content-color)] transition-colors hidden"
+        "absolute #{control_trailing_inset_class} top-1/2 -translate-y-1/2 text-[var(--surface-muted-content-color)] hover:text-[var(--surface-content-color)] transition-colors hidden"
       end
 
       def input_id

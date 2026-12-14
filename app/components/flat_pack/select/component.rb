@@ -33,10 +33,12 @@ module FlatPack
         help_text: nil,
         chrome: :field,
         round: false,
+        size: :md,
         **system_arguments
       )
         assign_control_chrome!(chrome)
         assign_control_round!(round)
+        assign_control_size!(size)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name
@@ -200,11 +202,18 @@ module FlatPack
         icon = option&.dig(:icon)
         content_tag(
           :span,
-          class: icon.present? ? "inline-flex shrink-0" : "inline-flex shrink-0 hidden",
+          class: trigger_icon_classes(icon),
           data: {flat_pack__select_target: "valueIcon"}
         ) do
           render_option_icon(option) if icon.present?
         end
+      end
+
+      # `inline-flex` is generated after `hidden`, so both classes leave the
+      # empty slot in the row and `gap-2` shifts the label. A selected icon
+      # still uses `inline-flex`.
+      def trigger_icon_classes(icon)
+        icon.present? ? "inline-flex shrink-0" : "shrink-0 hidden"
       end
 
       def render_option_icon(option)
@@ -394,12 +403,12 @@ module FlatPack
       def render_chevron_icon(include_target: true)
         icon_args = {
           name: "chevron-down",
-          size: :sm,
+          size: control_icon_size,
           class: "text-[var(--surface-muted-content-color)]"
         }
         icon_args[:data] = {flat_pack__select_target: "chevron"} if include_target
 
-        content_tag(:span, class: "absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none") do
+        content_tag(:span, class: "absolute inset-y-0 right-0 flex items-center #{control_trailing_icon_padding_class} pointer-events-none") do
           render FlatPack::Shared::IconComponent.new(**icon_args)
         end
       end
@@ -432,7 +441,7 @@ module FlatPack
           control_class: "flat-pack-select",
           appearance_none: true,
           placeholder: false,
-          extra: ["pr-10"]
+          extra: [control_trailing_padding_class]
         )
       end
 
@@ -442,7 +451,7 @@ module FlatPack
           custom_class: @custom_class,
           control_class: "flat-pack-select-trigger",
           placeholder: false,
-          extra: ["relative", "pr-10", "text-left"]
+          extra: ["relative", control_trailing_padding_class, "text-left"]
         )
       end
 
@@ -451,7 +460,17 @@ module FlatPack
       end
 
       def search_input_classes
-        "w-full px-[var(--form-control-padding-x)] py-[var(--form-control-padding-y)] text-sm rounded-[var(--form-control-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] text-[var(--surface-content-color)] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-ring"
+        classes(
+          "w-full",
+          *form_control_padding_classes,
+          *form_control_type_classes,
+          "rounded-[var(--form-control-radius)]",
+          "border",
+          "border-[var(--surface-border-color)]",
+          "bg-[var(--surface-background-color)]",
+          "text-[var(--surface-content-color)]",
+          "focus:outline-none focus:ring-1 focus:ring-inset focus:ring-ring"
+        )
       end
 
       def custom_option_classes(selected, disabled)

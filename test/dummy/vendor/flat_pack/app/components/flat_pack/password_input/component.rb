@@ -20,10 +20,12 @@ module FlatPack
         help_text: nil,
         chrome: :field,
         round: false,
+        size: :md,
         **system_arguments
       )
         assign_control_chrome!(chrome)
         assign_control_round!(round)
+        assign_control_size!(size)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @name = name
@@ -86,7 +88,7 @@ module FlatPack
       def render_eye_icon
         render FlatPack::Shared::IconComponent.new(
           name: "eye",
-          size: :sm,
+          size: control_icon_size,
           data: {flat_pack__password_input_target: "eyeIcon"}
         )
       end
@@ -94,7 +96,7 @@ module FlatPack
       def render_eye_off_icon
         render FlatPack::Shared::IconComponent.new(
           name: "eye-slash",
-          size: :sm,
+          size: control_icon_size,
           data: {flat_pack__password_input_target: "eyeOffIcon"}
         )
       end
@@ -129,12 +131,12 @@ module FlatPack
         form_control_classes(
           error: @error,
           custom_class: @custom_class,
-          extra: ["pr-10"]
+          extra: [control_trailing_padding_class]
         )
       end
 
       def toggle_button_classes
-        "fp-password-toggle absolute right-3 top-1/2 -translate-y-1/2 text-[var(--surface-muted-content-color)] hover:text-[var(--surface-content-color)] transition-colors"
+        "fp-password-toggle absolute #{control_trailing_inset_class} top-1/2 -translate-y-1/2 text-[var(--surface-muted-content-color)] hover:text-[var(--surface-content-color)] transition-colors"
       end
 
       def input_id

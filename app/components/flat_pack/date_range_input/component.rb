@@ -3,6 +3,7 @@
 module FlatPack
   module DateRangeInput
     class Component < FlatPack::BaseComponent
+      include FlatPack::FormField::ControlStyles
       include FlatPack::DatePicker::Field
 
       DEFAULT_PRESET_KEYS = %i[
@@ -34,8 +35,10 @@ module FlatPack
         max: nil,
         presets: nil,
         preset_name: nil,
+        size: :md,
         **system_arguments
       )
+        assign_control_size!(size)
         @custom_class = system_arguments[:class]
         super(**system_arguments)
         @start_name = start_name
@@ -137,28 +140,7 @@ module FlatPack
       end
 
       def input_classes
-        base_classes = [
-          "flat-pack-input",
-          "w-full",
-          "rounded-[var(--form-control-radius)]",
-          "border",
-          "bg-[var(--surface-background-color)]",
-          "text-[var(--surface-content-color)]",
-          "px-[var(--form-control-padding-x)] py-[var(--form-control-padding-y)]",
-          "text-sm",
-          "transition-colors duration-base",
-          "placeholder:text-[var(--surface-muted-content-color)]",
-          "focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring focus:border-transparent",
-          "disabled:opacity-50 disabled:cursor-not-allowed"
-        ]
-
-        base_classes << if @error
-          "border-[var(--color-error)]"
-        else
-          "border-[var(--surface-border-color)]"
-        end
-
-        classes(*base_classes, @custom_class)
+        form_control_classes(error: @error, custom_class: @custom_class)
       end
 
       def error_classes

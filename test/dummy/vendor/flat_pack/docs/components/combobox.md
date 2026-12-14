@@ -8,7 +8,7 @@ Use Combobox when the list is long enough to search. Use Select for a short nati
 
 ## Class
 - Primary: `FlatPack::Combobox::Component`
-- The field uses `fp-type-control` and `--form-control-padding-y`, the same type and vertical padding as a single-line input and a default `:md` button.
+- The field uses the shared control padding and type. `size: :md` (the default) is `--control-padding-y-md` and `--control-font-size-md`, the same height as a `:md` button. `:sm` and `:lg` read the matching `--control-*` tokens. The leading icon and the chevron stay icon `:sm` until `:lg`, which uses icon `:md`.
 
 ## Props
 | name | type | default | required | description |
@@ -19,6 +19,7 @@ Use Combobox when the list is long enough to search. Use Select for a short nati
 | `value` | String or nil | `nil` | no | Selected option value. |
 | `label` | String or nil | `nil` | no | Visible field label. |
 | `icon` | String or nil | `nil` | no | Leading `FlatPack::Shared::IconComponent` name inside the field. The trailing chevron stays. The input gains `pl-1` so the text clears the icon. |
+| `size` | Symbol | `:md` | no | `:sm`, `:md`, or `:lg`. Matches a Button of that size. Anything else raises `ArgumentError`. |
 | `placeholder` | String | `"Search"` | no | Empty input hint. |
 | `disabled` | Boolean | `false` | no | Disables the input and hidden field. |
 | `required` | Boolean | `false` | no | Marks the hidden field required. Ignored when `name:` is omitted. |

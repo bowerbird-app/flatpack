@@ -82,9 +82,10 @@ module FlatPack
 
         assert_selector "button", text: "Default"
         # The rendered HTML should contain the md size classes
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-md)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-md)]"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-md)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-md)]"
         assert_includes page.native.to_html, "fp-type-control"
+        assert_includes page.native.to_html, "fp-control-size-md"
         refute_includes page.native.to_html, "fp-type-size-"
       end
 
@@ -92,18 +93,20 @@ module FlatPack
         render_inline(Component.new(text: "Small", size: :sm))
 
         assert_selector "button", text: "Small"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-sm)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-sm)]"
-        assert_includes page.native.to_html, "fp-type-size-sm"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-sm)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-sm)]"
+        assert_includes page.native.to_html, "fp-control-size-sm"
+        refute_includes page.native.to_html, "fp-type-size-sm"
       end
 
       def test_renders_button_with_medium_size
         render_inline(Component.new(text: "Medium", size: :md))
 
         assert_selector "button", text: "Medium"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-md)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-md)]"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-md)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-md)]"
         assert_includes page.native.to_html, "fp-type-control"
+        assert_includes page.native.to_html, "fp-control-size-md"
         refute_includes page.native.to_html, "fp-type-size-"
       end
 
@@ -111,18 +114,20 @@ module FlatPack
         render_inline(Component.new(text: "Large", size: :lg))
 
         assert_selector "button", text: "Large"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-lg)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-lg)]"
-        assert_includes page.native.to_html, "fp-type-size-lg"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-lg)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-lg)]"
+        assert_includes page.native.to_html, "fp-control-size-lg"
+        refute_includes page.native.to_html, "fp-type-size-lg"
       end
 
       def test_renders_link_with_size
         render_inline(Component.new(text: "Link", href: "/path", size: :lg))
 
         assert_selector "a[href='/path']", text: "Link"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-lg)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-lg)]"
-        assert_includes page.native.to_html, "fp-type-size-lg"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-lg)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-lg)]"
+        assert_includes page.native.to_html, "fp-control-size-lg"
+        refute_includes page.native.to_html, "fp-type-size-lg"
       end
 
       def test_raises_error_for_invalid_size
@@ -333,15 +338,17 @@ module FlatPack
       def test_submit_button_with_different_sizes
         render_inline(Component.new(text: "Submit Small", type: "submit", size: :sm))
         assert_selector "button[type='submit']", text: "Submit Small"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-sm)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-sm)]"
-        assert_includes page.native.to_html, "fp-type-size-sm"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-sm)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-sm)]"
+        assert_includes page.native.to_html, "fp-control-size-sm"
+        refute_includes page.native.to_html, "fp-type-size-sm"
 
         render_inline(Component.new(text: "Submit Large", type: "submit", size: :lg))
         assert_selector "button[type='submit']", text: "Submit Large"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-lg)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-lg)]"
-        assert_includes page.native.to_html, "fp-type-size-lg"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-lg)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-lg)]"
+        assert_includes page.native.to_html, "fp-control-size-lg"
+        refute_includes page.native.to_html, "fp-type-size-lg"
       end
 
       def test_submit_button_with_icon
@@ -839,7 +846,7 @@ module FlatPack
         assert_includes html, "rounded-[var(--button-round-border-radius)]"
         refute_includes html, "rounded-[var(--button-border-radius)]"
         refute_includes html, "button-round-size"
-        assert_includes html, "px-[var(--button-padding-x-lg)]"
+        assert_includes html, "px-[var(--control-padding-x-lg)]"
         assert_selector "button", text: "Notify"
       end
 
@@ -985,10 +992,11 @@ module FlatPack
         assert_includes classes, "max-md:shrink-0"
         assert_includes classes, "max-md:min-h-[var(--hit-target-min)]"
         assert_includes classes, "max-md:min-w-[var(--hit-target-min)]"
-        assert_includes classes, "md:px-[var(--button-padding-x-md)]"
-        assert_includes classes, "md:py-[var(--button-padding-y-md)]"
+        assert_includes classes, "md:px-[var(--control-padding-x-md)]"
+        assert_includes classes, "md:py-[var(--control-padding-y-md)]"
+        assert_includes classes, "md:fp-control-size-md"
         assert_includes classes, "rounded-[var(--button-round-border-radius)]"
-        refute_includes classes, "px-[var(--button-padding-x-md)]"
+        refute_includes classes, "px-[var(--control-padding-x-md)]"
         refute_includes classes, "p-[var(--button-icon-only-padding-md)]"
         refute_includes classes, "h-[var(--button-round-size-md)]"
       end
