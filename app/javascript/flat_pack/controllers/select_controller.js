@@ -523,11 +523,13 @@ export default class extends Controller {
 
     const svg = optionElement?.querySelector?.("svg")
     if (!svg) {
+      this.valueIconTarget.classList.remove("inline-flex")
       this.valueIconTarget.classList.add("hidden")
       this.valueIconTarget.replaceChildren()
       return
     }
 
+    this.valueIconTarget.classList.add("inline-flex")
     this.valueIconTarget.classList.remove("hidden")
     this.valueIconTarget.replaceChildren(svg.cloneNode(true))
   }

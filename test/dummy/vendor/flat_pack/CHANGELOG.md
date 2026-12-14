@@ -12,11 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Single-line fields accept `size: :sm`, `:md`, or `:lg` (default `:md`). Text, email, password, phone, search input, URL, number, date, time, date-time, select, icon picker, combobox, and date range take it. `:md` keeps `px-[var(--form-control-padding-x)]`, `py-[var(--form-control-padding-y)]`, and `fp-type-control`. `:sm` uses `--form-control-padding-x-sm` (`--space-3`) and `--form-control-padding-y-sm` (`--space-2`) plus `fp-type-size-sm`. `:lg` uses `--form-control-padding-x-lg` and `--form-control-padding-y-lg` (`--space-5` / `--space-3`) plus `fp-type-size-lg`. A field at a size is the same height as a Button at that size. Anything else raises `ArgumentError`. The select menu search row follows the size. Inset icons stay icon `:sm`, except `:lg`, which uses icon `:md`. Labels, help text, and errors stay on their current type.
 
+### Fixed
+- A searchable select with no selected icon no longer shifts the closed label 8px right. The empty icon slot was `inline-flex` and `hidden` together, and `inline-flex` won, so `gap-2` still applied. The empty slot is `hidden` only, at `:sm`, `:md`, and `:lg`. A selected icon still uses `inline-flex`.
+
 ### Upgrade notes
 - Patch bump. Bump the gem. Rebuild host Tailwind so the new padding classes are generated. Do not rerun `flat_pack:install` unless the host copies `variables.css` by hand. Copy `--form-control-padding-x-sm`, `--form-control-padding-y-sm`, `--form-control-padding-x-lg`, and `--form-control-padding-y-lg` if it does.
 - Existing calls omit `size:` and render the same classes as 0.3.7. `TextArea` raises if you pass `size:`. Its height still comes from `rows`. Checkbox, radio, switch, file, image, range, fieldset, and the standalone Search component are unchanged.
 - Pass the same `size:` on the field and the button. On a hero row, put the label and caption outside the row so the button lines up with the control. Native date, time, and date-time pickers may not grow on iOS.
 - The date range trigger and the select menu search field use `fp-type-control` instead of `text-sm`. At `:md` the font size is still `--text-sm`. The line-height follows `--type-control-leading`.
+- The closed select label sits 8px further left than 0.3.7 when no option icon is selected. Padding classes are unchanged.
 
 ## [0.3.7] - 2026-12-13
 

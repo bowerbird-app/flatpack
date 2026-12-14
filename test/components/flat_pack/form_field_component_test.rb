@@ -315,24 +315,18 @@ module FlatPack
         refute_includes icon[:class], "inline-flex"
       end
 
-      def test_select_empty_icon_slot_keeps_the_medium_inset
-        render_inline(FlatPack::Select::Component.new(
-          name: "role",
-          options: ["Designer"],
-          searchable: true,
-          size: :sm
-        ))
-        small = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
-        refute_includes small[:class], "inline-flex"
-
-        render_inline(FlatPack::Select::Component.new(
-          name: "role",
-          options: ["Designer"],
-          searchable: true
-        ))
-        medium = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
-        assert_includes medium[:class], "inline-flex"
-        assert_includes medium[:class], "hidden"
+      def test_select_empty_icon_slot_is_not_a_flex_item
+        %i[sm md lg].each do |size|
+          render_inline(FlatPack::Select::Component.new(
+            name: "role",
+            options: ["Designer"],
+            searchable: true,
+            size: size
+          ))
+          slot = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
+          assert_includes slot[:class], "hidden"
+          refute_includes slot[:class], "inline-flex"
+        end
 
         render_inline(FlatPack::Select::Component.new(
           name: "role",
