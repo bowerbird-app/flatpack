@@ -3,6 +3,8 @@
 module FlatPack
   module Combobox
     class Component < FlatPack::BaseComponent
+      include FlatPack::FormField::ControlStyles
+
       SEARCH_MODES = %i[local remote].freeze
       DEFAULT_SEARCH_MODE = :local
       DEFAULT_DEBOUNCE = 300
@@ -30,8 +32,10 @@ module FlatPack
         debounce: DEFAULT_DEBOUNCE,
         empty_action: nil,
         icon: nil,
+        size: :md,
         **system_arguments
       )
+        assign_control_size!(size)
         super(**system_arguments)
         @name = name.presence
         @options = normalize_options(options)
@@ -187,7 +191,7 @@ module FlatPack
             render_leading_icon,
             content_tag(:input, nil, **input_attributes),
             content_tag(:span, class: "pointer-events-none text-[var(--surface-muted-content-color)]", "aria-hidden": "true") do
-              render FlatPack::Shared::IconComponent.new(name: "chevron-down", size: :sm)
+              render FlatPack::Shared::IconComponent.new(name: "chevron-down", size: control_icon_size)
             end
           ].compact)
         end
@@ -197,18 +201,18 @@ module FlatPack
         return if @icon.blank?
 
         content_tag(:span, class: "pointer-events-none shrink-0 text-[var(--surface-muted-content-color)]", "aria-hidden": "true") do
-          render FlatPack::Shared::IconComponent.new(name: @icon, size: :sm)
+          render FlatPack::Shared::IconComponent.new(name: @icon, size: control_icon_size)
         end
       end
 
       def control_classes
-        [
+        classes(
           "flex items-center gap-2 w-full rounded-[var(--form-control-radius)]",
           "border border-[var(--surface-border-color)]",
           "bg-[var(--surface-background-color)]",
-          "px-[var(--form-control-padding-x)] py-[var(--form-control-padding-y)]",
+          *form_control_padding_classes,
           "focus-within:ring-2 focus-within:ring-inset focus-within:ring-ring"
-        ].join(" ")
+        )
       end
 
       def input_attributes
@@ -241,7 +245,9 @@ module FlatPack
 
       def input_classes
         [
-          "min-w-0 flex-1 bg-transparent fp-type-control text-[var(--surface-content-color)]",
+          "min-w-0 flex-1 bg-transparent",
+          *form_control_type_classes,
+          "text-[var(--surface-content-color)]",
           "placeholder:text-[var(--surface-muted-content-color)] outline-none",
           ("pl-1" if @icon.present?)
         ].compact.join(" ")

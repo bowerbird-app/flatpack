@@ -612,6 +612,9 @@
   .mt-1 {
     margin-top: calc(var(--spacing) * 1);
   }
+  .mt-1\.5 {
+    margin-top: calc(var(--spacing) * 1.5);
+  }
   .mt-2 {
     margin-top: calc(var(--spacing) * 2);
   }
@@ -2992,6 +2995,12 @@
   .px-\[var\(--form-control-padding-x\)\] {
     padding-inline: var(--form-control-padding-x);
   }
+  .px-\[var\(--form-control-padding-x-lg\)\] {
+    padding-inline: var(--form-control-padding-x-lg);
+  }
+  .px-\[var\(--form-control-padding-x-sm\)\] {
+    padding-inline: var(--form-control-padding-x-sm);
+  }
   .px-\[var\(--list-item-padding-x\)\] {
     padding-inline: var(--list-item-padding-x);
   }
@@ -3136,6 +3145,12 @@
   .py-\[var\(--form-control-padding-y\)\] {
     padding-block: var(--form-control-padding-y);
   }
+  .py-\[var\(--form-control-padding-y-lg\)\] {
+    padding-block: var(--form-control-padding-y-lg);
+  }
+  .py-\[var\(--form-control-padding-y-sm\)\] {
+    padding-block: var(--form-control-padding-y-sm);
+  }
   .py-\[var\(--list-item-padding-y\)\] {
     padding-block: var(--list-item-padding-y);
   }
@@ -3219,6 +3234,9 @@
   }
   .pr-10 {
     padding-right: calc(var(--spacing) * 10);
+  }
+  .pr-12 {
+    padding-right: calc(var(--spacing) * 12);
   }
   .pr-14 {
     padding-right: calc(var(--spacing) * 14);

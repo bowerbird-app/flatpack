@@ -869,6 +869,10 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --pane-scroll-fade-size: 2.5rem;
   --form-control-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --form-control-padding-y: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  --form-control-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  --form-control-padding-y-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  --form-control-padding-x-lg: round(nearest, calc(var(--space-5) * var(--density)), 1px);
+  --form-control-padding-y-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --table-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --table-padding-y: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --table-background-color: var(--surface-background-color);

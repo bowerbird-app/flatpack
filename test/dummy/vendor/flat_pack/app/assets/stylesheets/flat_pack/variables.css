@@ -761,6 +761,10 @@
   --stack-gap-lg: var(--stack-gap-lg);
   --form-control-padding-x: var(--form-control-padding-x);
   --form-control-padding-y: var(--form-control-padding-y);
+  --form-control-padding-x-sm: var(--form-control-padding-x-sm);
+  --form-control-padding-y-sm: var(--form-control-padding-y-sm);
+  --form-control-padding-x-lg: var(--form-control-padding-x-lg);
+  --form-control-padding-y-lg: var(--form-control-padding-y-lg);
   --table-padding-x: var(--table-padding-x);
   --table-padding-y: var(--table-padding-y);
   --table-background-color: var(--table-background-color);
@@ -1788,6 +1792,10 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --stack-gap-lg: 1.5rem;
   --form-control-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --form-control-padding-y: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  --form-control-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  --form-control-padding-y-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  --form-control-padding-x-lg: round(nearest, calc(var(--space-5) * var(--density)), 1px);
+  --form-control-padding-y-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --table-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --table-padding-y: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --table-background-color: var(--surface-background-color);

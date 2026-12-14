@@ -13,7 +13,7 @@ Use these components when you need FlatPack-styled form controls with consistent
 - One picture with a preview and a remove control is [Image Input](image_input.md).
 - A dropzone or a button that picks files is [File Input](file_input.md). The host uploads them.
 - Internal (not a host-facing API): text-like inputs and Select compose `FlatPack::FormField::Component` for the shared label / help_text / error wrapper, and `FlatPack::FormField::ControlStyles` for the box class list that uses `--form-control-padding-x` and `--form-control-padding-y`. Keep rendering the public input components above — do not switch hosts to FormField.
-- A single-line field and a default `:md` `FlatPack::Button::Component` share a height. `--form-control-padding-y` uses the same `--space-2` step as `--button-padding-y-md`. Both use `fp-type-control` and a 1px border. `round: true` changes the corner. The height stays with the padding token. `TextArea` uses the same padding and stays multiline.
+- A single-line field and a `FlatPack::Button::Component` of the same `size` share a height. `:md` is the default: `--form-control-padding-y` uses the same `--space-2` step as `--button-padding-y-md`, both use `fp-type-control`, and both have a 1px border. `:sm` keeps that vertical padding and adds `fp-type-size-sm`, the same pair as a small button. `:lg` uses `--form-control-padding-y-lg` (`--space-3`, the same step as `--button-padding-y-lg`) and `fp-type-size-lg`. `round: true` changes the corner. The height stays with the padding token and the type size. `TextArea` uses the `:md` padding and stays multiline. It does not accept `size:`.
 - Related Stimulus controller: `flat-pack--nested-multiselect` for legacy hierarchical checkbox groups that submit hidden inputs.
 - Related docs: [Fieldset](fieldset.md) (`FlatPack::Fieldset::Component`) for a titled group of controls, [Range Input](range-input.md) (`FlatPack::RangeInput::Component`), [Combobox](combobox.md) (`FlatPack::Combobox::Component`), [Color Swatch](color-swatch.md) (`FlatPack::ColorSwatch::Component`), [Font Swatch](font-swatch.md) (`FlatPack::FontSwatch::Component`)
 
@@ -72,7 +72,7 @@ Component-specific props:
 | `search_endpoint` | String | `nil` | no | Required when `search_mode: :remote`; URL used to fetch Select or Combobox options. |
 | `search_param` | String | `"q"` | no | Query string parameter name used for remote Select requests. |
 | `min_search_length` | Integer | `2` | no | Minimum query length before remote Select requests are triggered. |
-| `size` | Symbol | `:md` | no | Control density: `:sm`, `:md`, `:lg` for `Switch`, `Checkbox`, and `RadioGroup` (Checkbox/Radio share `--checkbox-size`). RadioGroup `size:` still applies to the default radio dots. On `variant: :swatches` it maps to ColorSwatch circle sizes (`:sm` 2rem, `:md` 2.5rem, `:lg` 3rem). |
+| `size` | Symbol | `:md` | no | Single-line fields: `:sm`, `:md`, `:lg` on text, email, password, phone, search input, URL, number, date, time, date-time, select, icon picker, combobox, and date range. `:md` keeps `px-[var(--form-control-padding-x)]`, `py-[var(--form-control-padding-y)]`, and `fp-type-control`. `:sm` uses `--form-control-padding-x-sm` (`--space-3`) and `--form-control-padding-y-sm` (`--space-2`) plus `fp-type-size-sm`. `:lg` uses `--form-control-padding-x-lg` / `--form-control-padding-y-lg` (`--space-5` / `--space-3`) plus `fp-type-size-lg`. A field at a size matches a Button at that size. Anything else raises `ArgumentError`. Labels, help text, and errors stay on their current type. Inset icons stay icon `:sm`, except `:lg`, which uses icon `:md`. The select menu search row uses the same padding and type. `TextArea` raises if you pass `size:` because its height comes from `rows`. Native date, time, and date-time pickers may not grow on iOS. In a hero row, put the label and caption outside the row so the button lines up with the control. Switch, Checkbox, and RadioGroup keep their own `:sm`, `:md`, `:lg` (Checkbox/Radio share `--checkbox-size`). RadioGroup `size:` still applies to the default radio dots. On `variant: :swatches` it maps to ColorSwatch circle sizes (`:sm` 2rem, `:md` 2.5rem, `:lg` 3rem). File, image, and range keep their own `size`. The standalone Search component keeps its own scale. |
 | `variant` | Symbol | `:default` | no | RadioGroup layout: `:default` (vertical radio list), `:inline` (wrapping pills with optional icons), `:cards` (grid of cards with optional icon and description), `:swatches` (wrapping colour circles). Invalid names raise `ArgumentError`. `FileInput` uses `:dropzone` (default) or `:button`. |
 | `align` | Symbol | `:center` | no | RadioGroup `variant: :cards` only. `:center` stacks the icon, title, and description in the middle. `:start` puts the icon on the left and left-aligns the title and description beside it, and drops the 7rem card min-height. Other variants ignore it. `:center` and `:start` are the only values. Anything else raises `ArgumentError`. |
 | `columns` | Integer, nil | `nil` | no | RadioGroup `variant: :cards` only. `nil` keeps the auto-fit grid (minimum 14rem). An integer `1`–`4` is one column on mobile and that many columns from the `sm` breakpoint. A numeric string such as `"2"` is accepted. Other variants ignore it. Anything else raises `ArgumentError`. |
@@ -92,7 +92,7 @@ Most inputs have no slots. `FileInput` has an `actions` slot for host controls b
 - Checkbox and the default RadioGroup radio keep `appearance: auto`. Keyboard focus paints an outset ring (`focus-visible:ring-2 focus-visible:ring-ring`). A click does not. Checkbox and Switch put the label, `help_text`, and `error` in one column beside the control, so the copy lines up with the label. Ids and `aria-describedby` stay the same. RadioGroup group help and error stay under the group.
 - Select rendering modes: native select (`searchable: false`) and custom searchable select (`searchable: true`)
 - The custom menu is a `popover="manual"` in the browser top layer. It is positioned on the trigger, the same width as the field, below it, and flips above when the viewport is short. Scroll and resize while it is open keep it with the field. An ancestor with `overflow: hidden`, such as an accordion, does not clip it.
-- Select option `icon:` is a Heroicon name. The custom menu (including local search, remote search results, nested parent and child rows, and multiselect chips) draws it with `FlatPack::Shared::IconComponent` at size `:sm` (`w-4 h-4`), the same size as the select chevron, so it matches the `text-sm` control. The icon is decorative (`aria-hidden`). The text label stays. The closed control shows the icon for the selected value. Remote JSON that draws an icon includes `icon_svg`, the HTML from `FlatPack::Shared::IconComponent`. `icon` stays the name. A name alone does not become a glyph in the browser. A native `<select>` cannot draw icons; the value and label still submit. An unknown Heroicon name raises `ArgumentError` in development and test.
+- Select option `icon:` is a Heroicon name. The custom menu (including local search, remote search results, nested parent and child rows, and multiselect chips) draws it with `FlatPack::Shared::IconComponent` at size `:sm` (`w-4 h-4`). Option rows stay `text-sm`. The chevron is icon `:sm`, and icon `:md` when the field is `:lg`. The menu search row follows `size:`. The icon is decorative (`aria-hidden`). The text label stays. The closed control shows the icon for the selected value. Remote JSON that draws an icon includes `icon_svg`, the HTML from `FlatPack::Shared::IconComponent`. `icon` stays the name. A name alone does not become a glyph in the browser. A native `<select>` cannot draw icons; the value and label still submit. An unknown Heroicon name raises `ArgumentError` in development and test.
 - Select selection modes: single-value (`multiple: false`) and multi-value (`multiple: true`)
 - In searchable multiselect mode, selected options render as chips inside the trigger
 - In searchable single select, the selected option uses `--surface-active-background-color` and `--surface-active-text-color`. Hover, multiselect, and indeterminate rows use `--surface-hover-background-color`.
@@ -116,7 +116,7 @@ Most inputs have no slots. `FileInput` has an `actions` slot for host controls b
 ) %>
 ```
 
-A pill field sits next to a pill button. Omit `round:` and the field keeps the theme corner.
+A pill field sits next to a pill button. Omit `round:` and the field keeps the theme corner. Pass the same `size:` on the field and the button. On a hero row, leave the label off the field and put it above the row.
 
 ```erb
 <%= render FlatPack::EmailInput::Component.new(
@@ -126,6 +126,19 @@ A pill field sits next to a pill button. Omit `round:` and the field keeps the t
   round: true
 ) %>
 <%= render FlatPack::Button::Component.new(text: "Subscribe", type: "submit", style: :primary, round: true) %>
+```
+
+A large email field beside a large button. The label is outside the row.
+
+```erb
+<p>Email</p>
+<%= render FlatPack::EmailInput::Component.new(
+  name: "signup[email]",
+  placeholder: "you@example.com",
+  size: :lg,
+  round: true
+) %>
+<%= render FlatPack::Button::Component.new(text: "Join", type: "submit", style: :primary, size: :lg, round: true) %>
 ```
 
 ```erb

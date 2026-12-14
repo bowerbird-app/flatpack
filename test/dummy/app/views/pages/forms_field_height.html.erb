@@ -1,6 +1,6 @@
 <%= render FlatPack::PageTitle::Component.new(
   title: "Same height",
-  subtitle: "A single-line field sits level with a medium button."
+  subtitle: "A single-line field sits level with a button of the same size."
 ) %>
 
 <% showcase = [
@@ -71,6 +71,80 @@
           </div>
         <% end %>
       <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="field-height-sizes">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Sizes",
+    subtitle: "Small, medium, and large. Square, then round.",
+    anchor_link: true
+  ) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <% %i[sm md lg].each do |size| %>
+        <%= render FlatPack::Text::Component.new(text: size.to_s, size: :sm, weight: :medium) %>
+        <% [false, true].each do |round| %>
+          <div data-pair="email-<%= size %>-<%= round ? "pill" : "standard" %>">
+            <%= render FlatPack::Cluster::Component.new(align: :center, gap: :sm) do %>
+              <div class="min-w-0 w-72 max-w-full">
+                <%= render "pages/field_height_control", kind: :email, id: "email_#{size}_#{round ? "pill" : "standard"}", round: round, size: size %>
+              </div>
+              <div class="shrink-0" data-pair-action>
+                <%= render FlatPack::Button::Component.new(text: "Continue", type: "button", size: size, round: round) %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%= render FlatPack::Text::Component.new(text: "Password", size: :sm, weight: :medium) %>
+      <div class="min-w-0 w-72 max-w-full" data-pair="password-lg">
+        <%= render FlatPack::PasswordInput::Component.new(name: "height_password_lg", value: "correct horse", size: :lg) %>
+      </div>
+
+      <%= render FlatPack::Text::Component.new(text: "Role", size: :sm, weight: :medium) %>
+      <div class="min-w-0 w-72 max-w-full" data-pair="select-lg">
+        <%= render FlatPack::Select::Component.new(
+          name: "height_role_lg",
+          options: ["Editor", "Admin", "Owner"],
+          placeholder: "Pick a role",
+          searchable: true,
+          size: :lg
+        ) %>
+      </div>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="field-height-hero">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Hero",
+    subtitle: "The label sits above the row, so the button lines up with the field.",
+    anchor_link: true
+  ) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body do %>
+      <%= render FlatPack::Text::Component.new(text: "Email", size: :sm, weight: :medium) %>
+      <div data-pair="hero-email" class="mt-1.5">
+        <%= render FlatPack::Cluster::Component.new(align: :center, gap: :sm) do %>
+          <div class="min-w-0 flex-1">
+            <%= render FlatPack::EmailInput::Component.new(
+              name: "hero_email",
+              placeholder: "you@example.com",
+              size: :lg,
+              round: true
+            ) %>
+          </div>
+          <div class="shrink-0" data-pair-action>
+            <%= render FlatPack::Button::Component.new(text: "Join", type: "button", size: :lg, round: true) %>
+          </div>
+        <% end %>
+      </div>
+      <p class="mt-1.5 text-xs text-[var(--surface-muted-content-color)]">The weekly note. No spam.</p>
     <% end %>
   <% end %>
 </section>

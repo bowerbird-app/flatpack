@@ -86,9 +86,10 @@ module FlatPack
       class Probe < FlatPack::BaseComponent
         include FlatPack::FormField::ControlStyles
 
-        def initialize(error: false, custom_class: nil, chrome: :field, round: false, **kwargs)
+        def initialize(error: false, custom_class: nil, chrome: :field, round: false, size: :md, **kwargs)
           assign_control_chrome!(chrome)
           assign_control_round!(round)
+          assign_control_size!(size)
           @error = error
           @custom_class = custom_class
           super(**kwargs)
@@ -211,6 +212,135 @@ module FlatPack
         assert_includes html, "rounded-none"
         refute_includes html, "rounded-[var(--form-control-round-radius)]"
         refute_includes html, "rounded-[var(--form-control-radius)]"
+      end
+
+      def test_md_classes_match_the_unsized_field
+        render_inline(Probe.new)
+
+        html = page.native.to_html
+        assert_includes html, "px-[var(--form-control-padding-x)]"
+        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "fp-type-control"
+        refute_includes html, "fp-type-size-sm"
+        refute_includes html, "fp-type-size-lg"
+        refute_includes html, "form-control-padding-x-sm"
+        refute_includes html, "form-control-padding-y-lg"
+      end
+
+      def test_sm_and_lg_follow_the_button_steps
+        render_inline(Probe.new(size: :sm))
+        small = page.native.to_html
+        assert_includes small, "px-[var(--form-control-padding-x-sm)]"
+        assert_includes small, "py-[var(--form-control-padding-y-sm)]"
+        assert_includes small, "fp-type-control"
+        assert_includes small, "fp-type-size-sm"
+        refute_includes small, "px-[var(--form-control-padding-x)]"
+        refute_includes small, "fp-type-size-lg"
+
+        render_inline(Probe.new(size: :lg))
+        large = page.native.to_html
+        assert_includes large, "px-[var(--form-control-padding-x-lg)]"
+        assert_includes large, "py-[var(--form-control-padding-y-lg)]"
+        assert_includes large, "fp-type-control"
+        assert_includes large, "fp-type-size-lg"
+        refute_includes large, "px-[var(--form-control-padding-x)]"
+        refute_includes large, "fp-type-size-sm"
+      end
+
+      def test_invalid_size_raises
+        error = assert_raises(ArgumentError) { Probe.new(size: :xl) }
+        assert_equal "Invalid size: :xl. Must be one of: sm, md, lg", error.message
+
+        error = assert_raises(ArgumentError) { Probe.new(size: nil) }
+        assert_equal "Invalid size: nil. Must be one of: sm, md, lg", error.message
+      end
+
+      def test_email_and_password_forward_size_and_keep_the_label
+        render_inline(FlatPack::EmailInput::Component.new(
+          name: "email",
+          label: "Email",
+          help_text: "Work address",
+          error: "Use a work address",
+          size: :lg
+        ))
+
+        input = page.find("input")
+        assert_includes input[:class], "py-[var(--form-control-padding-y-lg)]"
+        assert_includes input[:class], "fp-type-size-lg"
+        label = page.find("label")
+        refute_includes label[:class], "fp-type-size-lg"
+        help = page.find("p", text: "Work address")
+        refute_includes help[:class], "fp-type-size-lg"
+        error = page.find("p", text: "Use a work address")
+        refute_includes error[:class], "fp-type-size-lg"
+
+        render_inline(FlatPack::PasswordInput::Component.new(name: "secret", size: :lg))
+        assert_includes page.find("input")[:class], "fp-type-size-lg"
+        assert_includes page.find("input")[:class], "pr-12"
+        assert_includes page.native.to_html, "right-4"
+        assert_includes page.native.to_html, "w-5"
+      end
+
+      def test_password_md_keeps_the_inset
+        render_inline(FlatPack::PasswordInput::Component.new(name: "secret"))
+
+        assert_includes page.find("input")[:class], "pr-10"
+        assert_includes page.find("input")[:class], "py-[var(--form-control-padding-y)]"
+        refute_includes page.find("input")[:class], "fp-type-size-lg"
+        assert_includes page.native.to_html, "right-3"
+        refute_includes page.native.to_html, "right-4"
+      end
+
+      def test_select_search_row_follows_size
+        render_inline(FlatPack::Select::Component.new(
+          name: "role",
+          options: ["Designer"],
+          searchable: true,
+          size: :lg
+        ))
+
+        trigger = page.find("button.flat-pack-select-trigger")
+        assert_includes trigger[:class], "py-[var(--form-control-padding-y-lg)]"
+        assert_includes trigger[:class], "fp-type-size-lg"
+        search = page.find("[data-flat-pack--select-target='searchInput']", visible: :all)
+        assert_includes search[:class], "py-[var(--form-control-padding-y-lg)]"
+        assert_includes search[:class], "fp-type-size-lg"
+        refute_includes search[:class], "text-sm"
+      end
+
+      def test_combobox_and_date_range_use_the_shared_size
+        render_inline(FlatPack::Combobox::Component.new(
+          name: "city",
+          options: ["Melbourne"],
+          size: :lg
+        ))
+        assert_includes page.find("input[role='combobox']")[:class], "fp-type-size-lg"
+        assert_includes page.native.to_html, "py-[var(--form-control-padding-y-lg)]"
+
+        render_inline(FlatPack::DateRangeInput::Component.new(
+          start_name: "from",
+          end_name: "to",
+          size: :sm
+        ))
+        field = page.find("input[readonly]")
+        assert_includes field[:class], "py-[var(--form-control-padding-y-sm)]"
+        assert_includes field[:class], "fp-type-size-sm"
+        assert_includes field[:class], "fp-type-control"
+      end
+
+      def test_select_rejects_an_unknown_size
+        error = assert_raises(ArgumentError) do
+          FlatPack::Select::Component.new(name: "role", options: ["Designer"], size: :xs)
+        end
+        assert_equal "Invalid size: :xs. Must be one of: sm, md, lg", error.message
+      end
+
+      def test_text_area_does_not_accept_size
+        error = assert_raises(ArgumentError) { FlatPack::TextArea::Component.new(name: "notes", size: :lg) }
+        assert_equal "TextArea does not accept size:", error.message
+
+        names = FlatPack::TextArea::Component.instance_method(:initialize).parameters.map(&:last)
+        refute_includes names, :size
       end
 
       def test_invalid_round_raises
