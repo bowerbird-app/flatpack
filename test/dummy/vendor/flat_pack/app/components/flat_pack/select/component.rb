@@ -202,10 +202,24 @@ module FlatPack
         icon = option&.dig(:icon)
         content_tag(
           :span,
-          class: icon.present? ? "inline-flex shrink-0" : "inline-flex shrink-0 hidden",
+          class: trigger_icon_classes(icon),
           data: {flat_pack__select_target: "valueIcon"}
         ) do
           render_option_icon(option) if icon.present?
+        end
+      end
+
+      # `hidden` is generated before `inline-flex`, so an empty slot with both
+      # stays in the row and `gap-2` shifts the label 8px. That shipped at :md.
+      # :sm and :lg omit `inline-flex` until an icon is selected, so the label
+      # starts where a text field's text starts.
+      def trigger_icon_classes(icon)
+        if icon.present?
+          "inline-flex shrink-0"
+        elsif control_size == :md
+          "inline-flex shrink-0 hidden"
+        else
+          "shrink-0 hidden"
         end
       end
 

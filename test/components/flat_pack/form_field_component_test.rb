@@ -303,9 +303,47 @@ module FlatPack
         assert_includes trigger[:class], "py-[var(--form-control-padding-y-lg)]"
         assert_includes trigger[:class], "fp-type-size-lg"
         search = page.find("[data-flat-pack--select-target='searchInput']", visible: :all)
+        assert_includes search[:class], "px-[var(--form-control-padding-x-lg)]"
         assert_includes search[:class], "py-[var(--form-control-padding-y-lg)]"
         assert_includes search[:class], "fp-type-size-lg"
         refute_includes search[:class], "text-sm"
+        refute_includes search[:class], "pl-10"
+        refute_includes search[:class], "pl-12"
+
+        icon = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
+        assert_includes icon[:class], "hidden"
+        refute_includes icon[:class], "inline-flex"
+      end
+
+      def test_select_empty_icon_slot_keeps_the_medium_inset
+        render_inline(FlatPack::Select::Component.new(
+          name: "role",
+          options: ["Designer"],
+          searchable: true,
+          size: :sm
+        ))
+        small = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
+        refute_includes small[:class], "inline-flex"
+
+        render_inline(FlatPack::Select::Component.new(
+          name: "role",
+          options: ["Designer"],
+          searchable: true
+        ))
+        medium = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
+        assert_includes medium[:class], "inline-flex"
+        assert_includes medium[:class], "hidden"
+
+        render_inline(FlatPack::Select::Component.new(
+          name: "role",
+          options: [{label: "High", value: "high", icon: "arrow-up"}],
+          value: "high",
+          searchable: true,
+          size: :lg
+        ))
+        chosen = page.find("[data-flat-pack--select-target='valueIcon']", visible: :all)
+        assert_includes chosen[:class], "inline-flex"
+        refute_includes chosen[:class], "hidden"
       end
 
       def test_combobox_and_date_range_use_the_shared_size

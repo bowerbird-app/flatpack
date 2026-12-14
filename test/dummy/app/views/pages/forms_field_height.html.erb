@@ -105,16 +105,18 @@
         <%= render FlatPack::PasswordInput::Component.new(name: "height_password_lg", value: "correct horse", size: :lg) %>
       </div>
 
-      <%= render FlatPack::Text::Component.new(text: "Role", size: :sm, weight: :medium) %>
-      <div class="min-w-0 w-72 max-w-full" data-pair="select-lg">
-        <%= render FlatPack::Select::Component.new(
-          name: "height_role_lg",
-          options: ["Editor", "Admin", "Owner"],
-          placeholder: "Pick a role",
-          searchable: true,
-          size: :lg
-        ) %>
-      </div>
+      <% %i[sm md lg].each do |size| %>
+        <%= render FlatPack::Text::Component.new(text: "Select #{size}", size: :sm, weight: :medium) %>
+        <div class="min-w-0 w-72 max-w-full" data-pair="select-<%= size %>">
+          <%= render FlatPack::Select::Component.new(
+            name: "height_role_#{size}",
+            options: ["Editor", "Admin", "Owner"],
+            placeholder: "Pick a role",
+            searchable: true,
+            size: size
+          ) %>
+        </div>
+      <% end %>
     <% end %>
   <% end %>
 </section>
