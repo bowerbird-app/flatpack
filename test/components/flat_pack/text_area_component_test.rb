@@ -310,7 +310,7 @@ module FlatPack
 
         html = page.native.to_html
         assert_includes html, "rounded-[var(--form-control-radius)]"
-        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "py-[var(--control-padding-y-md)]"
         refute_includes html, "rounded-[var(--chat-composer-radius)]"
         refute_includes html, "min-h-[var(--chat-composer-control-height)]"
         refute_selector "[data-flat-pack--text-area-chat-value]"
@@ -336,8 +336,8 @@ module FlatPack
         assert_includes html, "placeholder:text-[var(--chat-input-placeholder-color)]"
         assert_includes html, "focus:ring-[var(--chat-input-focus-ring-color)]"
         refute_includes html, "rounded-[var(--form-control-radius)]"
-        refute_includes html, "py-[var(--form-control-padding-y)]"
-        refute_includes html, "px-[var(--form-control-padding-x)]"
+        refute_includes html, "py-[var(--control-padding-y-md)]"
+        refute_includes html, "px-[var(--control-padding-x-md)]"
       end
 
       def test_chat_variant_keeps_explicit_rows_and_autogrow_off

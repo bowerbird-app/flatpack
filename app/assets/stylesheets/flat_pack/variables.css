@@ -609,12 +609,16 @@
   --button-shadow-active: var(--button-shadow-active);
   --hit-target-min: var(--hit-target-min);
   --hit-target-inline-min: var(--hit-target-inline-min);
-  --button-padding-x-sm: var(--button-padding-x-sm);
-  --button-padding-y-sm: var(--button-padding-y-sm);
-  --button-padding-x-md: var(--button-padding-x-md);
-  --button-padding-y-md: var(--button-padding-y-md);
-  --button-padding-x-lg: var(--button-padding-x-lg);
-  --button-padding-y-lg: var(--button-padding-y-lg);
+  --control-padding-x-sm: var(--control-padding-x-sm);
+  --control-padding-y-sm: var(--control-padding-y-sm);
+  --control-padding-x-md: var(--control-padding-x-md);
+  --control-padding-y-md: var(--control-padding-y-md);
+  --control-padding-x-lg: var(--control-padding-x-lg);
+  --control-padding-y-lg: var(--control-padding-y-lg);
+  --control-font-size-sm: var(--control-font-size-sm);
+  --control-font-size-md: var(--control-font-size-md);
+  --control-font-size-lg: var(--control-font-size-lg);
+  --control-line-height: var(--control-line-height);
   --button-icon-only-padding-sm: var(--button-icon-only-padding-sm);
   --button-icon-only-padding-md: var(--button-icon-only-padding-md);
   --button-icon-only-padding-lg: var(--button-icon-only-padding-lg);
@@ -761,10 +765,6 @@
   --stack-gap-lg: var(--stack-gap-lg);
   --form-control-padding-x: var(--form-control-padding-x);
   --form-control-padding-y: var(--form-control-padding-y);
-  --form-control-padding-x-sm: var(--form-control-padding-x-sm);
-  --form-control-padding-y-sm: var(--form-control-padding-y-sm);
-  --form-control-padding-x-lg: var(--form-control-padding-x-lg);
-  --form-control-padding-y-lg: var(--form-control-padding-y-lg);
   --table-padding-x: var(--table-padding-x);
   --table-padding-y: var(--table-padding-y);
   --table-background-color: var(--table-background-color);
@@ -1651,12 +1651,23 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --button-shadow-active: var(--shadow-button-active);
   --hit-target-min: 2.75rem;
   --hit-target-inline-min: 1.5rem;
-  --button-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
-  --button-padding-y-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
-  --button-padding-x-md: round(nearest, calc(var(--space-4) * var(--density)), 1px);
-  --button-padding-y-md: round(nearest, calc(var(--space-2) * var(--density)), 1px);
-  --button-padding-x-lg: round(nearest, calc(var(--space-5) * var(--density)), 1px);
-  --button-padding-y-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  /* One size scale for Button and single-line fields. :root, [data-theme]
+   * covers the bundled themes. Dark and ocean inherit these formulas.
+   * Rounded remaps --space-2 through --space-6, so the padding re-resolves
+   * there. Do not restate these tokens on a named theme.
+   * sm vertical is --space-1 so sm / md / lg sit evenly around today's md
+   * (md stays --space-2 and --text-sm). lg stays --space-3 and --text-base.
+   */
+  --control-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  --control-padding-y-sm: round(nearest, calc(var(--space-1) * var(--density)), 1px);
+  --control-padding-x-md: round(nearest, calc(var(--space-4) * var(--density)), 1px);
+  --control-padding-y-md: round(nearest, calc(var(--space-2) * var(--density)), 1px);
+  --control-padding-x-lg: round(nearest, calc(var(--space-5) * var(--density)), 1px);
+  --control-padding-y-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  --control-font-size-sm: var(--text-xs);
+  --control-font-size-md: var(--text-sm);
+  --control-font-size-lg: var(--text-base);
+  --control-line-height: var(--type-control-leading);
   --button-icon-only-padding-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --button-icon-only-padding-md: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --button-icon-only-padding-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
@@ -1790,12 +1801,8 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --stack-gap-sm: 0.5rem;
   --stack-gap-md: 1rem;
   --stack-gap-lg: 1.5rem;
-  --form-control-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
-  --form-control-padding-y: round(nearest, calc(var(--space-2) * var(--density)), 1px);
-  --form-control-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
-  --form-control-padding-y-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
-  --form-control-padding-x-lg: round(nearest, calc(var(--space-5) * var(--density)), 1px);
-  --form-control-padding-y-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
+  --form-control-padding-x: var(--control-padding-x-md);
+  --form-control-padding-y: var(--control-padding-y-md);
   --table-padding-x: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --table-padding-y: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --table-background-color: var(--surface-background-color);
@@ -2211,6 +2218,8 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --space-5: 1.75rem;
   --space-6: 2.5rem;
   --density: 1;
+  /* --control-padding-* and --control-font-size-* stay on :root, [data-theme].
+   * They follow these space steps. Rounded does not restate them. */
   --dropdown-padding: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --select-menu-padding: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --combobox-menu-padding: round(nearest, calc(var(--space-2) * var(--density)), 1px);

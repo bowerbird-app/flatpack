@@ -8,7 +8,7 @@ Use Combobox when the list is long enough to search. Use Select for a short nati
 
 ## Class
 - Primary: `FlatPack::Combobox::Component`
-- The field uses the shared control padding and type. `size: :md` (the default) is `fp-type-control` and `--form-control-padding-y`, the same height as a `:md` button. `:sm` and `:lg` match a button of that size. The leading icon and the chevron stay icon `:sm` until `:lg`, which uses icon `:md`.
+- The field uses the shared control padding and type. `size: :md` (the default) is `--control-padding-y-md` and `--control-font-size-md`, the same height as a `:md` button. `:sm` and `:lg` read the matching `--control-*` tokens. The leading icon and the chevron stay icon `:sm` until `:lg`, which uses icon `:md`.
 
 ## Props
 | name | type | default | required | description |

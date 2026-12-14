@@ -108,18 +108,20 @@ module FlatPack
         render_inline(Dropdown::Component.new(text: "Actions", size: :sm))
 
         assert_selector "button"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-sm)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-sm)]"
-        assert_includes page.native.to_html, "fp-type-size-sm"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-sm)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-sm)]"
+        assert_includes page.native.to_html, "fp-control-size-sm"
+        refute_includes page.native.to_html, "fp-type-size-sm"
       end
 
       def test_renders_medium_size
         render_inline(Dropdown::Component.new(text: "Actions", size: :md))
 
         assert_selector "button"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-md)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-md)]"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-md)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-md)]"
         assert_includes page.native.to_html, "fp-type-control"
+        assert_includes page.native.to_html, "fp-control-size-md"
         refute_includes page.native.to_html, "fp-type-size-"
       end
 
@@ -127,9 +129,10 @@ module FlatPack
         render_inline(Dropdown::Component.new(text: "Actions", size: :lg))
 
         assert_selector "button"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-lg)]"
-        assert_includes page.native.to_html, "py-[var(--button-padding-y-lg)]"
-        assert_includes page.native.to_html, "fp-type-size-lg"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-lg)]"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-lg)]"
+        assert_includes page.native.to_html, "fp-control-size-lg"
+        refute_includes page.native.to_html, "fp-type-size-lg"
       end
 
       # Position options
@@ -1315,7 +1318,7 @@ module FlatPack
         assert_includes chevron["class"], "max-md:hidden"
         assert_includes classes, "max-md:h-[var(--button-round-size-md)]"
         assert_includes classes, "max-md:p-[var(--button-icon-only-padding-md)]"
-        assert_includes classes, "md:px-[var(--button-padding-x-md)]"
+        assert_includes classes, "md:px-[var(--control-padding-x-md)]"
       end
 
       def test_responsive_trigger_requires_text_and_a_mark

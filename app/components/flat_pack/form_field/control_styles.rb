@@ -2,16 +2,17 @@
 
 module FlatPack
   module FormField
-    # Shared box class list for form controls that use --form-control-padding-x and --form-control-padding-y.
+    # Shared box class list for form controls. Padding and type size come from
+    # the same --control-* tokens Button reads.
     # Included by TextInput, Select, TextArea, and the other matching inputs.
     module ControlStyles
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
       # "text-[var(--color-error)]" "border-[var(--color-error)]"
-      # "px-[var(--form-control-padding-x)]" "py-[var(--form-control-padding-y)]"
-      # "px-[var(--form-control-padding-x-sm)]" "py-[var(--form-control-padding-y-sm)]"
-      # "px-[var(--form-control-padding-x-lg)]" "py-[var(--form-control-padding-y-lg)]"
-      # "fp-type-control" "fp-type-size-sm" "fp-type-size-lg"
+      # "px-[var(--control-padding-x-sm)]" "py-[var(--control-padding-y-sm)]" "fp-control-size-sm"
+      # "px-[var(--control-padding-x-md)]" "py-[var(--control-padding-y-md)]" "fp-control-size-md"
+      # "px-[var(--control-padding-x-lg)]" "py-[var(--control-padding-y-lg)]" "fp-control-size-lg"
+      # "fp-type-control"
       # "pr-10" "pr-12" "pr-3" "pr-4" "right-3" "right-4"
       # "bg-[var(--surface-background-color)]" "text-[var(--surface-content-color)]"
       # "border" "border-[var(--surface-border-color)]" "rounded-[var(--form-control-radius)]" "rounded-[var(--form-control-round-radius)]" "placeholder:text-[var(--surface-muted-content-color)]"
@@ -21,18 +22,17 @@ module FlatPack
       CHROMES = %i[field cell].freeze
       SIZES = %i[sm md lg].freeze
 
-      # :md keeps today's class strings. :sm and :lg follow Button's padding steps
-      # and type size so the rendered height matches, including the 1px border.
+      # Same tokens as Button::SIZES. The 1px border is on the control, not in the token.
       PADDING_CLASSES = {
-        sm: ["px-[var(--form-control-padding-x-sm)]", "py-[var(--form-control-padding-y-sm)]"],
-        md: ["px-[var(--form-control-padding-x)]", "py-[var(--form-control-padding-y)]"],
-        lg: ["px-[var(--form-control-padding-x-lg)]", "py-[var(--form-control-padding-y-lg)]"]
+        sm: ["px-[var(--control-padding-x-sm)]", "py-[var(--control-padding-y-sm)]"],
+        md: ["px-[var(--control-padding-x-md)]", "py-[var(--control-padding-y-md)]"],
+        lg: ["px-[var(--control-padding-x-lg)]", "py-[var(--control-padding-y-lg)]"]
       }.freeze
 
       TYPE_CLASSES = {
-        sm: ["fp-type-control", "fp-type-size-sm"],
-        md: ["fp-type-control"],
-        lg: ["fp-type-control", "fp-type-size-lg"]
+        sm: ["fp-type-control", "fp-control-size-sm"],
+        md: ["fp-type-control", "fp-control-size-md"],
+        lg: ["fp-type-control", "fp-control-size-lg"]
       }.freeze
 
       # Same step as Search: the inset glyph stays :sm until the field is :lg.

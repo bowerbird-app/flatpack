@@ -105,8 +105,8 @@ module FlatPack
 
         html = page.native.to_html
         assert_includes html, "flat-pack-input"
-        assert_includes html, "px-[var(--form-control-padding-x)]"
-        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "px-[var(--control-padding-x-md)]"
+        assert_includes html, "py-[var(--control-padding-y-md)]"
         assert_includes html, "border-[var(--surface-border-color)]"
         assert_match(/(?<=\s|")border(?=\s|")/, html)
       end
@@ -130,7 +130,7 @@ module FlatPack
           probe.form_control_border_classes(error: true)
         )
         assert_equal(
-          ["px-[var(--form-control-padding-x)]", "py-[var(--form-control-padding-y)]"],
+          ["px-[var(--control-padding-x-md)]", "py-[var(--control-padding-y-md)]"],
           probe.form_control_padding_classes
         )
       end
@@ -143,8 +143,8 @@ module FlatPack
         assert_includes html, "bg-transparent"
         assert_includes html, "rounded-none"
         assert_includes html, "focus:ring-0"
-        assert_includes html, "px-[var(--form-control-padding-x)]"
-        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "px-[var(--control-padding-x-md)]"
+        assert_includes html, "py-[var(--control-padding-y-md)]"
         refute_includes html, "border-[var(--surface-border-color)]"
         refute_includes html, "border-[var(--color-error)]"
         refute_includes html, "focus:ring-2"
@@ -218,11 +218,12 @@ module FlatPack
         render_inline(Probe.new)
 
         html = page.native.to_html
-        assert_includes html, "px-[var(--form-control-padding-x)]"
-        assert_includes html, "py-[var(--form-control-padding-y)]"
+        assert_includes html, "px-[var(--control-padding-x-md)]"
+        assert_includes html, "py-[var(--control-padding-y-md)]"
         assert_includes html, "fp-type-control"
-        refute_includes html, "fp-type-size-sm"
-        refute_includes html, "fp-type-size-lg"
+        assert_includes html, "fp-control-size-md"
+        refute_includes html, "fp-control-size-sm"
+        refute_includes html, "fp-control-size-lg"
         refute_includes html, "form-control-padding-x-sm"
         refute_includes html, "form-control-padding-y-lg"
       end
@@ -230,21 +231,21 @@ module FlatPack
       def test_sm_and_lg_follow_the_button_steps
         render_inline(Probe.new(size: :sm))
         small = page.native.to_html
-        assert_includes small, "px-[var(--form-control-padding-x-sm)]"
-        assert_includes small, "py-[var(--form-control-padding-y-sm)]"
+        assert_includes small, "px-[var(--control-padding-x-sm)]"
+        assert_includes small, "py-[var(--control-padding-y-sm)]"
         assert_includes small, "fp-type-control"
-        assert_includes small, "fp-type-size-sm"
-        refute_includes small, "px-[var(--form-control-padding-x)]"
-        refute_includes small, "fp-type-size-lg"
+        assert_includes small, "fp-control-size-sm"
+        refute_includes small, "px-[var(--control-padding-x-md)]"
+        refute_includes small, "fp-control-size-lg"
 
         render_inline(Probe.new(size: :lg))
         large = page.native.to_html
-        assert_includes large, "px-[var(--form-control-padding-x-lg)]"
-        assert_includes large, "py-[var(--form-control-padding-y-lg)]"
+        assert_includes large, "px-[var(--control-padding-x-lg)]"
+        assert_includes large, "py-[var(--control-padding-y-lg)]"
         assert_includes large, "fp-type-control"
-        assert_includes large, "fp-type-size-lg"
-        refute_includes large, "px-[var(--form-control-padding-x)]"
-        refute_includes large, "fp-type-size-sm"
+        assert_includes large, "fp-control-size-lg"
+        refute_includes large, "px-[var(--control-padding-x-md)]"
+        refute_includes large, "fp-control-size-sm"
       end
 
       def test_invalid_size_raises
@@ -265,17 +266,17 @@ module FlatPack
         ))
 
         input = page.find("input")
-        assert_includes input[:class], "py-[var(--form-control-padding-y-lg)]"
-        assert_includes input[:class], "fp-type-size-lg"
+        assert_includes input[:class], "py-[var(--control-padding-y-lg)]"
+        assert_includes input[:class], "fp-control-size-lg"
         label = page.find("label")
-        refute_includes label[:class], "fp-type-size-lg"
+        refute_includes label[:class], "fp-control-size-lg"
         help = page.find("p", text: "Work address")
-        refute_includes help[:class], "fp-type-size-lg"
+        refute_includes help[:class], "fp-control-size-lg"
         error = page.find("p", text: "Use a work address")
-        refute_includes error[:class], "fp-type-size-lg"
+        refute_includes error[:class], "fp-control-size-lg"
 
         render_inline(FlatPack::PasswordInput::Component.new(name: "secret", size: :lg))
-        assert_includes page.find("input")[:class], "fp-type-size-lg"
+        assert_includes page.find("input")[:class], "fp-control-size-lg"
         assert_includes page.find("input")[:class], "pr-12"
         assert_includes page.native.to_html, "right-4"
         assert_includes page.native.to_html, "w-5"
@@ -285,8 +286,8 @@ module FlatPack
         render_inline(FlatPack::PasswordInput::Component.new(name: "secret"))
 
         assert_includes page.find("input")[:class], "pr-10"
-        assert_includes page.find("input")[:class], "py-[var(--form-control-padding-y)]"
-        refute_includes page.find("input")[:class], "fp-type-size-lg"
+        assert_includes page.find("input")[:class], "py-[var(--control-padding-y-md)]"
+        refute_includes page.find("input")[:class], "fp-control-size-lg"
         assert_includes page.native.to_html, "right-3"
         refute_includes page.native.to_html, "right-4"
       end
@@ -300,12 +301,12 @@ module FlatPack
         ))
 
         trigger = page.find("button.flat-pack-select-trigger")
-        assert_includes trigger[:class], "py-[var(--form-control-padding-y-lg)]"
-        assert_includes trigger[:class], "fp-type-size-lg"
+        assert_includes trigger[:class], "py-[var(--control-padding-y-lg)]"
+        assert_includes trigger[:class], "fp-control-size-lg"
         search = page.find("[data-flat-pack--select-target='searchInput']", visible: :all)
-        assert_includes search[:class], "px-[var(--form-control-padding-x-lg)]"
-        assert_includes search[:class], "py-[var(--form-control-padding-y-lg)]"
-        assert_includes search[:class], "fp-type-size-lg"
+        assert_includes search[:class], "px-[var(--control-padding-x-lg)]"
+        assert_includes search[:class], "py-[var(--control-padding-y-lg)]"
+        assert_includes search[:class], "fp-control-size-lg"
         refute_includes search[:class], "text-sm"
         refute_includes search[:class], "pl-10"
         refute_includes search[:class], "pl-12"
@@ -346,8 +347,8 @@ module FlatPack
           options: ["Melbourne"],
           size: :lg
         ))
-        assert_includes page.find("input[role='combobox']")[:class], "fp-type-size-lg"
-        assert_includes page.native.to_html, "py-[var(--form-control-padding-y-lg)]"
+        assert_includes page.find("input[role='combobox']")[:class], "fp-control-size-lg"
+        assert_includes page.native.to_html, "py-[var(--control-padding-y-lg)]"
 
         render_inline(FlatPack::DateRangeInput::Component.new(
           start_name: "from",
@@ -355,8 +356,8 @@ module FlatPack
           size: :sm
         ))
         field = page.find("input[readonly]")
-        assert_includes field[:class], "py-[var(--form-control-padding-y-sm)]"
-        assert_includes field[:class], "fp-type-size-sm"
+        assert_includes field[:class], "py-[var(--control-padding-y-sm)]"
+        assert_includes field[:class], "fp-control-size-sm"
         assert_includes field[:class], "fp-type-control"
       end
 

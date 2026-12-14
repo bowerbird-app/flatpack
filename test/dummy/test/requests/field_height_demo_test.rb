@@ -16,14 +16,14 @@ class FieldHeightDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, %(data-pair="notes-standard")
     refute_includes response.body, %(data-pair="notes-pill")
     refute_includes response.body, %(data-pair="city-pill")
-    assert_includes response.body, "py-[var(--form-control-padding-y)]"
-    assert_includes response.body, "py-[var(--button-padding-y-md)]"
-    assert_includes response.body, "py-[var(--form-control-padding-y-sm)]"
-    assert_includes response.body, "py-[var(--button-padding-y-sm)]"
-    assert_includes response.body, "py-[var(--form-control-padding-y-lg)]"
-    assert_includes response.body, "py-[var(--button-padding-y-lg)]"
-    assert_includes response.body, "fp-type-size-sm"
-    assert_includes response.body, "fp-type-size-lg"
+    assert_includes response.body, "py-[var(--control-padding-y-sm)]"
+    assert_includes response.body, "py-[var(--control-padding-y-md)]"
+    assert_includes response.body, "py-[var(--control-padding-y-lg)]"
+    assert_includes response.body, "fp-control-size-sm"
+    assert_includes response.body, "fp-control-size-md"
+    assert_includes response.body, "fp-control-size-lg"
+    refute_includes response.body, "form-control-padding-y-sm"
+    refute_includes response.body, "button-padding-y-md"
     assert_includes response.body, "rounded-[var(--form-control-round-radius)]"
     assert_includes response.body, "rounded-[var(--button-round-border-radius)]"
     assert_includes response.body, "fp-type-control"

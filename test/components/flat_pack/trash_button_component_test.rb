@@ -49,8 +49,8 @@ module FlatPack
         render_inline(Component.new(text: "Trash", size: :lg))
 
         assert_selector ".fp-trash-button[data-fp-size='lg']"
-        assert_includes page.native.to_html, "px-[var(--button-padding-x-lg)]"
-        assert_includes page.native.to_html, "fp-type-size-lg"
+        assert_includes page.native.to_html, "px-[var(--control-padding-x-lg)]"
+        assert_includes page.native.to_html, "fp-control-size-lg"
         assert_includes page.native.to_html, "p-[var(--button-icon-only-padding-lg)]"
       end
 

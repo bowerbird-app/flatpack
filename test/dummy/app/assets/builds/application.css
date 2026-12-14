@@ -2932,15 +2932,6 @@
   .px-\[var\(--bottom-nav-item-padding-x\)\] {
     padding-inline: var(--bottom-nav-item-padding-x);
   }
-  .px-\[var\(--button-padding-x-lg\)\] {
-    padding-inline: var(--button-padding-x-lg);
-  }
-  .px-\[var\(--button-padding-x-md\)\] {
-    padding-inline: var(--button-padding-x-md);
-  }
-  .px-\[var\(--button-padding-x-sm\)\] {
-    padding-inline: var(--button-padding-x-sm);
-  }
   .px-\[var\(--card-padding-lg\)\] {
     padding-inline: var(--card-padding-lg);
   }
@@ -2977,6 +2968,15 @@
   .px-\[var\(--command-palette-padding\)\] {
     padding-inline: var(--command-palette-padding);
   }
+  .px-\[var\(--control-padding-x-lg\)\] {
+    padding-inline: var(--control-padding-x-lg);
+  }
+  .px-\[var\(--control-padding-x-md\)\] {
+    padding-inline: var(--control-padding-x-md);
+  }
+  .px-\[var\(--control-padding-x-sm\)\] {
+    padding-inline: var(--control-padding-x-sm);
+  }
   .px-\[var\(--drawer-padding\)\] {
     padding-inline: var(--drawer-padding);
   }
@@ -2991,15 +2991,6 @@
   }
   .px-\[var\(--empty-state-padding-x-sm\)\] {
     padding-inline: var(--empty-state-padding-x-sm);
-  }
-  .px-\[var\(--form-control-padding-x\)\] {
-    padding-inline: var(--form-control-padding-x);
-  }
-  .px-\[var\(--form-control-padding-x-lg\)\] {
-    padding-inline: var(--form-control-padding-x-lg);
-  }
-  .px-\[var\(--form-control-padding-x-sm\)\] {
-    padding-inline: var(--form-control-padding-x-sm);
   }
   .px-\[var\(--list-item-padding-x\)\] {
     padding-inline: var(--list-item-padding-x);
@@ -3025,8 +3016,8 @@
   .px-\[var\(--tooltip-padding-x\)\] {
     padding-inline: var(--tooltip-padding-x);
   }
-  .py-\(--button-padding-y-sm\) {
-    padding-block: var(--button-padding-y-sm);
+  .py-\(--chip-padding-y-sm\) {
+    padding-block: var(--chip-padding-y-sm);
   }
   .py-0 {
     padding-block: calc(var(--spacing) * 0);
@@ -3085,15 +3076,6 @@
   .py-\[var\(--bottom-nav-item-padding-y\)\] {
     padding-block: var(--bottom-nav-item-padding-y);
   }
-  .py-\[var\(--button-padding-y-lg\)\] {
-    padding-block: var(--button-padding-y-lg);
-  }
-  .py-\[var\(--button-padding-y-md\)\] {
-    padding-block: var(--button-padding-y-md);
-  }
-  .py-\[var\(--button-padding-y-sm\)\] {
-    padding-block: var(--button-padding-y-sm);
-  }
   .py-\[var\(--chat-composer-control-padding-y\)\] {
     padding-block: var(--chat-composer-control-padding-y);
   }
@@ -3130,6 +3112,15 @@
   .py-\[var\(--command-palette-padding\)\] {
     padding-block: var(--command-palette-padding);
   }
+  .py-\[var\(--control-padding-y-lg\)\] {
+    padding-block: var(--control-padding-y-lg);
+  }
+  .py-\[var\(--control-padding-y-md\)\] {
+    padding-block: var(--control-padding-y-md);
+  }
+  .py-\[var\(--control-padding-y-sm\)\] {
+    padding-block: var(--control-padding-y-sm);
+  }
   .py-\[var\(--dropdown-item-padding-y\)\] {
     padding-block: var(--dropdown-item-padding-y);
   }
@@ -3141,15 +3132,6 @@
   }
   .py-\[var\(--empty-state-padding-y-sm\)\] {
     padding-block: var(--empty-state-padding-y-sm);
-  }
-  .py-\[var\(--form-control-padding-y\)\] {
-    padding-block: var(--form-control-padding-y);
-  }
-  .py-\[var\(--form-control-padding-y-lg\)\] {
-    padding-block: var(--form-control-padding-y-lg);
-  }
-  .py-\[var\(--form-control-padding-y-sm\)\] {
-    padding-block: var(--form-control-padding-y-sm);
   }
   .py-\[var\(--list-item-padding-y\)\] {
     padding-block: var(--list-item-padding-y);
@@ -4351,9 +4333,6 @@
   .\[--button-icon-only-padding-md\:var\(--chat-composer-control-padding-y\)\] {
     --button-icon-only-padding-md: var(--chat-composer-control-padding-y);
   }
-  .\[--button-padding-y-md\:var\(--chat-composer-control-padding-y\)\] {
-    --button-padding-y-md: var(--chat-composer-control-padding-y);
-  }
   .\[--card-border-color\:var\(--card-background-brand-border-color\)\] {
     --card-border-color: var(--card-background-brand-border-color);
   }
@@ -4383,6 +4362,9 @@
   }
   .\[--color-primary\:oklch\(72\%_0\.16_240\)\] {
     --color-primary: oklch(72% 0.16 240);
+  }
+  .\[--control-padding-y-md\:var\(--chat-composer-control-padding-y\)\] {
+    --control-padding-y-md: var(--chat-composer-control-padding-y);
   }
   .\[--surface-active-background-color\:oklch\(28\%_0\.02_250\)\] {
     --surface-active-background-color: oklch(28% 0.02 250);
@@ -6327,34 +6309,34 @@
       border-color: var(--surface-border-color);
     }
   }
-  .md\:px-\[var\(--button-padding-x-lg\)\] {
+  .md\:px-\[var\(--control-padding-x-lg\)\] {
     @media (width >= 48rem) {
-      padding-inline: var(--button-padding-x-lg);
+      padding-inline: var(--control-padding-x-lg);
     }
   }
-  .md\:px-\[var\(--button-padding-x-md\)\] {
+  .md\:px-\[var\(--control-padding-x-md\)\] {
     @media (width >= 48rem) {
-      padding-inline: var(--button-padding-x-md);
+      padding-inline: var(--control-padding-x-md);
     }
   }
-  .md\:px-\[var\(--button-padding-x-sm\)\] {
+  .md\:px-\[var\(--control-padding-x-sm\)\] {
     @media (width >= 48rem) {
-      padding-inline: var(--button-padding-x-sm);
+      padding-inline: var(--control-padding-x-sm);
     }
   }
-  .md\:py-\[var\(--button-padding-y-lg\)\] {
+  .md\:py-\[var\(--control-padding-y-lg\)\] {
     @media (width >= 48rem) {
-      padding-block: var(--button-padding-y-lg);
+      padding-block: var(--control-padding-y-lg);
     }
   }
-  .md\:py-\[var\(--button-padding-y-md\)\] {
+  .md\:py-\[var\(--control-padding-y-md\)\] {
     @media (width >= 48rem) {
-      padding-block: var(--button-padding-y-md);
+      padding-block: var(--control-padding-y-md);
     }
   }
-  .md\:py-\[var\(--button-padding-y-sm\)\] {
+  .md\:py-\[var\(--control-padding-y-sm\)\] {
     @media (width >= 48rem) {
-      padding-block: var(--button-padding-y-sm);
+      padding-block: var(--control-padding-y-sm);
     }
   }
   .md\:pb-0 {

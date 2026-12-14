@@ -2477,6 +2477,42 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   line-height: var(--type-control-leading);
 }
 
+/* Size comes after .fp-type-control so the control font token wins.
+ * Padding stays a Tailwind utility so a trailing pr-* can override the end.
+ * The md: forms are the responsive button size. 48rem is Tailwind's md.
+ */
+.fp-control-size-sm {
+  font-size: var(--control-font-size-sm);
+  line-height: var(--control-line-height);
+}
+
+.fp-control-size-md {
+  font-size: var(--control-font-size-md);
+  line-height: var(--control-line-height);
+}
+
+.fp-control-size-lg {
+  font-size: var(--control-font-size-lg);
+  line-height: var(--control-line-height);
+}
+
+@media (min-width: 48rem) {
+  .md\:fp-control-size-sm {
+    font-size: var(--control-font-size-sm);
+    line-height: var(--control-line-height);
+  }
+
+  .md\:fp-control-size-md {
+    font-size: var(--control-font-size-md);
+    line-height: var(--control-line-height);
+  }
+
+  .md\:fp-control-size-lg {
+    font-size: var(--control-font-size-lg);
+    line-height: var(--control-line-height);
+  }
+}
+
 .fp-type-pill {
   font-size: var(--type-pill-size);
   font-weight: var(--type-pill-weight);
