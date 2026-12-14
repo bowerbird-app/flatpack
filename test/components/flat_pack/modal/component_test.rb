@@ -644,6 +644,115 @@ module FlatPack
       end
 
       DEFAULT_BODY_CLASS = "flat-pack-modal__body min-h-0 flex-1 overflow-y-auto pt-[var(--modal-padding)] text-sm text-[var(--modal-body-color)] fp-pane-scroll"
+      EDGE_BODY_CLASS = "flat-pack-modal__body min-h-0 flex flex-col flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll"
+
+      def test_explicit_default_padding_matches_omitted_padding
+        omitted = render_titled_modal_html
+        explicit = render_titled_modal_html(padding: :default)
+
+        assert_equal omitted, explicit
+      end
+
+      def test_padding_none_drops_dialog_and_body_padding
+        render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
+          component.body { "Clip" }
+        end
+
+        dialog_class = page.find("[role='dialog']")[:class]
+        refute_includes dialog_class, "p-[var(--modal-padding)]"
+        refute_includes dialog_class, "sm:p-[var(--modal-padding-wide)]"
+        assert_includes dialog_class, "overflow-hidden"
+        assert_includes dialog_class, "rounded-[var(--modal-radius)]"
+        assert_equal EDGE_BODY_CLASS, page.find(".flat-pack-modal__body")[:class]
+      end
+
+      def test_padding_none_overlays_the_close_button_and_hides_the_title
+        render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
+          component.body { "Clip" }
+        end
+
+        assert_selector "[role='dialog'][aria-labelledby='clip-modal-title']"
+        assert_selector "h2.sr-only#clip-modal-title", text: "Launch trailer"
+        assert_no_selector ".flat-pack-modal__header"
+        assert_selector ".fp-modal__close.fp-modal__close--overlay button[aria-label='Close']"
+        close_class = page.find(".fp-modal__close--overlay button[aria-label='Close']")[:class]
+        assert_includes close_class, "rounded-[var(--radius-full)]"
+        refute_includes close_class, Component::CLOSE_EDGE_CLASS
+        refute_includes close_class, Component::TITLE_LINE_OFFSET_CLASS
+      end
+
+      def test_padding_none_insets_header_and_footer_slots
+        render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
+          component.header { "Custom header" }
+          component.body { "Clip" }
+          component.footer { "Done" }
+        end
+
+        dialog_class = page.find("[role='dialog']")[:class]
+        refute_includes dialog_class, "p-[var(--modal-padding)]"
+        header_class = page.find(".flat-pack-modal__header")[:class]
+        footer_class = page.find(".flat-pack-modal__footer")[:class]
+        assert_includes header_class, "p-[var(--modal-padding)]"
+        assert_includes header_class, "sm:p-[var(--modal-padding-wide)]"
+        assert_includes footer_class, "p-[var(--modal-padding)]"
+        assert_includes footer_class, "sm:p-[var(--modal-padding-wide)]"
+        refute_includes footer_class, "pt-[var(--modal-padding)]"
+        assert_selector ".flat-pack-modal__header button[aria-label='Close']"
+        assert_no_selector ".fp-modal__close--overlay"
+        assert_no_selector "h2.sr-only"
+        assert_equal EDGE_BODY_CLASS, page.find(".flat-pack-modal__body")[:class]
+      end
+
+      def test_padding_none_keeps_overflow_hidden_when_the_page_scrolls
+        render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none, scroll: :page)) do |component|
+          component.body { "Clip" }
+        end
+
+        assert_includes page.find("[role='dialog']")[:class], "overflow-hidden"
+      end
+
+      def test_padding_none_keeps_a_navigable_header_visible
+        render_inline(Component.new(
+          id: "gallery-editor",
+          title: "Gallery",
+          navigable: true,
+          src: "/demo/modals/gallery_editor",
+          padding: :none
+        ))
+
+        assert_selector "h2", text: "Gallery"
+        assert_no_selector "h2.sr-only"
+        assert_includes page.find(".flat-pack-modal__header")[:class], "p-[var(--modal-padding)]"
+        assert_no_selector ".fp-modal__close--overlay"
+        assert_equal(
+          "flat-pack-modal__body min-h-0 relative flex flex-col flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll",
+          page.find(".flat-pack-modal__body")[:class]
+        )
+      end
+
+      def test_invalid_padding_raises
+        error = assert_raises(ArgumentError) do
+          Component.new(id: "clip-modal", title: "Launch trailer", padding: :spacious)
+        end
+
+        assert_equal "Invalid padding: :spacious. Must be one of: default, none", error.message
+      end
+
+      def test_padding_none_requires_a_title
+        error = assert_raises(ArgumentError) do
+          Component.new(id: "clip-modal", padding: :none)
+        end
+
+        assert_equal "title is required when padding: :none", error.message
+      end
+
+      def render_titled_modal_html(**options)
+        render_inline(Component.new(id: "my-modal", title: "Invite member", **options)) do |component|
+          component.body { "Content" }
+          component.footer { "Save" }
+        end.to_html
+      end
+      private :render_titled_modal_html
 
       def render_default_body(**options)
         render_inline(Component.new(id: "my-modal", **options)) do |component|

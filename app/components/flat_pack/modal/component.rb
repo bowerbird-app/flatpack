@@ -47,6 +47,11 @@ module FlatPack
       BODY_HEIGHT_MODES = %i[auto fixed min].freeze
       SCROLL_MODES = %i[body page].freeze
       ORIGINS = %i[center trigger].freeze
+      PADDINGS = %i[default none].freeze
+      EDGE_INSET_CLASSES = [
+        "p-[var(--modal-padding)]",
+        "sm:p-[var(--modal-padding-wide)]"
+      ].freeze
       CLOSE_EDGE_CLASS = "-me-[var(--space-1)]"
       BACK_EDGE_CLASS = "-ms-[var(--space-1)]"
       TITLE_LINE_OFFSET_CLASS = "-mt-[calc((var(--hit-target-min)-calc(var(--text-lg)*var(--leading-normal)))/2)]"
@@ -70,6 +75,7 @@ module FlatPack
         src: nil,
         origin: :center,
         body_class: nil,
+        padding: :default,
         **system_arguments
       )
         super(**system_arguments)
@@ -87,6 +93,7 @@ module FlatPack
         @src = src
         @origin = (origin || :center).to_sym
         @body_class = body_class
+        @padding = padding.respond_to?(:to_sym) ? padding.to_sym : padding
 
         validate_id!
         validate_size!
@@ -97,6 +104,8 @@ module FlatPack
         validate_navigable!
         validate_src!
         validate_origin!
+        validate_padding!
+        validate_edge_title!
       end
 
       def call
@@ -119,6 +128,18 @@ module FlatPack
 
       def trigger_origin?
         @origin == :trigger
+      end
+
+      def edge_to_edge?
+        @padding == :none
+      end
+
+      def overlay_close?
+        edge_to_edge? && !header_section?
+      end
+
+      def edge_title_only?
+        edge_to_edge? && @title.present? && !header_section?
       end
 
       def sticky_footer?
@@ -213,6 +234,7 @@ module FlatPack
             content_tag(:div, **dialog_attributes) do
               safe_join([
                 render_live_region,
+                render_edge_title,
                 render_header_section || render_close_button_row,
                 render_body_content,
                 render_footer_content
@@ -242,7 +264,7 @@ module FlatPack
           tabindex: -1
         }
 
-        attributes[:aria][:labelledby] = header_id if header_section?
+        attributes[:aria][:labelledby] = header_id if header_section? || edge_title_only?
         attributes
       end
 
@@ -255,12 +277,11 @@ module FlatPack
           page_scroll? ? nil : "min-h-0",
           page_scroll? ? nil : "fp-modal-dialog-cap",
           "w-full",
-          page_scroll? ? nil : "overflow-hidden",
+          (page_scroll? && !edge_to_edge?) ? nil : "overflow-hidden",
           sticky_footer? ? "fp-modal-page-sticky" : nil,
           page_scroll? ? "sm:my-auto" : nil,
           size_classes,
-          "p-[var(--modal-padding)]",
-          "sm:p-[var(--modal-padding-wide)]",
+          *(edge_to_edge? ? nil : EDGE_INSET_CLASSES),
           "bg-[var(--modal-surface-color)]",
           "rounded-[var(--modal-radius)]",
           "shadow-lg",
@@ -280,7 +301,7 @@ module FlatPack
       end
 
       def render_close_button
-        content_tag(:span, class: "fp-modal__close") do
+        content_tag(:span, class: close_host_classes) do
           render FlatPack::Button::Component.new(
             text: fp_t("modal.close"),
             icon: "x-mark",
@@ -295,7 +316,15 @@ module FlatPack
         end
       end
 
+      def close_host_classes
+        classes("fp-modal__close", ("fp-modal__close--overlay" if overlay_close?))
+      end
+
       def close_button_classes
+        if overlay_close?
+          return "shrink-0 rounded-[var(--radius-full)]"
+        end
+
         classes(
           "shrink-0 rounded-[var(--radius-sm)]",
           CLOSE_EDGE_CLASS,
@@ -362,7 +391,15 @@ module FlatPack
         content_tag(:div, "", class: "sr-only", aria: {live: "polite", atomic: true}, data: {"flat-pack--navigable-target": "liveRegion"})
       end
 
+      def render_edge_title
+        return unless edge_title_only?
+
+        content_tag(:h2, @title, id: header_id, class: "sr-only")
+      end
+
       def render_close_button_row
+        return render_close_button if overlay_close?
+
         content_tag(:div, class: close_button_row_classes) { render_close_button }
       end
 
@@ -516,14 +553,17 @@ module FlatPack
 
       def header_section?
         return true if navigable?
+        return true if header?
+        return false if edge_to_edge?
 
-        @title.present? || header?
+        @title.present?
       end
 
       def header_wrapper_classes
         classes(
           "flat-pack-modal__header shrink-0 flex items-start justify-between gap-3",
-          sticky_footer? ? "fp-modal-sticky-header" : nil
+          sticky_footer? ? "fp-modal-sticky-header" : nil,
+          *(edge_to_edge? ? EDGE_INSET_CLASSES : nil)
         )
       end
 
@@ -546,9 +586,10 @@ module FlatPack
           "flat-pack-modal__body",
           "min-h-0",
           ("relative" if navigable?),
+          (edge_to_edge? ? "flex flex-col" : nil),
           body_layout_class,
           body_overflow_class,
-          "pt-[var(--modal-padding)]",
+          (edge_to_edge? ? nil : "pt-[var(--modal-padding)]"),
           "text-sm",
           "text-[var(--modal-body-color)]"
         )
@@ -578,7 +619,10 @@ module FlatPack
 
       def footer_classes
         classes(
-          "flat-pack-modal__footer shrink-0 pt-[var(--modal-padding)] flex justify-end gap-3",
+          "flat-pack-modal__footer shrink-0",
+          (edge_to_edge? ? nil : "pt-[var(--modal-padding)]"),
+          "flex justify-end gap-3",
+          *(edge_to_edge? ? EDGE_INSET_CLASSES : nil),
           sticky_footer? ? "fp-modal-sticky-footer" : nil
         )
       end
@@ -631,6 +675,19 @@ module FlatPack
         return if ORIGINS.include?(@origin)
 
         raise ArgumentError, "Invalid origin: #{@origin}. Must be one of: #{ORIGINS.join(", ")}"
+      end
+
+      def validate_padding!
+        return if PADDINGS.include?(@padding)
+
+        raise ArgumentError, "Invalid padding: #{@padding.inspect}. Must be one of: #{PADDINGS.join(", ")}"
+      end
+
+      def validate_edge_title!
+        return unless edge_to_edge?
+        return if @title.present?
+
+        raise ArgumentError, "title is required when padding: :none"
       end
 
       def validate_navigable!

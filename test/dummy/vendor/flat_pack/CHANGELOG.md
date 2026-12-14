@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-13
+
+### Added
+- `FlatPack::Modal::Component` accepts `padding:`. `:default` is the same markup as 0.3.6. `:none` drops `p-[var(--modal-padding)]`, `sm:p-[var(--modal-padding-wide)]`, and the body's `pt-[var(--modal-padding)]` so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay. `title` is required. With no header, that title is visually hidden and still names the dialog. The close control floats on a surface chip. A header or footer keeps `p-[var(--modal-padding)]` and `sm:p-[var(--modal-padding-wide)]`. Anything other than `:default` or `:none` raises `ArgumentError`.
+
+### Upgrade notes
+- Patch bump. Bump the gem. The chip rules ship in `flat_pack/application.css`. Do not rebuild Tailwind. Do not rerun `flat_pack:install` unless the host copies that stylesheet by hand. Copy the new `.fp-modal__close--overlay` rules if it does.
+- Existing modal calls omit `padding:` and render the same HTML as 0.3.6. Pass `padding: :none` and a `title` only where the media should meet the corners.
+
 ## [0.3.6] - 2026-12-13
 
 ### Added

@@ -3437,6 +3437,14 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   --button-focus-ring-color: var(--modal-close-icon-color);
 }
 
+.fp-modal__close--overlay {
+  --button-ghost-background-color: var(--surface-background-color);
+  --button-ghost-hover-background-color: color-mix(in oklab, var(--surface-background-color) 82%, var(--surface-content-color));
+  --button-ghost-text-color: var(--surface-content-color);
+  --button-ghost-border-color: color-mix(in oklab, var(--surface-content-color) 40%, transparent);
+  --button-focus-ring-color: var(--color-primary);
+}
+
 .fp-drawer__close {
   --button-ghost-background-color: transparent;
   --button-ghost-hover-background-color: transparent;
@@ -3458,6 +3466,16 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   justify-content: flex-end;
 }
 
+.fp-modal__close.fp-modal__close--overlay .fp-button {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+  z-index: 10;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border-width: 1px;
+}
+
 .fp-modal__close .fp-button:focus-visible,
 .fp-drawer__close .fp-button:focus-visible,
 .fp-toast__dismiss .fp-button:focus-visible,
@@ -3468,6 +3486,10 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 
 .fp-modal__close .fp-button:hover:not(:disabled) {
   color: var(--modal-close-icon-hover-color);
+}
+
+.fp-modal__close--overlay .fp-button:hover:not(:disabled) {
+  color: var(--surface-content-color);
 }
 
 .fp-drawer__close .fp-button:hover:not(:disabled) {

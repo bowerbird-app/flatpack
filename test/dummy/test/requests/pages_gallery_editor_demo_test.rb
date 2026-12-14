@@ -20,6 +20,13 @@ class PagesGalleryEditorDemoTest < ActionDispatch::IntegrationTest
     flush_body = css_select("#flush-top-modal .flat-pack-modal__body").first["class"]
     assert_includes flush_body, "pt-0"
     refute_includes flush_body, "pt-[var(--modal-padding)]"
+    clip_dialog = css_select("#clip-modal [role=dialog]").first["class"]
+    refute_includes clip_dialog, "p-[var(--modal-padding)]"
+    assert_includes clip_dialog, "overflow-hidden"
+    assert_select "#clip-modal h2.sr-only", text: "Packing a box"
+    assert_select "#clip-modal .fp-modal__close--overlay"
+    assert_select "#stool-modal h2.sr-only", text: "The stool"
+    assert_select "#stool-modal .fp-modal__close--overlay"
     assert_select "#basic-modal:not([data-flat-pack--modal-origin-value])"
     assert_select "#gallery-editor[data-controller='flat-pack--modal flat-pack--navigable']"
     assert_select "#gallery-editor:not([data-flat-pack--modal-origin-value])"

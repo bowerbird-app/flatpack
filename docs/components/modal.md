@@ -29,6 +29,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `src` | String | `nil` | with `navigable` | Turbo Frame URL loaded lazily on open. Required when `navigable: true`. Relative, `http`, and `https` only. Not a clickable `href`. |
 | `origin` | Symbol | `:center` | no | Enter/exit origin. `:center` is today’s fade and scale (markup unchanged). `:trigger` grows the panel out of the control that opened it and shrinks back on close. Not a shape morph. |
 | `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
+| `padding` | Symbol | `:default` | no | `:default` or `:none`. `:default` keeps the dialog padding and the body's top padding. `:none` drops both so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay, so the media is clipped to the corners. Anything else raises `ArgumentError`. `title` is required with `:none`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
 
 ## Slots
@@ -43,6 +44,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 - Scroll variants via `scroll` (`:body`, `:page`).
 - Body sizing variants via `body_height_mode` (`:auto`, `:fixed`, `:min`).
 - Origin variants via `origin` (`:center`, `:trigger`).
+- Padding variants via `padding` (`:default`, `:none`).
 
 ## Example
 ```erb
@@ -54,6 +56,45 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
   <% modal.footer do %>
     <%= render FlatPack::Button::Component.new(text: "Cancel", style: :secondary) %>
     <%= render FlatPack::Button::Component.new(text: "Send invite") %>
+  <% end %>
+<% end %>
+```
+
+A picture or clip that should meet the corners. `padding: :none` drops the dialog padding and the body's top padding. The body is a column, so an inline picture does not leave a gap under the frame. Pass `title`. With no header slot, that title is visually hidden and still names the dialog. The close control floats on a surface chip in the top end. A header or footer keeps its own inset (`p-[var(--modal-padding)]` and `sm:p-[var(--modal-padding-wide)]`) so the text does not sit on the edge. Omit `padding`, or pass `:default`, and the markup matches a modal that never heard of this prop.
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "clip-modal",
+  title: "Launch trailer",
+  size: :xl,
+  padding: :none
+) do |modal| %>
+  <% modal.body do %>
+    <%= render FlatPack::Embed::Component.new(
+      src: trailer_embed_url,
+      title: "Launch trailer",
+      aspect_ratio: "16/9",
+      allowfullscreen: true
+    ) %>
+  <% end %>
+<% end %>
+```
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "stool-modal",
+  title: "The stool",
+  size: :lg,
+  padding: :none
+) do |modal| %>
+  <% modal.body do %>
+    <%= render FlatPack::Media::Component.new(
+      src: stool_image_path,
+      alt: "A pale wooden stool beside an open box of blue legs",
+      width: 1280,
+      height: 850,
+      radius: :none
+    ) %>
   <% end %>
 <% end %>
 ```
@@ -248,6 +289,7 @@ The dialog wrapper uses `.fp-overlay-pad` so padding is at least `1rem` (`1.5rem
 
 ## Accessibility
 - Renders `role="dialog"`, `aria-modal="true"`, and `aria-labelledby` bound to the header id.
+- With `padding: :none` and no header, the title is an `h2` with `sr-only` and that same id, so the dialog still has a name. The close control keeps `aria-label` from `flatpack.modal.close` and the inset focus ring. Its chip uses `--surface-background-color`, `--surface-content-color`, and `--color-primary`.
 - A click on the dimmed backdrop closes when `close_on_backdrop` is on. `isBackdropClick` in `flat_pack/click_outside.js` is true when the event target is the backdrop element. A click inside the dialog is not. Escape close stays on this controller.
 - Escape/backdrop close controls are configurable. The header close control is a ghost icon-only Button. `.fp-modal__close` maps `--modal-close-icon-color` and `--modal-close-icon-hover-color` onto that button. The header stays `items-start` so a wrapped title still stacks under the first line. Close uses `-mt-[calc((var(--hit-target-min)-calc(var(--text-lg)*var(--leading-normal)))/2)]` so the X sits on that first line, and `-me-[var(--space-1)]` so the glyph meets the dialog content edge (the control's own padding). A close-only row (no title) gets the inline pull only. Navigable back mirrors that on the leading edge (`-ms-[var(--space-1)]` and the same first-line offset). The action stays `flat-pack--modal#close`. The navigable back control is the same Button, hidden until a screen asks for it.
 - Tab cycles inside the dialog. The trap is wired as `keydown.tab->flat-pack--modal#handleKeydown` even when Escape close is off. The cycle is `trapTab` in `flat_pack/focus_trap.js` with `{ modal: true }`: disabled controls, hidden inputs, and `aria-hidden` controls are skipped, focus returns to the dialog when nothing inside can take Tab, and Tab wraps when focus is outside the dialog. The dialog itself is `tabindex="-1"` so it can take focus when nothing else inside is focusable.
