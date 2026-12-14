@@ -3471,7 +3471,6 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   top: var(--space-3);
   inset-inline-end: var(--space-3);
   z-index: 10;
-  justify-content: center;
   border-radius: var(--radius-full);
   border-width: 1px;
 }
