@@ -1,0 +1,26 @@
+<%= render FlatPack::ButtonGroup::Component.new(collapse: :menu) do |group| %>
+  <% group.button FlatPack::Button::Component.new(
+       text: "Requests",
+       href: "/press-kits/requests",
+       style: :primary,
+       size: :sm,
+       icon: :inbox,
+       badge: 8,
+       badge_label: "8 pending"
+     ) %>
+  <% group.button FlatPack::Button::Component.new(
+       text: "Drafts",
+       href: "/press-kits/drafts",
+       style: :secondary,
+       size: :sm,
+       badge: 3
+     ) %>
+  <% group.button FlatPack::Button::Component.new(
+       text: "Remove",
+       href: "/press-kits/remove",
+       style: :danger,
+       size: :sm,
+       icon: :trash,
+       badge: 1
+     ) %>
+<% end %>

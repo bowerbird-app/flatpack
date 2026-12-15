@@ -1,7 +1,8 @@
 <%
   register_page_nav "New press kit", "/press-kits/new", role: :primary, icon: :plus
   register_page_nav "Share", "/press-kits/share", role: :secondary, icon: :share
-  register_page_nav "Delete", "/press-kits/delete", role: :destructive, icon: :trash, overflow: true
+  register_page_nav "Requests", "/press-kits/requests", role: :secondary, icon: :inbox, badge: 8, badge_label: "8 pending"
+  register_page_nav "Delete", "/press-kits/delete", role: :destructive, icon: :trash, overflow: true, badge: 2
   register_page_nav component: PublishableQuickActionsComponent.new, role: :secondary
 %>
 

@@ -1,5 +1,15 @@
 <div id="page-nav-registry-header" class="flex items-center justify-between gap-4">
-  <h1 class="m-0 text-base font-medium">Press kit</h1>
+  <%= render FlatPack::Heading::Component.new(level: 1, size: :sm, text: "Press kit", class: "m-0") %>
   <%= page_nav_button_group(styles: styles, collapse: :menu) %>
 </div>
-<p class="mt-3">Logos, photos, and the short story.</p>
+<%= render FlatPack::Text::Component.new(text: "Logos, photos, and the short story.", class: "mt-3") %>
+
+<section id="page-nav-counts" class="mt-8">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Counts", size: :sm, spacing: :sm) %>
+  <div id="page-nav-counts-light" class="flex justify-end rounded-[var(--radius-lg)] bg-[var(--surface-background-color)] p-4">
+    <%= render "pages/page_nav_counts" %>
+  </div>
+  <div id="page-nav-counts-dark" class="mt-4 flex justify-end rounded-[var(--radius-lg)] bg-[var(--surface-page-background-color)] p-4 text-[var(--surface-content-color)]" data-theme="dark">
+    <%= render "pages/page_nav_counts" %>
+  </div>
+</section>

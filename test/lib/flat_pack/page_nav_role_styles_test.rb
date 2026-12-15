@@ -31,6 +31,23 @@ module FlatPack
       assert_equal :plus, button.instance_variable_get(:@icon)
     end
 
+    test "button_for forwards a count" do
+      item = PageNavItem.new(
+        "Requests",
+        "/press-kits/requests",
+        role: :secondary,
+        badge: 8,
+        badge_label: "8 pending",
+        badge_style: :primary
+      )
+      button = PageNavRoleStyles.button_for(item, styles: PageNavRoleStyles::QUIET)
+
+      assert_equal "8", button.instance_variable_get(:@badge_text)
+      assert_equal "8 pending", button.instance_variable_get(:@badge_label)
+      assert_equal :primary, button.instance_variable_get(:@badge_style)
+      assert_equal :secondary, button.instance_variable_get(:@style)
+    end
+
     test "rejects an unknown role, a partial entry, and a component" do
       assert_raises(ArgumentError) { PageNavRoleStyles.entry({bold: {style: :primary, size: :sm}}, :primary) }
       assert_raises(ArgumentError) { PageNavRoleStyles.entry({primary: {style: :nope, size: :sm}}, :primary) }
