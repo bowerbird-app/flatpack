@@ -18,7 +18,13 @@ module FlatPack
         assert_includes html, "pointer-events-auto"
         assert_includes html, "fp-modal-overlay-min"
         assert_includes html, "fp-modal-dialog-cap"
+        refute_includes page.find("[data-controller='flat-pack--modal']")[:class], "transition-opacity"
         assert_selector "[data-controller='flat-pack--modal'][data-action*='keydown.tab->flat-pack--modal#handleKeydown']"
+        assert_selector "[data-flat-pack--modal-target='frost']"
+        frost = page.find("[data-flat-pack--modal-target='frost']")
+        assert_includes frost[:class], "opacity-0"
+        assert_includes frost[:class], "transition-opacity"
+        assert_includes frost[:class], "backdrop-blur-[var(--modal-backdrop-blur)]"
         assert_selector "[data-flat-pack--modal-target='dialog'][tabindex='-1'][role='dialog']"
         assert_selector "[data-action='click->flat-pack--modal#clickBackdrop']"
         assert_includes html, "overflow-y-auto"

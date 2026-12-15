@@ -201,21 +201,36 @@ module FlatPack
           "inset-0",
           "z-[var(--z-modal)]",
           "hidden",
-          "overflow-y-auto",
-          "transition-opacity",
-          "duration-[var(--duration-slow)]",
-          "ease-[var(--easing-enter)]"
+          "overflow-y-auto"
         )
       end
 
       def render_frost
         # The blur is a sibling of the dialog, not an ancestor. backdrop-filter
         # would otherwise be the containing block for position: fixed menus.
+        # Opacity lives on this layer, not the wrapper. An ancestor with opacity
+        # below 1 is a backdrop root, so the blur would snap in after the fade.
         content_tag(
           :div,
           nil,
-          class: "fixed inset-0 z-[var(--z-scrim)] pointer-events-none bg-[var(--modal-backdrop-color)] backdrop-blur-[var(--modal-backdrop-blur)]",
-          aria: {hidden: "true"}
+          class: frost_classes,
+          aria: {hidden: "true"},
+          data: {"flat-pack--modal-target": "frost"}
+        )
+      end
+
+      def frost_classes
+        classes(
+          "fixed",
+          "inset-0",
+          "z-[var(--z-scrim)]",
+          "pointer-events-none",
+          "bg-[var(--modal-backdrop-color)]",
+          "backdrop-blur-[var(--modal-backdrop-blur)]",
+          "opacity-0",
+          "transition-opacity",
+          "duration-[var(--duration-slow)]",
+          "ease-[var(--easing-enter)]"
         )
       end
 

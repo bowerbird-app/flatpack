@@ -143,6 +143,7 @@ function buildController({ buttons, hidden = false, documentStub, reduceMotion =
   const ModalController = loadModalController(doc, { reduceMotion })
   const focusable = buttons || [button('first'), button('middle'), button('last')]
   const listeners = {}
+  const frost = { style: {} }
   const dialog = {
     style: {
       removeProperty(name) {
@@ -172,6 +173,8 @@ function buildController({ buttons, hidden = false, documentStub, reduceMotion =
   const controller = Object.assign(new ModalController(), {
     hasDialogTarget: true,
     dialogTarget: dialog,
+    hasFrostTarget: true,
+    frostTarget: frost,
     originValue: 'center',
     element: {
       classList,
@@ -194,7 +197,7 @@ function buildController({ buttons, hidden = false, documentStub, reduceMotion =
     }
   })
 
-  return { controller, focusable, dialog, documentStub: doc }
+  return { controller, focusable, dialog, frost, documentStub: doc }
 }
 
 function tabEvent({ shiftKey = false } = {}) {
@@ -241,24 +244,58 @@ test('tab between first and last does not wrap', () => {
 })
 
 test('open writes the Tailwind v4 scale property and resets overlay scroll', () => {
-  const { controller, dialog } = buildController({ hidden: true })
+  const { controller, dialog, frost } = buildController({ hidden: true })
 
   controller.open()
 
   assert.equal(controller.element.scrollTop, 0)
+  assert.equal(controller.element.style.opacity, '1')
+  assert.equal(frost.style.opacity, '1')
   assert.equal(dialog.style.opacity, '1')
   assert.equal(dialog.style.scale, '1')
   assert.equal(dialog.style.transform, undefined)
 })
 
 test('close writes the Tailwind v4 scale property', () => {
-  const { controller, dialog } = buildController({ hidden: false })
+  const { controller, dialog, frost } = buildController({ hidden: false })
 
   controller.close()
 
+  assert.equal(controller.element.style.opacity, '1')
+  assert.equal(frost.style.opacity, '0')
   assert.equal(dialog.style.opacity, '0')
   assert.equal(dialog.style.scale, '0.95')
   assert.equal(dialog.style.transform, undefined)
+})
+
+test('close does not fade the overlay wrapper', () => {
+  const { controller, frost } = buildController({ hidden: false })
+  controller.element.style.opacity = '1'
+  frost.style.opacity = '1'
+
+  controller.close()
+
+  assert.equal(controller.element.style.opacity, '1')
+  assert.equal(frost.style.opacity, '0')
+})
+
+test('reopening during close keeps the wrapper opaque and fades frost back in', () => {
+  const { controller, frost, dialog } = buildController({ hidden: false })
+  frost.style.opacity = '1'
+  controller.element.style.opacity = '1'
+
+  controller.close()
+  assert.equal(controller.closing, true)
+  assert.equal(controller.element.style.opacity, '1')
+  assert.equal(frost.style.opacity, '0')
+  assert.equal(dialog.style.opacity, '0')
+
+  controller.open()
+
+  assert.equal(controller.closing, false)
+  assert.equal(controller.element.style.opacity, '1')
+  assert.equal(frost.style.opacity, '1')
+  assert.equal(dialog.style.opacity, '1')
 })
 
 test('trigger origin open writes transform instead of scale', () => {
@@ -323,7 +360,7 @@ test('trigger origin close falls back to scale when the trigger is gone', () => 
 })
 
 test('turbo:before-cache hides an open modal and releases its scroll lock', () => {
-  const { controller, dialog, documentStub } = buildController({ hidden: true })
+  const { controller, dialog, frost, documentStub } = buildController({ hidden: true })
   controller.open()
   assert.equal(documentStub.body.dataset.flatPackModalLockCount, '1')
   assert.equal(documentStub.body.style.overflow, 'hidden')
@@ -335,6 +372,7 @@ test('turbo:before-cache hides an open modal and releases its scroll lock', () =
   assert.equal(controller.element.classList.contains('flex'), false)
   assert.equal(controller.element.attributes['aria-hidden'], 'true')
   assert.equal(controller.element.style.opacity, '')
+  assert.equal(frost.style.opacity, '')
   assert.equal(dialog.style.opacity, '')
   assert.equal(dialog.style.scale, '')
   assert.equal(documentStub.body.dataset.flatPackModalLockCount, undefined)
@@ -465,12 +503,14 @@ test('settle falls back to the slow duration when transitionend never fires', ()
 })
 
 test('reduced motion clears scale immediately', () => {
-  const { controller, dialog } = buildController({ hidden: true, reduceMotion: true })
+  const { controller, dialog, frost } = buildController({ hidden: true, reduceMotion: true })
 
   controller.open()
 
   assert.equal(dialog.style.scale, '')
   assert.equal(dialog.style.opacity, '1')
+  assert.equal(frost.style.opacity, '1')
+  assert.equal(controller.element.style.opacity, '1')
   assert.equal(dialog.classList.contains('scale-95'), false)
   assert.equal(dialog.classList.contains('motion-reduce:scale-100'), false)
 })

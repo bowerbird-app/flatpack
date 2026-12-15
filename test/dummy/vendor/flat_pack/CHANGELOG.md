@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-15
+
+### Fixed
+- `FlatPack::Modal` fades tint and blur together. The overlay wrapper stays at opacity 1. The frost sibling fades its own opacity on open and close. An ancestor below opacity 1 is a backdrop root, so `backdrop-filter` used to snap in after the tint. A close in flight, then a reopen, keeps the wrapper opaque and fades frost back in. The frost stays a sibling of the dialog, so `position: fixed` menus inside the dialog still sit on the viewport. Drawer and Command palette are unchanged.
+
+### Upgrade notes
+- Patch bump from 0.4.0. Bump the gem. Hosts that copy `modal_controller.js` or the Modal ViewComponent by hand should take those files. The frost layer is a Stimulus `frost` target with `opacity-0` and `transition-opacity`. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing modal markup without the `frost` target still opens and closes. The blur snap remains on that old markup until the component is updated.
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed
