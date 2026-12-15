@@ -37,11 +37,13 @@ module FlatPack
     def page_nav_spec
       stored = request.env[REQUEST_KEY]
       origin = FlatPack::ReturnTo.origin_url(controller)
+      spec = stored || (origin.present? ? FlatPack::PageNav::Spec.new : nil)
+      return if spec.nil?
 
-      if stored
-        stored.with_inbound_anchor(origin)
-      elsif origin.present?
-        FlatPack::PageNav::Spec.new(anchor_href: origin)
+      if FlatPack.configuration.page_nav_close_from_return_to
+        spec.with_inbound_anchor(origin)
+      else
+        spec.with_inbound_back_fallback(origin)
       end
     end
 

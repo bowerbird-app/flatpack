@@ -18,16 +18,19 @@ module FlatPack
       assert_instance_of FlatPack::Configuration, FlatPack.configuration
       assert_equal :light, FlatPack.configuration.default_theme
       assert_equal :outline, FlatPack.configuration.default_icon_variant
+      assert_equal true, FlatPack.configuration.page_nav_close_from_return_to
     end
 
     test "configure allows overriding defaults" do
       FlatPack.configure do |config|
         config.default_theme = :dark
         config.default_icon_variant = :mini
+        config.page_nav_close_from_return_to = false
       end
 
       assert_equal :dark, FlatPack.configuration.default_theme
       assert_equal :mini, FlatPack.configuration.default_icon_variant
+      assert_equal false, FlatPack.configuration.page_nav_close_from_return_to
     end
 
     test "configure reuses existing configuration object" do

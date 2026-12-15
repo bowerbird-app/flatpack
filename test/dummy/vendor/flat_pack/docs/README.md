@@ -92,11 +92,14 @@ FlatPack can be configured in an initializer:
 FlatPack.configure do |config|
   config.default_theme = :light
   config.default_icon_variant = :outline
+  config.page_nav_close_from_return_to = true
 end
 
 # Optional: a host or gem colourway that does not change the theme.
 # FlatPack::Button.register_style(:partner, press: :raised)
 ```
+
+`page_nav_close_from_return_to` defaults to `true`. Set it to `false` so inbound `return_to` does not draw the page nav close control. See [Page nav](components/page-nav.md).
 
 ## Design Principles
 

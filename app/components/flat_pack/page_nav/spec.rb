@@ -31,6 +31,7 @@ module FlatPack
         @arrangement = kwargs.slice(*ARRANGEMENT_KEYS).freeze
         @items = []
         @custom = false
+        @inbound_fallback = nil
         return unless block
 
         @custom = true
@@ -98,6 +99,15 @@ module FlatPack
         duplicate
       end
 
+      def with_inbound_back_fallback(url)
+        return self if url.blank? || @arrangement[:anchor_href].present? || @inbound_fallback.present?
+
+        duplicate = self.class.new(**@component, **@arrangement)
+        duplicate.send(:install_custom, @items) if @custom
+        duplicate.send(:install_inbound_fallback, url)
+        duplicate
+      end
+
       private
 
       def install_custom(items)
@@ -105,13 +115,18 @@ module FlatPack
         @items = items.map(&:dup)
       end
 
+      def install_inbound_fallback(url)
+        @inbound_fallback = url
+      end
+
       def default_items
         anchor = @arrangement[:anchor_href]
+        fallback = anchor.presence || @inbound_fallback
         rows = [Item.new(kind: :back, options: present_options(
           href: @arrangement[:back_href],
           icon: @arrangement[:back_icon],
           tooltip: @arrangement[:back_tooltip],
-          fallback_url: anchor,
+          fallback_url: fallback,
           style: @arrangement[:back_style],
           size: @arrangement[:back_size]
         ))]

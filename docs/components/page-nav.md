@@ -166,6 +166,8 @@ Component keys are `round`, `style`, `size`, `class`, `id`, `data`, and `aria`. 
 
 With no block, the tag renders `with_back` and, when `anchor_href` is present, `with_close`. `back_href` becomes the back link. `anchor_href` is also the history back `fallback_url`. A block replaces that default. Call `with_back`, `with_close`, `with_link`, `with_action`, and `with_item` in the order you want. A block does not gain a close control when `return_to` fills a blank anchor. The filled anchor is still the value the page carries forward.
 
+`FlatPack.configuration.page_nav_close_from_return_to` defaults to `true`. When `false`, a valid inbound `return_to` does not fill `anchor_href`. The close control stays off unless the page passed `anchor_href`. `flat-pack--return-to` is not attached for that inbound value. History back still uses the inbound URL as `fallback_url`. Redirects, uploads, and `return_to` itself are unchanged.
+
 ```erb
 <% flat_pack_page_nav(round: true) do |nav| %>
   <% nav.with_back %>
@@ -175,7 +177,7 @@ With no block, the tag renders `with_back` and, when `anchor_href` is present, `
 <% end %>
 ```
 
-`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. A valid `return_to` fills `anchor_href` only when the view did not set one. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`. When the resolved anchor is present, the tag adds `flat-pack--return-to` on the nav and sets the anchor value. A host `data-controller` on the nav stays. Layouts that already render the tag pick this up with no change.
+`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. When `page_nav_close_from_return_to` is `true` (the default), a valid `return_to` fills `anchor_href` only when the view did not set one. When it is `false`, inbound `return_to` does not fill `anchor_href`. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`. When the resolved anchor is present, the tag adds `flat-pack--return-to` on the nav and sets the anchor value. A host `data-controller` on the nav stays. Layouts that already render the tag pick this up with no change.
 
 Call `flat_pack_page_nav` in the view. Call `flat_pack_page_nav_tag` in the layout, where the row should appear. `rails generate flat_pack:layout` writes that tag into the sidebar layout, above `yield`.
 

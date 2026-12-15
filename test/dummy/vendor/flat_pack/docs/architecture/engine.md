@@ -197,8 +197,11 @@ Located in `test/dummy`, provides:
 FlatPack.configure do |config|
   config.default_theme = :light
   config.default_icon_variant = :outline
+  config.page_nav_close_from_return_to = true
 end
 ```
+
+`page_nav_close_from_return_to` defaults to `true`. Set it to `false` so a request `return_to` does not become the page nav close control. See [Page nav](../components/page-nav.md).
 
 ### Button style registration
 

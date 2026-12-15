@@ -116,6 +116,21 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
     assert_nil filled.to_component_kwargs[:anchor_href]
   end
 
+  test "inbound back fallback does not create a close control" do
+    kept = FlatPack::PageNav::Spec.new(anchor_href: "/keep")
+
+    assert_same kept, kept.with_inbound_back_fallback("/other")
+    assert_same kept, kept.with_inbound_back_fallback("")
+    assert_same kept, kept.with_inbound_back_fallback(nil)
+
+    filled = FlatPack::PageNav::Spec.new(back_tooltip: "Back").with_inbound_back_fallback("/demo/page_nav")
+
+    assert_nil filled.anchor_href
+    assert_equal [:back], filled.items.map(&:kind)
+    assert_equal "/demo/page_nav", filled.items.first.options[:fallback_url]
+    assert_equal "Back", filled.items.first.options[:tooltip]
+  end
+
   test "spec accepts component keywords and html attributes" do
     spec = FlatPack::PageNav::Spec.new(
       back_href: "/studio",
@@ -264,6 +279,8 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "nav[data-flat-pack--return-to-anchor-value='/demo/page_nav']"
+      assert_select "a[aria-label='Close'][href='/demo/page_nav']"
+      assert_select "button[data-action='click->flat-pack--page-nav#back']"
 
       get "/demo/page_nav_helper/carried"
 
@@ -272,7 +289,45 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "turning off close from return_to leaves the inbound close off" do
+    with_page_nav_close_from_return_to(false) do
+      with_page_nav_routes do
+        get "/demo/page_nav_helper/carried", params: {return_to: "/demo/page_nav"}
+
+        assert_response :success
+        assert_select "a[aria-label='Close']", count: 0
+        assert_select "a[href='/demo/page_nav']", count: 0
+        assert_select "[data-controller~='flat-pack--return-to']", count: 0
+        assert_select "nav[data-flat-pack--return-to-anchor-value]", count: 0
+        assert_select "button[data-action='click->flat-pack--page-nav#back']"
+        assert_select "nav[data-flat-pack--page-nav-fallback-url-value='/demo/page_nav']"
+      end
+    end
+  end
+
+  test "turning off close from return_to still shows an explicit close" do
+    with_page_nav_close_from_return_to(false) do
+      with_page_nav_routes do
+        get "/demo/page_nav_helper/explicit_anchor", params: {return_to: "/other"}
+
+        assert_response :success
+        assert_select "a[aria-label='Close'][href='/demo/page_nav']"
+        assert_select "nav[data-controller~='flat-pack--return-to'][data-flat-pack--return-to-anchor-value='/demo/page_nav']"
+        assert_select "button[data-action='click->flat-pack--page-nav#back']"
+        assert_select "a[href='/other']", count: 0
+      end
+    end
+  end
+
   private
+
+  def with_page_nav_close_from_return_to(value)
+    previous = FlatPack.configuration.page_nav_close_from_return_to
+    FlatPack.configuration.page_nav_close_from_return_to = value
+    yield
+  ensure
+    FlatPack.configuration.page_nav_close_from_return_to = previous
+  end
 
   def with_page_nav_routes
     with_routing do |set|

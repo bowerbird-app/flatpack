@@ -34,12 +34,13 @@ module FlatPack
   end
 
   class Configuration
-    attr_accessor :default_theme
+    attr_accessor :default_theme, :page_nav_close_from_return_to
     attr_reader :default_icon_variant
 
     def initialize
       @default_theme = :light
       @default_icon_variant = :outline
+      @page_nav_close_from_return_to = true
     end
 
     def default_icon_variant=(variant)

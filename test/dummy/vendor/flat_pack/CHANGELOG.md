@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.15] - 2026-12-15
+
+### Added
+- `FlatPack.configuration.page_nav_close_from_return_to` (default `true`). When `false`, a request `return_to` does not become the page nav close control and does not attach `flat-pack--return-to`. An explicit `anchor_href` still draws close. History back still uses the inbound `return_to` as `fallback_url`. Redirects and `return_to` itself are unchanged.
+
+### Upgrade notes
+- Patch bump from 0.3.14. Bump the gem. Do not rerun `flat_pack:install`.
+- Omit the setting and page nav matches 0.3.14. Set `config.page_nav_close_from_return_to = false` in `config/initializers/flat_pack.rb` to turn the inbound close X off.
+
 ## [0.3.14] - 2026-12-15
 
 ### Changed

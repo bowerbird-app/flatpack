@@ -131,6 +131,7 @@ FlatPack works out of the box without a Ruby initializer, but app-wide settings 
 FlatPack.configure do |config|
    config.default_theme = :light
    config.default_icon_variant = :outline
+   config.page_nav_close_from_return_to = true
 end
 ```
 
@@ -138,6 +139,7 @@ Notes:
 - `default_icon_variant` accepts `:outline`, `:solid`, `:mini`, or `:micro`.
 - If you omit `default_icon_variant`, FlatPack defaults to `:outline`.
 - Per-component `variant:` values on `FlatPack::Shared::IconComponent` still override the app default.
+- `page_nav_close_from_return_to` defaults to `true`. Set it to `false` so an inbound `return_to` does not draw the page nav close control or attach `flat-pack--return-to`. An explicit `anchor_href` still shows close. History back still uses that inbound URL as its fallback. Redirects keep `return_to`.
 
 ## Upgrading Existing Apps
 
@@ -985,7 +987,7 @@ The installation process for FlatPack is fully automated. Quick checklist:
 - ✨ Tokens from `flat_pack/variables` (no host `--color-fp-*` fork)
 - ✨ Optional `rails g flat_pack:theme NAME --hue=… --chroma=… --lightness=…` for brand overrides
 - ✨ Icons render on the server from `FlatPack::Shared::IconComponent`. There is no Heroicons JavaScript pin.
-- ✨ Optional app-wide FlatPack settings via `config/initializers/flat_pack.rb`, including `config.default_icon_variant = :outline`
+- ✨ Optional app-wide FlatPack settings via `config/initializers/flat_pack.rb`, including `config.default_icon_variant = :outline` and `config.page_nav_close_from_return_to = true`
 - ✨ Stimulus lazy-loading for all FlatPack controllers via importmap
 
 **Charcoal is the default palette.** No `data-theme` attribute is required for colour. Set `data-theme="rounded"` for the generous spacing scale, pill buttons, and 16px form controls. Supported themes: `light`, `rounded`, `dark`, `ocean` — set via `data-theme` on `<html>`. Dark and ocean keep the compact scale and the moderate corners.

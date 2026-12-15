@@ -65,6 +65,24 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "turning off close from return_to keeps back and omits the close link" do
+    previous = FlatPack.configuration.page_nav_close_from_return_to
+    FlatPack.configuration.page_nav_close_from_return_to = false
+
+    get demo_page_nav_carry_next_path, params: {return_to: "/demo/page_nav/carry"}
+
+    assert_response :success
+    assert_select "nav.flat-pack-page-nav a[href='/demo/page_nav/carry']", count: 0
+    assert_select "[data-controller~='flat-pack--return-to']", count: 0
+    assert_select "button[data-action='click->flat-pack--page-nav#back']"
+    assert_select "nav[data-flat-pack--page-nav-fallback-url-value='/demo/page_nav/carry']"
+    assert_select "form[action='/demo/page_nav/carry/save']" do
+      assert_select "input[name=return_to]", count: 0
+    end
+  ensure
+    FlatPack.configuration.page_nav_close_from_return_to = previous
+  end
+
   test "an omitted anchor uses a same-host absolute return_to" do
     url = "http://www.example.com/demo/page_nav/carry"
 
@@ -115,6 +133,17 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     post demo_page_nav_carry_save_path, params: {return_to: "/demo/page_nav/carry"}
 
     assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
+  end
+
+  test "turning off close from return_to still carries return_to on redirect" do
+    previous = FlatPack.configuration.page_nav_close_from_return_to
+    FlatPack.configuration.page_nav_close_from_return_to = false
+
+    post demo_page_nav_carry_save_path, params: {return_to: "/demo/page_nav/carry"}
+
+    assert_redirected_to "/demo/page_nav/carry/done?return_to=%2Fdemo%2Fpage_nav%2Fcarry"
+  ensure
+    FlatPack.configuration.page_nav_close_from_return_to = previous
   end
 
   test "a controller that leaves return_to alone keeps it on the redirect" do
