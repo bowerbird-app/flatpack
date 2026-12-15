@@ -118,6 +118,20 @@ module FlatPack
         refute_includes close_class, Component::TITLE_LINE_OFFSET_CLASS
       end
 
+      def test_navigable_header_order_is_back_title_actions_close
+        render_inline(Component.new(id: "gallery-editor", title: "Gallery", navigable: true, src: "/demo/modals/gallery_editor"))
+
+        children = page.all(".flat-pack-modal__header > *", visible: :all)
+
+        assert_equal 4, children.size
+        assert_includes children[0][:class], "fp-modal__back"
+        assert_selector ".flat-pack-modal__header > :nth-child(2) h2", text: "Gallery", visible: :all
+        assert_equal "headerActions", children[2]["data-flat-pack--navigable-target"]
+        assert_includes children[3][:class], "fp-modal__close"
+        refute_includes children[3][:class], "fp-modal__back"
+        assert_selector ".flat-pack-modal__header > :nth-child(4) button[aria-label='Close']", visible: :all
+      end
+
       def test_navigable_close_and_back_align_to_title_line
         render_inline(Component.new(id: "gallery-editor", title: "Gallery", navigable: true, src: "/demo/modals/gallery_editor"))
 

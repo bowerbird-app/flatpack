@@ -27,13 +27,22 @@ module FlatPack
         "Screen wrapper for a navigable modal: matching turbo-frame, title, and optional header/footer slots."
       end
 
-      def initialize(modal_id:, title:, **system_arguments)
+      def initialize(
+        modal_id:,
+        title:,
+        page_nav: false,
+        page_nav_from: PageNavRegistry::DEFAULT_BUCKET,
+        **system_arguments
+      )
         super(**system_arguments)
         @modal_id = modal_id
         @title = title
+        @page_nav = page_nav
+        @page_nav_from = page_nav_from
 
         validate_modal_id!
         validate_title!
+        validate_page_nav!
       end
 
       def call
@@ -64,9 +73,32 @@ module FlatPack
       end
 
       def render_header_actions
+        group = page_nav_group
+        return legacy_header_actions unless group
+
+        content_tag(:div, safe_join([slot_markup, group].compact), data: {"fp-screen-header-actions": true})
+      end
+
+      def legacy_header_actions
         return unless header_actions?
 
         content_tag(:div, header_actions.to_s.html_safe, data: {"fp-screen-header-actions": true})
+      end
+
+      def slot_markup
+        return unless header_actions?
+
+        header_actions.to_s.html_safe
+      end
+
+      def page_nav_group
+        return unless @page_nav
+
+        helpers.page_nav_button_group(
+          styles: PageNavRoleStyles::SOLID,
+          from: @page_nav_from,
+          collapse: :menu
+        )
       end
 
       def render_footer
@@ -85,6 +117,12 @@ module FlatPack
         return if @title.present?
 
         raise ArgumentError, "title is required"
+      end
+
+      def validate_page_nav!
+        return if @page_nav == true || @page_nav == false
+
+        raise ArgumentError, "page_nav must be true or false"
       end
     end
   end

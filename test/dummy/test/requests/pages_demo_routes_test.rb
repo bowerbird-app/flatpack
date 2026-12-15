@@ -86,6 +86,10 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/email/template_example
     /demo/modals
     /demo/modals/gallery_editor
+    /demo/modals/page_nav
+    /demo/modals/page_nav/list
+    /demo/modals/page_nav/kit
+    /demo/modals/page_nav/packed
     /demo/drawer
     /demo/command_palette
     /demo/kbd

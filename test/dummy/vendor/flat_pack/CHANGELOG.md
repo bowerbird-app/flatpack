@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-15
+
+### Added
+- Navigable `FlatPack::Modal::Screen` and `flat_pack_modal_screen` accept `page_nav:` (default `false`) and `page_nav_from:` (default `FlatPack::PageNavRegistry::DEFAULT_BUCKET`). With `page_nav: true`, the screen draws that request's registrations into `data-fp-screen-header-actions`. The navigable controller already moves that slot into the dialog header. The group uses `FlatPack::PageNavRoleStyles::SOLID` and `collapse: :menu`, the same map Page Layout uses in the column. Explicit `header_actions` render first. The group follows. An empty bucket renders nothing. Close stays outside the group.
+
+### Upgrade notes
+- Patch bump from 0.3.12. Bump the gem. Do not rerun `flat_pack:install`.
+- Omit `page_nav` and the screen markup matches 0.3.12. `false` does the same.
+- Pass `page_nav: true` on a screen that should show the buttons registered for that request. `page_nav_from:` picks the bucket. Register before the screen renders. The next frame replaces the group. Close stays the last header control.
+- Below 768px the group is its menu trigger. Close does not move into that menu.
+
 ## [0.3.12] - 2026-12-15
 
 ### Added

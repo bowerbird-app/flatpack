@@ -1,0 +1,15 @@
+<% register_page_nav "Share", demo_page_nav_modal_list_path, role: :secondary, icon: :share, data: {fp_nav: "replace"} %>
+<% register_page_nav "Pack", demo_page_nav_modal_list_path, role: :primary, icon: :plus, data: {fp_nav: "replace"} %>
+<%= flat_pack_modal_screen(modal_id: PageNavModalController::MODAL_ID, title: "Weekender", page_nav: true) do %>
+  <%= render FlatPack::Stack::Component.new(gap: :md) do %>
+    <%= render FlatPack::Text::Component.new(text: "Two shirts. One good book.") %>
+    <%= render FlatPack::Cluster::Component.new(gap: :md) do %>
+      <%= render FlatPack::Link::Component.new(href: demo_page_nav_modal_kit_path, data: {fp_nav: "push"}) do %>
+        Day kit
+      <% end %>
+      <%= render FlatPack::Link::Component.new(href: demo_page_nav_modal_packed_path, data: {fp_nav: "push"}) do %>
+        All packed
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

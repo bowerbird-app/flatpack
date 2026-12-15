@@ -3456,6 +3456,13 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   display: contents;
 }
 
+/* Screen actions share Close's line. Empty stays untouched so a header with no actions does not grow. */
+.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"]:not(:empty) {
+  align-self: flex-start;
+  min-height: var(--hit-target-min);
+  margin-top: calc((var(--hit-target-min) - (var(--text-lg) * var(--leading-normal))) / -2);
+}
+
 .fp-modal__close {
   --button-ghost-background-color: transparent;
   --button-ghost-hover-background-color: transparent;

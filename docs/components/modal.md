@@ -173,6 +173,18 @@ Navigable screens (opt-in). Default calls are unchanged. The body becomes a Turb
 <% end %>
 ```
 
+`page_nav` defaults to `false`. Omit it and the screen markup stays the same. Pass `page_nav: true` to draw that request's registrations into `data-fp-screen-header-actions`. The navigable controller moves that slot into the dialog header, before Close. `page_nav_from` names the bucket. It defaults to `FlatPack::PageNavRegistry::DEFAULT_BUCKET` (`:default`). The group uses `FlatPack::PageNavRoleStyles::SOLID` and `collapse: :menu`, the same map Page Layout uses in the column. An empty bucket renders nothing. Explicit `header_actions` render first. The registered group follows. Close stays outside the group, last in the header. Each frame response carries its own registrations, so the next screen replaces the group.
+
+```erb
+<% register_page_nav "Share", share_press_kit_path, role: :secondary, icon: :share %>
+<% register_page_nav "Pack", pack_press_kit_path, role: :primary, icon: :plus %>
+<%= flat_pack_modal_screen(modal_id: "gallery-editor", title: "Weekender", page_nav: true) do |screen| %>
+  <% screen.header_actions do %>
+    <%= render FlatPack::Button::Component.new(text: "Preview", style: :ghost, size: :sm) %>
+  <% end %>
+<% end %>
+```
+
 Grow from the control that opened it. Default calls stay on `:center`. Logic lives in `trigger_origin.js` so Drawer can reuse it later. Picker, Modal Filter, and other Modal hosts stay on `:center` unless they pass `origin:`.
 
 ```erb
