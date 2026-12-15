@@ -23,6 +23,8 @@ None.
 ## Variants
 - Layout via `orientation`.
 - Status per step: complete, current, upcoming.
+- Horizontal, from the `sm` breakpoint (640px) up: each step is a column. The marker sits above the label and description. The connector runs from the centre of that marker to the centre of the next one, behind the markers and the copy. Widths match because every step is `flex-1`. The last step has no connector.
+- Below `sm`, horizontal steps stay a row: marker beside the label, connector hidden. `orientation: :vertical` is unchanged: marker beside the copy, connector down the marker column.
 
 ## Example
 ```erb
