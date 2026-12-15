@@ -218,9 +218,9 @@ When `aspect_ratio` is set and `padding` is not `:none`, the padding classes sta
   <% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %>
     <%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %>
   <% end %>
-  <% card.title(padding_top: 1) { "Harbour stool" } %>
+  <% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %>
   <% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %>
-    <p>Square photo. Room under the note.</p>
+    <p class="fp-type-body fp-type-body--sm text-[var(--surface-muted-content-color)]">Square photo. Room under the note.</p>
   <% end %>
 <% end %>
 ```

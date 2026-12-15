@@ -356,13 +356,9 @@
           height: 800
         ) %>
       <% end %>
-      <% card.title(padding_top: 1) { "Harbour stool" } %>
+      <% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %>
       <% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %>
-        <%= render FlatPack::Text::Component.new(
-          text: "Square photo. Room under the note.",
-          size: :sm,
-          style: :muted
-        ) %>
+        <p class="fp-type-body fp-type-body--sm text-[var(--surface-muted-content-color)]">Square photo. Room under the note.</p>
       <% end %>
     <% end %>
   <% end %>
@@ -373,9 +369,9 @@
         &lt;% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %&gt;
           &lt;%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %&gt;
         &lt;% end %&gt;
-        &lt;% card.title(padding_top: 1) { "Harbour stool" } %&gt;
+        &lt;% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %&gt;
         &lt;% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %&gt;
-          Square photo. Room under the note.
+          &lt;p class="fp-type-body fp-type-body--sm text-[var(--surface-muted-content-color)]"&gt;Square photo. Room under the note.&lt;/p&gt;
         &lt;% end %&gt;
       &lt;% end %&gt;
     CODE

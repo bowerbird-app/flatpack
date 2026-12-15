@@ -15,8 +15,13 @@ class PagesCardsSquareTileTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "padding_top: 1"
     assert_includes response.body, "padding_bottom: 6"
     assert_includes response.body, 'data-fp-card-part="title"'
-    assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--card-padding-sm)]"
+    assert_includes response.body, "padding_bottom: 1"
+    assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-1)]"
     assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-6)]"
+    assert_select "#square-tile-card p.fp-type-body" do |notes|
+      assert_equal 1, notes.size
+      assert_not_includes notes.first["class"].to_s, "fp-text-pretty"
+    end
     assert_includes response.body, "overflow-hidden aspect-square"
     assert_includes response.body, 'alt="Harbour stool"'
   end
