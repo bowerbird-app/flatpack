@@ -8,7 +8,7 @@ module FlatPack
 
     # Register one page nav entry. Returns nil.
     #
-    # Link: `register_page_nav "Label", path, role:, icon:, data:, aria:, into:, overflow:`
+    # Link: `register_page_nav "Label", path, role:, icon:, data:, aria:, badge:, badge_label:, badge_style:, into:, overflow:`
     # Component: `register_page_nav component:, role:, into:, overflow:`
     # `role:` is required. `:primary`, `:secondary`, or `:destructive`.
     # `into:` is a caller-named bucket. Omit it to use `:default`.
@@ -20,25 +20,28 @@ module FlatPack
       icon: nil,
       data: nil,
       aria: nil,
+      badge: nil,
+      badge_label: nil,
+      badge_style: nil,
       component: nil,
       into: PageNavRegistry::DEFAULT_BUCKET,
       overflow: nil
     )
       require_role!(role)
       item = if component
-        if label || href || icon || data || aria
+        if label || href || icon || data || aria || badge || badge_label || badge_style
           raise ArgumentError, "page nav component takes role: and overflow: only"
         end
 
         PageNavItem.new(role: role, component: component, overflow: overflow)
       else
-        PageNavItem.new(label, href, role: role, icon: icon, data: data, aria: aria, overflow: overflow)
+        PageNavItem.new(label, href, role: role, icon: icon, data: data, aria: aria, badge: badge, badge_label: badge_label, badge_style: badge_style, overflow: overflow)
       end
       page_nav_registry.add(item, into: into)
     end
 
     # Registered descriptors for one bucket, in registration order.
-    # A link has `role`, `label`, `href`, `icon`, `data`, and `aria`.
+    # A link has `role`, `label`, `href`, `icon`, `data`, `aria`, `badge`, `badge_label`, and `badge_style`.
     # A component has `role` and `component`.
     def page_nav_items(from: PageNavRegistry::DEFAULT_BUCKET)
       page_nav_registry.items(from: from)

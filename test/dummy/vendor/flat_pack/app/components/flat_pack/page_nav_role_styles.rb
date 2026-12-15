@@ -41,6 +41,9 @@ module FlatPack
         arguments[:icon] = item.icon if item.icon.present?
         arguments[:data] = item.data if item.data
         arguments[:aria] = item.aria if item.aria
+        arguments[:badge] = item.badge if item.badge
+        arguments[:badge_label] = item.badge_label if item.badge_label
+        arguments[:badge_style] = item.badge_style if item.badge_style
         Button::Component.new(**arguments)
       end
 

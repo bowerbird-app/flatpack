@@ -35,6 +35,9 @@ Use this for primary and secondary actions in forms, toolbars, dialogs, and list
 | `cross_align` | Symbol, nil | `nil` | no | Omit it and the row stays as it is today: centred on one line, top-aligned when `lines` is `2`. `:center` centres the icon, the label, and the trailing slot. A long label still wraps to two lines. Anything else raises `ArgumentError`. |
 | `current` | Boolean | `false` | no | Marks the control with the neutral active surface (`.fp-button-current`), including a primary button. On a link, also sets `aria-current="page"`. |
 | `title` | String, nil | `nil` | no | Full label for the tooltip when `lines` clamps the visible text. |
+| `badge` | String, Integer, nil | `nil` | no | A count or short text, drawn as `FlatPack::Badge::Component` at `size: :sm` after the label. `8` and `"New"` both work. `0` is `"0"`. A blank string raises `ArgumentError`. Omit it and the button markup is unchanged. The same chip is in `menu_row`. A trailing slot is still left out of `menu_row`. |
+| `badge_label` | String, nil | `nil` | no | Screen-reader text that replaces the bare count, such as `"8 pending"`. Omit it and the badge text is part of the button name (`Access requests, 8`). Pass it and that phrase is the name once. The visible chip stays the count. Needs `badge:`. |
+| `badge_style` | Symbol, nil | `:default` | no | A `FlatPack::Badge` style: `:default`, `:primary`, `:success`, `:warning`, `:danger`, or `:info`. `:default` is the neutral chip. Needs `badge:`. Anything else raises `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | Forwarded HTML attributes/classes/data/aria. |
 
 ## Slots
@@ -265,6 +268,19 @@ A menu row leaves the label at the start, clamps it to two lines, and parks a co
 <% end %>
 ```
 
+`badge:` is the count that also survives `menu_row`. `badge_label:` is what a screen reader says instead of the bare number. A trailing slot is a different slot. It still stays off `menu_row`.
+
+```erb
+<%= render FlatPack::Button::Component.new(
+  text: "Requests",
+  href: press_kit_requests_path,
+  style: :primary,
+  icon: :inbox,
+  badge: 8,
+  badge_label: "8 pending"
+) %>
+```
+
 Pass `cross_align: :center` when the icon, the wrapped label, and the count should share a midline. `shape: :circle` on the count makes one digit a circle. Omit both and the row stays top-aligned, with the count as a pill.
 
 ```erb
@@ -282,13 +298,14 @@ Pass `cross_align: :center` when the icon, the wrapped label, and the count shou
 ```
 
 ## Collapsing button group
-`menu_row` is the menu form used by [Button Group](button-group.md). `collapse: :menu` uses it in the phone menu. An overflow menu uses it for each child that did not stay in the row. It is a plain left-aligned row with the label, `href`, and icon. `style: :danger` is red text, not a red fill. Other styles drop their fill. The wide control is still `call`, and it keeps `id` and `class`. `menu_row` forwards other attributes, including `data` and `aria`, and omits `id`.
+`menu_row` is the menu form used by [Button Group](button-group.md). `collapse: :menu` uses it in the phone menu. An overflow menu uses it for each child that did not stay in the row. It is a plain left-aligned row with the label, `href`, and icon. `badge:` is the count after that label, pinned to the end of the row. A trailing slot is not drawn here. `style: :danger` is red text, not a red fill. Other styles drop their fill. The wide control is still `call`, and it keeps `id` and `class`. `menu_row` forwards other attributes, including `data` and `aria`, and omits `id`.
 
 ## Touch
 Buttons, links rendered as buttons, and pill items include `.fp-touch-manipulation` (`touch-action: manipulation`) so taps are not delayed by double-tap zoom. Icon-only controls also get that from `.fp-hit-target`. Kit CSS does not set a host-wide `button {}` rule.
 
 ## Accessibility
-- `icon_only: true` must have an accessible name: `text:` (used as `aria-label`, not shown) or `aria: { label: "Open settings" }`. Missing a name raises `ArgumentError`.
+- `icon_only: true` must have an accessible name: `text:` (used as `aria-label`, not shown) or `aria: { label: "Open settings" }`. Missing a name raises `ArgumentError`. A `badge:` is part of that name (`Inbox, 8`, or `Inbox, 8 pending` when `badge_label:` is set). The chip stays visible. The square size is dropped so the count is not clipped. Without `badge:`, an icon-only control is unchanged.
+- Without `badge_label:`, the badge text is read with the label (`Access requests, 8`). With `badge_label:`, that phrase replaces the bare number. It is announced once. The visible chip is `aria-hidden`.
 - `icon_only: :below_md` keeps `text:` in the button. Below `md` that label is `sr-only`. It is not removed, and it is not copied to `aria-label`, so the name does not override the visible label at `md` and up.
 - The `leading` slot is `aria-hidden="true"`. It does not add a second name. Do not put a link or a button in it.
 - Leading Heroicons render through `FlatPack::Shared::IconComponent` and stay `aria-hidden="true"`. `icon_variant` selects the Heroicon weight. `icon_style` colours that glyph only. A trusted `<svg` string on `icon:` is painted as markup (not escaped) inside an `aria-hidden` box the same size as a Heroicon. The trailing slot is unchanged. Do not pass user input as `icon:`.
