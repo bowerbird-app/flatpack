@@ -358,7 +358,11 @@
       <% end %>
       <% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %>
       <% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %>
-        <p class="fp-type-body fp-type-body--sm text-[var(--surface-muted-content-color)]">Square photo. Room under the note.</p>
+        <%= render FlatPack::Text::Component.new(
+          text: "Square photo. Room under the note.",
+          size: :sm,
+          style: :muted
+        ) %>
       <% end %>
     <% end %>
   <% end %>
@@ -371,7 +375,11 @@
         &lt;% end %&gt;
         &lt;% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %&gt;
         &lt;% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %&gt;
-          &lt;p class="fp-type-body fp-type-body--sm text-[var(--surface-muted-content-color)]"&gt;Square photo. Room under the note.&lt;/p&gt;
+          &lt;%= render FlatPack::Text::Component.new(
+            text: "Square photo. Room under the note.",
+            size: :sm,
+            style: :muted
+          ) %&gt;
         &lt;% end %&gt;
       &lt;% end %&gt;
     CODE
