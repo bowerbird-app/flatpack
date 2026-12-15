@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
+### Changed
+- `FlatPack::Modal::Component` `padding: :none` no longer moves `p-[var(--modal-padding)]` and `sm:p-[var(--modal-padding-wide)]` onto the header or the footer. The dialog, the header, the body, and the footer drop the classes that use `--modal-padding` and `--modal-padding-wide`, so a picture, a clip, or a header can sit on the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay. The close control in a flush header omits the negative edge offset so it stays inside that clip. With no header, the title stays visually hidden and the close control still floats on a surface chip. `title` is still required. Anything other than `:default` or `:none` still raises `ArgumentError`.
+
+### Upgrade notes
+- Minor bump from 0.4.0. Bump the gem. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Omit `padding:`, or pass `:default`, and the markup matches 0.4.0.
+- A modal that already passed `padding: :none` with a header or a footer loses that inset. Pad the slot content if that text should sit in from the edge.
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed

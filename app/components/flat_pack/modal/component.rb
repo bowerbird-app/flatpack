@@ -327,16 +327,16 @@ module FlatPack
 
         classes(
           "shrink-0 rounded-[var(--radius-sm)]",
-          CLOSE_EDGE_CLASS,
-          (header_section? ? TITLE_LINE_OFFSET_CLASS : nil)
+          (edge_to_edge? ? nil : CLOSE_EDGE_CLASS),
+          ((header_section? && !edge_to_edge?) ? TITLE_LINE_OFFSET_CLASS : nil)
         )
       end
 
       def back_button_classes
         classes(
           "shrink-0 rounded-[var(--radius-sm)]",
-          BACK_EDGE_CLASS,
-          TITLE_LINE_OFFSET_CLASS
+          (edge_to_edge? ? nil : BACK_EDGE_CLASS),
+          (edge_to_edge? ? nil : TITLE_LINE_OFFSET_CLASS)
         )
       end
 
@@ -562,8 +562,7 @@ module FlatPack
       def header_wrapper_classes
         classes(
           "flat-pack-modal__header shrink-0 flex items-start justify-between gap-3",
-          sticky_footer? ? "fp-modal-sticky-header" : nil,
-          *(edge_to_edge? ? EDGE_INSET_CLASSES : nil)
+          sticky_footer? ? "fp-modal-sticky-header" : nil
         )
       end
 
@@ -622,7 +621,6 @@ module FlatPack
           "flat-pack-modal__footer shrink-0",
           (edge_to_edge? ? nil : "pt-[var(--modal-padding)]"),
           "flex justify-end gap-3",
-          *(edge_to_edge? ? EDGE_INSET_CLASSES : nil),
           sticky_footer? ? "fp-modal-sticky-footer" : nil
         )
       end

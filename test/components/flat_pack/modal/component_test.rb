@@ -695,7 +695,7 @@ module FlatPack
         refute_includes close_class, Component::TITLE_LINE_OFFSET_CLASS
       end
 
-      def test_padding_none_insets_header_and_footer_slots
+      def test_padding_none_drops_header_and_footer_padding
         render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
           component.header { "Custom header" }
           component.body { "Clip" }
@@ -703,14 +703,18 @@ module FlatPack
         end
 
         dialog_class = page.find("[role='dialog']")[:class]
-        refute_includes dialog_class, "p-[var(--modal-padding)]"
         header_class = page.find(".flat-pack-modal__header")[:class]
         footer_class = page.find(".flat-pack-modal__footer")[:class]
-        assert_includes header_class, "p-[var(--modal-padding)]"
-        assert_includes header_class, "sm:p-[var(--modal-padding-wide)]"
-        assert_includes footer_class, "p-[var(--modal-padding)]"
-        assert_includes footer_class, "sm:p-[var(--modal-padding-wide)]"
+        close_class = page.find(".flat-pack-modal__header button[aria-label='Close']")[:class]
+        refute_includes dialog_class, "p-[var(--modal-padding)]"
+        refute_includes dialog_class, "sm:p-[var(--modal-padding-wide)]"
+        refute_includes header_class, "p-[var(--modal-padding)]"
+        refute_includes header_class, "sm:p-[var(--modal-padding-wide)]"
+        refute_includes footer_class, "p-[var(--modal-padding)]"
+        refute_includes footer_class, "sm:p-[var(--modal-padding-wide)]"
         refute_includes footer_class, "pt-[var(--modal-padding)]"
+        refute_includes close_class, Component::CLOSE_EDGE_CLASS
+        refute_includes close_class, Component::TITLE_LINE_OFFSET_CLASS
         assert_selector ".flat-pack-modal__header button[aria-label='Close']"
         assert_no_selector ".fp-modal__close--overlay"
         assert_no_selector "h2.sr-only"
@@ -736,7 +740,11 @@ module FlatPack
 
         assert_selector "h2", text: "Gallery"
         assert_no_selector "h2.sr-only"
-        assert_includes page.find(".flat-pack-modal__header")[:class], "p-[var(--modal-padding)]"
+        header_class = page.find(".flat-pack-modal__header")[:class]
+        refute_includes header_class, "p-[var(--modal-padding)]"
+        refute_includes header_class, "sm:p-[var(--modal-padding-wide)]"
+        refute_includes page.find(".flat-pack-modal__header button[aria-label='Close']")[:class], Component::CLOSE_EDGE_CLASS
+        refute_includes page.find(".fp-modal__back button[aria-label='Back']", visible: :all)[:class], Component::BACK_EDGE_CLASS
         assert_no_selector ".fp-modal__close--overlay"
         assert_equal(
           "flat-pack-modal__body min-h-0 relative flex flex-col flex-1 overflow-y-auto text-sm text-[var(--modal-body-color)] fp-pane-scroll",
