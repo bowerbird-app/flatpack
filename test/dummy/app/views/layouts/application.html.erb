@@ -2,7 +2,16 @@
 <% aside_stacks = controller.action_name == "sidebar_layout" && params[:aside_mobile] == "stack" %>
 <% lock_shell = !page_scroll && !aside_stacks %>
 <!DOCTYPE html>
-<html <%= tag.attributes(flat_pack_html_attributes(class: (lock_shell ? "h-full overflow-hidden overscroll-none" : "min-h-full"), data: {theme: "rounded"})) %>>
+<%
+  html_theme = if controller.instance_variable_defined?(:@html_theme)
+    controller.instance_variable_get(:@html_theme)
+  else
+    "rounded"
+  end
+  html_data = {}
+  html_data[:theme] = html_theme if html_theme.present?
+%>
+<html <%= tag.attributes(flat_pack_html_attributes(class: (lock_shell ? "h-full overflow-hidden overscroll-none" : "min-h-full"), data: html_data)) %>>
   <head>
     <title>FlatPack Demo</title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
