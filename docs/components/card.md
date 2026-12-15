@@ -103,14 +103,18 @@ Slot props:
 |---|---|---|---|---|
 | `header.divider` | Boolean | `true` (`false` on `:featured`) | no | Adds bottom border separator. Featured defaults to no divider. |
 | `body.padding` | Symbol | `:md` (`:none` on `:featured`) | no | Body inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured pads the copy column instead. |
+| `body.padding_top` | Integer, nil | `nil` | no | Overrides the top side only. `1`–`6` map to `pt-[var(--space-1)]` through `pt-[var(--space-6)]`. `nil` leaves the top on `body.padding`. The other sides stay on `body.padding`. Anything else raises `ArgumentError`. |
+| `body.padding_bottom` | Integer, nil | `nil` | no | Overrides the bottom side only. `1`–`6` map to `pb-[var(--space-1)]` through `pb-[var(--space-6)]`. `nil` leaves the bottom on `body.padding`. The other sides stay on `body.padding`. Anything else raises `ArgumentError`. |
 | `footer.divider` | Boolean | `true` (`false` on `:featured`) | no | Adds top border separator. Featured defaults to no divider. |
 | `media.aspect_ratio` | String | `nil` (`"1/1"` on `:featured`) | no | Aspect ratio class (`"16/9"`, `"4/3"`, `"1/1"`, or custom ratio string). Featured defaults to square. |
 | `media.cover` | Boolean | `false` (`true` on `:featured`) | no | Forwarded to `FlatPack::Media` when the block calls `image`. `true` omits `h-auto`. `false` keeps it. On a featured card the slot default is `true`. Pass `cover: false` on the slot, or on `image`, to opt out. Invalid values raise `ArgumentError`. |
-| `media.padding` | Symbol | `:md` (`:none` on `:featured`) | no | Media inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured insets the photo with `--card-inset`. |
+| `media.padding` | Symbol | `:md` (`:none` on `:featured`) | no | Media inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured insets the photo with `--card-inset`. When this is not `:none` and `aspect_ratio` is set, the padding stays on the outer element and the ratio moves to an inner frame. |
 | `media.hover_actions.placement` | Symbol | `:top_right` | no | Overlay cell. Same nine-cell grid as `FlatPack::Overlay::Item`: `:top_left`, `:top_center`, `:top_right`, `:middle_left`, `:center`, `:middle_right`, `:bottom_left`, `:bottom_center`, `:bottom_right`. Invalid values raise `ArgumentError`. |
 | `media.hover_actions.inset` | Symbol | `:sm` | no | Gap from the media edge. `:sm`, `:md`, or `:lg`. Invalid values raise `ArgumentError`. `:center` ignores it. |
 | `title.prefix` | String | `nil` | no | Optional text before the title. Include the separator, for example `"Press kit: "`. |
 | `title.level` | Symbol, Integer | `:h2` | no | Heading tag. Same argument as `FlatPack::Heading::Component`: `:h1`–`:h6`, or `1`–`6`. Invalid values raise `ArgumentError`. |
+| `title.padding_top` | Integer, nil | `nil` | no | On the stacked title wrapper. `1`–`6` map to `pt-[var(--space-1)]` through `pt-[var(--space-6)]`. `nil` leaves the top on the card `padding`. The other sides stay on that padding. On `:featured` the wrapper has no card padding, so a step adds only that side. Anything else raises `ArgumentError`. |
+| `title.padding_bottom` | Integer, nil | `nil` | no | On the stacked title wrapper. `1`–`6` map to `pb-[var(--space-1)]` through `pb-[var(--space-6)]`. `nil` leaves the bottom on the card `padding`. The other sides stay on that padding. On `:featured` the wrapper has no card padding, so a step adds only that side. Anything else raises `ArgumentError`. |
 
 ## Variants
 - Layout: `:default`, `:featured`.
@@ -204,6 +208,26 @@ The default edge is `--card-border-width` and `--card-shadow`. Those live on bar
 ```
 
 Omit `hover_actions` and the media markup stays the same. Pass `placement:` and `inset:` on `hover_actions` when the control should sit in another corner.
+
+When `aspect_ratio` is set and `padding` is not `:none`, the padding classes stay on the outer element. An inner element carries the aspect class and `overflow-hidden`, and it holds the picture and `hover_actions`. The picture's box matches the ratio, so a square photo is not one padding step shorter than the frame. `padding: :none`, or no `aspect_ratio`, keeps a single element. The featured cover passes `padding: :none`, so that path is unchanged.
+
+`padding_top:` and `padding_bottom:` on `title` and `body` take a spacing step, `1` through `6`. `1` is `--space-1` (`0.25rem` on the default scale). `6` is `--space-6` (`2rem` on the default scale, `2.5rem` on rounded). `nil` changes nothing. A set side replaces that side of the slot padding. The other sides keep the card or slot padding token. The classes are separate side utilities, because a `p-*` class and a `pt-*` class have the same specificity.
+
+```erb
+<%= render FlatPack::Card::Component.new(padding: :sm) do |card| %>
+  <% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %>
+    <%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %>
+  <% end %>
+  <% card.title(padding_bottom: 1) { "Harbour stool" } %>
+  <% card.body(padding: :sm, padding_top: 1) do %>
+    <%= render FlatPack::Text::Component.new(
+      text: "Turned beech, packed flat for the harbour set.",
+      size: :sm,
+      style: :muted
+    ) %>
+  <% end %>
+<% end %>
+```
 
 The slot is visible by default. On `(hover: hover)` it starts hidden and appears on `group-hover/media`. Keyboard focus uses `focus-within`. A phone never matches that hover query, so the control stays in view. `FlatPack::Media::Component` `with_item` can still take the same hover classes by hand. Prefer `hover_actions` on Card media so the host does not copy those utilities.
 

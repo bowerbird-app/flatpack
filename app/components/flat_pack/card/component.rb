@@ -53,6 +53,9 @@ module FlatPack
       def title(**args, &block)
         return title_slot if args.empty? && !block
 
+        @title_padding_top = args.delete(:padding_top)
+        @title_padding_bottom = args.delete(:padding_bottom)
+        EdgePadding.validate!(top: @title_padding_top, bottom: @title_padding_bottom)
         set_slot(:title_slot, nil, **args, &block)
       end
 
@@ -156,6 +159,8 @@ module FlatPack
         @radius = radius.to_sym
         @variant = normalize_variant(variant)
         @body_align = normalize_body_align(body_align)
+        @title_padding_top = nil
+        @title_padding_bottom = nil
 
         # Sanitize URL for security and validate
         if href
@@ -256,8 +261,20 @@ module FlatPack
         content_tag(
           :div,
           node,
-          class: (stacked_slot_padding_classes if pad),
+          class: part_wrapper_class(name, pad: pad),
           data: {fp_card_part: name}
+        )
+      end
+
+      def part_wrapper_class(name, pad:)
+        base = stacked_slot_padding_classes if pad
+        return base unless name == "title"
+        return base if @title_padding_top.nil? && @title_padding_bottom.nil?
+
+        EdgePadding.sides(
+          padding: pad ? @padding : :none,
+          top: @title_padding_top,
+          bottom: @title_padding_bottom
         )
       end
 

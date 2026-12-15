@@ -340,6 +340,52 @@
     </div>
   </section>
 
+<section class="mb-12" id="square-tile">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Square tile",
+    anchor_link: true,
+    subtitle: "A square photo, the title with it, and a short note under the title."
+  ) %>
+  <%= render FlatPack::Grid::Component.new(cols: 4, gap: :md) do %>
+    <%= render FlatPack::Card::Component.new(padding: :sm, class: "h-full", id: "square-tile-card") do |card| %>
+      <% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %>
+        <%= media.image(
+          src: "/images/hero-stool.jpg",
+          alt: "Harbour stool",
+          width: 800,
+          height: 800
+        ) %>
+      <% end %>
+      <% card.title(padding_bottom: 1) { "Harbour stool" } %>
+      <% card.body(padding: :sm, padding_top: 1) do %>
+        <%= render FlatPack::Text::Component.new(
+          text: "Turned beech, packed flat for the harbour set.",
+          size: :sm,
+          style: :muted
+        ) %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render FlatPack::CodeBlock::Component.new(
+    language: "erb",
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Card::Component.new(padding: :sm) do |card| %&gt;
+        &lt;% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %&gt;
+          &lt;%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %&gt;
+        &lt;% end %&gt;
+        &lt;% card.title(padding_bottom: 1) { "Harbour stool" } %&gt;
+        &lt;% card.body(padding: :sm, padding_top: 1) do %&gt;
+          &lt;%= render FlatPack::Text::Component.new(
+            text: "Turned beech, packed flat for the harbour set.",
+            size: :sm,
+            style: :muted
+          ) %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <%= render "shared/related_demos",
   links: [
     {text: "Overview", href: demo_cards_path},

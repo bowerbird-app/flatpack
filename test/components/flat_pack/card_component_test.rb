@@ -374,6 +374,50 @@ module FlatPack
         assert_includes html, "flex-1"
       end
 
+      def test_body_padding_top_and_bottom_override_those_sides
+        render_inline(Body::Component.new(padding: :sm, padding_top: 1, padding_bottom: 6)) { "Note" }
+
+        assert_equal(
+          "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-6)] flex-1 overflow-hidden",
+          page.find("div")[:class]
+        )
+      end
+
+      def test_body_padding_bottom_keeps_the_other_sides
+        render_inline(Body::Component.new(padding_bottom: 6)) { "Note" }
+
+        classes = page.find("div")[:class]
+        assert_includes classes, "pt-[var(--card-padding-md)]"
+        assert_includes classes, "px-[var(--card-padding-md)]"
+        assert_includes classes, "pb-[var(--space-6)]"
+        assert_includes classes, "flex-1"
+        refute_includes classes, "p-[var(--card-padding-md)]"
+      end
+
+      def test_body_padding_top_on_none_adds_only_that_side
+        render_inline(Body::Component.new(padding: :none, padding_top: 1)) { "Note" }
+
+        classes = page.find("div")[:class]
+        assert_includes classes, "pt-[var(--space-1)]"
+        assert_includes classes, "flex-1"
+        refute_includes classes, "px-[var(--card-padding"
+        refute_includes classes, "pb-"
+      end
+
+      def test_body_rejects_an_invalid_edge_padding
+        [0, 7, "1", :sm, 1.5].each do |step|
+          error = assert_raises(ArgumentError) do
+            Body::Component.new(padding_top: step)
+          end
+          assert_includes error.message, "Invalid padding_top"
+
+          error = assert_raises(ArgumentError) do
+            Body::Component.new(padding_bottom: step)
+          end
+          assert_includes error.message, "Invalid padding_bottom"
+        end
+      end
+
       # Footer Component Tests
       def test_footer_component_renders
         render_inline(Footer::Component.new) { "Footer content" }
@@ -469,6 +513,55 @@ module FlatPack
         end
 
         assert_includes error.message, "Invalid padding"
+      end
+
+      def test_padded_aspect_puts_the_ratio_on_an_inner_frame
+        render_inline(Media::Component.new(aspect_ratio: "1/1", padding: :sm)) do
+          "<img src='/images/hero-stool.jpg' alt='Stool' class='h-full w-full object-cover'>".html_safe
+        end
+
+        frame = page.find(".aspect-square")
+        assert_equal "overflow-hidden aspect-square", frame[:class]
+        assert frame.has_css?("img[alt='Stool'].h-full.w-full.object-cover")
+        outer = frame.find(:xpath, "..")
+        assert_equal "px-[var(--card-padding-sm)] pt-[var(--card-padding-sm)]", outer[:class]
+        refute_includes outer[:class], "aspect"
+        refute_includes outer[:class], "overflow-hidden"
+      end
+
+      def test_aspect_with_padding_none_keeps_a_single_box
+        render_inline(Media::Component.new(aspect_ratio: "1/1", padding: :none)) { "Media" }
+
+        assert_equal "overflow-hidden aspect-square", page.find("div")[:class]
+        assert_equal 1, page.all("div", visible: :all).size
+      end
+
+      def test_padding_without_aspect_keeps_a_single_box
+        render_inline(Media::Component.new(padding: :sm)) { "Media" }
+
+        assert_equal(
+          "overflow-hidden px-[var(--card-padding-sm)] pt-[var(--card-padding-sm)]",
+          page.find("div")[:class]
+        )
+        assert_equal 1, page.all("div", visible: :all).size
+      end
+
+      def test_padded_aspect_keeps_hover_actions_on_the_frame
+        render_inline(Component.new) do |card|
+          card.media(aspect_ratio: "1/1", padding: :sm) do |media|
+            media.hover_actions { "Menu" }
+            "Photo"
+          end
+        end
+
+        frame = page.find(".aspect-square")
+        assert_equal "overflow-hidden aspect-square relative group/media", frame[:class]
+        assert frame.has_text?("Photo")
+        assert frame.has_css?("[data-fp-card-media-part='hover-actions']", text: "Menu")
+        outer = frame.find(:xpath, "..")
+        assert_includes outer[:class], "px-[var(--card-padding-sm)] pt-[var(--card-padding-sm)]"
+        refute_includes outer[:class], "aspect-square"
+        refute_includes outer[:class], "group/media"
       end
 
       # Stat Component Tests
@@ -1181,6 +1274,71 @@ module FlatPack
         end
 
         assert_selector "h1.fp-heading.fp-card__title", text: "Harbour set"
+      end
+
+      def test_featured_cover_keeps_aspect_on_the_same_element
+        render_inline(Component.new(variant: :featured)) do |card|
+          card.media { "Photo" }
+        end
+
+        cover = page.find(".fp-card__cover")
+        assert_includes cover[:class], "aspect-square"
+        assert_includes cover[:class], "overflow-hidden"
+        assert_no_selector ".fp-card__cover .aspect-square"
+      end
+
+      def test_title_without_edge_padding_keeps_the_card_padding
+        render_inline(Component.new(padding: :md)) do |card|
+          card.title { "Harbour" }
+        end
+
+        assert_equal "p-[var(--card-padding-md)]", page.find("[data-fp-card-part='title']")[:class]
+      end
+
+      def test_title_padding_top_and_bottom_override_those_sides
+        render_inline(Component.new(padding: :sm)) do |card|
+          card.title(padding_top: 1, padding_bottom: 6) { "Harbour stool" }
+        end
+
+        assert_equal(
+          "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-6)]",
+          page.find("[data-fp-card-part='title']")[:class]
+        )
+      end
+
+      def test_title_padding_top_keeps_the_bottom_on_the_card_padding
+        render_inline(Component.new(padding: :md)) do |card|
+          card.title(padding_top: 1) { "Harbour stool" }
+        end
+
+        assert_equal(
+          "pt-[var(--space-1)] px-[var(--card-padding-md)] pb-[var(--card-padding-md)]",
+          page.find("[data-fp-card-part='title']")[:class]
+        )
+      end
+
+      def test_featured_title_edge_padding_adds_only_those_sides
+        render_inline(Component.new(variant: :featured)) do |card|
+          card.title(padding_bottom: 6) { "Harbour stool" }
+        end
+
+        assert_equal "pb-[var(--space-6)]", page.find("[data-fp-card-part='title']")[:class]
+      end
+
+      def test_title_rejects_an_invalid_edge_padding
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new) do |card|
+            card.title(padding_top: :sm) { "Harbour" }
+          end
+        end
+        assert_includes error.message, "Invalid padding_top"
+
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new) do |card|
+            card.title(padding_bottom: 0) { "Harbour" }
+          end
+        end
+        assert_includes error.message, "Invalid padding_bottom"
       end
 
       def test_featured_defaults_media_to_square_without_slot_padding

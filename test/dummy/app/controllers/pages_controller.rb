@@ -45,6 +45,7 @@ class PagesController < ApplicationController
   }.freeze
   PLAN_SUMMARY_THEMES = {"default" => nil, "rounded" => "rounded"}.freeze
   TILE_THEMES = {"default" => nil, "rounded" => "rounded"}.freeze
+  CARD_MEDIA_THEMES = TILE_THEMES
 
   DEMO_THEME_TOKEN_MAPPINGS = [
     {action: /\Abuttons(_.*)?\z/, title: "Buttons", patterns: [/\A--button-/]},
@@ -740,6 +741,11 @@ class PagesController < ApplicationController
   end
 
   def cards_media
+    theme = params[:theme].to_s
+    return if theme.blank?
+    return unless CARD_MEDIA_THEMES.key?(theme)
+
+    @html_theme = CARD_MEDIA_THEMES.fetch(theme)
   end
 
   def cards_composed

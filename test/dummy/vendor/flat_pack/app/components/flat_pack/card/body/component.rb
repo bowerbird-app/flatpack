@@ -11,11 +11,14 @@ module FlatPack
           lg: "p-[var(--card-padding-lg)]"
         }.freeze
 
-        def initialize(padding: :md, **system_arguments)
+        def initialize(padding: :md, padding_top: nil, padding_bottom: nil, **system_arguments)
           @padding = padding.to_sym
+          @padding_top = padding_top
+          @padding_bottom = padding_bottom
           @system_arguments = system_arguments
 
           validate_padding!
+          EdgePadding.validate!(top: @padding_top, bottom: @padding_bottom)
         end
 
         def call
@@ -35,7 +38,10 @@ module FlatPack
         end
 
         def padding_classes
-          PADDINGS.fetch(@padding)
+          base = PADDINGS.fetch(@padding)
+          return base if @padding_top.nil? && @padding_bottom.nil?
+
+          EdgePadding.sides(padding: @padding, top: @padding_top, bottom: @padding_bottom)
         end
 
         def validate_padding!
