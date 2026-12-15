@@ -162,6 +162,9 @@ module FlatPack
         cross_align: nil,
         current: false,
         title: nil,
+        badge: nil,
+        badge_label: nil,
+        badge_style: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -217,6 +220,48 @@ module FlatPack
         validate_cross_align!
         validate_current!
         validate_title!
+        @badge_text, @badge_label, @badge_style = self.class.normalize_badge!(
+          badge: badge,
+          badge_label: badge_label,
+          badge_style: badge_style
+        )
+      end
+
+      def self.normalize_badge!(badge:, badge_label:, badge_style:)
+        if badge.nil?
+          raise ArgumentError, "badge_label: needs badge:" unless badge_label.nil?
+          raise ArgumentError, "badge_style: needs badge:" unless badge_style.nil?
+
+          return [nil, nil, nil]
+        end
+
+        text = case badge
+        when Integer
+          badge.to_s
+        when String
+          raise ArgumentError, "badge must be a count or short text" if markup_string?(badge)
+          badge
+        else
+          raise ArgumentError, "badge must be a count or short text"
+        end
+        raise ArgumentError, "badge must be a count or short text" if text.blank?
+
+        if badge_label
+          raise ArgumentError, "badge_label must be a String" unless badge_label.is_a?(String) && !markup_string?(badge_label)
+          raise ArgumentError, "badge_label must be present" if badge_label.blank?
+        end
+
+        style_name = badge_style.nil? ? :default : badge_style
+        style_name = style_name.to_sym if style_name.respond_to?(:to_sym)
+        unless Badge::Component::VARIANTS.key?(style_name)
+          raise ArgumentError, "Invalid style: #{style_name}. Must be one of: #{Badge::Component::VARIANTS.keys.join(", ")}"
+        end
+
+        [text, badge_label, style_name]
+      end
+
+      def self.markup_string?(value)
+        value.respond_to?(:html_safe?) && value.html_safe?
       end
 
       def call
@@ -312,7 +357,12 @@ module FlatPack
         end
 
         label = menu_row_label
-        content << content_tag(:span, label) if label.present?
+        if label.present?
+          label_options = {}
+          label_options[:class] = "min-w-0 truncate" if @badge_text && !@loading
+          content << content_tag(:span, label, **label_options)
+        end
+        content.concat(count_nodes(menu: true))
         safe_join(content)
       end
 
@@ -353,6 +403,14 @@ module FlatPack
 
       def menu_row_aria(link)
         aria = aria_attributes.dup
+        label_key = if aria.key?(:label)
+          :label
+        elsif aria.key?("label")
+          "label"
+        end
+        if label_key && @badge_text && !@loading
+          aria[label_key] = "#{aria[label_key]}, #{badge_announcement}"
+        end
         aria[:current] = "page" if link && @current
         aria[:busy] = "true" if @loading
         aria.presence
@@ -367,6 +425,7 @@ module FlatPack
         else
           content << render_leading_mark
           content << content_tag(:span, @text, class: label_classes) if @text && !icon_only_fixed?
+          content.concat(count_nodes(menu: false))
           content << render_trailing if show_trailing?
         end
 
@@ -551,8 +610,9 @@ module FlatPack
       end
 
       def icon_only_classes
-        return self.class.icon_only_classes_for(@size, round: @round) if icon_only_fixed?
-        return self.class.responsive_icon_only_classes_for(@size, round: @round) if icon_only_below_md?
+        keep_square = @round && @badge_text.nil?
+        return self.class.icon_only_classes_for(@size, round: keep_square) if icon_only_fixed?
+        return self.class.responsive_icon_only_classes_for(@size, round: keep_square) if icon_only_below_md?
 
         nil
       end
@@ -632,9 +692,52 @@ module FlatPack
 
       def derived_icon_only_label
         return unless icon_only_fixed?
+
+        if @badge_text
+          base = explicit_aria_label.presence || @text.presence
+          return if base.blank?
+
+          return "#{base}, #{badge_announcement}"
+        end
+
         return if explicit_aria_label.present?
 
         @text.presence
+      end
+
+      def badge_announcement
+        @badge_label.presence || @badge_text
+      end
+
+      def count_nodes(menu:)
+        return [] if @badge_text.blank? || @loading
+
+        if icon_only_fixed? && !menu
+          return [count_chip(menu: false, hidden: true)]
+        end
+
+        if @badge_label.present?
+          [
+            content_tag(:span, ", #{@badge_label}", class: "sr-only"),
+            count_chip(menu: menu, hidden: true)
+          ]
+        else
+          [
+            content_tag(:span, ", ", class: "sr-only"),
+            count_chip(menu: menu, hidden: false)
+          ]
+        end
+      end
+
+      def count_chip(menu:, hidden:)
+        arguments = {
+          text: @badge_text,
+          style: @badge_style,
+          size: :sm,
+          class: menu ? "fp-button__count fp-button__count--end" : "fp-button__count"
+        }
+        arguments[:aria] = {hidden: true} if hidden
+        render FlatPack::Badge::Component.new(**arguments)
       end
 
       def validate_align!
