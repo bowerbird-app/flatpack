@@ -302,7 +302,7 @@ Buttons, links rendered as buttons, and pill items include `.fp-touch-manipulati
 - Colour, border, and shadow ease on `--duration-fast` / `--easing-standard`. Press is a 1px `translateY` on `.fp-button`, not a scale. Raised styles use `.fp-button-raised`. Ghost, secondary, and `press: :flat` use `.fp-button-flat` for an inset shadow on press. Slot assignment is `[data-fp-style]`. `.fp-button` is still the chrome. Colour does not come from per-style Tailwind background classes.
 
 ## Unsaved changes
-A save button can switch between `:default` and `:primary` while the form is edited. The form controller owns that state. The button stays a normal button and only its `data-fp-style` changes. See [Unsaved changes](../behaviours/unsaved-changes.md).
+A save button can switch between `:default` and `:primary` while the form is edited. The form controller owns that state. The button stays a normal button and only its `data-fp-style` changes. Set the form's `unsaved` value when the button should start in the unsaved style before anyone edits. See [Unsaved changes](../behaviours/unsaved-changes.md).
 
 ## Dependencies
 - `FlatPack::Spinner::Component` for the loading mark.

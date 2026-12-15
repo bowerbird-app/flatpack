@@ -100,6 +100,9 @@ function buildForm(extraFields = [], options = {}) {
   controller.submitTargets = [save, saveAgain]
   controller.savedStyleValue = 'default'
   controller.unsavedStyleValue = 'primary'
+  if (Object.prototype.hasOwnProperty.call(options, 'unsaved')) {
+    controller.unsavedValue = options.unsaved
+  }
 
   return { controller, form, name, description, category, enabled, token, save, saveAgain }
 }
@@ -300,6 +303,131 @@ test('a successful same-element submission adopts the current values as the save
 
   name.value = 'Ada'
   form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+})
+
+test('unsaved false keeps the saved style until a field changes', async () => {
+  const { controller, form, name, save, saveAgain } = buildForm([], { unsaved: false })
+  controller.connect()
+  await settle()
+
+  assert.equal(save.getAttribute('data-fp-style'), 'default')
+  assert.equal(saveAgain.getAttribute('data-fp-style'), 'default')
+
+  name.value = 'Grace'
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+
+  name.value = 'Ada'
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'default')
+})
+
+test('a form that starts unsaved shows the unsaved style before any edit', async () => {
+  const { controller, save, saveAgain } = buildForm([], { unsaved: true })
+  controller.connect()
+  await settle()
+
+  assert.equal(controller.unsavedValue, true)
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+  assert.equal(saveAgain.getAttribute('data-fp-style'), 'primary')
+})
+
+test('reverting every edit on a form that starts unsaved keeps the unsaved style', async () => {
+  const { controller, form, name, description, enabled, save, saveAgain } = buildForm([], { unsaved: true })
+  controller.connect()
+  await settle()
+
+  name.value = 'Grace'
+  description.value = 'More notes'
+  enabled.checked = false
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+
+  name.value = 'Ada'
+  description.value = 'Notes'
+  enabled.checked = true
+  form.dispatchEvent(new Event('change'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+  assert.equal(saveAgain.getAttribute('data-fp-style'), 'primary')
+  assert.equal(controller.unsavedValue, true)
+})
+
+test('a successful submit with no edits clears a form that started unsaved', async () => {
+  const { controller, form, save, saveAgain } = buildForm([], { unsaved: true })
+  controller.connect()
+  await settle()
+
+  form.dispatchEvent(new CustomEvent('turbo:submit-end', { detail: { success: true } }))
+
+  assert.equal(controller.unsavedValue, false)
+  assert.equal(save.getAttribute('data-fp-style'), 'default')
+  assert.equal(saveAgain.getAttribute('data-fp-style'), 'default')
+})
+
+test('a successful submit clears a form that started unsaved', async () => {
+  const { controller, form, name, enabled, save, saveAgain } = buildForm([], { unsaved: true })
+  form.addEventListener('reset', () => {
+    name.value = 'Ada'
+    enabled.checked = true
+  })
+  controller.connect()
+  await settle()
+
+  name.value = 'Grace'
+  form.dispatchEvent(new Event('input'))
+  form.dispatchEvent(new CustomEvent('turbo:submit-end', { detail: { success: true } }))
+
+  assert.equal(controller.unsavedValue, false)
+  assert.equal(save.getAttribute('data-fp-style'), 'default')
+  assert.equal(saveAgain.getAttribute('data-fp-style'), 'default')
+
+  name.value = 'Ada'
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+
+  name.value = 'Grace'
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'default')
+
+  form.dispatchEvent(new Event('reset'))
+  await new Promise((resolve) => queueMicrotask(resolve))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+})
+
+test('a failed submit keeps a form that started unsaved', async () => {
+  const { controller, form, name, save } = buildForm([], { unsaved: true })
+  controller.connect()
+  await settle()
+
+  name.value = 'Grace'
+  form.dispatchEvent(new Event('input'))
+  form.dispatchEvent(new CustomEvent('turbo:submit-end', { detail: { success: false } }))
+
+  assert.equal(controller.unsavedValue, true)
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+
+  name.value = 'Ada'
+  form.dispatchEvent(new Event('input'))
+  assert.equal(save.getAttribute('data-fp-style'), 'primary')
+})
+
+test('reset keeps the unsaved style when the form started unsaved', async () => {
+  const { controller, form, name, enabled, save } = buildForm([], { unsaved: true })
+  form.addEventListener('reset', () => {
+    name.value = 'Ada'
+    enabled.checked = true
+  })
+  controller.connect()
+  await settle()
+
+  name.value = 'Grace'
+  enabled.checked = false
+  form.dispatchEvent(new Event('input'))
+  form.dispatchEvent(new Event('reset'))
+  await new Promise((resolve) => queueMicrotask(resolve))
+
+  assert.equal(controller.unsavedValue, true)
   assert.equal(save.getAttribute('data-fp-style'), 'primary')
 })
 

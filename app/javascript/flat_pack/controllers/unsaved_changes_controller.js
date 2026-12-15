@@ -55,7 +55,8 @@ export default class extends Controller {
 
   static values = {
     savedStyle: { type: String, default: "default" },
-    unsavedStyle: { type: String, default: "primary" }
+    unsavedStyle: { type: String, default: "primary" },
+    unsaved: { type: Boolean, default: false }
   }
 
   connect() {
@@ -79,6 +80,9 @@ export default class extends Controller {
       if (event.detail && event.detail.success) {
         this.baseline = formSnapshot(this.element)
         this.userEdited = false
+        if (this.unsavedValue === true) {
+          this.unsavedValue = false
+        }
       }
       this.applyStyle()
     }
@@ -117,7 +121,7 @@ export default class extends Controller {
   applyStyle() {
     if (!this.baselineReady) return
 
-    const unsaved = formSnapshot(this.element) !== this.baseline
+    const unsaved = this.unsavedValue === true || formSnapshot(this.element) !== this.baseline
     const style = unsaved ? this.unsavedStyleValue : this.savedStyleValue
     this.submitTargets.forEach((target) => {
       target.setAttribute("data-fp-style", style)
