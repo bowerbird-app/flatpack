@@ -92,7 +92,11 @@ module FlatPack
         end
 
         def call
-          content_tag(:div, inner_content, **merged_system_arguments(media_classes))
+          if padded_aspect?
+            content_tag(:div, aspect_frame, **merged_system_arguments(padding_classes))
+          else
+            content_tag(:div, inner_content, **merged_system_arguments(media_classes))
+          end
         end
 
         private
@@ -109,20 +113,34 @@ module FlatPack
           )
         end
 
+        def padded_aspect?
+          @aspect_ratio.present? && @padding != :none
+        end
+
+        def aspect_frame
+          content_tag(:div, inner_content, class: aspect_box_classes)
+        end
+
+        def aspect_box_classes
+          classes = ["overflow-hidden", aspect_ratio_class]
+          classes.concat(%w[relative group/media]) if hover_actions?
+          classes.join(" ")
+        end
+
         def media_classes
           classes = ["overflow-hidden", padding_classes]
           classes.concat(%w[relative group/media]) if hover_actions?
-
-          if @aspect_ratio
-            classes << case @aspect_ratio
-            when "16/9" then "aspect-[16/9]"
-            when "4/3" then "aspect-[4/3]"
-            when "1/1" then "aspect-square"
-            else "aspect-[#{@aspect_ratio}]"
-            end
-          end
-
+          classes << aspect_ratio_class if @aspect_ratio
           classes.join(" ")
+        end
+
+        def aspect_ratio_class
+          case @aspect_ratio
+          when "16/9" then "aspect-[16/9]"
+          when "4/3" then "aspect-[4/3]"
+          when "1/1" then "aspect-square"
+          else "aspect-[#{@aspect_ratio}]"
+          end
         end
 
         def padding_classes

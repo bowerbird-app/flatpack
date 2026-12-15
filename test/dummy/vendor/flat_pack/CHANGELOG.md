@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-14
+
+### Added
+- `card.title` and `card.body` accept `padding_top:` and `padding_bottom:`. Each is an integer from `1` to `6`, or `nil`. `1` is `--space-1`. `6` is `--space-6`. `nil` leaves that side alone. A set side replaces only that side of the card or slot padding. The other sides keep that padding. On a featured card the title wrapper has no card padding, so a step adds only that side. Anything else raises `ArgumentError`.
+
+### Fixed
+- `FlatPack::Card::Media` no longer puts `aspect_ratio` and padding on the same element. When both are set and padding is not `:none`, the padding stays on the outer element. An inner element carries the aspect class and `overflow-hidden`, and it holds the picture and `hover_actions`. A square photo then fills the frame instead of sitting one padding step short of it. `padding: :none`, media with no `aspect_ratio`, and the featured cover (it passes `padding: :none`) keep the same markup as 0.3.8.
+
+### Upgrade notes
+- Patch bump. Bump the gem. Rebuild host Tailwind so `pt-[var(--space-1)]` through `pt-[var(--space-6)]`, `pb-[var(--space-1)]` through `pb-[var(--space-6)]`, and `pb-[var(--card-padding-sm)]`, `pb-[var(--card-padding-md)]`, and `pb-[var(--card-padding-lg)]` are generated. Do not rerun `flat_pack:install`.
+- Omit `padding_top:` and `padding_bottom:` and the title wrapper and body keep the same classes as 0.3.8. Pass a step only where that side should use the spacing scale.
+- A media slot that sets `aspect_ratio` and a padding other than `:none` now has an inner frame. Host CSS that targeted the aspect class on the padded element should target the inner frame. `padding: :none` and the featured cover are unchanged.
+
 ## [0.3.8] - 2026-12-14
 
 ### Added
