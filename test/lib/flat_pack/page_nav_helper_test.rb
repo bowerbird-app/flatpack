@@ -39,6 +39,23 @@ class PageNavHelperProbesController < ApplicationController
     render inline: "<%= flat_pack_page_nav_tag %>", layout: false
   end
 
+  def skip_nav
+    helpers.flat_pack_skip_page_nav
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
+  end
+
+  def skip_then_nav
+    helpers.flat_pack_skip_page_nav
+    helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav")
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
+  end
+
+  def nav_then_skip
+    helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav")
+    helpers.flat_pack_skip_page_nav
+    render inline: "<%= flat_pack_page_nav_tag %>", layout: false
+  end
+
   def host_controller
     helpers.flat_pack_page_nav(anchor_href: "/demo/page_nav", data: {controller: "host"})
     render inline: "<%= flat_pack_page_nav_tag %>", layout: false
@@ -272,6 +289,32 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "skip_page_nav drops inbound return_to and renders no nav" do
+    with_page_nav_routes do
+      get "/demo/page_nav_helper/skip_nav", params: {return_to: "/demo/page_nav"}
+
+      assert_response :success
+      assert_equal "", response.body
+      refute_includes response.body, "flat-pack--return-to"
+    end
+  end
+
+  test "skip_page_nav wins when the view also calls flat_pack_page_nav" do
+    with_page_nav_routes do
+      get "/demo/page_nav_helper/skip_then_nav", params: {return_to: "/other"}
+
+      assert_response :success
+      assert_equal "", response.body
+      refute_includes response.body, "flat-pack--return-to"
+
+      get "/demo/page_nav_helper/nav_then_skip", params: {return_to: "/other"}
+
+      assert_response :success
+      assert_equal "", response.body
+      refute_includes response.body, "flat-pack--return-to"
+    end
+  end
+
   private
 
   def with_page_nav_routes
@@ -284,6 +327,9 @@ class PageNavHelperTest < ActionDispatch::IntegrationTest
         get "/demo/page_nav_helper/deprecated_anchor", to: "page_nav_helper_probes#deprecated_anchor"
         get "/demo/page_nav_helper/explicit_anchor", to: "page_nav_helper_probes#explicit_anchor"
         get "/demo/page_nav_helper/carried", to: "page_nav_helper_probes#carried"
+        get "/demo/page_nav_helper/skip_nav", to: "page_nav_helper_probes#skip_nav"
+        get "/demo/page_nav_helper/skip_then_nav", to: "page_nav_helper_probes#skip_then_nav"
+        get "/demo/page_nav_helper/nav_then_skip", to: "page_nav_helper_probes#nav_then_skip"
         get "/demo/page_nav_helper/host_controller", to: "page_nav_helper_probes#host_controller"
         get "/demo/page_nav_helper/round_links", to: "page_nav_helper_probes#round_links"
         get "/demo/page_nav_helper/custom_close", to: "page_nav_helper_probes#custom_close"
