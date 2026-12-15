@@ -219,7 +219,7 @@ When `aspect_ratio` is set and `padding` is not `:none`, the padding classes sta
     <%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %>
   <% end %>
   <% card.title(padding_top: 1) { "Harbour stool" } %>
-  <% card.body(padding: :sm, padding_bottom: 6) do %>
+  <% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %>
     <p>Square photo. Room under the note.</p>
   <% end %>
 <% end %>
