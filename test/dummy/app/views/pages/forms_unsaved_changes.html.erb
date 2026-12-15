@@ -1,11 +1,65 @@
 <%= render FlatPack::PageTitle::Component.new(
   title: "Unsaved changes",
-  subtitle: "The save button turns primary when a field no longer matches its saved value."
+  subtitle: "Save turns primary when something still needs saving."
 ) %>
 
-<p class="mb-6 text-[var(--surface-muted-content-color)]">
-  Edit any field to see the Save button become primary.
-</p>
+<%= render FlatPack::SectionTitle::Component.new(
+  title: "Filled in already",
+  subtitle: "These values came with the page. Save is primary until you save.",
+  anchor_link: true,
+  anchor_id: "starts-unsaved",
+  spacing: :md
+) %>
+
+<%= render FlatPack::Card::Component.new do |card| %>
+  <% card.body do %>
+    <%= form_with url: demo_forms_unsaved_changes_path, method: :post,
+          id: "starts-unsaved-form",
+          data: {
+            controller: "flat-pack--unsaved-changes",
+            "flat-pack--unsaved-changes-unsaved-value": "true"
+          } do %>
+      <%= render FlatPack::Stack::Component.new(gap: :md) do %>
+        <%= render FlatPack::TextInput::Component.new(
+          label: "Name",
+          name: "draft[name]",
+          value: "Harbor notes",
+          help_text: "Copied from a template."
+        ) %>
+
+        <%= render FlatPack::TextArea::Component.new(
+          label: "Description",
+          name: "draft[description]",
+          value: "A short draft, ready to keep.",
+          rows: 3,
+          autogrow: false
+        ) %>
+
+        <%= render FlatPack::Cluster::Component.new(gap: :sm) do %>
+          <%= render FlatPack::Button::Component.new(
+            text: "Save",
+            type: "submit",
+            style: :default,
+            data: { "flat-pack--unsaved-changes-target": "submit" }
+          ) %>
+          <%= render FlatPack::Button::Component.new(
+            text: "Reset",
+            type: "reset",
+            style: :secondary
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render FlatPack::SectionTitle::Component.new(
+  title: "Saved already",
+  subtitle: "Edit any field to see the Save button become primary.",
+  anchor_link: true,
+  anchor_id: "saved-already",
+  spacing: :md
+) %>
 
 <%= render FlatPack::Card::Component.new do |card| %>
   <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
@@ -71,7 +125,7 @@
   <% end %>
 <% end %>
 
-<div class="mt-8">
+<%= render FlatPack::Stack::Component.new(gap: :lg) do %>
   <%= render FlatPack::CodeBlock::Component.new(
     code: CGI.unescapeHTML(<<~'CODE'),
       &lt;%= form_with model: @profile,
@@ -91,4 +145,27 @@
     language: "erb",
     title: "Attach the controller to the form"
   ) %>
-</div>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE'),
+      &lt;%= form_with model: @draft,
+            data: {
+              controller: "flat-pack--unsaved-changes",
+              "flat-pack--unsaved-changes-unsaved-value": "true"
+            } do |form| %&gt;
+        &lt;%= form.text_field :name %&gt;
+
+        &lt;%= render FlatPack::Button::Component.new(
+          text: "Save",
+          type: "submit",
+          style: :default,
+          data: {
+            "flat-pack--unsaved-changes-target": "submit"
+          }
+        ) %&gt;
+      &lt;% end %&gt;
+    CODE
+    language: "erb",
+    title: "Start the form unsaved"
+  ) %>
+<% end %>

@@ -186,6 +186,10 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'data-fp-style="default"'
     assert_includes response.body, "Save changes"
     assert_includes response.body, "Edit any field to see the Save button become primary."
+    assert_equal 1, response.body.scan('data-flat-pack--unsaved-changes-unsaved-value="true"').size
+    assert_includes response.body, 'id="starts-unsaved-form"'
+    assert_includes response.body, ">Save<"
+    assert_includes response.body, "These values came with the page. Save is primary until you save."
   end
 
   test "flash demo redirects with a notice and renders a toast" do
