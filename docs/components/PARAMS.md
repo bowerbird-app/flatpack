@@ -169,6 +169,9 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Button group overflow | `overflow` | `group.button` and `register_page_nav`. `true` forces that child into the trailing menu. `false` keeps it in the row. Omit it and `visible` decides. |
 | Button group overflow label | `overflow_label` | `FlatPack::ButtonGroup::Component` and `page_nav_button_group`. Visible text on the trailing trigger. Omit it and the trigger is an icon with accessible name "More". |
 | Button group overflow icon | `overflow_icon` | `FlatPack::ButtonGroup::Component` and `page_nav_button_group`. Heroicon on that trigger. Omit it for an ellipsis when there is no label, and a chevron when there is one. |
+| Button count | `badge` | `FlatPack::Button::Component` and the link form of `register_page_nav`. A count or short text. Drawn as Badge `size: :sm` after the label, including in `menu_row`. Nil omits it. Not Section Title, and not a trailing slot. |
+| Button count name | `badge_label` | Optional screen-reader text for `badge`, such as `"8 pending"`. Replaces the bare number in the accessible name. Needs `badge:`. |
+| Button count style | `badge_style` | A Badge style. `:default` is the neutral chip. Needs `badge:`. Not Button `style`. |
 
 ## Billing namespace notes
 

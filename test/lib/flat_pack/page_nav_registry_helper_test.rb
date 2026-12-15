@@ -43,6 +43,22 @@ class PageNavRegistryHelperProbesController < ApplicationController
     head :ok
   end
 
+  def accepted_badge
+    helpers.register_page_nav "Requests", "/requests", role: :secondary, badge: 8, badge_label: "8 pending", badge_style: :primary
+    item = helpers.page_nav_items.first
+    render plain: [item.badge, item.badge_label, item.badge_style].join("|")
+  end
+
+  def rejected_tone
+    helpers.register_page_nav "Requests", "/requests", role: :secondary, tone: :loud
+    head :ok
+  end
+
+  def rejected_component_badge
+    helpers.register_page_nav component: PublishableQuickActionsComponent.new, role: :secondary, badge: 1
+    head :ok
+  end
+
   def rejected_style
     helpers.register_page_nav "New", "/new", role: :primary, style: :primary
     head :ok
@@ -364,6 +380,12 @@ class PageNavRegistryHelperTest < ActionDispatch::IntegrationTest
       assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/rejected_role" }
       assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/rejected_component_label" }
       assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/rejected_bucket" }
+      assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/rejected_tone" }
+      assert_raises(ArgumentError) { get "/demo/page_nav_registry_helper/rejected_component_badge" }
+
+      get "/demo/page_nav_registry_helper/accepted_badge"
+      assert_response :success
+      assert_equal "8|8 pending|primary", response.body
     end
   end
 
@@ -395,6 +417,9 @@ class PageNavRegistryHelperTest < ActionDispatch::IntegrationTest
         get "/demo/page_nav_registry_helper/rejected_role", to: "page_nav_registry_helper_probes#rejected_role"
         get "/demo/page_nav_registry_helper/rejected_component_label", to: "page_nav_registry_helper_probes#rejected_component_label"
         get "/demo/page_nav_registry_helper/rejected_bucket", to: "page_nav_registry_helper_probes#rejected_bucket"
+        get "/demo/page_nav_registry_helper/accepted_badge", to: "page_nav_registry_helper_probes#accepted_badge"
+        get "/demo/page_nav_registry_helper/rejected_tone", to: "page_nav_registry_helper_probes#rejected_tone"
+        get "/demo/page_nav_registry_helper/rejected_component_badge", to: "page_nav_registry_helper_probes#rejected_component_badge"
         get "/demo/page_nav_registry_helper/render_group", to: "page_nav_registry_helper_probes#render_group"
         get "/demo/page_nav_registry_helper/render_solid", to: "page_nav_registry_helper_probes#render_solid"
         get "/demo/page_nav_registry_helper/render_plain", to: "page_nav_registry_helper_probes#render_plain"

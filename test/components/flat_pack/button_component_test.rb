@@ -1197,6 +1197,100 @@ module FlatPack
         assert_includes html, "fp-menu-row"
       end
 
+      def test_badge_sits_after_the_label_and_in_the_menu_row
+        component = Component.new(text: "Access requests", href: "/requests", style: :primary, icon: :inbox, badge: 8)
+        render_inline(component)
+
+        button = page.find("a")
+        names = visible_name(button.native)
+        assert_equal "Access requests, 8", names
+        chip = button.find(".fp-button__count")
+        assert_equal "8", chip.text
+        assert_nil chip["aria-hidden"]
+        assert_includes chip["class"], "px-[var(--badge-padding-x-sm)]"
+        refute_includes chip["class"], "fp-button__count--end"
+
+        row = Nokogiri::HTML.fragment(component.menu_row)
+        link = row.at_css("a.fp-menu-row")
+        assert_equal "Access requests, 8", visible_name(link)
+        menu_chip = link.at_css(".fp-button__count--end")
+        assert_equal "8", menu_chip.text
+        assert_nil menu_chip["aria-hidden"]
+      end
+
+      def test_badge_label_replaces_the_number_in_the_name
+        component = Component.new(
+          text: "Access requests",
+          style: :secondary,
+          badge: 8,
+          badge_label: "8 pending"
+        )
+        render_inline(component)
+
+        button = page.find("button")
+        assert_equal "Access requests, 8 pending", visible_name(button.native)
+        chip = button.find(".fp-button__count")
+        assert_equal "8", chip.text
+        assert_equal "true", chip["aria-hidden"]
+        assert_equal 1, button.all(".sr-only", visible: :all).size
+
+        row = Nokogiri::HTML.fragment(component.menu_row)
+        link = row.at_css("button.fp-menu-row")
+        assert_equal "Access requests, 8 pending", visible_name(link)
+        assert_equal "true", link.at_css(".fp-button__count")["aria-hidden"]
+      end
+
+      def test_icon_only_badge_uses_one_accessible_name
+        render_inline(Component.new(text: "Inbox", icon: :inbox, icon_only: true, badge: 8, badge_label: "8 pending"))
+
+        button = page.find("button")
+        assert_equal "Inbox, 8 pending", button["aria-label"]
+        chip = button.find(".fp-button__count")
+        assert_equal "true", chip["aria-hidden"]
+        assert_equal "8", chip.text
+        refute_includes button.text, "Inbox"
+      end
+
+      def test_trailing_slot_and_a_badge_less_menu_row_stay_unchanged
+        component = Component.new(text: "Logos and lockups", icon: "photo", align: :start, lines: 2)
+        component.with_trailing { count_badge }
+        render_inline(component)
+
+        button = page.find("button")
+        children = button.native.element_children
+        assert_equal %w[svg span span], children.map(&:name)
+        assert_equal "12", children[2].text
+        refute_includes page.native.to_html, "fp-button__count"
+        refute_includes page.native.to_html, "sr-only"
+
+        plain = Component.new(text: "Share", href: "/share", icon: :share, style: :secondary)
+        render_inline(plain)
+        row = plain.menu_row
+        refute_includes row, "fp-button__count"
+        refute_includes row, "sr-only"
+        refute_includes row, "badge-padding"
+        assert_includes row, "Share"
+
+        trailed = Component.new(text: "Logos", icon: "photo")
+        trailed.with_trailing { count_badge }
+        render_inline(trailed)
+        menu = Nokogiri::HTML.fragment(trailed.menu_row)
+        row = menu.at_css("button.fp-menu-row")
+        assert_equal ["Logos"], row.css("> span").map { |span| span.text }
+        assert_nil row.at_css(".fp-button__count")
+      end
+
+      def test_badge_options_reject_a_blank_count_a_label_without_a_count_and_an_unknown_style
+        error = assert_raises(ArgumentError) { Component.new(text: "Save", badge: " ") }
+        assert_match(/count or short text/, error.message)
+
+        error = assert_raises(ArgumentError) { Component.new(text: "Save", badge_label: "8 pending") }
+        assert_match(/badge_label: needs badge:/, error.message)
+
+        error = assert_raises(ArgumentError) { Component.new(text: "Save", badge: 1, badge_style: :loud) }
+        assert_match(/Invalid style: loud/, error.message)
+      end
+
       def test_invalid_align_lines_current_and_title
         error = assert_raises(ArgumentError) { Component.new(text: "Save", align: :end) }
         assert_match(/align/, error.message)
@@ -1227,6 +1321,12 @@ module FlatPack
         assert_includes css, "width: var(--hit-target-min);"
         assert_includes css, "height: var(--hit-target-min);"
         assert_includes css, ".fp-button {\n  background-color: var(--fp-button-background);"
+      end
+
+      def visible_name(node)
+        node.xpath(".//text()").reject { |text|
+          text.ancestors.any? { |ancestor| ancestor["aria-hidden"] == "true" }
+        }.map(&:text).join.squish
       end
 
       def count_badge

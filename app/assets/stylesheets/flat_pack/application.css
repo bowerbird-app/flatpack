@@ -6253,6 +6253,42 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   padding-inline-start: var(--dropdown-item-padding-x);
 }
 
+.fp-button__count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-button__count.fp-type-size-sm.fp-type-pill {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  padding-inline: 0.4375rem;
+  line-height: 1.15;
+}
+
+.fp-button[data-fp-style="primary"] > .fp-button__count.bg-\[var\(--badge-default-background-color\)\],
+.fp-button[data-fp-style="danger"] > .fp-button__count.bg-\[var\(--badge-default-background-color\)\] {
+  background-color: color-mix(in oklab, var(--fp-button-text) 18%, transparent);
+  color: var(--fp-button-text);
+  border-color: color-mix(in oklab, var(--fp-button-text) 34%, transparent);
+}
+
+/* Dark primary text is near-black on a bright fill. A veil of that ink disappears. */
+[data-theme~="dark"] .fp-button[data-fp-style="primary"] > .fp-button__count.bg-\[var\(--badge-default-background-color\)\] {
+  background-color: var(--surface-background-color);
+  color: var(--surface-content-color);
+  border-color: color-mix(in oklab, var(--surface-content-color) 22%, transparent);
+}
+
+.fp-button[data-fp-style="secondary"] > .fp-button__count.bg-\[var\(--badge-default-background-color\)\] {
+  background-color: var(--surface-background-color);
+  color: var(--surface-content-color);
+  border-color: var(--surface-border-color);
+}
+
+.fp-button__count--end {
+  margin-inline-start: auto;
+}
+
 .fp-menu-collapse__items :is(button, a),
 .fp-menu-row {
   display: flex;

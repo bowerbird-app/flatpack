@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-15
+
+### Added
+- `FlatPack::Button::Component` accepts `badge:`, `badge_label:`, and `badge_style:`. `badge:` is a count or short text (`8`, `0`, `"New"`). It renders `FlatPack::Badge::Component` at `size: :sm` after the label, on the control and in `menu_row`. Omit it and the markup is unchanged, including a trailing slot and a menu row that has no count. `badge_label:` is optional screen-reader text (`"8 pending"`). Without it, the count is part of the name (`Access requests, 8`). With it, that phrase replaces the number and is announced once. `badge_style:` is a Badge style. `:default` is the neutral chip. The link form of `register_page_nav`, `PageNavItem`, and `PageNavRoleStyles.button_for` forward the same three options. The component form of `register_page_nav` does not take them.
+
+### Upgrade notes
+- Patch bump from 0.3.11. Bump the gem. Copy `flat_pack/application.css` if the host copies that file by hand. The new rules are `.fp-button__count` and `.fp-button__count--end`. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing buttons, trailing slots, and menu rows that omit `badge:` render the same HTML as 0.3.11. Pass `badge:` only where a count should show. A trailing slot is still omitted from `menu_row`.
+
 ## [0.3.11] - 2026-12-15
 
 ### Changed

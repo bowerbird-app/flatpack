@@ -6,13 +6,13 @@ module FlatPack
   class PageNavItem
     ROLES = %i[primary secondary destructive].freeze
 
-    attr_reader :label, :href, :role, :icon, :data, :aria, :component, :overflow
+    attr_reader :label, :href, :role, :icon, :data, :aria, :component, :overflow, :badge, :badge_label, :badge_style
 
-    def initialize(label = nil, href = nil, role:, icon: nil, data: nil, aria: nil, component: nil, overflow: nil)
+    def initialize(label = nil, href = nil, role:, icon: nil, data: nil, aria: nil, component: nil, overflow: nil, badge: nil, badge_label: nil, badge_style: nil)
       @role = normalize_role!(role)
       @overflow = normalize_overflow!(overflow)
       if component
-        reject_semantic!(label, href, icon, data, aria)
+        reject_semantic!(label, href, icon, data, aria, badge, badge_label, badge_style)
         @component = component
       else
         @label = label.to_s
@@ -20,6 +20,11 @@ module FlatPack
         @data = data
         @aria = aria
         @href = safe_href!(href)
+        @badge, @badge_label, @badge_style = Button::Component.normalize_badge!(
+          badge: badge,
+          badge_label: badge_label,
+          badge_style: badge_style
+        )
         validate_label!
       end
     end
@@ -37,8 +42,8 @@ module FlatPack
       raise ArgumentError, "role must be :primary, :secondary, or :destructive"
     end
 
-    def reject_semantic!(label, href, icon, data, aria)
-      return if label.nil? && href.nil? && icon.nil? && data.nil? && aria.nil?
+    def reject_semantic!(label, href, icon, data, aria, badge, badge_label, badge_style)
+      return if label.nil? && href.nil? && icon.nil? && data.nil? && aria.nil? && badge.nil? && badge_label.nil? && badge_style.nil?
 
       raise ArgumentError, "page nav component takes role: and overflow: only"
     end
