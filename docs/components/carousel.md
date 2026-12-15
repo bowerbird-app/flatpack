@@ -18,6 +18,7 @@ Use Carousel when users need to browse a sequence of visual or rich-content slid
 | `thumbs_position` | Symbol | `:bottom` | no | Thumbnail row position: `:top`, `:bottom`. |
 | `thumbs_alignment` | Symbol | `:center` | no | Thumbnail row alignment: `:start`, `:center`, `:end`. |
 | `show_indicators` | Boolean | `true` | no | Render indicator dots. |
+| `indicators_position` | Symbol | `:overlay` | no | Where the dots sit: `:overlay` (on the slide), `:below` (after the viewport). |
 | `show_controls` | Boolean | `true` (`:default`), `false` (`:logo_slider`) | no | Render previous/next controls. |
 | `controls_on_hover` | Boolean | `false` | no | For desktop/tablet, hide controls until carousel hover/focus-within. Controls remain visible on mobile. |
 | `autoplay` | Boolean | `false` (`:default`), `true` (`:logo_slider`) | no | Automatically advance slides. |
@@ -80,6 +81,22 @@ A card publishes `--card-inset` from its padding step. Bleed uses that length wh
 The default viewport draws a border and a muted fill. `show_border: false` replaces the border with `border-0`. `show_background: false` replaces the fill with `bg-transparent`. Leave a flag on and its token still paints it: `--carousel-viewport-border-color` and `--carousel-viewport-background-color`. A host `style:` that sets those tokens to `transparent` still works while the classes stay on.
 
 Previous, next, and the expand toggle are `FlatPack::Button::Component` (secondary, round, icon-only). `.fp-overlay-icon-button` maps `--carousel-control-*` onto `--button-secondary-*`. The toggle keeps `data-flat-pack--carousel-target="lightboxToggle"` and `click->flat-pack--carousel#openLightbox`. Arrows keep `click->flat-pack--carousel#prev` and `#next`, plus `flat-pack-carousel__control`.
+
+## Indicator position
+`indicators_position: :overlay` (the default) keeps the dots in the absolute footer on the slide, in the same row as the count. Omit the argument and the markup matches that default.
+
+`indicators_position: :below` draws the same dot row after the viewport, in normal flow, with `mt-3`. The dots are not absolutely positioned. Previous, next, and the count stay on the slide. The count uses the counter-only footer (`flex justify-end`) because the dots are no longer in that row.
+
+Order under the viewport: a `:below` caption, then the dots, then bottom thumbnails. Top thumbnails stay above the viewport. The dots remain inside the carousel root, so the Stimulus `indicator` targets still update and stay clickable. An unknown value raises `ArgumentError`.
+
+```erb
+<%= render FlatPack::Carousel::Component.new(
+  slides: @carousel_slides,
+  indicators_position: :below,
+  show_thumbs: true,
+  thumbs_position: :bottom
+) %>
+```
 
 ## Side Preview Notes
 - Applies only to `variant: :default` with `transition: :slide`.

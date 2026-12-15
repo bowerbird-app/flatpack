@@ -91,6 +91,67 @@ module FlatPack
         assert_includes indicators.find(:xpath, "ancestor::div[1]")[:class], "rounded-[var(--radius-full)]"
       end
 
+      def test_default_indicator_markup_matches_explicit_overlay
+        omitted = render_inline(Component.new(slides: sample_slides))
+        explicit = render_inline(Component.new(slides: sample_slides, indicators_position: :overlay))
+
+        assert_equal stabilize_carousel_html(omitted), stabilize_carousel_html(explicit)
+
+        render_inline(Component.new(slides: sample_slides))
+        footer = page.find(".flat-pack-carousel__viewport div.absolute", visible: :all)
+        assert_equal "absolute inset-x-0 bottom-3 z-20 grid grid-cols-[1fr_auto_1fr] items-center px-3", footer[:class]
+        assert_selector ".flat-pack-carousel__viewport button[data-flat-pack--carousel-target='indicator']", count: 3, visible: :all
+        assert_selector ".flat-pack-carousel__viewport button[data-action='click->flat-pack--carousel#prev']", visible: :all
+        assert_selector ".flat-pack-carousel__viewport button[data-action='click->flat-pack--carousel#next']", visible: :all
+      end
+
+      def test_below_indicators_render_after_the_viewport
+        render_inline(Component.new(slides: sample_slides, indicators_position: :below, show_captions: false))
+
+        assert_no_selector ".flat-pack-carousel__viewport button[data-flat-pack--carousel-target='indicator']", visible: :all
+        indicators = page.all("section.flat-pack-carousel > div button[data-flat-pack--carousel-target='indicator']", visible: :all)
+        row = indicators.first.find(:xpath, "ancestor::div[contains(@class, 'mt-3')][1]", visible: :all)
+
+        assert_equal 3, indicators.size
+        assert_equal "mt-3 flex justify-center", row[:class]
+        refute_includes row[:class], "absolute"
+        refute_includes row[:class], "inset-x-0"
+        refute_includes row[:class], "bottom-3"
+        refute_includes row[:class], "z-20"
+        assert_equal "click->flat-pack--carousel#goTo", indicators.first["data-action"]
+        assert_selector ".flat-pack-carousel__viewport button[data-action='click->flat-pack--carousel#prev']", visible: :all
+        assert_selector ".flat-pack-carousel__viewport div[data-flat-pack--carousel-target='counter']", visible: :all
+        assert_no_selector ".flat-pack-carousel__viewport div.grid", visible: :all
+
+        html = page.find("section.flat-pack-carousel").native.to_s
+        viewport_at = html.index("flat-pack-carousel__viewport")
+        indicator_at = html.index('data-flat-pack--carousel-target="indicator"')
+        assert_operator viewport_at, :<, indicator_at
+      end
+
+      def test_below_indicators_precede_bottom_thumbnails
+        render_inline(Component.new(
+          slides: sample_slides,
+          indicators_position: :below,
+          show_thumbs: true,
+          thumbs_position: :bottom,
+          show_captions: true,
+          caption_mode: :below
+        ))
+
+        html = page.find("section.flat-pack-carousel").native.to_s
+        viewport_at = html.index("flat-pack-carousel__viewport")
+        caption_at = html.index('data-flat-pack--carousel-target="caption"')
+        indicator_at = html.index('data-flat-pack--carousel-target="indicator"')
+        thumb_at = html.index('data-flat-pack--carousel-target="thumb"')
+
+        assert_operator viewport_at, :<, caption_at
+        assert_operator caption_at, :<, indicator_at
+        assert_operator indicator_at, :<, thumb_at
+        assert_no_selector ".flat-pack-carousel__viewport button[data-flat-pack--carousel-target='indicator']", visible: :all
+        assert_selector ".flat-pack-carousel__viewport button[data-action='click->flat-pack--carousel#next']", visible: :all
+      end
+
       def test_renders_circular_flex_chevron_controls_with_tinted_round_background
         render_inline(Component.new(slides: sample_slides))
 
@@ -704,6 +765,11 @@ module FlatPack
         assert_raises(ArgumentError) do
           Component.new(slides: sample_slides, fit: :stretch)
         end
+
+        error = assert_raises(ArgumentError) do
+          Component.new(slides: sample_slides, indicators_position: :side)
+        end
+        assert_equal "Invalid indicators_position: side. Must be one of: overlay, below", error.message
       end
 
       def test_show_counter_false_omits_the_count_and_contain_keeps_the_frame
@@ -936,6 +1002,10 @@ module FlatPack
           assert_equal "false", slide[:"aria-hidden"]
           assert_includes slide[:class], "basis-1/3"
         end
+      end
+
+      def stabilize_carousel_html(html)
+        html.to_s.gsub(/carousel-[a-f0-9]{8}/, "carousel-id")
       end
     end
   end
