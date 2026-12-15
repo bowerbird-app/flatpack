@@ -297,9 +297,16 @@ module FlatPack
         html = page.native.to_html
         assert_includes html, "rounded-[var(--button-border-radius)]"
         assert_includes html, "px-[var(--control-padding-x-md)]"
-        assert_includes html, "has-[:checked]:bg-[var(--surface-active-background-color)]"
-        assert_includes html, "has-[:checked]:text-[var(--surface-active-text-color)]"
-        assert_includes html, "has-[:checked]:hover:bg-[var(--surface-active-background-color)]"
+        assert_includes html, "has-[:checked]:border-[var(--color-primary)]"
+        assert_includes html, "has-[:checked]:bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--surface-background-color))]"
+        assert_includes html, "has-[:checked]:text-[var(--color-primary)]"
+        assert_includes html, "has-[:checked]:hover:bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--surface-background-color))]"
+        refute_includes html, "has-[:checked]:hover:bg-[color-mix(in_oklab,var(--color-primary)_20%"
+        assert_includes html, "has-[:checked]:hover:border-[var(--color-primary)]"
+        assert_includes html, "has-[:checked]:hover:text-[var(--color-primary)]"
+        refute_includes html, "has-[:checked]:bg-[var(--surface-active-background-color)]"
+        refute_includes html, "has-[:checked]:border-[var(--surface-active-border-color)]"
+        refute_includes html, "has-[:checked]:shadow-[var(--button-shadow)]"
         refute_includes html, "has-[:checked]:bg-[var(--button-primary-background-color)]"
       end
 
@@ -417,6 +424,10 @@ module FlatPack
         ))
 
         assert_selector "input[disabled]", count: 2
+        html = page.native.to_html
+        assert_includes html, "has-[:checked]:border-[var(--color-primary)]"
+        assert_includes html, "opacity-[var(--button-disabled-opacity)]"
+        refute_includes html, "has-[:checked]:hover:"
       end
 
       def test_visual_variant_applies_custom_class_to_input

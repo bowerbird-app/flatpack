@@ -30,13 +30,9 @@ module FlatPack
       # "px-[var(--control-padding-x-sm)]" "py-[var(--control-padding-y-sm)]" "fp-control-size-sm"
       # "px-[var(--control-padding-x-md)]" "py-[var(--control-padding-y-md)]" "fp-control-size-md"
       # "px-[var(--control-padding-x-lg)]" "py-[var(--control-padding-y-lg)]" "fp-control-size-lg"
-      # "has-[:checked]:bg-[var(--surface-active-background-color)]"
-      # "has-[:checked]:text-[var(--surface-active-text-color)]"
-      # "has-[:checked]:border-[var(--surface-active-border-color)]"
-      # "has-[:checked]:hover:bg-[var(--surface-active-background-color)]"
-      # "has-[:checked]:shadow-[var(--button-shadow)]"
-      # "has-[:checked]:hover:shadow-[var(--button-shadow-hover)]"
-      # "has-[:checked]:active:shadow-[var(--button-shadow-active)]"
+      # "has-[:checked]:text-[var(--color-primary)]"
+      # "has-[:checked]:hover:border-[var(--color-primary)]"
+      # "has-[:checked]:hover:text-[var(--color-primary)]"
       # "opacity-[var(--button-disabled-opacity)]" "mt-4"
       # "h-8" "w-8" "h-10" "w-10" "h-12" "w-12" "min-h-11" "min-w-11" "p-1.5"
       # "gap-3" "shrink-0" "overflow-visible" "w-3.5" "h-3.5"
@@ -483,17 +479,14 @@ module FlatPack
           "transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--easing-standard)]",
           "motion-reduce:transform-none motion-reduce:transition-none",
           FlatPack::Button::Component::SIZES.fetch(@size),
-          "has-[:checked]:bg-[var(--surface-active-background-color)]",
-          "has-[:checked]:text-[var(--surface-active-text-color)]",
-          "has-[:checked]:border-[var(--surface-active-border-color)]",
+          "has-[:checked]:border-[var(--color-primary)]",
+          "has-[:checked]:bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--surface-background-color))]",
+          "has-[:checked]:text-[var(--color-primary)]",
           (unless option_disabled
-             "has-[:checked]:hover:bg-[var(--surface-active-background-color)]"
+             "has-[:checked]:hover:border-[var(--color-primary)] " \
+               "has-[:checked]:hover:bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--surface-background-color))] " \
+               "has-[:checked]:hover:text-[var(--color-primary)]"
            end),
-          "has-[:checked]:shadow-[var(--button-shadow)]",
-          (unless option_disabled
-             "has-[:checked]:hover:shadow-[var(--button-shadow-hover)]"
-           end),
-          "has-[:checked]:active:shadow-[var(--button-shadow-active)]",
           "has-[:focus-visible]:outline-none has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset",
           "has-[:focus-visible]:ring-[var(--button-focus-ring-color)] has-[:focus-visible]:ring-offset-2",
           "has-[:focus-visible]:ring-offset-[var(--button-focus-ring-offset-color)]",
