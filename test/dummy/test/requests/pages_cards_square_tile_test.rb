@@ -11,13 +11,12 @@ class PagesCardsSquareTileTest < ActionDispatch::IntegrationTest
     assert_select "#square-tile"
     assert_select "#square-tile-card"
     assert_includes response.body, "Harbour stool"
-    assert_includes response.body, "Square photo. Room under the note."
+    assert_includes response.body, "Turned beech, packed flat for the harbour set."
     assert_includes response.body, "padding_top: 1"
-    assert_includes response.body, "padding_bottom: 6"
-    assert_includes response.body, 'data-fp-card-part="title"'
     assert_includes response.body, "padding_bottom: 1"
-    assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-1)]"
-    assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--space-6)]"
+    assert_includes response.body, 'data-fp-card-part="title"'
+    assert_includes response.body, "pt-[var(--card-padding-sm)] px-[var(--card-padding-sm)] pb-[var(--space-1)]"
+    assert_includes response.body, "pt-[var(--space-1)] px-[var(--card-padding-sm)] pb-[var(--card-padding-sm)]"
     assert_includes response.body, "FlatPack::Text::Component"
     assert_select "#square-tile-card p.fp-text" do |notes|
       assert_equal 1, notes.size

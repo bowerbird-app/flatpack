@@ -218,10 +218,10 @@ When `aspect_ratio` is set and `padding` is not `:none`, the padding classes sta
   <% card.media(aspect_ratio: "1/1", padding: :sm) do |media| %>
     <%= media.image(src: photo_path, alt: "Harbour stool", width: 800, height: 800) %>
   <% end %>
-  <% card.title(padding_top: 1, padding_bottom: 1) { "Harbour stool" } %>
-  <% card.body(padding: :sm, padding_top: 1, padding_bottom: 6) do %>
+  <% card.title(padding_bottom: 1) { "Harbour stool" } %>
+  <% card.body(padding: :sm, padding_top: 1) do %>
     <%= render FlatPack::Text::Component.new(
-      text: "Square photo. Room under the note.",
+      text: "Turned beech, packed flat for the harbour set.",
       size: :sm,
       style: :muted
     ) %>
