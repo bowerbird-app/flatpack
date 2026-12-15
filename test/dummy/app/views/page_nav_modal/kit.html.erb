@@ -1,0 +1,5 @@
+<% register_page_nav "Stow", demo_page_nav_modal_kit_path, role: :secondary, icon: :share, data: {fp_nav: "replace"} %>
+<% register_page_nav "Add socks", demo_page_nav_modal_kit_path, role: :primary, icon: :plus, data: {fp_nav: "replace"} %>
+<%= flat_pack_modal_screen(modal_id: PageNavModalController::MODAL_ID, title: "Day kit", page_nav: true) do %>
+  <%= render FlatPack::Text::Component.new(text: "Socks, if you remember.") %>
+<% end %>

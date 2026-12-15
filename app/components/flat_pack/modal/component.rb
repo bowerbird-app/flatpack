@@ -382,7 +382,7 @@ module FlatPack
       end
 
       def render_header_actions
-        content_tag(:div, nil, class: "min-w-0 flex items-center gap-2", data: {"flat-pack--navigable-target": "headerActions"})
+        content_tag(:div, nil, class: "shrink-0 flex items-center gap-2", data: {"flat-pack--navigable-target": "headerActions"})
       end
 
       def render_live_region

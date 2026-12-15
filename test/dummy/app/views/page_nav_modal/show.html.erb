@@ -1,0 +1,25 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Pack for the weekend",
+  subtitle: "Each screen brings its own header buttons. Close stays at the end."
+) %>
+
+<%= render FlatPack::Stack::Component.new(gap: :md) do %>
+  <%= render FlatPack::Text::Component.new(
+    text: "Open the list. Share and Pack sit beside Close. The day kit swaps them. A quiet screen clears them.",
+    style: :muted
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    id: "open-weekender",
+    text: "Open the list",
+    style: :primary,
+    data: {action: "click->flat-pack--modal#open", "modal-id": PageNavModalController::MODAL_ID}
+  ) %>
+<% end %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: PageNavModalController::MODAL_ID,
+  title: "Weekender",
+  size: :lg,
+  navigable: true,
+  src: demo_page_nav_modal_list_path
+) %>

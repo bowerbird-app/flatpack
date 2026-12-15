@@ -932,6 +932,10 @@
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Grow from the button:</strong> Opt-in. Pass <code>origin: :trigger</code>. Off keeps today’s motion.<% end %>
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Turbo Compatible:</strong> Works seamlessly with Turbo navigation<% end %>
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Navigable screens:</strong> Opt-in. Pass <code>navigable: true</code> and <code>src</code>. Default modals stay as they are.<% end %>
+    <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %>
+      <strong>Header buttons:</strong> Opt-in. Pass <code>page_nav: true</code> on a screen.
+      <%= render FlatPack::Link::Component.new(href: demo_page_nav_modal_path) do %>Packing list<% end %>.
+    <% end %>
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Edge to edge:</strong> Pass <code>padding: :none</code> when a picture or clip should meet the corners.<% end %>
   <% end %>
 </section>
