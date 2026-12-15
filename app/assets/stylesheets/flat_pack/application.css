@@ -3345,24 +3345,15 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
 }
 
 .flat-pack-radio-group-wrapper label.fp-button:has(:checked),
+.flat-pack-radio-group-wrapper label.fp-button:has(:checked):hover,
 .flat-pack-radio-group-wrapper label.fp-button:has(:checked):active {
-  --fp-button-background: var(--surface-active-background-color);
-  --fp-button-hover-background: var(--surface-active-background-color);
-  --fp-button-text: var(--surface-active-text-color);
-  --fp-button-border: var(--surface-active-border-color);
-  background-color: var(--surface-active-background-color);
-}
-
-.flat-pack-radio-group-wrapper label.fp-button:has(:checked) {
-  box-shadow: var(--button-shadow);
-}
-
-.flat-pack-radio-group-wrapper label.fp-button:has(:checked):hover {
-  box-shadow: var(--button-shadow-hover);
-}
-
-.flat-pack-radio-group-wrapper label.fp-button:has(:checked):active {
-  box-shadow: var(--button-shadow-active);
+  --fp-button-background: color-mix(in oklab, var(--color-primary) 12%, var(--surface-background-color));
+  --fp-button-hover-background: color-mix(in oklab, var(--color-primary) 12%, var(--surface-background-color));
+  --fp-button-text: var(--color-primary);
+  --fp-button-border: var(--color-primary);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: var(--fp-button-background);
 }
 
 [data-fp-style="default"] {

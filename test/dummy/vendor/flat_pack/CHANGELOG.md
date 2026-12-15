@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-15
+
+### Changed
+- `FlatPack::RadioGroup` with `variant: :inline` paints the selected chip from `--color-primary` and the surface. The border and the label use `--color-primary`. The fill is `color-mix(in oklab, var(--color-primary) 12%, var(--surface-background-color))`. Hover keeps that fill, that border, and that label. The chip no longer uses `--surface-active-*` or `--button-shadow`. It is not a solid primary button. `variant: :cards` already used this border and this fill. `:default` and `:swatches` are unchanged.
+
+### Upgrade notes
+- Patch bump. Bump the gem. Rebuild host Tailwind so `has-[:checked]:border-[var(--color-primary)]`, `has-[:checked]:text-[var(--color-primary)]`, and `has-[:checked]:bg-[color-mix(in_oklab,var(--color-primary)_12%,var(--surface-background-color))]` are generated. The paint also ships in `flat_pack/application.css`. Do not rerun `flat_pack:install` unless the host copies that stylesheet by hand. Copy the new radio rule if it does.
+- A selected inline chip now has a primary border and a primary label on a light primary wash. A theme that sets `--color-primary` and `--surface-background-color` picks this up. No new token.
+
 ## [0.3.10] - 2026-12-15
 
 ### Added

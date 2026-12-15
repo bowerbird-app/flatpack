@@ -759,6 +759,23 @@ module FlatPack
       refute_includes @css, "color-mix(in oklab, var(--color-primary) 90%, black)"
     end
 
+    test "inline radio selection tints primary instead of the active surface" do
+      application = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+      start = application.index(".flat-pack-radio-group-wrapper label.fp-button:has(:checked)")
+      rule = application[start, 900]
+
+      refute_nil start
+      assert_includes rule, "color-mix(in oklab, var(--color-primary) 12%, var(--surface-background-color))"
+      assert_includes rule, "--fp-button-text: var(--color-primary);"
+      assert_includes rule, "--fp-button-border: var(--color-primary);"
+      assert_includes rule, ".flat-pack-radio-group-wrapper label.fp-button:has(:checked):hover"
+      assert_includes rule, ".flat-pack-radio-group-wrapper label.fp-button:has(:checked):active"
+      refute_includes rule, "20%"
+      refute_includes rule, "--surface-active-"
+      refute_includes rule, "--button-shadow"
+      refute_includes rule, "background-color: var(--color-primary)"
+    end
+
     test "aside widths are theme tokens beside the sidebar widths" do
       theme_block = @css[/@theme inline \{.*?^\}/m]
       assert_match(/--aside-width:\s*var\(--aside-width\);/, theme_block)
