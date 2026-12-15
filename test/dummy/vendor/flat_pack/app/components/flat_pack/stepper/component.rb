@@ -60,7 +60,8 @@ module FlatPack
         if @orientation == :vertical
           "relative flex gap-3 pb-6 last:pb-0"
         else
-          "relative flex flex-1 items-start gap-3"
+          # Row beside the marker below sm. Column from sm up so the label sits under the marker.
+          "relative flex flex-1 items-start gap-3 sm:min-w-0 sm:flex-col"
         end
       end
 
@@ -90,11 +91,19 @@ module FlatPack
 
       def render_copy(step, status)
         current = status == :current
-        content_tag(:div, class: "min-w-0 pt-1") do
+        content_tag(:div, class: copy_classes) do
           safe_join([
             render_label(step, current),
             (content_tag(:p, step[:description], class: "mt-0.5 text-sm text-[var(--stepper-muted-color)] fp-text-pretty") if step[:description])
           ].compact)
+        end
+      end
+
+      def copy_classes
+        if @orientation == :vertical
+          "min-w-0 pt-1"
+        else
+          "min-w-0 pt-1 sm:relative sm:z-10"
         end
       end
 
@@ -111,13 +120,21 @@ module FlatPack
         end
       end
 
+      # From sm, the line joins marker centres and stays behind them.
+      # gap-4 is 1rem between steps and the marker is 2rem, so -right-8
+      # lands on the next marker's centre. Below sm the line stays hidden.
+      def horizontal_connector_classes
+        "pointer-events-none absolute left-8 right-0 top-4 z-0 hidden h-px " \
+          "bg-[var(--stepper-upcoming-color)] sm:left-4 sm:-right-8 sm:block"
+      end
+
       def render_connector(index)
         return if index == @steps.length - 1
 
         if @orientation == :vertical
           content_tag(:span, nil, class: "pointer-events-none absolute left-4 top-8 bottom-0 w-px bg-[var(--stepper-upcoming-color)]", "aria-hidden": "true")
         else
-          content_tag(:span, nil, class: "pointer-events-none absolute left-8 right-0 top-4 hidden h-px bg-[var(--stepper-upcoming-color)] sm:block", "aria-hidden": "true")
+          content_tag(:span, nil, class: horizontal_connector_classes, "aria-hidden": "true")
         end
       end
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+### Changed
+- Horizontal `FlatPack::Stepper` from the `sm` breakpoint up stacks each step as a column: the marker sits above the label and description. The connector runs from the centre of one marker to the centre of the next, at the marker's vertical centre, behind the markers and the copy. It does not cross the label or the description. Every step is `flex-1`, so the gaps match. The last step has no connector. Below `sm`, and for `orientation: :vertical`, the marker stays beside the copy and the connector is unchanged.
+
+### Upgrade notes
+- Minor bump from 0.3.14. The default horizontal layout changes at 640px and up. Arguments and slots are unchanged. Bump the gem. Rebuild host Tailwind so `sm:flex-col`, `sm:min-w-0`, `sm:left-4`, `sm:-right-8`, `sm:relative`, and `sm:z-10` are generated. Do not rerun `flat_pack:install`.
+- Hosts that styled the old row (marker beside the label) or the old connector (`left-8 right-0` with no `sm:left-4` / `sm:-right-8`) will see the column layout at `sm` and up. Below `sm`, and vertical steppers, render the same classes as 0.3.14.
+
 ## [0.3.14] - 2026-12-15
 
 ### Changed
