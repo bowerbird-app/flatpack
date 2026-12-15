@@ -3,9 +3,15 @@
 module FlatPack
   module PageNavHelper
     REQUEST_KEY = "flat_pack.page_nav"
+    SKIP_KEY = "flat_pack.page_nav.skip"
 
     def flat_pack_page_nav(**kwargs, &block)
       request.env[REQUEST_KEY] = FlatPack::PageNav::Spec.new(**kwargs, &block)
+      nil
+    end
+
+    def flat_pack_skip_page_nav
+      request.env[SKIP_KEY] = true
       nil
     end
 
@@ -35,6 +41,8 @@ module FlatPack
     end
 
     def page_nav_spec
+      return if request.env[SKIP_KEY]
+
       stored = request.env[REQUEST_KEY]
       origin = FlatPack::ReturnTo.origin_url(controller)
 

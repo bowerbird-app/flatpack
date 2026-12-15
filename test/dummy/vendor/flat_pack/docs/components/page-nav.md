@@ -175,7 +175,13 @@ With no block, the tag renders `with_back` and, when `anchor_href` is present, `
 <% end %>
 ```
 
-`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. A valid `return_to` fills `anchor_href` only when the view did not set one. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`. When the resolved anchor is present, the tag adds `flat-pack--return-to` on the nav and sets the anchor value. A host `data-controller` on the nav stays. Layouts that already render the tag pick this up with no change.
+`flat_pack_page_nav_tag` renders `FlatPack::PageNav::Component` from the resolved spec. A non-blank `anchor_href` from the view wins. A valid `return_to` fills `anchor_href` only when the view did not set one. The tag returns nil when the view did not call `flat_pack_page_nav` and there is no valid `return_to`. The tag also returns nil when the view called `flat_pack_skip_page_nav`. When the resolved anchor is present, the tag adds `flat-pack--return-to` on the nav and sets the anchor value. A host `data-controller` on the nav stays. Layouts that already render the tag pick this up with no change.
+
+`flat_pack_skip_page_nav` stores a skip flag at `request.env["flat_pack.page_nav.skip"]`. The method returns nil. Call it on a top-level landing page, such as a dashboard, that has no page nav and must not adopt an inbound `return_to`. When it is set, `flat_pack_page_nav_tag` returns nil even if the request has a valid `return_to` or the view also called `flat_pack_page_nav`. Skip wins. Pages that omit it keep the existing implicit nav.
+
+```erb
+<% flat_pack_skip_page_nav %>
+```
 
 Call `flat_pack_page_nav` in the view. Call `flat_pack_page_nav_tag` in the layout, where the row should appear. `rails generate flat_pack:layout` writes that tag into the sidebar layout, above `yield`.
 

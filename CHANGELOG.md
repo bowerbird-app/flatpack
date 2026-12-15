@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-15
+
+### Added
+- `flat_pack_skip_page_nav` opts a page out of page nav. Call it in the view. `flat_pack_page_nav_tag` then renders nothing, even when the request has a valid `return_to` or the view also called `flat_pack_page_nav`. Skip wins. Use it on a top-level landing page, such as a dashboard, that must not carry `return_to` onward. Pages that omit it keep the existing implicit nav.
+
+### Upgrade notes
+- Patch bump from 0.4.1. Bump the gem. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing pages are unchanged. Call `flat_pack_skip_page_nav` only on a page that must drop inbound `return_to` and must not render a page nav.
+
 ## [0.4.1] - 2026-12-15
 
 ### Fixed
