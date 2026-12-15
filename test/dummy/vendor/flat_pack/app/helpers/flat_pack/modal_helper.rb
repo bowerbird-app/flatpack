@@ -9,6 +9,9 @@ module FlatPack
       title:,
       page_nav: false,
       page_nav_from: FlatPack::PageNavRegistry::DEFAULT_BUCKET,
+      styles: nil,
+      style: nil,
+      variant: nil,
       **system_arguments,
       &block
     )
@@ -17,6 +20,9 @@ module FlatPack
         title: title,
         page_nav: page_nav,
         page_nav_from: page_nav_from,
+        styles: styles,
+        style: style,
+        variant: variant,
         **system_arguments
       ), &block
     end

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.14] - 2026-12-15
+
+### Changed
+- Navigable `FlatPack::Modal::Screen` and `flat_pack_modal_screen` pass `styles:`, `style:`, and `variant:` through to `page_nav_button_group`. With `page_nav: true` the group defaults to `FlatPack::PageNavRoleStyles::GHOST`, `variant: :outlined`, and `collapse: :menu`. `GHOST` is ghost at `:sm` for primary and secondary, and danger at `:sm` for destructive. The phone menu trigger in the dialog header uses `--surface-*` and `--color-primary` so it sits with the ghost close control.
+
+### Upgrade notes
+- Patch bump from 0.3.13. Bump the gem. Copy `flat_pack/application.css` if the host copies that file by hand. The new rule is the dialog header menu trigger. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- `page_nav: true` modals now default to ghost, sm, and outlined. Pass `styles: FlatPack::PageNavRoleStyles::SOLID` and `variant: :joined` to keep the 0.3.13 look.
+- Omit `page_nav` and the screen markup matches 0.3.13. `false` does the same. Close stays the last header control.
+
 ## [0.3.13] - 2026-12-15
 
 ### Added

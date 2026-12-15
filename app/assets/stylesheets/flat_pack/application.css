@@ -3463,6 +3463,34 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   margin-top: calc((var(--hit-target-min) - (var(--text-lg) * var(--leading-normal))) / -2);
 }
 
+/* Secondary fill is a pale block beside the ghost close control. */
+.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger {
+  --button-secondary-background-color: transparent;
+  --button-secondary-hover-background-color: transparent;
+  --button-secondary-text-color: var(--surface-muted-content-color);
+  --button-secondary-border-color: transparent;
+  --button-focus-ring-color: var(--color-primary);
+  border-width: 0;
+  padding: var(--space-1);
+  box-shadow: none;
+  color: var(--surface-muted-content-color);
+  background-color: transparent;
+}
+
+.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:hover:not(:disabled),
+.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:active:not(:disabled) {
+  color: var(--surface-content-color);
+  background-color: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:focus-visible {
+  --tw-ring-shadow: 0 0 transparent;
+  --tw-ring-offset-shadow: 0 0 transparent;
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
 .fp-modal__close {
   --button-ghost-background-color: transparent;
   --button-ghost-hover-background-color: transparent;

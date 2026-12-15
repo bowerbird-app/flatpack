@@ -50,18 +50,70 @@ module FlatPack
       def test_omitted_page_nav_matches_the_flag_off
         register_share
         render_inline(Screen.new(modal_id: "weekender", title: "Weekender")) { "List" }
+        omitted = rendered_content
 
-        refute_selector "[data-fp-screen-header-actions]"
-        refute_text "Share"
+        render_inline(Screen.new(
+          modal_id: "weekender",
+          title: "Weekender",
+          page_nav: false,
+          styles: PageNavRoleStyles::SOLID,
+          style: :primary,
+          variant: :joined
+        )) { "List" }
+
+        assert_equal omitted, rendered_content
+        refute_includes omitted, "data-fp-screen-header-actions"
+        refute_includes omitted, "fp-button-group"
+        refute_includes omitted, "Share"
       end
 
-      def test_page_nav_draws_the_default_bucket_with_page_layout_styles
-        register_share
+      def test_page_nav_defaults_to_ghost_sm_outlined_menu
+        view = register_share
+        view.register_page_nav "Delete", "/delete", role: :destructive
         render_inline(Screen.new(modal_id: "weekender", title: "Weekender", page_nav: true)) { "List" }
 
         assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu[data-collapse-at='768']"
-        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=primary]", text: "Share"
+        assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu__row.fp-button-group--outlined[data-fp-style=default]"
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-sm", text: "Share"
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=danger].fp-control-size-sm", text: "Delete"
+        assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu__trigger[aria-label=Menu]"
+        refute_selector "[data-fp-screen-header-actions] button[aria-label=Close]"
         assert_text "List"
+      end
+
+      def test_page_nav_forwards_styles_and_variant
+        register_share
+        render_inline(Screen.new(
+          modal_id: "weekender",
+          title: "Weekender",
+          page_nav: true,
+          styles: PageNavRoleStyles::SOLID,
+          variant: :joined
+        )) { "List" }
+
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=primary].fp-control-size-sm", text: "Share"
+        refute_selector ".fp-button-group--outlined"
+      end
+
+      def test_page_nav_forwards_style_onto_the_outlined_group
+        register_share
+        render_inline(Screen.new(
+          modal_id: "weekender",
+          title: "Weekender",
+          page_nav: true,
+          style: :ghost
+        )) { "List" }
+
+        assert_selector "[data-fp-screen-header-actions] .fp-button-group--outlined[data-fp-style=ghost]"
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=ghost]", text: "Share"
+      end
+
+      def test_page_nav_rejects_an_unknown_variant
+        register_share
+        error = assert_raises(ArgumentError) do
+          render_inline(Screen.new(modal_id: "weekender", title: "Weekender", page_nav: true, variant: :stacked)) { "List" }
+        end
+        assert_equal "variant must be :joined or :outlined", error.message
       end
 
       def test_page_nav_from_reads_that_bucket_only
@@ -69,7 +121,7 @@ module FlatPack
         view.register_page_nav "Notes", "/notes", role: :secondary, into: :notes
         render_inline(Screen.new(modal_id: "weekender", title: "Weekender", page_nav: true, page_nav_from: :notes)) { "List" }
 
-        assert_selector "a[data-fp-style=secondary]", text: "Notes"
+        assert_selector "a[data-fp-style=ghost]", text: "Notes"
         refute_text "Share"
       end
 
@@ -130,8 +182,26 @@ module FlatPack
         ) { "List" }
 
         assert_includes html, "Share"
+        assert_includes html, "data-fp-style=\"ghost\""
+        assert_includes html, "fp-button-group--outlined"
         assert_includes html, "data-fp-screen-header-actions"
         assert_includes html, "data-collapse-at=\"768\""
+      end
+
+      def test_helper_forwards_look_options
+        register_share
+        html = vc_test_controller.view_context.flat_pack_modal_screen(
+          modal_id: "weekender",
+          title: "Weekender",
+          page_nav: true,
+          styles: FlatPack::PageNavRoleStyles::SOLID,
+          variant: :outlined,
+          style: :primary
+        ) { "List" }
+
+        assert_includes html, "data-fp-style=\"primary\""
+        assert_includes html, "fp-button-group--outlined"
+        assert_includes html, "fp-control-size-sm"
       end
 
       private

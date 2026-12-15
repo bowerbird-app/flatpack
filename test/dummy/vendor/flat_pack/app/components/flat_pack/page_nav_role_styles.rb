@@ -13,6 +13,13 @@ module FlatPack
       destructive: {style: :danger, size: :sm}.freeze
     }.freeze
 
+    # Ghost primary and secondary, danger. Small buttons.
+    GHOST = {
+      primary: {style: :ghost, size: :sm}.freeze,
+      secondary: {style: :ghost, size: :sm}.freeze,
+      destructive: {style: :danger, size: :sm}.freeze
+    }.freeze
+
     # Subtle primary, bordered subtle secondary, danger. Small buttons.
     QUIET = {
       primary: {style: :secondary, size: :sm}.freeze,

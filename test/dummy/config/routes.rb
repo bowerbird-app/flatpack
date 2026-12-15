@@ -197,6 +197,7 @@ Rails.application.routes.draw do
   get "demo/modals/page_nav/list", to: "page_nav_modal#list", as: :demo_page_nav_modal_list
   get "demo/modals/page_nav/kit", to: "page_nav_modal#kit", as: :demo_page_nav_modal_kit
   get "demo/modals/page_nav/packed", to: "page_nav_modal#packed", as: :demo_page_nav_modal_packed
+  get "demo/modals/page_nav/solid", to: "page_nav_modal#solid", as: :demo_page_nav_modal_solid
   get "demo/modals/gallery_editor", to: "gallery_editor#gallery", as: :demo_gallery_editor
   get "demo/modals/gallery_editor/missing", to: "gallery_editor#missing", as: :demo_gallery_editor_missing
   get "demo/modals/gallery_editor/:id/photographer", to: "gallery_editor#photographer", as: :demo_gallery_editor_photographer

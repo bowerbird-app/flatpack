@@ -17,4 +17,8 @@ class PageNavModalController < ApplicationController
   def packed
     render layout: false
   end
+
+  def solid
+    render layout: false
+  end
 end

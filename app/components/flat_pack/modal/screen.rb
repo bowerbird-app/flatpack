@@ -32,6 +32,9 @@ module FlatPack
         title:,
         page_nav: false,
         page_nav_from: PageNavRegistry::DEFAULT_BUCKET,
+        styles: nil,
+        style: nil,
+        variant: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -39,6 +42,9 @@ module FlatPack
         @title = title
         @page_nav = page_nav
         @page_nav_from = page_nav_from
+        @styles = styles
+        @style = style
+        @variant = variant
 
         validate_modal_id!
         validate_title!
@@ -95,8 +101,10 @@ module FlatPack
         return unless @page_nav
 
         helpers.page_nav_button_group(
-          styles: PageNavRoleStyles::SOLID,
+          styles: @styles || PageNavRoleStyles::GHOST,
           from: @page_nav_from,
+          variant: @variant || :outlined,
+          style: @style || :default,
           collapse: :menu
         )
       end

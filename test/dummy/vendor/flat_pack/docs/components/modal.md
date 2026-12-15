@@ -173,7 +173,7 @@ Navigable screens (opt-in). Default calls are unchanged. The body becomes a Turb
 <% end %>
 ```
 
-`page_nav` defaults to `false`. Omit it and the screen markup stays the same. Pass `page_nav: true` to draw that request's registrations into `data-fp-screen-header-actions`. The navigable controller moves that slot into the dialog header, before Close. `page_nav_from` names the bucket. It defaults to `FlatPack::PageNavRegistry::DEFAULT_BUCKET` (`:default`). The group uses `FlatPack::PageNavRoleStyles::SOLID` and `collapse: :menu`, the same map Page Layout uses in the column. An empty bucket renders nothing. Explicit `header_actions` render first. The registered group follows. Close stays outside the group, last in the header. Each frame response carries its own registrations, so the next screen replaces the group.
+`page_nav` defaults to `false`. Omit it and the screen markup stays the same. Pass `page_nav: true` to draw that request's registrations into `data-fp-screen-header-actions`. The navigable controller moves that slot into the dialog header, before Close. `page_nav_from` names the bucket. It defaults to `FlatPack::PageNavRegistry::DEFAULT_BUCKET` (`:default`). The group defaults to `FlatPack::PageNavRoleStyles::GHOST`, `variant: :outlined`, and `collapse: :menu`. `GHOST` is ghost at `:sm` for `:primary` and `:secondary`, and danger at `:sm` for `:destructive`. Pass `styles:`, `style:`, and `variant:` when the screen should use another look. Those are the same options `page_nav_button_group` already takes. An empty bucket renders nothing. Explicit `header_actions` render first. The registered group follows. Close stays outside the group, last in the header. Below 768px the group is its menu trigger. That trigger uses the surface tokens and `--color-primary` so it sits with the ghost close control. Each frame response carries its own registrations, so the next screen replaces the group.
 
 ```erb
 <% register_page_nav "Share", share_press_kit_path, role: :secondary, icon: :share %>
@@ -183,6 +183,18 @@ Navigable screens (opt-in). Default calls are unchanged. The body becomes a Turb
     <%= render FlatPack::Button::Component.new(text: "Preview", style: :ghost, size: :sm) %>
   <% end %>
 <% end %>
+```
+
+Keep the 0.3.13 buttons. `styles:` is `FlatPack::PageNavRoleStyles::SOLID`. `variant: :joined` is the plain group.
+
+```erb
+<%= flat_pack_modal_screen(
+  modal_id: "gallery-editor",
+  title: "Weekender",
+  page_nav: true,
+  styles: FlatPack::PageNavRoleStyles::SOLID,
+  variant: :joined
+) %>
 ```
 
 Grow from the control that opened it. Default calls stay on `:center`. Logic lives in `trigger_origin.js` so Drawer can reuse it later. Picker, Modal Filter, and other Modal hosts stay on `:center` unless they pass `origin:`.
