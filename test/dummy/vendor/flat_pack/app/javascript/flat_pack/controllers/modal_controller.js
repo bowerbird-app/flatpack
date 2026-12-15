@@ -15,7 +15,7 @@ import { focusableElements as sharedFocusableElements, trapTab as trapTabWithin 
 import { isBackdropClick } from "flat_pack/click_outside"
 
 export default class extends Controller {
-  static targets = ["dialog"]
+  static targets = ["dialog", "frost"]
   static values = {
     closeOnBackdrop: { type: Boolean, default: true },
     closeOnEscape: { type: Boolean, default: true },
@@ -96,6 +96,7 @@ export default class extends Controller {
     if (this.usedTriggerOrigin && this.hasDialogTarget) {
       this.applyEnterMotion()
       this.element.style.opacity = "1"
+      if (this.hasFrostTarget) this.frostTarget.style.opacity = "1"
       if (!resumeTriggerOrigin) {
         applyTriggerOriginStart(this.dialogTarget, this.triggerElement)
       }
@@ -111,6 +112,7 @@ export default class extends Controller {
       }
       this.applyEnterMotion()
       this.element.style.opacity = "1"
+      if (this.hasFrostTarget) this.frostTarget.style.opacity = "1"
 
       requestAnimationFrame(() => {
         if (!this.hasDialogTarget) return
@@ -158,7 +160,8 @@ export default class extends Controller {
     this.clearHideTimeout()
     this.clearSettle()
     this.applyExitMotion()
-    this.element.style.opacity = "0"
+    this.element.style.opacity = "1"
+    if (this.hasFrostTarget) this.frostTarget.style.opacity = "0"
     this.restoreBodyScroll()
 
     const closedFromTrigger = this.usedTriggerOrigin &&
@@ -218,6 +221,11 @@ export default class extends Controller {
       this.dialogTarget.style.opacity = ""
       this.dialogTarget.style.scale = ""
       this.dialogTarget.style.transition = ""
+    }
+
+    if (this.hasFrostTarget) {
+      this.frostTarget.style.opacity = ""
+      this.frostTarget.style.transition = ""
     }
 
     this.element.style.opacity = ""
@@ -451,7 +459,10 @@ export default class extends Controller {
   }
 
   applyEnterMotion() {
-    this.element.style.transition = motionTransition("opacity", { duration: "slow", easing: "enter" })
+    this.element.style.transition = ""
+    if (this.hasFrostTarget) {
+      this.frostTarget.style.transition = motionTransition("opacity", { duration: "slow", easing: "enter" })
+    }
     if (!this.hasDialogTarget) return
 
     this.dialogTarget.style.transition = motionTransition(
@@ -461,7 +472,10 @@ export default class extends Controller {
   }
 
   applyExitMotion() {
-    this.element.style.transition = motionTransition("opacity", { duration: "base", easing: "exit" })
+    this.element.style.transition = ""
+    if (this.hasFrostTarget) {
+      this.frostTarget.style.transition = motionTransition("opacity", { duration: "base", easing: "exit" })
+    }
     if (!this.hasDialogTarget) return
 
     this.dialogTarget.style.transition = motionTransition(
