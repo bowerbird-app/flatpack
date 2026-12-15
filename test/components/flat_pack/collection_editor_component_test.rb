@@ -241,7 +241,9 @@ module FlatPack
         assert_includes narrow, "inset 0 0 0 2px var(--color-error);"
         assert_includes narrow, "padding-block: 0.5rem;"
 
-        wide = css[css.index("@media (min-width: 40rem)")..]
+        wide_start = css.index("@media (min-width: 40rem)")
+        # Stop at this block. Later rules also set a surface background, on a count chip.
+        wide = css[wide_start...css.index("\n}", wide_start)]
         refute_includes wide, "border: 1px solid var(--surface-border-color);"
         refute_includes wide, "background-color: var(--surface-background-color);"
         assert_includes variables, "--collection-editor-row-hover-background-color: var(--list-item-hover-background-color);"
