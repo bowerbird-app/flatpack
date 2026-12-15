@@ -29,9 +29,41 @@ A long form can mark a save button at the top and another at the bottom. Both ta
 
 Importmap apps load the controller from the existing `controllers/flat_pack` pin. The identifier is `flat-pack--unsaved-changes`.
 
+## Start unsaved
+
+A new form can already hold values. A link, a copy, a template, or a page rendered again after a validation error all arrive filled in, and nothing has been saved yet.
+
+Set the Boolean value `unsaved` to true. The HTML attribute is `data-flat-pack--unsaved-changes-unsaved-value="true"`. The default is false. Omit it, or set it to false, and the form behaves as it does without the value.
+
+```erb
+<%= form_with model: @draft,
+      data: {
+        controller: "flat-pack--unsaved-changes",
+        "flat-pack--unsaved-changes-unsaved-value": "true"
+      } do |form| %>
+
+  <%= form.text_field :name %>
+
+  <%= render FlatPack::Button::Component.new(
+    text: "Save",
+    type: "submit",
+    style: :default,
+    data: {
+      "flat-pack--unsaved-changes-target": "submit"
+    }
+  ) %>
+<% end %>
+```
+
+Each submit target uses the unsaved style as soon as the controller captures its baseline. That is the same moment a form without `unsaved` would settle on the saved style. Editing a field and then restoring every original value leaves the button unsaved. Reset does the same until a save succeeds. The form has not been saved, so matching the original values is not enough.
+
+A successful Turbo submission that leaves the same form element on the page clears `unsaved`. `turbo:submit-end` with `detail.success` true does that, then adopts the current values as the baseline. After that, comparison and reset work as they do on a form that started saved. A failed submission leaves `unsaved` set. The button stays in the unsaved style, including when every field is restored.
+
+When Turbo replaces the form after a save, the new element connects on its own. Render `unsaved` only when that new form should open unsaved.
+
 ## What the button does
 
-While the fields match the baseline, each target has `data-fp-style="default"`. When any compared field differs, each target has `data-fp-style="primary"`.
+While the fields match the baseline, each target has `data-fp-style="default"`. A form with `unsaved` set to true keeps the unsaved style even when the fields match. When any compared field differs, each target has `data-fp-style="primary"`.
 
 Those are the button component's existing styles. The controller does not copy button classes or set colours. `:default` and `:primary` both use the raised press, so the attribute change is the whole visual change.
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-15
+
+### Added
+- `flat-pack--unsaved-changes` accepts a Boolean `unsaved` value, default false. Set `data-flat-pack--unsaved-changes-unsaved-value="true"` when a form should open in the unsaved style. The save button uses that style as soon as the controller captures its baseline. It stays there if every edit is restored. A successful `turbo:submit-end` on the same form element clears `unsaved` and comparison resumes. A failed submit leaves it set. Omit the value and the controller behaves as in 0.3.9.
+
+### Upgrade notes
+- Patch bump. Bump the gem. Hosts that copy `unsaved_changes_controller.js` by hand should take the new file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing forms omit `unsaved` and keep the same behaviour. Pass it only on a form that should look unsaved before the first edit.
+
 ## [0.3.9] - 2026-12-14
 
 ### Added
