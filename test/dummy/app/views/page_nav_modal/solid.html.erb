@@ -1,0 +1,11 @@
+<% register_page_nav "Share", demo_page_nav_modal_solid_path, role: :secondary, icon: :share, data: {fp_nav: "replace"} %>
+<% register_page_nav "Pack", demo_page_nav_modal_solid_path, role: :primary, icon: :plus, data: {fp_nav: "replace"} %>
+<%= flat_pack_modal_screen(
+  modal_id: PageNavModalController::MODAL_ID,
+  title: "Filled buttons",
+  page_nav: true,
+  styles: FlatPack::PageNavRoleStyles::SOLID,
+  variant: :joined
+) do %>
+  <%= render FlatPack::Text::Component.new(text: "Share and Pack stay filled, in one joined group.") %>
+<% end %>

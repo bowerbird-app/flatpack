@@ -4,10 +4,15 @@ require "test_helper"
 
 module FlatPack
   class PageNavRoleStylesTest < ActiveSupport::TestCase
-    test "solid and quiet are role maps" do
+    test "solid quiet and ghost are role maps" do
       assert_equal :primary, PageNavRoleStyles.entry(PageNavRoleStyles::SOLID, :primary)[:style]
       assert_equal :sm, PageNavRoleStyles.entry(PageNavRoleStyles::SOLID, "secondary")[:size]
       assert_equal :danger, PageNavRoleStyles.entry(PageNavRoleStyles::SOLID, :destructive)[:style]
+
+      assert_equal :ghost, PageNavRoleStyles.entry(PageNavRoleStyles::GHOST, :primary)[:style]
+      assert_equal :ghost, PageNavRoleStyles.entry(PageNavRoleStyles::GHOST, :secondary)[:style]
+      assert_equal :sm, PageNavRoleStyles.entry(PageNavRoleStyles::GHOST, :secondary)[:size]
+      assert_equal :danger, PageNavRoleStyles.entry(PageNavRoleStyles::GHOST, :destructive)[:style]
 
       assert_equal :secondary, PageNavRoleStyles.entry(PageNavRoleStyles::QUIET, :primary)[:style]
       assert_equal :secondary, PageNavRoleStyles.entry(PageNavRoleStyles::QUIET, :secondary)[:style]

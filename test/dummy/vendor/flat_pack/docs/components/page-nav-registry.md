@@ -57,7 +57,7 @@ A link descriptor answers `label`, `href`, `role`, `icon`, `data`, `aria`, `badg
 
 | name | type | default | required | description |
 | --- | --- | --- | --- | --- |
-| `styles` | Hash | none | yes | Role map. `FlatPack::PageNavRoleStyles::SOLID`, `QUIET`, `PIN`, or a caller's own role → `{style:, size:}`. A link uses the entry for its role. A component ignores the map. A missing role raises `ArgumentError`. |
+| `styles` | Hash | none | yes | Role map. `FlatPack::PageNavRoleStyles::SOLID`, `GHOST`, `QUIET`, `PIN`, or a caller's own role → `{style:, size:}`. A link uses the entry for its role. A component ignores the map. A missing role raises `ArgumentError`. |
 | `from` | Symbol, String | `:default` | no | The bucket `into:` used. |
 | `variant` | Symbol, String | `:joined` | no | Passed to the button group. `:joined` merges the row. `:outlined` is the bordered desktop container. Anything else raises `ArgumentError`. See [Button Group](button-group.md). |
 | `style` | Symbol, String | `:default` | no | Passed to the button group. On `:outlined`, the container sets `data-fp-style` and paints `--fp-button-background` and `--fp-button-border`. `:joined` does not set the attribute. An unknown name raises `ArgumentError`. See [Button Group](button-group.md). |
@@ -75,6 +75,7 @@ Roles are meaning. Button styles belong to the caller. `FlatPack::PageNavRoleSty
 | map | `:primary` | `:secondary` | `:destructive` | size |
 | --- | --- | --- | --- | --- |
 | `SOLID` | `:primary` (solid) | `:secondary` (subtle) | `:danger` | `:sm` |
+| `GHOST` | `:ghost` | `:ghost` | `:danger` | `:sm` |
 | `QUIET` | `:secondary` (subtle) | `:secondary` (bordered subtle) | `:danger` | `:sm` |
 | `PIN` | `:primary` (solid) |  |  | `:md` |
 
@@ -110,7 +111,7 @@ Delete sits under More. The phone menu still lists every registered item once.
 
 Page Layout uses `FlatPack::PageNavRoleStyles::SOLID` in that same kind of row.
 
-A navigable modal can place that same group in the dialog header. Pass `page_nav: true` to `flat_pack_modal_screen`. `page_nav_from` selects the bucket. See [Modal](modal.md).
+A navigable modal can place that same group in the dialog header. Pass `page_nav: true` to `flat_pack_modal_screen`. The screen defaults to `GHOST`, `variant: :outlined`, and `collapse: :menu`. Pass `styles:`, `style:`, and `variant:` to change the look. `page_nav_from` selects the bucket. See [Modal](modal.md).
 
 Draw another bucket anywhere. This is the joined row from 768px up, and a menu below that. Each link is in the DOM once.
 
