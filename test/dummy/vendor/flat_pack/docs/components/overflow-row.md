@@ -4,7 +4,7 @@
 Lay out same-size items in a single horizontal row that scrolls sideways only when they do not fit, with a soft trailing fade while more content remains to the right.
 
 ## When to use
-Use Overflow Row for compact same-size controls that should stay on one line — for example a row of `ColorSwatch` and `FontSwatch` circles in a theme editor. Prefer this over `Cluster` when a second row is unwanted. Do not use `ChipGroup` for swatches (`ChipGroup` is for chips and wraps by default). Do not use `Grid` for this job.
+Use Overflow Row for compact same-size controls that should stay on one line — for example a row of `ColorSwatch` and `FontSwatch` circles in a theme editor, plus a round icon-only `Button` at the same `size`. Prefer this over `Cluster` when a second row is unwanted. Do not use `ChipGroup` for swatches (`ChipGroup` is for chips and wraps by default). Do not use `Grid` for this job.
 
 ## Class
 - Primary: `FlatPack::OverflowRow::Component`
@@ -41,6 +41,14 @@ None. Overflow and fade are automatic from content width vs container width.
     options: [["Sans", "ui-sans-serif"], ["Georgia", "Georgia, serif"]],
     text: "Georgia",
     size: :lg
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    icon: "plus",
+    icon_only: true,
+    round: true,
+    size: :lg,
+    style: :secondary,
+    aria: { label: "Add a colour" }
   ) %>
 <% end %>
 ```

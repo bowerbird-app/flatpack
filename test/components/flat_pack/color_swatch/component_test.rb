@@ -164,8 +164,26 @@ module FlatPack
       def test_applies_size_fallback_style_for_lg
         render_inline(Component.new(color: "#123456", size: :lg))
 
-        assert_includes page.native.to_html, "width: 3rem"
-        assert_includes page.native.to_html, "height: 3rem"
+        assert_includes page.native.to_html, "width: var(--button-round-size-lg)"
+        assert_includes page.native.to_html, "height: var(--button-round-size-lg)"
+      end
+
+      def test_lg_uses_round_button_size_token
+        render_inline(Component.new(color: "#123456", size: :lg))
+
+        html = page.native.to_html
+        assert_includes html, "h-[var(--button-round-size-lg)] w-[var(--button-round-size-lg)]"
+        refute_includes html, "h-12 w-12"
+      end
+
+      def test_sm_and_md_keep_fixed_size_classes
+        render_inline(Component.new(color: "#123456", size: :sm))
+        assert_includes page.native.to_html, "h-8 w-8"
+
+        render_inline(Component.new(color: "#123456", size: :md))
+        html = page.native.to_html
+        assert_includes html, "h-10 w-10"
+        refute_includes html, "h-[var(--button-round-size-lg)]"
       end
     end
   end

@@ -45,7 +45,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Fits without scrolling",
     anchor_link: true,
-    subtitle: "A short row of ColorSwatches and one FontSwatch. No fade and no scroll chrome when everything fits."
+    subtitle: "A short row of ColorSwatches, one FontSwatch, and a round icon-only Button at :lg. No fade and no scroll chrome when everything fits."
   ) %>
 
   <%= render FlatPack::Card::Component.new do |card| %>
@@ -68,6 +68,14 @@
             name: "overflow_fits[font]",
             size: :lg
           ) %>
+          <%= render FlatPack::Button::Component.new(
+            icon: "plus",
+            icon_only: true,
+            round: true,
+            size: :lg,
+            style: :secondary,
+            aria: {label: "Add a colour"}
+          ) %>
         <% end %>
       </div>
     <% end %>
@@ -85,6 +93,14 @@
           options: [["Sans", "ui-sans-serif"], ["Georgia", "Georgia, serif"]],
           text: "Georgia",
           size: :lg
+        ) #{erb_tag_close}
+        #{erb_output_open} render FlatPack::Button::Component.new(
+          icon: "plus",
+          icon_only: true,
+          round: true,
+          size: :lg,
+          style: :secondary,
+          aria: { label: "Add a colour" }
         ) #{erb_tag_close}
       #{erb_output_open} end #{erb_tag_close}
     CODE

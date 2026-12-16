@@ -5,12 +5,13 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10" "h-12" "w-12"
+      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10"
+      # "h-[var(--button-round-size-lg)]" "w-[var(--button-round-size-lg)]"
       SIZES = {
         xs: "h-6 w-6",
         sm: "h-8 w-8",
         md: "h-10 w-10",
-        lg: "h-12 w-12"
+        lg: "h-[var(--button-round-size-lg)] w-[var(--button-round-size-lg)]"
       }.freeze
 
       DEFAULT_COLOR = "#000000"
@@ -137,7 +138,7 @@ module FlatPack
         when :xs then "width: 1.5rem; height: 1.5rem"
         when :sm then "width: 2rem; height: 2rem"
         when :md then "width: 2.5rem; height: 2.5rem"
-        when :lg then "width: 3rem; height: 3rem"
+        when :lg then "width: var(--button-round-size-lg); height: var(--button-round-size-lg)"
         end
       end
 
