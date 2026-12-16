@@ -13,8 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Navigable `FlatPack::Modal` loading uses title and text skeletons only. The circle spinner is gone from the turbo-frame placeholder and from the in-dialog loading overlay. Non-navigable modals are unchanged.
 
 ### Upgrade notes
-- Patch bump from 0.5.2. `0.5.3` is reserved by an open PR. Bump the gem. Hosts that copy the Modal ViewComponent by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Patch bump from 0.5.3. Bump the gem. Hosts that copy the Modal ViewComponent by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - A screen still shows skeletons while the frame loads. Prefetch still skips the overlay. Failed loads still show **Try again**.
+
+## [0.5.3] - 2026-12-16
+
+### Fixed
+- `FlatPack::ColorSwatch` keeps a CSS-variable (or other non-hex) `color:` on the swatch and in the submitted field. Connect no longer paints the face `#000000` from the native picker. Untouched swatches submit the original token. The picker still opens on the colour the swatch shows. Picking a colour still submits `#rrggbb`. Hex `color:` is unchanged.
+
+### Upgrade notes
+- Patch bump from 0.5.2. Bump the gem. Hosts that copy the Color Swatch component or `color_swatch_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Hosts that pass `var(--token)` (or another CSS colour) as `color:` now receive that string on submit until the person picks. `data-flat-pack--color-swatch-color-value` is that original token, not `#000000`. Reset restores the token. Hex callers are unchanged.
 
 ## [0.5.2] - 2026-12-16
 
