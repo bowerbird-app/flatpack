@@ -850,6 +850,27 @@ module FlatPack
         assert_selector "button", text: "Notify"
       end
 
+      def test_round_icon_only_shares_swatch_size_tokens
+        %i[sm md lg].each do |size|
+          token = "--button-round-size-#{size}"
+          box = FlatPack::Shared::SwatchSize::BOX_CLASSES.fetch(size)
+
+          assert_equal box, FlatPack::ColorSwatch::Component::SIZES.fetch(size)
+          assert_equal box, FlatPack::FontSwatch::Component::SIZES.fetch(size)
+          assert_equal box, FlatPack::RadioGroup::Component::SWATCH_SIZES.fetch(size)
+          assert_includes FlatPack::Button::Component::ROUND_ICON_ONLY_SIZES.fetch(size), token
+
+          render_inline(Component.new(icon: "plus", icon_only: true, round: true, size: size, aria: {label: "Add"}))
+          button_html = page.native.to_html
+          assert_includes button_html, "h-[var(#{token})]"
+          assert_includes button_html, "w-[var(#{token})]"
+
+          render_inline(FlatPack::ColorSwatch::Component.new(color: "#321100", size: size))
+          assert_includes page.native.to_html, "h-[var(#{token})]"
+          assert_includes page.native.to_html, "w-[var(#{token})]"
+        end
+      end
+
       def test_round_icon_only_is_square_at_every_size
         %i[sm md lg].each do |size|
           render_inline(Component.new(icon: "bell", icon_only: true, round: true, size: size, aria: {label: "Notifications"}))
@@ -859,7 +880,8 @@ module FlatPack
           assert_includes html, "h-[var(--button-round-size-#{size})]"
           assert_includes html, "w-[var(--button-round-size-#{size})]"
           assert_includes html, "p-[var(--button-icon-only-padding-#{size})]"
-          assert_includes html, "fp-hit-target"
+          assert_includes html, "fp-hit-slop"
+          refute_includes html, "fp-hit-target"
           assert_includes html, "shrink-0"
           refute_includes html, "rounded-[var(--button-border-radius)]"
         end

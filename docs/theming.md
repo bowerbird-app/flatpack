@@ -258,7 +258,7 @@ The shape scale lives on bare `:root`, same as `--space-*`. Component radii alia
 
 Rounded sets `--sidebar-float-radius` to `--radius-xxxl` (2.5rem, 40px). The item highlight is `--radius-md` (0.5rem, 8px). The floating panel stays `--radius-xxxl`. Charcoal (no `data-theme`) keeps the floating rail at `--radius-lg`. Dark and ocean stay square.
 
-`Button` `round: true` uses `--button-round-border-radius`, which stays `--radius-full` on the moderate scale and on rounded. An icon-only round button also sets its side from `--button-round-size-sm`, `--button-round-size-md`, or `--button-round-size-lg` (`max(--hit-target-min, padding + icon + border)`), declared with the other button padding formulas so density still applies.
+`Button` `round: true` uses `--button-round-border-radius`, which stays `--radius-full` on the moderate scale and on rounded. An icon-only round button also sets its side from `--button-round-size-sm` (`2rem`), `--button-round-size-md` (`2.5rem`), or `--button-round-size-lg` (`3rem`). Those lengths are the Color Swatch and Font Swatch boxes at the same size (`h-8` / `h-10` / `h-12`). They do not add the 1px button border, and rounded does not remap them. `.fp-hit-slop` keeps the 44px tap. `:xs` stays `2rem`.
 
 `Search` `collapsible: true` opens to `--search-expanded-width` (`16rem` by default, not remapped by rounded, dark, or ocean). The open width is `min(100%, var(--search-expanded-width))`, so a 390px toolbar does not overflow. The collapsed face uses Button's `--button-round-size-*` tokens. It does not add a second circle scale. The open field uses `--search-input-radius`, which aliases `--form-control-radius`. `round: true` sets `--search-input-radius` to `--radius-full`. The results menu still uses `--menu-radius`.
 
@@ -306,7 +306,7 @@ Dark theme (`[data-theme~="dark"]`) adds a faint white hairline to `--shadow-sm`
 --hit-target-inline-min: 1.5rem  /* 24px — chip and badge remove */
 ```
 
-Kit CSS defines `.fp-hit-target`, `.fp-hit-target-inline`, and `.fp-hit-slop`. `.fp-hit-target` grows the painted box to 44px. `.fp-hit-slop` keeps the control icon-sized and expands the hit with a pseudo-element. Toast close and icon-only `Button` `size: :xs` use that so the paint stays small. `.fp-button` is unlayered, so the slop's transparent background does not replace the button fill. Hosts get those classes from `flat_pack/application` without a Tailwind rebuild. `--button-icon-only-padding-xs` and `--button-round-size-xs` (`2rem`, no hit-target floor) are the `:xs` tokens. The utilities that read them need a Tailwind rebuild.
+Kit CSS defines `.fp-hit-target`, `.fp-hit-target-inline`, and `.fp-hit-slop`. `.fp-hit-target` grows the painted box to 44px. `.fp-hit-slop` keeps the control icon-sized and expands the hit with a pseudo-element. Toast close, icon-only `Button` `size: :xs`, and `round: true` icon-only buttons use slop so the paint stays the token size. `.fp-button` is unlayered, so the slop's transparent background does not replace the button fill. Hosts get those classes from `flat_pack/application` without a Tailwind rebuild. `--button-icon-only-padding-xs` and `--button-round-size-xs` (`2rem`, no hit-target floor) are the `:xs` tokens. The utilities that read them need a Tailwind rebuild.
 
 ### Color scheme
 `:root` sets `color-scheme: light`. `[data-theme~="dark"]` sets `color-scheme: dark` so native controls, scrollbars, and form chrome match the theme.

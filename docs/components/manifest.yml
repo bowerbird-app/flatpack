@@ -128,6 +128,9 @@ components:
     primary_class: FlatPack::Button::Component
     tokens:
       - --button-icon-only-padding-xs
+      - --button-round-size-sm
+      - --button-round-size-md
+      - --button-round-size-lg
       - --button-round-size-xs
       - --pill-padding
       - --tabs-pill-list-background-color
@@ -257,12 +260,20 @@ components:
     title: Color Swatch
     doc: docs/components/color-swatch.md
     primary_class: FlatPack::ColorSwatch::Component
+    tokens:
+      - --button-round-size-sm
+      - --button-round-size-md
+      - --button-round-size-lg
     status: documented
 
   - key: font_swatch
     title: Font Swatch
     doc: docs/components/font-swatch.md
     primary_class: FlatPack::FontSwatch::Component
+    tokens:
+      - --button-round-size-sm
+      - --button-round-size-md
+      - --button-round-size-lg
     status: documented
 
   - key: overflow_row

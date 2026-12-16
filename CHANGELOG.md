@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-16
+
+### Changed
+- Round icon-only `FlatPack::Button` uses the Color Swatch and Font Swatch outer box at `:sm` (`2rem`), `:md` (`2.5rem`), and `:lg` (`3rem`). `--button-round-size-sm|md|lg` are those lengths on every theme. They no longer add icon padding and a 2px border, and they no longer floor at `--hit-target-min`. `round: true` with `icon_only: true` paints that box and keeps the 44px tap on `.fp-hit-slop`. Swatches and RadioGroup `variant: :swatches` read the same tokens. Non-round buttons and labelled round buttons are unchanged. `:xs` stays `2rem`.
+
+### Upgrade notes
+- Patch bump from 0.5.1. Bump the gem. Copy `flat_pack/variables.css` if the host copies that file by hand. Rebuild host Tailwind so `h-[var(--button-round-size-*)]` is generated for swatches. Do not rerun `flat_pack:install`.
+- Icon-only `round: true` buttons at `:sm` and `:md` paint smaller (32px and 40px instead of 44px). `:lg` drops the extra 2px (and more on rounded). Page nav round icons, collapsible Search, Button Dropdown icon-only round triggers, and dummy round icon buttons follow. Carousel and Lightbox overlay controls already pinned `--button-round-size-md` to `2.5rem`. Put a round icon-only Button in a swatch row at the same `size` and the circles line up.
+
 ## [0.5.1] - 2026-12-16
 
 ### Fixed

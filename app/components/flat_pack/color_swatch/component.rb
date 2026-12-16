@@ -5,13 +5,11 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10" "h-12" "w-12"
-      SIZES = {
-        xs: "h-6 w-6",
-        sm: "h-8 w-8",
-        md: "h-10 w-10",
-        lg: "h-12 w-12"
-      }.freeze
+      # "h-6" "w-6"
+      # "h-[var(--button-round-size-sm)]" "w-[var(--button-round-size-sm)]"
+      # "h-[var(--button-round-size-md)]" "w-[var(--button-round-size-md)]"
+      # "h-[var(--button-round-size-lg)]" "w-[var(--button-round-size-lg)]"
+      SIZES = FlatPack::Shared::SwatchSize::BOX_CLASSES
 
       DEFAULT_COLOR = "#000000"
       RESET_ACTIONS = "color-swatch:reset->flat-pack--color-swatch#reset"
@@ -133,12 +131,7 @@ module FlatPack
       end
 
       def size_fallback_style
-        case @size
-        when :xs then "width: 1.5rem; height: 1.5rem"
-        when :sm then "width: 2rem; height: 2rem"
-        when :md then "width: 2.5rem; height: 2.5rem"
-        when :lg then "width: 3rem; height: 3rem"
-        end
+        FlatPack::Shared::SwatchSize::FALLBACK_STYLES.fetch(@size)
       end
 
       def input_attributes

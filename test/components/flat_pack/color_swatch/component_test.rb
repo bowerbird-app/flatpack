@@ -161,11 +161,22 @@ module FlatPack
         assert_selector "input#accent-swatch[type='color']"
       end
 
+      def test_xs_keeps_the_avatar_xs_box
+        render_inline(Component.new(color: "#123456", size: :xs))
+
+        html = page.native.to_html
+        assert_includes html, "h-6 w-6"
+        assert_includes html, "width: 1.5rem; height: 1.5rem"
+        refute_includes html, "button-round-size"
+      end
+
       def test_applies_size_fallback_style_for_lg
         render_inline(Component.new(color: "#123456", size: :lg))
 
-        assert_includes page.native.to_html, "width: 3rem"
-        assert_includes page.native.to_html, "height: 3rem"
+        assert_includes page.native.to_html, "width: var(--button-round-size-lg)"
+        assert_includes page.native.to_html, "height: var(--button-round-size-lg)"
+        assert_includes page.native.to_html, "h-[var(--button-round-size-lg)]"
+        assert_includes page.native.to_html, "w-[var(--button-round-size-lg)]"
       end
     end
   end

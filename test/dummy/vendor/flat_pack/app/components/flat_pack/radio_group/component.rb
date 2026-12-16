@@ -34,7 +34,10 @@ module FlatPack
       # "has-[:checked]:hover:border-[var(--color-primary)]"
       # "has-[:checked]:hover:text-[var(--color-primary)]"
       # "opacity-[var(--button-disabled-opacity)]" "mt-4"
-      # "h-8" "w-8" "h-10" "w-10" "h-12" "w-12" "min-h-11" "min-w-11" "p-1.5"
+      # "h-[var(--button-round-size-sm)]" "w-[var(--button-round-size-sm)]"
+      # "h-[var(--button-round-size-md)]" "w-[var(--button-round-size-md)]"
+      # "h-[var(--button-round-size-lg)]" "w-[var(--button-round-size-lg)]"
+      # "min-h-11" "min-w-11" "p-1.5"
       # "gap-3" "shrink-0" "overflow-visible" "w-3.5" "h-3.5"
       # "rounded-[var(--color-swatch-radius)]"
       # "border-[var(--color-swatch-border-color)]"
@@ -62,16 +65,8 @@ module FlatPack
         3 => "grid grid-cols-1 sm:grid-cols-3 gap-3",
         4 => "grid grid-cols-1 sm:grid-cols-4 gap-3"
       }.freeze
-      SWATCH_SIZES = {
-        sm: "h-8 w-8",
-        md: "h-10 w-10",
-        lg: "h-12 w-12"
-      }.freeze
-      SWATCH_SIZE_FALLBACKS = {
-        sm: "width: 2rem; height: 2rem",
-        md: "width: 2.5rem; height: 2.5rem",
-        lg: "width: 3rem; height: 3rem"
-      }.freeze
+      SWATCH_SIZES = FlatPack::Shared::SwatchSize::BOX_CLASSES.slice(:sm, :md, :lg)
+      SWATCH_SIZE_FALLBACKS = FlatPack::Shared::SwatchSize::FALLBACK_STYLES.slice(:sm, :md, :lg)
       SWATCH_CHECK_SIZES = {
         sm: "w-3.5 h-3.5",
         md: "w-4 h-4",
