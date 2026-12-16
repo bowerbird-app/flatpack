@@ -201,10 +201,8 @@ module FlatPack
       def test_applies_size_fallback_style_for_lg
         render_inline(Component.new(font: "ui-sans-serif", options: DEMO_OPTIONS, size: :lg))
 
-        assert_includes page.native.to_html, "width: var(--button-round-size-lg)"
-        assert_includes page.native.to_html, "height: var(--button-round-size-lg)"
-        assert_includes page.native.to_html, "h-[var(--button-round-size-lg)]"
-        assert_includes page.native.to_html, "w-[var(--button-round-size-lg)]"
+        assert_includes page.native.to_html, "width: 3rem"
+        assert_includes page.native.to_html, "height: 3rem"
       end
     end
   end

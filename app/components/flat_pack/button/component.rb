@@ -299,7 +299,7 @@ module FlatPack
         [
           ICON_ONLY_SIZES.fetch(size),
           (ROUND_ICON_ONLY_SIZES.fetch(size) if round),
-          round ? "fp-hit-slop" : ICON_ONLY_HIT_CLASSES.fetch(size)
+          ICON_ONLY_HIT_CLASSES.fetch(size)
         ].compact.join(" ")
       end
 

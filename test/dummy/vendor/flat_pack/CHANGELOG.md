@@ -10,11 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.5.2] - 2026-12-16
 
 ### Changed
-- Round icon-only `FlatPack::Button` at `:lg` uses `--button-round-size-lg: 3rem` on every theme, the same outer box as `ColorSwatch` and `FontSwatch` `size: :lg`. The 44px tap stays on `.fp-hit-slop`. `:sm` and `:md` keep the main `max(--hit-target-min, padding + icon + border)` formulas. `:xs` stays `2rem`. Non-round buttons and labelled round buttons are unchanged.
+- Round icon-only `FlatPack::Button` at `:lg` uses `--button-round-size-lg: 3rem` on every theme. That matches `ColorSwatch` and `FontSwatch` `size: :lg` (`h-12`, 3rem). `:sm` and `:md` keep the main `max(--hit-target-min, padding + icon + border)` formulas. Hit classes stay `.fp-hit-target`. `:xs` stays `2rem`. Non-round buttons, labelled round buttons, and swatch markup are unchanged.
 
 ### Upgrade notes
-- Patch bump from 0.5.1. Bump the gem. Copy `flat_pack/variables.css` if the host copies that file by hand. Rebuild host Tailwind so `h-[var(--button-round-size-lg)]` is generated for swatches. Do not rerun `flat_pack:install`.
-- Only round icon-only `:lg` buttons change size (they drop the extra 2px, and more on rounded). Page nav back at `:lg`, collapsible Search at `:lg`, and dummy `:lg` round icon buttons follow. `:sm` and `:md` round buttons keep the main size formulas. Put a round icon-only Button `size: :lg` in a swatch row at `:lg` and the circles line up.
+- Patch bump from 0.5.1. Bump the gem. Copy `flat_pack/variables.css` if the host copies that file by hand. Do not rerun `flat_pack:install`.
+- Only round icon-only `:lg` buttons change size (they drop the extra 2px, and more on rounded). Page nav back at `:lg`, collapsible Search at `:lg`, and dummy `:lg` round icon buttons follow. `:sm` and `:md` round buttons keep the main size formulas. Put a round icon-only Button `size: :lg` next to a `:lg` swatch and the painted circles are both 3rem.
 
 ## [0.5.1] - 2026-12-16
 

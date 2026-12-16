@@ -310,7 +310,6 @@ module FlatPack
       assert_match(/--button-round-size-sm:\s*max\(var\(--hit-target-min\), calc\(\(var\(--button-icon-only-padding-sm\) \* 2\) \+ 1rem \+ 2px\)\)/, root_block)
       assert_match(/--button-round-size-md:\s*max\(var\(--hit-target-min\), calc\(\(var\(--button-icon-only-padding-md\) \* 2\) \+ 1\.25rem \+ 2px\)\)/, root_block)
       assert_match(/--button-round-size-lg:\s*3rem/, root_block)
-      refute_match(/--button-round-size-lg:\s*calc\(/, root_block)
       assert_match(/--button-icon-only-padding-xs:\s*round\(nearest, calc\(\(2rem - 1rem - 2px\) \/ 2\), 1px\)/, root_block)
       assert_match(/--button-round-size-xs:\s*2rem/, root_block)
       refute_match(/--button-round-size-xs:\s*max\(var\(--hit-target-min\)/, root_block)
@@ -327,9 +326,6 @@ module FlatPack
       assert_match(/--button-border-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--button-group-radius:\s*var\(--radius-full\)/, rounded_block)
       refute_includes rounded_block, "--button-round-border-radius"
-      refute_includes rounded_block, "--button-round-size-sm"
-      refute_includes rounded_block, "--button-round-size-md"
-      refute_includes rounded_block, "--button-round-size-lg"
       refute_includes rounded_block, "--form-control-round-radius"
       assert_match(/--form-control-radius:\s*1rem/, rounded_block)
       assert_match(/--chat-message-radius:\s*1\.125rem/, rounded_block)

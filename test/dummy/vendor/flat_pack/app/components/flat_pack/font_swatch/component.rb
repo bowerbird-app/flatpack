@@ -5,13 +5,17 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10"
-      # "h-[var(--button-round-size-lg)]" "w-[var(--button-round-size-lg)]"
+      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10" "h-12" "w-12"
       # "text-[10px]" "text-xs" "text-sm" "text-base"
       # "min-w-[12rem]" "hover:bg-[var(--surface-hover-background-color)]"
       # "focus:bg-[var(--surface-hover-background-color)]"
       # "aria-selected:bg-[var(--surface-active-background-color)]"
-      SIZES = FlatPack::Shared::SwatchSize::BOX_CLASSES
+      SIZES = {
+        xs: "h-6 w-6",
+        sm: "h-8 w-8",
+        md: "h-10 w-10",
+        lg: "h-12 w-12"
+      }.freeze
 
       FACE_TEXT_SIZES = {
         xs: "text-[10px]",
@@ -162,7 +166,12 @@ module FlatPack
       end
 
       def size_fallback_style
-        FlatPack::Shared::SwatchSize::FALLBACK_STYLES.fetch(@size)
+        case @size
+        when :xs then "width: 1.5rem; height: 1.5rem"
+        when :sm then "width: 2rem; height: 2rem"
+        when :md then "width: 2.5rem; height: 2.5rem"
+        when :lg then "width: 3rem; height: 3rem"
+        end
       end
 
       def render_hidden_input

@@ -15,7 +15,7 @@ Use Font Swatch in theme editors and brand settings alongside Color Swatch. Comp
 |---|---|---|---|---|
 | `font` | String | none | yes | Current CSS `font-family` value. Accepts generic families, quoted/unquoted names, comma stacks, and `var(--token)`. Invalid values raise `ArgumentError`. |
 | `options` | Array | none | yes | Font choices as `[[label, value], …]` or `[{label:, value:}, …]`. Values must be safe CSS font-family strings. Empty or malformed options raise `ArgumentError`. |
-| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`. `:lg` uses `--button-round-size-lg` (`3rem`), the same token a round icon-only Button uses at `:lg`. `:sm` is `2rem` (`h-8`). `:md` is `2.5rem` (`h-10`). `:xs` is `1.5rem` (`h-6`). Invalid values raise `ArgumentError`. |
+| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. |
 | `selected` | Boolean | `false` | no | When true, shows a selected ring on the circle. |
 | `name` | String | `nil` | no | Optional form field name for the hidden input that posts the selected font. |
 | `text` | String | selected option label | no | Human label used as tooltip copy and accessible name. Defaults to the selected option’s label when omitted. |

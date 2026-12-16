@@ -566,9 +566,8 @@ module FlatPack
           variant: :swatches,
           size: :lg
         ))
-        assert_includes page.native.to_html, "h-[var(--button-round-size-lg)]"
-        assert_includes page.native.to_html, "w-[var(--button-round-size-lg)]"
-        assert_includes page.native.to_html, "width: var(--button-round-size-lg); height: var(--button-round-size-lg)"
+        assert_includes page.native.to_html, "h-12 w-12"
+        assert_includes page.native.to_html, "width: 3rem; height: 3rem"
       end
 
       def test_swatches_variant_keeps_disabled_error_required_and_help

@@ -639,8 +639,7 @@ module FlatPack
           assert_includes html, FlatPack::Button::Component::ROUND_RADIUS_CLASS
           assert_includes html, FlatPack::Button::Component::ROUND_ICON_ONLY_SIZES.fetch(size)
           assert_includes html, FlatPack::Button::Component::ICON_ONLY_SIZES.fetch(size)
-          assert_includes html, "fp-hit-slop"
-          refute_includes html, "fp-hit-target"
+          assert_includes html, "fp-hit-target"
           refute_includes html, "rounded-[var(--button-border-radius)]"
           refute_selector "button span", text: "Add to list"
         end
