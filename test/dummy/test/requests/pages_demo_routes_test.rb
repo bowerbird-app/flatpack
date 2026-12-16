@@ -388,6 +388,18 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Last take"
   end
 
+  test "list demo renders a linked row with a menu beside it" do
+    get "/demo/list"
+
+    assert_response :success
+    assert_select "#row-actions li.flat-pack-list-item--stretch", count: 3
+    assert_select "#row-actions a.flat-pack-list-item-link", text: /Chorus/
+    assert_select "#row-actions li > span.flat-pack-list-item-trailing", count: 3
+    assert_select "#row-actions a.flat-pack-list-item-link .flat-pack-list-item-trailing", count: 0
+    assert_select "#row-actions a.flat-pack-list-item-link button", count: 0
+    assert_select "#row-actions .flat-pack-list-item-trailing button[aria-label='Actions for Chorus']"
+  end
+
   test "list demo renders row alignment" do
     get "/demo/list"
 

@@ -40,7 +40,7 @@ Use List when grouped items need consistent spacing and optional active-item sel
 | `icon` | Symbol/String | `nil` | no | Leading icon in `.flat-pack-list-item-icon` (content colour). A String that starts with `<svg` (after leading whitespace) is painted as markup. That string must be trusted host markup, not user input. Ordered lists show the decimal marker and this icon together. In `:key_value`, the icon sits inside the `<dt>` before the key and is `aria-hidden`. |
 | `leading` | String | `nil` | no | Custom leading content text. Not supported when the list layout is `:key_value`. |
 | `trailing` | String | `nil` | no | Trailing content, such as a copy button, at the end of the row. |
-| `href` | String | `nil` | no | Optional link URL. Sanitized and validated; unsafe URLs raise `ArgumentError`. Not supported when the list layout is `:key_value`. |
+| `href` | String | `nil` | no | Optional link URL. Sanitized and validated; unsafe URLs raise `ArgumentError`. Not supported when the list layout is `:key_value`. The anchor wraps the marker, the icon, the leading content, and the copy. `trailing:` renders after the anchor. |
 | `hover` | Boolean | `false` | no | Enables hover background styling. |
 | `active` | Boolean | `false` | no | Applies `--list-item-active-background-color`. `:plain` keeps the flag from painting that fill. |
 | `style` | Symbol | list style | no | `:filled` or `:plain`. Omit it to inherit the list. Outside a list, the row is `:filled`. `:plain` omits the radius and the active fill. A divided list also omits the radius. Anything else raises `ArgumentError`. |
@@ -79,6 +79,8 @@ Render each item inside the list block. The item reads the layout from that rend
 Tailwind must see the grid class literals in `FlatPack::List::KeyValueLayout`, including `grid-cols-subgrid` and `grid-cols-[max-content_var(--fp-list-key-width)_var(--stack-gap-md)_minmax(0,1fr)_max-content]`, plus the `sm:`, `md:`, and `lg:` forms.
 
 Ordered markers use `--list-marker-color`, `--list-marker-min-width`, and `--list-marker-gap`. Leading icons use `--surface-content-color` via `.flat-pack-list-item-icon` so they stay visible next to the number.
+
+A linked row with no `trailing:` is one full-width anchor, same as before. With `trailing:`, the anchor wraps the marker, the icon, the leading content, and the copy, and a layer on that anchor covers the row. The trailing control is the next sibling, class `.flat-pack-list-item-trailing`, and sits above that layer so a click on it does not follow the link. Keyboard focus on the link outlines the whole row with `--button-focus-ring-color`. An open menu raises the row above the next row's layer. `:key_value` does not use this.
 
 `divider: true` draws `.flat-pack-list-divided` rules with `border-radius: 0` and drops the spacing gap. Middle rows stay square so the fill runs to the rule. When the list is the first or last child of a card, or of that card's body slot, the outer corners follow the card: `max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)))`. The card stays `overflow-visible`. The body slot's padding step sets that inset. A divided list outside a card stays square. `style: :plain` drops the gap, the radius, and the active fill. Hover stays. An undivided `:filled` row keeps `--radius-sm`.
 
@@ -189,6 +191,8 @@ moving_recording_id=2b6f8d0d-3c1b-4ec0-9ed0-7a5d8d3b4e11&target_position=2
 - `:key_value` renders a `<dl>`. Each row is a `<div>` with one `<dt>` (the key) and one `<dd>` (the value). There is no `role="list"`.
 - The icon in a key/value row is `aria-hidden`. The key text is the term.
 - The marker slot is `aria-hidden`. Screen readers use the `<ol>` semantics.
+- A linked row's name is the copy inside the anchor. Icons on the row are `aria-hidden`.
+- With `trailing:`, Tab reaches the row link, then each trailing control. The control is not inside the link. Enter on the link follows `href:`.
 - Selectable mode sets `aria-current="page"` on active links.
 - Orderable mode expects stable item IDs so the controller can persist the dragged item's UUID and destination position.
 - Orderable mode can customize the request parameter names with `param_uuid_name` and `param_target_position_name`.

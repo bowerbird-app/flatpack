@@ -851,6 +851,74 @@
   ) %>
 </section>
 
+<section class="mb-12" id="row-actions">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Row actions",
+    anchor_link: true,
+    subtitle: "The row opens the take. The menu stays where it is."
+  ) %>
+
+  <%= render FlatPack::Card::Component.new(padding: :none) do |card| %>
+    <% card.body(padding: :none) do %>
+      <%= render FlatPack::List::Component.new(divider: true, align: :center) do %>
+        <% [
+          ["Chorus", "The loud part", :musical_note, "chorus"],
+          ["Room tone", "Quiet, no talking", :microphone, "room-tone"],
+          ["Last take", "Ready to send", :paper_airplane, "last-take"]
+        ].each do |title, subtitle, icon, track| %>
+          <%= render FlatPack::List::Item.new(
+            icon: icon,
+            title: title,
+            subtitle: subtitle,
+            href: demo_list_path(track: track, anchor: "row-actions"),
+            hover: true,
+            trailing: render(FlatPack::Button::Dropdown::Component.new(
+              text: "Actions for #{title}",
+              icon: :dots,
+              icon_only: true,
+              style: :ghost,
+              size: :xs,
+              round: true,
+              menu_attributes: {id: "row-actions-#{track}-menu"}
+            )) do |dropdown|
+              dropdown.menu_item(text: "Rename")
+              dropdown.menu_item(text: "Duplicate")
+            end
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    class: "mt-6",
+    code: CGI.unescapeHTML(<<~'CODE'),
+      &lt;%= render FlatPack::List::Component.new(divider: true, align: :center) do %&gt;
+        &lt;%= render FlatPack::List::Item.new(
+          icon: :musical_note,
+          title: "Chorus",
+          subtitle: "The loud part",
+          href: take_path,
+          hover: true,
+          trailing: render(FlatPack::Button::Dropdown::Component.new(
+            text: "Actions for Chorus",
+            icon: :dots,
+            icon_only: true,
+            style: :ghost,
+            size: :xs,
+            round: true
+          )) do |dropdown|
+            dropdown.menu_item(text: "Rename")
+            dropdown.menu_item(text: "Duplicate")
+          end
+        ) %&gt;
+      &lt;% end %&gt;
+    CODE
+    title: "Row actions",
+    separated: false
+  ) %>
+</section>
+
 <%
   erb_output_open = "<" + "%="
   erb_tag_close = "%" + ">"

@@ -345,6 +345,38 @@ module FlatPack
         end
         assert_match(/align:/, error.message)
       end
+
+      def test_linked_item_without_trailing_keeps_the_full_row_link
+        render_inline(Item.new(href: "/demo/list", title: "Chorus"))
+
+        assert_selector "li > a.flat-pack-list-item-link[href='/demo/list']", count: 1
+        assert_selector "a.flat-pack-list-item-link.w-full p.fp-list-item-title", text: "Chorus"
+        assert_includes page.native.to_html, "focus-visible:ring-inset"
+        refute_selector ".flat-pack-list-item--stretch"
+        refute_selector ".flat-pack-list-item-trailing"
+        refute_selector "li > a + span"
+      end
+
+      def test_linked_trailing_renders_outside_the_anchor
+        edit = '<button type="button">Edit</button>'.html_safe
+        render_inline(Item.new(href: "/takes/1", title: "Chorus", trailing: edit))
+
+        assert_selector "a.flat-pack-list-item-link[href='/takes/1'] p.fp-list-item-title", text: "Chorus"
+        assert_selector "li.flat-pack-list-item--stretch > a.flat-pack-list-item-link"
+        assert_selector "li.flat-pack-list-item--stretch > span.flat-pack-list-item-trailing > button", text: "Edit"
+        refute_selector "a.flat-pack-list-item-link button"
+        refute_selector "a.flat-pack-list-item-link span.flat-pack-list-item-trailing"
+        refute_includes page.native.to_html, "focus-visible:ring-inset"
+      end
+
+      def test_unlinked_trailing_stays_in_the_row
+        render_inline(Item.new(title: "Chorus", trailing: "Edit"))
+
+        refute_selector "a"
+        refute_selector ".flat-pack-list-item--stretch"
+        refute_selector ".flat-pack-list-item-trailing"
+        assert_selector "li > span.flex-shrink-0", text: "Edit"
+      end
     end
   end
 end

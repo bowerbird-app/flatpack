@@ -3243,6 +3243,33 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   display: inline-flex;
 }
 
+/* The anchor's ::after covers the row. Trailing controls need a higher
+   layer, or that overlay takes the click. An open menu raises the row
+   so it paints above the next row's overlay. */
+.flat-pack-list-item--stretch {
+  position: relative;
+}
+
+.flat-pack-list-item--stretch > a.flat-pack-list-item-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.flat-pack-list-item--stretch > .flat-pack-list-item-trailing {
+  position: relative;
+  z-index: 1;
+}
+
+.flat-pack-list-item--stretch:has(> a.flat-pack-list-item-link:focus-visible) {
+  outline: 2px solid var(--button-focus-ring-color);
+  outline-offset: -2px;
+}
+
+.flat-pack-list-item--stretch:has([aria-expanded="true"]) {
+  z-index: 1;
+}
+
 @keyframes fp-skeleton-shimmer {
   to {
     transform: translateX(180%);
