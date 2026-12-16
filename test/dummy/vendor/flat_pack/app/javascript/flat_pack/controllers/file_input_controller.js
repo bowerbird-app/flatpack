@@ -5,7 +5,7 @@ import { flatPackCopy } from "flat_pack/copy"
 const CHANGE_EVENT = "flat-pack:file-input:change"
 
 export default class extends Controller {
-  static targets = ["input", "fileList", "preview", "validationError", "limitMessage", "button"]
+  static targets = ["input", "fileList", "validationError", "limitMessage", "button"]
   static values = {
     maxSize: Number,
     preview: { type: Boolean, default: true },
@@ -18,6 +18,11 @@ export default class extends Controller {
   connect() {
     this.dragCounter = 0
     this.acceptedFiles = []
+    this.previewUrls = new Map()
+  }
+
+  disconnect() {
+    this.revokeUnusedUrls([])
   }
 
   clickInput(event) {
@@ -110,28 +115,19 @@ export default class extends Controller {
     if (!this.showListValue) return
 
     const files = this.acceptedFiles || []
+    this.revokeUnusedUrls(files)
     if (files.length === 0) {
       this.hideSelection()
       return
     }
 
     this.displayFileList(files)
-    if (this.previewValue) {
-      this.displayPreview(files)
-    } else if (this.hasPreviewTarget) {
-      this.previewTarget.innerHTML = ""
-      this.previewTarget.classList.add("hidden")
-    }
   }
 
   hideSelection() {
     if (this.hasFileListTarget) {
       this.fileListTarget.innerHTML = ""
       this.fileListTarget.classList.add("hidden")
-    }
-    if (this.hasPreviewTarget) {
-      this.previewTarget.innerHTML = ""
-      this.previewTarget.classList.add("hidden")
     }
   }
 
@@ -154,7 +150,7 @@ export default class extends Controller {
     const fileInfo = document.createElement("div")
     fileInfo.className = "flex items-center flex-1 min-w-0"
 
-    const fileIcon = this.createFileIcon()
+    const fileIcon = this.previewValue && this.isImage(file) ? this.createThumbnail(file) : this.createFileIcon()
     const fileName = document.createElement("div")
     fileName.className = "text-sm text-[var(--surface-content-color)] truncate"
     fileName.textContent = file.name
@@ -180,7 +176,8 @@ export default class extends Controller {
 
   createFileIcon() {
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-    icon.setAttribute("class", "h-8 w-8 text-[var(--surface-muted-content-color)] flex-shrink-0")
+    icon.setAttribute("class", "h-10 w-10 flex-shrink-0 text-[var(--surface-muted-content-color)]")
+    icon.setAttribute("aria-hidden", "true")
     icon.setAttribute("fill", "none")
     icon.setAttribute("viewBox", "0 0 24 24")
     icon.setAttribute("stroke", "currentColor")
@@ -208,23 +205,43 @@ export default class extends Controller {
     return button
   }
 
-  displayPreview(files) {
-    if (!this.showListValue || !this.hasPreviewTarget) return
+  isImage(file) {
+    return typeof file.type === "string" && file.type.startsWith("image/")
+  }
 
-    this.previewTarget.innerHTML = ""
-    this.previewTarget.classList.remove("hidden")
+  createThumbnail(file) {
+    const img = document.createElement("img")
+    img.src = this.objectUrlFor(file)
+    img.alt = ""
+    img.className = "h-10 w-10 flex-shrink-0 object-cover rounded-[var(--radius-md)] border border-[var(--surface-border-color)]"
+    return img
+  }
 
-    files.forEach(file => {
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          const img = document.createElement("img")
-          img.src = e.target.result
-          img.className = "w-full h-24 object-cover rounded-[var(--radius-md)] border border-[var(--surface-border-color)]"
-          this.previewTarget.appendChild(img)
-        }
-        reader.readAsDataURL(file)
-      }
+  objectUrlFor(file) {
+    if (!this.previewUrls) this.previewUrls = new Map()
+    if (!this.previewUrls.has(file)) {
+      this.previewUrls.set(file, URL.createObjectURL(file))
+    }
+    return this.previewUrls.get(file)
+  }
+
+  revokeUnusedUrls(files) {
+    if (!this.previewUrls) return
+
+    const keep = new Set()
+    if (this.previewValue) {
+      files.forEach((file) => {
+        if (this.isImage(file)) keep.add(file)
+      })
+    }
+
+    const stale = []
+    this.previewUrls.forEach((url, file) => {
+      if (!keep.has(file)) stale.push(file)
+    })
+    stale.forEach((file) => {
+      URL.revokeObjectURL(this.previewUrls.get(file))
+      this.previewUrls.delete(file)
     })
   }
 

@@ -145,8 +145,7 @@ module FlatPack
             render_upload_icon,
             render_dropzone_text,
             render_validation_error,
-            render_file_list,
-            render_preview_area
+            render_file_list
           ].compact)
         end
       end
@@ -184,15 +183,6 @@ module FlatPack
         content_tag(:div, "", {
           data: {flat_pack__file_input_target: "fileList"},
           class: "mt-4 space-y-2 hidden"
-        })
-      end
-
-      def render_preview_area
-        return unless @preview && show_built_in_list?
-
-        content_tag(:div, "", {
-          data: {flat_pack__file_input_target: "preview"},
-          class: "mt-4 grid grid-cols-3 gap-4 hidden"
         })
       end
 

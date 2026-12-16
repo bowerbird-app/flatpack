@@ -152,16 +152,19 @@ module FlatPack
         assert_selector "[data-flat-pack--file-input-target='fileList']"
       end
 
-      def test_renders_preview_target_when_preview_enabled
+      def test_does_not_render_a_preview_target_when_preview_is_enabled
         render_inline(Component.new(name: "document", preview: true))
 
-        assert_selector "[data-flat-pack--file-input-target='preview']"
+        refute_selector "[data-flat-pack--file-input-target='preview']", visible: :all
+        assert_selector "[data-flat-pack--file-input-preview-value='true']"
+        assert_selector "[data-flat-pack--file-input-target='fileList']", visible: :all
       end
 
       def test_does_not_render_preview_target_when_preview_disabled
         render_inline(Component.new(name: "document", preview: false))
 
-        refute_selector "[data-flat-pack--file-input-target='preview']"
+        refute_selector "[data-flat-pack--file-input-target='preview']", visible: :all
+        assert_selector "[data-flat-pack--file-input-preview-value='false']"
       end
 
       def test_renders_with_max_size
@@ -412,7 +415,7 @@ module FlatPack
         render_inline(Component.new(name: "document", preview: true))
 
         assert_selector "[data-flat-pack--file-input-target='fileList']", visible: :all
-        assert_selector "[data-flat-pack--file-input-target='preview']", visible: :all
+        refute_selector "[data-flat-pack--file-input-target='preview']", visible: :all
         assert_selector "[data-flat-pack--file-input-show-list-value='true']"
       end
 

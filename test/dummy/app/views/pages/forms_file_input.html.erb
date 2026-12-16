@@ -16,16 +16,18 @@
     <%= render FlatPack::Card::Component.new do |card| %>
       <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
         <p id="file-input-log" role="status" aria-live="polite" data-file-input-demo-target="log" class="text-sm text-[var(--surface-content-color)]">
-          Choose or drop a file. The names show up here.
+          Choose or drop files. The names show up here.
         </p>
 
         <div id="file-input-with-list" class="p-6">
           <%= render FlatPack::FileInput::Component.new(
-            name: "avatar",
-            label: "Profile picture",
-            accept: "image/png,image/jpeg,image/gif",
-            max_size: 2_097_152,
-            help_text: "PNG, JPEG, or GIF images up to 2 MB are accepted.",
+            name: "attachments[]",
+            id: "mixed-files",
+            label: "Attachments",
+            accept: "image/png,image/jpeg,image/gif,.pdf",
+            multiple: true,
+            max_size: 5_242_880,
+            help_text: "Pictures and PDFs. A picture shows in the row.",
             preview: true
           ) %>
         </div>
@@ -33,6 +35,7 @@
         <div data-file-input-host="progress">
           <%= render FlatPack::FileInput::Component.new(
             name: "documents",
+            id: "documents",
             label: "Documents",
             accept: ".pdf,.doc,.docx",
             multiple: true,
@@ -103,6 +106,14 @@
     &lt;div
       data-controller=&quot;file-input-demo&quot;
       data-action=&quot;flat-pack:file-input:change-&gt;file-input-demo#selected&quot;&gt;
+      &lt;%= render FlatPack::FileInput::Component.new(
+        name: &quot;attachments[]&quot;,
+        label: &quot;Attachments&quot;,
+        accept: &quot;image/png,image/jpeg,.pdf&quot;,
+        multiple: true,
+        preview: true
+      ) %&gt;
+
       &lt;%= render FlatPack::FileInput::Component.new(
         name: &quot;documents&quot;,
         multiple: true,
