@@ -29,9 +29,10 @@ Use Card to group related content in a consistent surface with optional hover an
 Behavior note:
 - The card does not set a height. A grid stretches a card that is the cell. Pass `class: "h-full"` when the card should fill a parent that already has a height.
 - Card root uses `overflow-visible` by default so pop-out UI (for example, dropdown menus) is not clipped by the card container.
+- A divided list that is the first or last child of the card, or of the body slot, follows the card corner on that outer edge. Middle rows stay square. The corner length is `max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)))`. See [List](list.md).
 - When the `media` slot is present, card root switches to `overflow-hidden` to preserve media edge clipping.
 - The `body` slot applies `overflow-hidden` by default to prevent inner content from overflowing the card boundaries.
-- The root sets `data-fp-card-padding` to the card's `padding:` step (`none`, `sm`, `md`, or `lg`), including when slots move the padding utility onto the header, footer, or media slot. `FlatPack::Card::Stat::Component` publishes `md`, which is the padding it already uses.
+- The root sets `data-fp-card-padding` to the card's `padding:` step (`none`, `sm`, `md`, or `lg`), including when slots move the padding utility onto the header, footer, or media slot. The body slot publishes its own step on the body element and sets `--card-inset` from that step. `FlatPack::Card::Stat::Component` publishes `md`, which is the padding it already uses.
 - `variant: :featured` adds `.fp-card--featured` and `data-fp-card-variant="featured"`. The default variant adds neither. Featured still uses the same slots. It does not add an `actions` slot. Header is the top action row. Footer is the bottom action row.
 - `body_align: :start` (or omit it) leaves markup unchanged. `:center` and `:end` only add the matching `fp-card--body-*` class on the root.
 

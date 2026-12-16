@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-16
+
+### Fixed
+- A divided `FlatPack::List` inside a `FlatPack::Card` follows the card corner. The first row's top corners and the last row's bottom corners use `max(0px, var(--card-radius) - var(--card-border-width) - var(--card-inset))`, so the hover fill stays inside the rounded border. Middle rows stay square. The card stays `overflow-visible`. The body slot publishes `data-fp-card-padding` and sets `--card-inset` from its own padding, including `padding: :none`.
+
+### Upgrade notes
+- Patch bump from 0.5.4. Bump the gem. Hosts that copy `flat_pack/application.css`, `flat_pack/variables.css`, or the Card body component by hand should take those files. Rounded `--card-border-width` is `0px` so corner math stays a length. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Flush divided lists pick up the card corner. A padded list stays square when that padding covers the radius. Menus in a card still overflow.
+
 ## [0.5.4] - 2026-12-16
 
 ### Changed

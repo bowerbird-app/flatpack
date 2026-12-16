@@ -344,7 +344,7 @@ module FlatPack
       refute_match(/--chip-border-radius:\s*var\(--radius-full\)/, rounded_block)
       assert_match(/--card-radius:\s*var\(--radius-xl\)/, rounded_block)
       assert_match(/--inline-edit-radius:\s*var\(--radius-xl\)/, rounded_block)
-      assert_match(/--card-border-width:\s*0;/, rounded_block)
+      assert_match(/--card-border-width:\s*0px;/, rounded_block)
       assert_match(/--card-shadow:\s*var\(--shadow-sm\)/, rounded_block)
       assert_match(/--menu-radius:\s*var\(--radius-xl\)/, rounded_block)
       assert_match(/--modal-radius:\s*var\(--radius-xl\)/, rounded_block)
