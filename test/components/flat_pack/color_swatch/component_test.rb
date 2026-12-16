@@ -39,6 +39,7 @@ module FlatPack
         render_inline(Component.new(color: "#333333", text: "Accent", name: "theme[accent]"))
 
         assert_selector "input[type='color'][name='theme[accent]']"
+        refute_selector "input[type='hidden']", visible: :hidden
       end
 
       def test_omits_form_name_when_absent
@@ -113,7 +114,20 @@ module FlatPack
         render_inline(Component.new(color: "var(--color-primary)", text: "Primary"))
 
         assert_includes page.native.to_html, "background-color: var(--color-primary)"
-        assert_selector "input[type='color'][value='#000000']"
+        assert_selector "[data-flat-pack--color-swatch-color-value='var(--color-primary)']"
+        refute_selector "input[type='color'][value='#000000']"
+        refute_selector "input[type='hidden']"
+        refute_selector "input[type='color'][name]"
+      end
+
+      def test_named_css_variable_submits_the_original_token
+        render_inline(Component.new(color: "var(--color-primary)", text: "Primary", name: "theme[accent]"))
+
+        assert_includes page.native.to_html, "background-color: var(--color-primary)"
+        assert_selector "input[type='hidden'][name='theme[accent]'][value='var(--color-primary)']", visible: :hidden
+        assert_selector "[data-flat-pack--color-swatch-target='submitted']", visible: :hidden
+        refute_selector "input[type='color'][name]"
+        refute_selector "input[type='color'][value='#000000']"
       end
 
       def test_value_overrides_input_hex
