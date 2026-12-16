@@ -752,8 +752,8 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --button-icon-only-padding-sm: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --button-icon-only-padding-md: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --button-icon-only-padding-lg: round(nearest, calc(var(--space-3) * var(--density)), 1px);
-  --button-round-size-sm: 2.75rem;
-  --button-round-size-md: 2.75rem;
+  --button-round-size-sm: max(var(--hit-target-min), calc((var(--button-icon-only-padding-sm) * 2) + 1rem + 2px));
+  --button-round-size-md: max(var(--hit-target-min), calc((var(--button-icon-only-padding-md) * 2) + 1.25rem + 2px));
   --button-round-size-lg: 3rem;
   --alert-border-radius: var(--radius-lg);
   --alert-padding-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);

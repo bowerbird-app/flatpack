@@ -77,7 +77,7 @@ Local `items:` ranking prefers exact title, then title prefix, then title substr
 
 ## Collapsible toolbar
 
-`collapsible: true` rests the field as a square icon button. The button is `FlatPack::Button` with `icon_only: true`. Its corner is `--search-input-radius`, painted on `.fp-search__toggle`, the same token `.fp-search__input` uses. The button stays square at `--button-round-size-sm` (`2.75rem`), `--button-round-size-md` (`2.75rem`), or `--button-round-size-lg` (`3rem`). A full radius on that square is a circle. Click, Enter, or Space grows the shell to `--search-expanded-width` (capped at the parent's width) and focuses the input.
+`collapsible: true` rests the field as a square icon button. The button is `FlatPack::Button` with `icon_only: true`. Its corner is `--search-input-radius`, painted on `.fp-search__toggle`, the same token `.fp-search__input` uses. The button stays square at `--button-round-size-sm`, `--button-round-size-md`, or `--button-round-size-lg` (`3rem`). A full radius on that square is a circle. Click, Enter, or Space grows the shell to `--search-expanded-width` (capped at the parent's width) and focuses the input.
 
 The open field keeps the plain search padding. Its magnifying glass uses `FlatPack::Button::Component.painted_icon_size` and sits in the same box as the button, so the glyph keeps its size. The toggle is icon-only, so it skips the optical nudge and the glass is centred in the circle. The field icon beside the placeholder keeps `-translate-y-0.5`. `grow: :end` keeps that box on the start edge. `grow: :start` keeps it on the end edge, and the clear button moves to the start edge. A plain field still uses `ICON_SIZES` (`sm` and `md` paint `sm`, `lg` paints `md`).
 
