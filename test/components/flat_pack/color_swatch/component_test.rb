@@ -130,6 +130,14 @@ module FlatPack
         refute_selector "input[type='color'][value='#000000']"
       end
 
+      def test_disabled_named_css_variable_posts_nothing
+        render_inline(Component.new(color: "var(--color-primary)", text: "Primary", name: "theme[accent]", disabled: true))
+
+        assert_selector "input[type='hidden'][name='theme[accent]'][disabled]", visible: :hidden
+        assert_selector "input[type='color'][disabled]"
+        refute_selector "input[type='color'][name]"
+      end
+
       def test_value_overrides_input_hex
         render_inline(Component.new(color: "var(--color-primary)", value: "#123456", text: "Primary"))
 

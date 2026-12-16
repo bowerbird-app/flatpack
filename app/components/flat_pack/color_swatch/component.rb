@@ -14,6 +14,7 @@ module FlatPack
         lg: "h-[var(--button-round-size-lg)] w-[var(--button-round-size-lg)]"
       }.freeze
 
+      DEFAULT_COLOR = "#000000"
       RESET_ACTIONS = "color-swatch:reset->flat-pack--color-swatch#reset"
 
       def initialize(
@@ -146,6 +147,7 @@ module FlatPack
         attrs = {
           type: "color",
           id: input_id,
+          value: picker_hex,
           disabled: @disabled,
           class: classes(
             "absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0",
@@ -157,7 +159,6 @@ module FlatPack
             action: "input->flat-pack--color-swatch#update change->flat-pack--color-swatch#update"
           }
         }
-        attrs[:value] = picker_hex if picker_hex
         attrs[:name] = @name if @name && !submitted_hidden_input?
 
         attrs
@@ -180,7 +181,7 @@ module FlatPack
       end
 
       def submitted_hidden_input?
-        @name.present? && picker_hex.nil?
+        @name.present? && !css_hex_color?(submitted_color)
       end
 
       def submitted_input_attributes
@@ -188,23 +189,28 @@ module FlatPack
           type: "hidden",
           name: @name,
           value: submitted_color,
+          disabled: @disabled,
           data: {flat_pack__color_swatch_target: "submitted"}
         }
       end
 
       def picker_hex
         candidate = submitted_color.to_s
-        return candidate.downcase if hex6?(candidate)
+        return candidate if css_hex_color?(candidate)
 
         nil
       end
 
       def controller_color_value
-        picker_hex || submitted_color
+        candidate = picker_hex.to_s.downcase
+        return candidate if candidate.match?(/\A#[0-9a-f]{6}\z/)
+        return DEFAULT_COLOR if css_hex_color?(submitted_color)
+
+        submitted_color
       end
 
-      def hex6?(color)
-        color.to_s.match?(/\A#[0-9a-f]{6}\z/i)
+      def css_hex_color?(color)
+        FlatPack::AttributeSanitizer::CSS_HEX_COLOR_PATTERN.match?(color.to_s)
       end
 
       def normalize_color(color)
