@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-16
+
+### Changed
+- Navigable `FlatPack::Modal` loading uses title and text skeletons only. The circle spinner is gone from the turbo-frame placeholder and from the in-dialog loading overlay. Non-navigable modals are unchanged.
+
+### Upgrade notes
+- Patch bump from 0.5.2. `0.5.3` is reserved by an open PR. Bump the gem. Hosts that copy the Modal ViewComponent by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- A screen still shows skeletons while the frame loads. Prefetch still skips the overlay. Failed loads still show **Try again**.
+
 ## [0.5.2] - 2026-12-16
 
 ### Changed
