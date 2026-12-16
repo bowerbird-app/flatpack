@@ -25,7 +25,7 @@
  *   would snap a dark region inside rounded back to the compact inset or the moderate corner.
  * [data-theme~="…"] named blocks override only tokens that differ. Dark and ocean inherit spacing and shape.
  * [data-theme~="rounded"] shifts space-2..space-6, those remapped shells, and the shape tokens above.
- *   It also sets the backdrop wash, --card-border-width: 0, and --card-shadow: var(--shadow-sm).
+ *   It also sets the backdrop wash, --card-border-width: 0px, and --card-shadow: var(--shadow-sm).
  *   That block is after [data-theme~="dark"], same specificity,
  *   so data-theme="rounded dark" keeps the rounded wash. Buttons, badges, tabs, and the
  *   outlined button group become pills.
@@ -2239,7 +2239,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --chat-message-radius: 1.125rem;
   --chat-message-padding-x: 0.875rem;
   --chat-message-padding-y: 0.625rem;
-  --card-border-width: 0;
+  --card-border-width: 0px;
   --card-shadow: var(--shadow-sm);
   --card-radius: var(--radius-xl);
   --inline-edit-radius: var(--radius-xl);

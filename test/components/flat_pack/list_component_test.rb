@@ -82,6 +82,52 @@ module FlatPack
         assert_includes square, "border-radius: 0;"
       end
 
+      def test_divided_rows_on_a_card_follow_the_card_corner
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        layer_end = layered_components_end_index(css)
+        corner = css[/\.fp-card > \.flat-pack-list\.flat-pack-list-divided:first-child > :first-child,.*?\n\}/m]
+
+        refute_nil corner
+        assert_operator css.index(corner), :>, layer_end
+        assert_includes corner, ".fp-card > [data-fp-card-padding]:first-child > .flat-pack-list.flat-pack-list-divided:first-child > :first-child"
+        assert_includes corner, "border-top-left-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));"
+        assert_includes corner, "border-top-right-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));"
+        refute_includes corner, "overflow"
+
+        bottom = css[/\.fp-card > \.flat-pack-list\.flat-pack-list-divided:last-child > :last-child,.*?\n\}/m]
+        refute_nil bottom
+        assert_operator css.index(bottom), :>, css.index(corner)
+        assert_includes bottom, ".fp-card > [data-fp-card-padding]:last-child > .flat-pack-list.flat-pack-list-divided:last-child > :last-child"
+        assert_includes bottom, "border-bottom-left-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));"
+        assert_includes css, ".fp-card > [data-fp-card-padding=\"none\"] {\n  --card-inset: 0px;\n}"
+      end
+
+      def test_flush_card_body_keeps_overflow_visible_around_a_divided_list
+        render_inline(FlatPack::Card::Component.new(padding: :none)) do |card|
+          card.body(padding: :none) do
+            vc_test_controller.view_context.render(Component.new(divider: true)) do
+              Item.new(hover: true).with_content("First").render_in(vc_test_controller.view_context)
+            end
+          end
+        end
+
+        assert_selector ".fp-card.overflow-visible"
+        refute_selector ".fp-card.overflow-hidden"
+        assert_selector ".fp-card > [data-fp-card-padding='none'] > ul.flat-pack-list-divided > li", text: "First"
+        assert_includes page.find(".fp-card li")[:class], "hover:bg-[var(--list-item-hover-background-color)]"
+        refute_includes page.find(".fp-card li")[:class], "rounded-[var(--radius-sm)]"
+      end
+
+      def test_divided_list_can_be_the_card_content
+        list = vc_test_controller.view_context.render(Component.new(divider: true)) {
+          Item.new(hover: true).with_content("Only").render_in(vc_test_controller.view_context)
+        }
+        render_inline(FlatPack::Card::Component.new(padding: :none)) { list }
+
+        assert_selector ".fp-card.overflow-visible > ul.flat-pack-list-divided:first-child > li", text: "Only"
+        assert_equal "none", page.find(".fp-card")["data-fp-card-padding"]
+      end
+
       def test_renders_dense_spacing
         render_inline(Component.new(spacing: :dense)) { "content" }
         html = page.native.to_html

@@ -250,6 +250,69 @@
   ) %>
 </section>
 
+<section class="mb-12" id="divided-in-card">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "In a card",
+    anchor_link: true,
+    subtitle: "A divided list follows the card corner. A menu still pops out."
+  ) %>
+
+  <div class="grid gap-6 md:grid-cols-2 max-w-3xl">
+    <div id="divided-card">
+      <%= render FlatPack::Card::Component.new(padding: :none) do |card| %>
+        <% card.body(padding: :none) do %>
+          <%= render FlatPack::List::Component.new(divider: true) do %>
+            <%= render FlatPack::List::Item.new(hover: true) do %>
+              First take
+            <% end %>
+            <%= render FlatPack::List::Item.new(hover: true) do %>
+              Room tone
+            <% end %>
+            <%= render FlatPack::List::Item.new(hover: true) do %>
+              Last take
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div id="card-menu">
+      <%= render FlatPack::Card::Component.new(padding: :none) do |card| %>
+        <% card.body(padding: :none) do %>
+          <div class="flex justify-end p-3">
+            <%= render FlatPack::Button::Dropdown::Component.new(
+              id: "card-menu-dropdown",
+              text: "More",
+              style: :ghost,
+              menu_attributes: {id: "card-menu-panel"}
+            ) do |dropdown| %>
+              <% dropdown.menu_item(text: "Duplicate", href: "#divided-in-card") %>
+              <% dropdown.menu_item(text: "Archive", href: "#divided-in-card") %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    class: "mt-6",
+    code: CGI.unescapeHTML(<<~'CODE'),
+      &lt;%= render FlatPack::Card::Component.new(padding: :none) do |card| %&gt;
+        &lt;% card.body(padding: :none) do %&gt;
+          &lt;%= render FlatPack::List::Component.new(divider: true) do %&gt;
+            &lt;%= render FlatPack::List::Item.new(hover: true) do %&gt;
+              First take
+            &lt;% end %&gt;
+          &lt;% end %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+    title: "In a card",
+    separated: false
+  ) %>
+</section>
+
 <section class="mb-12" id="plain-rows">
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Plain rows",

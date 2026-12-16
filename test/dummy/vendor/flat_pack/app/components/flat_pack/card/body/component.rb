@@ -32,8 +32,13 @@ module FlatPack
         end
 
         def merged_system_arguments(default_classes)
+          data = {fp_card_padding: @padding.to_s}
+          caller_data = @system_arguments[:data]
+          data = data.merge(caller_data) if caller_data.present?
+
           @system_arguments.merge(
-            class: class_names(default_classes, @system_arguments[:class])
+            class: class_names(default_classes, @system_arguments[:class]),
+            data: data
           )
         end
 

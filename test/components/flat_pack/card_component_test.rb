@@ -366,6 +366,17 @@ module FlatPack
         assert_includes html, "py-2"
       end
 
+      def test_body_publishes_its_padding_step
+        render_inline(Body::Component.new(padding: :none, data: {testid: "flush"})) { "Body" }
+
+        body = page.find("div")
+        assert_equal "none", body["data-fp-card-padding"]
+        assert_equal "flush", body["data-testid"]
+
+        render_inline(Body::Component.new) { "Body" }
+        assert_equal "md", page.find("div")["data-fp-card-padding"]
+      end
+
       def test_body_merges_custom_classes_with_defaults
         render_inline(Body::Component.new(class: "space-y-4")) { "Body" }
         html = page.native.to_html

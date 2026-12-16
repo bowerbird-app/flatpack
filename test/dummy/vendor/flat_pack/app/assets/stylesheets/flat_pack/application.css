@@ -1307,6 +1307,24 @@
   --card-inset: var(--card-padding-lg);
 }
 
+/* The body slot pads itself. Its step replaces the card's so a flush
+   list follows the real corner, not the card padding attribute. */
+.fp-card > [data-fp-card-padding="none"] {
+  --card-inset: 0px;
+}
+
+.fp-card > [data-fp-card-padding="sm"] {
+  --card-inset: var(--card-padding-sm);
+}
+
+.fp-card > [data-fp-card-padding="md"] {
+  --card-inset: var(--card-padding-md);
+}
+
+.fp-card > [data-fp-card-padding="lg"] {
+  --card-inset: var(--card-padding-lg);
+}
+
 /* The page token is the default colour behind focus rings, swatch gaps, avatar
  * rings, range thumb borders, and timeline marker dots. A raised surface
  * resets those tokens to its own fill. --flat-pack-surface-fill is local.
@@ -3117,12 +3135,29 @@ ol.flat-pack-list {
   }
 }
 
-/* A divided row is square. The fill runs to the rule on every edge.
-   The rounded container clips the first and last rows. The row itself has no radius. */
+/* A divided row is square so the fill meets the rule.
+   On a card, the row that sits on a corner follows that corner.
+   The card stays overflow-visible, so a menu can leave it. */
 .flat-pack-list.flat-pack-list-divided > li,
 .flat-pack-list.flat-pack-list-divided > li > a,
 .flat-pack-list.flat-pack-list-divided.flat-pack-list--key-value > .flat-pack-list-key-value-row {
   border-radius: 0;
+}
+
+.fp-card > .flat-pack-list.flat-pack-list-divided:first-child > :first-child,
+.fp-card > .flat-pack-list.flat-pack-list-divided:first-child > :first-child > a,
+.fp-card > [data-fp-card-padding]:first-child > .flat-pack-list.flat-pack-list-divided:first-child > :first-child,
+.fp-card > [data-fp-card-padding]:first-child > .flat-pack-list.flat-pack-list-divided:first-child > :first-child > a {
+  border-top-left-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));
+  border-top-right-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));
+}
+
+.fp-card > .flat-pack-list.flat-pack-list-divided:last-child > :last-child,
+.fp-card > .flat-pack-list.flat-pack-list-divided:last-child > :last-child > a,
+.fp-card > [data-fp-card-padding]:last-child > .flat-pack-list.flat-pack-list-divided:last-child > :last-child,
+.fp-card > [data-fp-card-padding]:last-child > .flat-pack-list.flat-pack-list-divided:last-child > :last-child > a {
+  border-bottom-left-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));
+  border-bottom-right-radius: max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)));
 }
 
 /* Row radius must not bend the separator. A 1px rule stays square on every theme. */

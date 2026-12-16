@@ -376,6 +376,18 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "spacing: :none"
   end
 
+  test "list demo renders a divided list inside a card" do
+    get "/demo/list"
+
+    assert_response :success
+    assert_includes response.body, "In a card"
+    assert_includes response.body, "id=\"divided-card\""
+    assert_includes response.body, "id=\"card-menu\""
+    assert_includes response.body, "flat-pack-list-divided"
+    assert_includes response.body, "First take"
+    assert_includes response.body, "Last take"
+  end
+
   test "list demo renders row alignment" do
     get "/demo/list"
 
