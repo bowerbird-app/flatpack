@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-16
+
+### Fixed
+- `FlatPack::FileInput` dropzone lists each file once. An image with `preview: true` (the default) shows a 40px thumbnail in that row, in the icon slot, with `object-cover` and the row's corner radius. Other files keep the file icon. `preview: false` keeps the icon for images too. The separate preview grid is gone. Object URLs for thumbnails are revoked when a file is removed or the selection is replaced. The remove button, the name, the size, and `flat-pack:file-input:change` are unchanged. A thumbnail's `alt` is empty because the name is in the row.
+
+### Upgrade notes
+- Patch bump from 0.5.0. Bump the gem. Hosts that copy `file_input_controller.js` or the FileInput component by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- There is no preview target. Image thumbnails render inside the file row. `preview: false` and `show_file_list: false` still skip thumbnails. The change event is still `{ files }`.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

@@ -15,12 +15,16 @@ function loadController() {
     .replace("export default class extends Controller", "class FileInputController extends Controller") +
     "\nmodule.exports = FileInputController\n"
 
-  function makeNode() {
+  function makeNode(tag = "div") {
     const names = new Set()
+    const attrs = {}
     return {
+      tagName: tag,
       className: "",
       textContent: "",
       innerHTML: "",
+      alt: "",
+      src: "",
       type: "",
       disabled: false,
       files: [],
@@ -32,21 +36,37 @@ function loadController() {
         contains(name) { return names.has(name) }
       },
       appendChild(child) { this.children.push(child); return child },
-      setAttribute() {},
+      setAttribute(name, value) {
+        attrs[name] = value
+        if (name === "class") this.className = value
+      },
+      getAttribute(name) { return attrs[name] },
       addEventListener(type, handler) { this.handler = handler; this.eventType = type },
       focus() { this.focused = true },
       click() { this.clicked = true }
     }
   }
 
+  const urls = {created: [], revoked: []}
   const context = {
     module: {exports: {}},
     exports: {},
     console,
     setTimeout() {},
+    Map,
     document: {
-      createElement() { return makeNode() },
-      createElementNS() { return makeNode() }
+      createElement(tag) { return makeNode(tag) },
+      createElementNS(_namespace, tag) { return makeNode(tag) }
+    },
+    URL: {
+      createObjectURL(file) {
+        const url = `blob:${urls.created.length + 1}:${file.name}`
+        urls.created.push(url)
+        return url
+      },
+      revokeObjectURL(url) {
+        urls.revoked.push(url)
+      }
     },
     CustomEvent: class {
       constructor(type, options = {}) {
@@ -59,11 +79,11 @@ function loadController() {
   context.globalThis = context
 
   vm.runInNewContext(source, context, {filename: filePath})
-  return context.module.exports
+  return {Controller: context.module.exports, urls}
 }
 
 function build(overrides = {}) {
-  const ControllerClass = loadController()
+  const {Controller: ControllerClass, urls} = loadController()
   const controller = new ControllerClass()
   const events = []
   const element = {
@@ -79,7 +99,7 @@ function build(overrides = {}) {
     clicked: false,
     click() { this.clicked = true }
   }
-  const fileList = {innerHTML: "", classList: classList(), appendChild() {}}
+  const fileList = listTarget()
   const limitMessage = {textContent: "", classList: classList(["hidden"])}
   const button = {focused: false, focus() { this.focused = true }}
 
@@ -90,7 +110,6 @@ function build(overrides = {}) {
   controller.validationErrorTarget = {textContent: "", classList: classList(["hidden"])}
   controller.buttonTarget = button
   controller.hasFileListTarget = true
-  controller.hasPreviewTarget = false
   controller.hasLimitMessageTarget = true
   controller.hasValidationErrorTarget = true
   controller.hasButtonTarget = false
@@ -103,7 +122,37 @@ function build(overrides = {}) {
   Object.assign(controller, overrides)
   controller.connect()
 
-  return {controller, events, input, fileList, limitMessage, button}
+  return {controller, events, input, fileList, limitMessage, button, urls}
+}
+
+function listTarget() {
+  const children = []
+  const names = new Set(["hidden"])
+  const el = {
+    children,
+    classList: {
+      add(name) { names.add(name) },
+      remove(name) { names.delete(name) },
+      contains(name) { return names.has(name) }
+    },
+    appendChild(child) { children.push(child); return child }
+  }
+  let html = ""
+  Object.defineProperty(el, "innerHTML", {
+    get() { return html },
+    set(value) {
+      html = String(value)
+      if (html === "") children.splice(0, children.length)
+    }
+  })
+  return el
+}
+
+function walk(node, found = []) {
+  if (!node) return found
+  found.push(node)
+  for (const child of node.children || []) walk(child, found)
+  return found
 }
 
 function classList(initial = []) {
@@ -229,7 +278,6 @@ test("show_file_list false dispatches { files } on every selection and skips the
   const {controller, events, input} = build({
     showListValue: false,
     hasFileListTarget: false,
-    hasPreviewTarget: false,
     fileListTarget: {
       set innerHTML(_value) { listed = true },
       classList: classList(),
@@ -262,4 +310,86 @@ test("an empty selection dispatches an empty file list", () => {
 
   assert.equal(events.length, 1)
   assert.equal(events[0].detail.files.length, 0)
+})
+
+test("preview puts an image thumbnail in the row and leaves a pdf on the file icon", () => {
+  const {controller, events, input, fileList, urls} = build({previewValue: true})
+  const image = {name: "cover.png", size: 2048, type: "image/png"}
+  const pdf = {name: "notes.pdf", size: 4096, type: "application/pdf"}
+  input.files = [image, pdf]
+
+  controller.handleFiles({target: input})
+
+  assert.equal(events.length, 1)
+  assert.equal(events[0].type, "flat-pack:file-input:change")
+  assert.deepEqual(Object.keys(events[0].detail), ["files"])
+  assert.equal(events[0].detail.files.length, 2)
+  assert.equal(fileList.children.length, 2)
+
+  const imageNodes = walk(fileList.children[0])
+  const pdfNodes = walk(fileList.children[1])
+  const thumbnail = imageNodes.find((node) => node.tagName === "img")
+  assert.equal(thumbnail.alt, "")
+  assert.equal(thumbnail.src, "blob:1:cover.png")
+  assert.match(thumbnail.className, /\bh-10\b/)
+  assert.match(thumbnail.className, /\bw-10\b/)
+  assert.match(thumbnail.className, /\bobject-cover\b/)
+  assert.match(thumbnail.className, /rounded-\[var\(--radius-md\)\]/)
+  assert.equal(imageNodes.some((node) => node.textContent === "cover.png"), true)
+  assert.equal(pdfNodes.some((node) => node.tagName === "img"), false)
+  const icon = pdfNodes.find((node) => node.tagName === "svg")
+  assert.match(icon.className, /\bh-10\b/)
+  assert.match(icon.className, /\bw-10\b/)
+  assert.equal(urls.created.length, 1)
+  assert.equal(urls.revoked.length, 0)
+})
+
+test("preview false keeps the file icon for an image and creates no object URL", () => {
+  const {controller, input, fileList, urls} = build({previewValue: false})
+  input.files = [{name: "cover.png", size: 10, type: "image/png"}]
+
+  controller.handleFiles({target: input})
+
+  const nodes = walk(fileList.children[0])
+  assert.equal(nodes.some((node) => node.tagName === "img"), false)
+  assert.equal(nodes.some((node) => node.tagName === "svg"), true)
+  assert.equal(urls.created.length, 0)
+})
+
+test("replacing a selection revokes the previous thumbnail URL", () => {
+  const {controller, input, urls} = build({previewValue: true})
+  input.files = [{name: "a.png", size: 10, type: "image/png"}]
+  controller.handleFiles({target: input})
+  const first = urls.created[0]
+
+  input.files = [{name: "b.png", size: 12, type: "image/png"}]
+  controller.handleFiles({target: input})
+
+  assert.deepEqual(urls.revoked, [first])
+  assert.equal(urls.created.length, 2)
+  assert.notEqual(urls.created[1], first)
+})
+
+test("removing an image revokes its URL and keeps the other thumbnail", () => {
+  const {controller, events, input, fileList, urls} = build({previewValue: true})
+  const firstImage = {name: "a.png", size: 10, type: "image/png"}
+  const secondImage = {name: "b.png", size: 12, type: "image/png"}
+  const files = [firstImage, secondImage]
+  input.files = files
+  controller.handleFiles({target: input})
+  const first = urls.created[0]
+  const second = urls.created[1]
+
+  controller.removeFile(0)
+
+  assert.equal(input.files, files)
+  assert.equal(events.length, 2)
+  assert.deepEqual(Object.keys(events[1].detail), ["files"])
+  assert.equal(events[1].detail.files.length, 1)
+  assert.equal(events[1].detail.files[0], secondImage)
+  assert.deepEqual(urls.revoked, [first])
+  assert.equal(urls.created.length, 2)
+  assert.equal(fileList.children.length, 1)
+  const thumbnail = walk(fileList.children[0]).find((node) => node.tagName === "img")
+  assert.equal(thumbnail.src, second)
 })
