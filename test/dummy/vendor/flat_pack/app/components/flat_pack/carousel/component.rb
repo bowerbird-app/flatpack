@@ -8,6 +8,7 @@ module FlatPack
       VARIANTS = %i[default logo_slider].freeze
       THUMBS_POSITIONS = %i[top bottom].freeze
       THUMBS_ALIGNMENTS = %i[start center end].freeze
+      INDICATOR_POSITIONS = %i[overlay below].freeze
       CAPTION_MODES = %i[below overlay].freeze
       FITS = %i[cover contain].freeze
       DEFAULT_ARIA_LABEL = "Carousel"
@@ -51,6 +52,7 @@ module FlatPack
         thumbs_position: :bottom,
         thumbs_alignment: :center,
         show_indicators: true,
+        indicators_position: :overlay,
         show_controls: nil,
         controls_on_hover: false,
         autoplay: nil,
@@ -93,6 +95,7 @@ module FlatPack
         @thumbs_position = thumbs_position.to_sym
         @thumbs_alignment = thumbs_alignment.to_sym
         @show_indicators = !!show_indicators
+        @indicators_position = indicators_position.to_sym
         @show_controls = if show_controls.nil?
           @variant != :logo_slider
         else
@@ -149,6 +152,7 @@ module FlatPack
             (thumbs_visible? && @thumbs_position == :top && !stage_layout?) ? render_thumbs : nil,
             render_viewport,
             (@show_captions && @caption_mode == :below) ? render_below_caption : nil,
+            (indicators_below? ? render_indicators_below : nil),
             (thumbs_visible? && (@thumbs_position == :bottom || stage_layout?)) ? render_thumbs : nil
           ].compact)
         end
@@ -393,7 +397,7 @@ module FlatPack
       end
 
       def render_footer
-        footer_classes = if indicators_visible?
+        footer_classes = if indicators_in_footer?
           "absolute inset-x-0 bottom-3 z-20 grid grid-cols-[1fr_auto_1fr] items-center px-3"
         else
           "absolute inset-x-0 bottom-3 z-20 flex justify-end px-3"
@@ -401,10 +405,16 @@ module FlatPack
 
         content_tag(:div, class: footer_classes) do
           safe_join([
-            (indicators_visible? ? content_tag(:div, nil) : nil),
-            (indicators_visible? ? render_indicators : nil),
+            (indicators_in_footer? ? content_tag(:div, nil) : nil),
+            (indicators_in_footer? ? render_indicators : nil),
             (counter_visible? ? render_counter : nil)
           ].compact)
+        end
+      end
+
+      def render_indicators_below
+        content_tag(:div, class: "mt-3 flex justify-center") do
+          render_indicators
         end
       end
 
@@ -413,7 +423,15 @@ module FlatPack
       end
 
       def footer_visible?
-        indicators_visible? || counter_visible?
+        indicators_in_footer? || counter_visible?
+      end
+
+      def indicators_in_footer?
+        indicators_visible? && @indicators_position == :overlay
+      end
+
+      def indicators_below?
+        @indicators_position == :below && indicators_visible?
       end
 
       def counter_visible?
@@ -978,6 +996,7 @@ module FlatPack
 
       def validate_configuration!
         validate_option!(:variant, @variant, VARIANTS)
+        validate_option!(:indicators_position, @indicators_position, INDICATOR_POSITIONS)
         validate_option!(:thumbs_position, @thumbs_position, THUMBS_POSITIONS)
         validate_option!(:thumbs_alignment, @thumbs_alignment, THUMBS_ALIGNMENTS)
         validate_option!(:transition, @transition, TRANSITIONS)

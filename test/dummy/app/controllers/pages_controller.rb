@@ -1142,6 +1142,7 @@ class PagesController < ApplicationController
     @carousel_notes = [
       "Uses FlatPack::Carousel::Component with image, video, and component-rendered HTML slides.",
       "Demonstrates autoplay, loop, indicators, controls, and thumbnail navigation.",
+      "indicators_position: :below draws the dots under the slide. The default :overlay keeps them on the picture.",
       "Image slides open the shared lightbox by default. Video slides open it when lightbox: true. HTML slides do not. Opt out with lightbox: false.",
       "Uses secure defaults for rich content and supports keyboard plus touch interactions.",
       "Includes logo-slider variant with multi-item responsive layout (5 desktop / 3 tablet / 3 mobile).",

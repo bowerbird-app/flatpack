@@ -253,6 +253,37 @@
   ) %>
 </section>
 
+<section class="mb-12" id="carousel-indicators-below-example">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Dots below the slide", anchor_link: true, subtitle: "The dots sit under the picture. Arrows and the count stay on it.") %>
+  <div class="mb-4 overflow-hidden rounded-xl border border-(--surface-border-color) bg-(--surface-background-color) p-4">
+    <%= render FlatPack::Carousel::Component.new(
+      id: "carousel-indicators-below",
+      slides: @carousel_slides,
+      indicators_position: :below,
+      show_controls: true,
+      show_indicators: true,
+      show_counter: true,
+      show_captions: false,
+      aspect_ratio: "16/9",
+      aria_label: "Dots below the slide"
+    ) %>
+  </div>
+  <p class="mb-3 text-sm text-(--surface-muted-content-color)">
+    The dots sit under the picture. Arrows and the count stay on it. Thumbnails at the bottom come after the dots. A caption under the slide stays between the picture and the dots.
+  </p>
+  <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-(--surface-muted-content-color)">Code Example</p>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Carousel::Component.new(
+        slides: @carousel_slides,
+        indicators_position: :below,
+        show_controls: true,
+        show_indicators: true
+      ) %&gt;
+    CODE
+  ) %>
+</section>
+
 <!-- Charts Side Preview Carousel -->
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Charts Side Preview", anchor_link: true, subtitle: "Five charts with one-quarter preview of the next slide.") %>

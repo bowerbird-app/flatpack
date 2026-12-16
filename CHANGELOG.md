@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
+### Added
+- `FlatPack::Carousel` accepts `indicators_position:` (`:overlay` or `:below`, default `:overlay`). `:overlay` keeps the dots in the absolute footer on the slide. `:below` renders that same dot row after the viewport, in normal flow. A `:below` caption stays between the viewport and the dots. Bottom thumbnails come after the dots. Previous, next, and the count stay on the slide. The dots stay inside the carousel root, so the Stimulus `indicator` targets still update and stay clickable. An unknown value raises `ArgumentError`.
+
+### Upgrade notes
+- Minor bump from 0.4.2. Omit `indicators_position` and the markup matches 0.4.2. Bump the gem. The new row uses `mt-3`, `flex`, and `justify-center`, which the carousel already emits for thumbnails. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Pass `indicators_position: :below` when the dots should sit under the slide instead of on it.
+
 ## [0.4.2] - 2026-12-15
 
 ### Added
