@@ -16,7 +16,7 @@ To let someone pick one colour from a fixed palette (press-kit covers, accent pr
 | name | type | default | required | description |
 |---|---|---|---|---|
 | `color` | String | none | yes | Current colour (American spelling). Prefer `#rrggbb` hex for the native picker; CSS colours and `var(--token)` are accepted for display. Invalid values raise `ArgumentError`. |
-| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. |
+| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`. `:lg` matches a round icon-only `Button` at `:lg` (`--button-round-size-lg`). Invalid values raise `ArgumentError`. |
 | `selected` | Boolean | `false` | no | When true, shows a selected ring on the circle. |
 | `name` | String | `nil` | no | Optional form field name for the native colour input. |
 | `value` | String | `nil` | no | Optional native input value override. Defaults to `color` when it is a hex colour; otherwise falls back to `#000000` for the picker. |
@@ -30,7 +30,7 @@ To let someone pick one colour from a fixed palette (press-kit covers, accent pr
 None.
 
 ## Variants
-- Sizes: `:xs`, `:sm`, `:md`, `:lg`.
+- Sizes: `:xs`, `:sm`, `:md`, `:lg`. `:lg` matches a round icon-only `Button` at `:lg`.
 - Selected vs idle: selected shows a ring on the circle.
 - Click the circle to open the native `<input type="color">` dialog directly — no intermediate panel.
 
