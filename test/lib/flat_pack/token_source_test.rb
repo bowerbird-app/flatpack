@@ -307,10 +307,9 @@ module FlatPack
       refute_includes root_block, "--button-group-radius:"
       refute_includes root_block, "--button-round-border-radius:"
       refute_includes root_block, "--form-control-round-radius:"
-      assert_match(/--button-round-size-sm:\s*2rem/, root_block)
-      assert_match(/--button-round-size-md:\s*2\.5rem/, root_block)
+      assert_match(/--button-round-size-sm:\s*2\.75rem/, root_block)
+      assert_match(/--button-round-size-md:\s*2\.75rem/, root_block)
       assert_match(/--button-round-size-lg:\s*3rem/, root_block)
-      refute_match(/--button-round-size-sm:\s*max\(var\(--hit-target-min\)/, root_block)
       refute_match(/--button-round-size-lg:\s*calc\(/, root_block)
       assert_match(/--button-icon-only-padding-xs:\s*round\(nearest, calc\(\(2rem - 1rem - 2px\) \/ 2\), 1px\)/, root_block)
       assert_match(/--button-round-size-xs:\s*2rem/, root_block)

@@ -16,7 +16,7 @@ To let someone pick one colour from a fixed palette (press-kit covers, accent pr
 | name | type | default | required | description |
 |---|---|---|---|---|
 | `color` | String | none | yes | Current colour (American spelling). Prefer `#rrggbb` hex for the native picker; CSS colours and `var(--token)` are accepted for display. Invalid values raise `ArgumentError`. |
-| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`. `:sm`, `:md`, and `:lg` use `--button-round-size-sm` (`2rem`), `--button-round-size-md` (`2.5rem`), and `--button-round-size-lg` (`3rem`), the same tokens a round icon-only Button uses. `:xs` is `1.5rem` (`h-6`). Invalid values raise `ArgumentError`. |
+| `size` | Symbol | `:md` | no | Circle size: `:xs`, `:sm`, `:md`, `:lg`. `:lg` uses `--button-round-size-lg` (`3rem`), the same token a round icon-only Button uses at `:lg`. `:sm` is `2rem` (`h-8`). `:md` is `2.5rem` (`h-10`). `:xs` is `1.5rem` (`h-6`). Invalid values raise `ArgumentError`. |
 | `selected` | Boolean | `false` | no | When true, shows a selected ring on the circle. |
 | `name` | String | `nil` | no | Optional form field name for the native colour input. |
 | `value` | String | `nil` | no | Optional native input value override. Defaults to `color` when it is a hex colour; otherwise falls back to `#000000` for the picker. |

@@ -261,8 +261,6 @@ components:
     doc: docs/components/color-swatch.md
     primary_class: FlatPack::ColorSwatch::Component
     tokens:
-      - --button-round-size-sm
-      - --button-round-size-md
       - --button-round-size-lg
     status: documented
 
@@ -271,8 +269,6 @@ components:
     doc: docs/components/font-swatch.md
     primary_class: FlatPack::FontSwatch::Component
     tokens:
-      - --button-round-size-sm
-      - --button-round-size-md
       - --button-round-size-lg
     status: documented
 

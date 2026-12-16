@@ -850,25 +850,23 @@ module FlatPack
         assert_selector "button", text: "Notify"
       end
 
-      def test_round_icon_only_shares_swatch_size_tokens
-        %i[sm md lg].each do |size|
-          token = "--button-round-size-#{size}"
-          box = FlatPack::Shared::SwatchSize::BOX_CLASSES.fetch(size)
+      def test_round_icon_only_lg_shares_swatch_size_tokens
+        token = "--button-round-size-lg"
+        box = FlatPack::Shared::SwatchSize::BOX_CLASSES.fetch(:lg)
 
-          assert_equal box, FlatPack::ColorSwatch::Component::SIZES.fetch(size)
-          assert_equal box, FlatPack::FontSwatch::Component::SIZES.fetch(size)
-          assert_equal box, FlatPack::RadioGroup::Component::SWATCH_SIZES.fetch(size)
-          assert_includes FlatPack::Button::Component::ROUND_ICON_ONLY_SIZES.fetch(size), token
+        assert_equal box, FlatPack::ColorSwatch::Component::SIZES.fetch(:lg)
+        assert_equal box, FlatPack::FontSwatch::Component::SIZES.fetch(:lg)
+        assert_equal box, FlatPack::RadioGroup::Component::SWATCH_SIZES.fetch(:lg)
+        assert_includes FlatPack::Button::Component::ROUND_ICON_ONLY_SIZES.fetch(:lg), token
 
-          render_inline(Component.new(icon: "plus", icon_only: true, round: true, size: size, aria: {label: "Add"}))
-          button_html = page.native.to_html
-          assert_includes button_html, "h-[var(#{token})]"
-          assert_includes button_html, "w-[var(#{token})]"
+        render_inline(Component.new(icon: "plus", icon_only: true, round: true, size: :lg, aria: {label: "Add"}))
+        button_html = page.native.to_html
+        assert_includes button_html, "h-[var(#{token})]"
+        assert_includes button_html, "w-[var(#{token})]"
 
-          render_inline(FlatPack::ColorSwatch::Component.new(color: "#321100", size: size))
-          assert_includes page.native.to_html, "h-[var(#{token})]"
-          assert_includes page.native.to_html, "w-[var(#{token})]"
-        end
+        render_inline(FlatPack::ColorSwatch::Component.new(color: "#321100", size: :lg))
+        assert_includes page.native.to_html, "h-[var(#{token})]"
+        assert_includes page.native.to_html, "w-[var(#{token})]"
       end
 
       def test_round_icon_only_is_square_at_every_size

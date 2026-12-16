@@ -474,8 +474,7 @@ module FlatPack
         assert_includes html, "group-has-[:checked]:ring-[var(--color-swatch-selected-ring-color)]"
         assert_includes html, "group-has-[:checked]:ring-offset-[var(--color-swatch-ring-offset-color)]"
         assert_includes html, "group-has-[:focus-visible]:ring-[var(--color-swatch-selected-ring-color)]"
-        assert_includes html, "h-[var(--button-round-size-md)]"
-        assert_includes html, "w-[var(--button-round-size-md)]"
+        assert_includes html, "h-10 w-10"
         refute_includes html, "fp-button"
         refute_includes html, "min-h-[7rem]"
       end
@@ -558,9 +557,8 @@ module FlatPack
           variant: :swatches,
           size: :sm
         ))
-        assert_includes page.native.to_html, "h-[var(--button-round-size-sm)]"
-        assert_includes page.native.to_html, "w-[var(--button-round-size-sm)]"
-        assert_includes page.native.to_html, "width: var(--button-round-size-sm); height: var(--button-round-size-sm)"
+        assert_includes page.native.to_html, "h-8 w-8"
+        assert_includes page.native.to_html, "width: 2rem; height: 2rem"
 
         render_inline(Component.new(
           name: "accent_lg",

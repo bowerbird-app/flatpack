@@ -5,9 +5,7 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "h-6" "w-6"
-      # "h-[var(--button-round-size-sm)]" "w-[var(--button-round-size-sm)]"
-      # "h-[var(--button-round-size-md)]" "w-[var(--button-round-size-md)]"
+      # "h-6" "w-6" "h-8" "w-8" "h-10" "w-10"
       # "h-[var(--button-round-size-lg)]" "w-[var(--button-round-size-lg)]"
       SIZES = FlatPack::Shared::SwatchSize::BOX_CLASSES
 
