@@ -67,9 +67,10 @@ module FlatPack
 
         content_tag(:li, **item_attributes) do
           if linked?
-            link_to @href, **link_attributes do
-              render_item_content
-            end
+            safe_join([
+              link_to(@href, **link_attributes) { render_row_body },
+              (render_trailing if separate_trailing?)
+            ].compact)
           else
             render_item_content
           end
@@ -82,7 +83,15 @@ module FlatPack
         @href.present?
       end
 
+      def separate_trailing?
+        linked? && @trailing
+      end
+
       def render_item_content
+        safe_join([render_row_body, render_trailing].compact)
+      end
+
+      def render_row_body
         safe_join([
           content_tag(:span, "", class: "flat-pack-list-item-marker", aria: {hidden: true}),
           render_icon,
@@ -90,8 +99,7 @@ module FlatPack
           # SECURITY: Content is marked html_safe because it's expected to contain
           # Rails-generated HTML from components captured via block. Never pass
           # unsanitized user input directly to content.
-          content_tag(:div, class: "min-w-0 flex-1") { render_copy },
-          render_trailing
+          content_tag(:div, class: "min-w-0 flex-1") { render_copy }
         ].compact)
       end
 
@@ -284,7 +292,14 @@ module FlatPack
 
       def render_trailing
         return unless @trailing
-        content_tag(:span, @trailing, class: "flex-shrink-0 ml-2")
+
+        content_tag(:span, @trailing, class: trailing_classes)
+      end
+
+      def trailing_classes
+        return "flex-shrink-0 ml-2" unless separate_trailing?
+
+        "flat-pack-list-item-trailing flex-shrink-0 ml-2"
       end
 
       def item_attributes
@@ -298,6 +313,7 @@ module FlatPack
         classes(
           "flex",
           align_class,
+          ("flat-pack-list-item--stretch" if separate_trailing?),
           ("rounded-[var(--radius-sm)]" unless plain? || divided?),
           ROW_INSET,
           "text-[var(--surface-content-color)]",
@@ -321,9 +337,11 @@ module FlatPack
       def link_classes
         classes(
           "flat-pack-list-item-link",
-          "flex w-full",
+          "flex",
+          (separate_trailing? ? "min-w-0 flex-1" : "w-full"),
           align_class,
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--button-focus-ring-color)"
+          "focus-visible:outline-none",
+          ("focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--button-focus-ring-color)" unless separate_trailing?)
         )
       end
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-16
+
+### Fixed
+- A linked `FlatPack::List::Item` keeps `trailing:` outside the anchor. The anchor wraps the marker, the icon, the leading content, and the copy, and covers the rest of the row. The trailing control is the next sibling (`.flat-pack-list-item-trailing`) and takes its own clicks. Keyboard focus on the link outlines the whole row. An open menu paints above the next row. A link with no `trailing:` is unchanged. `:key_value` is unchanged.
+
+### Upgrade notes
+- Patch bump from 0.5.5. Bump the gem. Hosts that copy `list/item.rb` or `flat_pack/application.css` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Hosts that style `.flat-pack-list-item-link` or rely on a trailing decoration being clickable should check their rows. With `href:` set, the trailing control is no longer inside the anchor.
+
 ## [0.5.5] - 2026-12-16
 
 ### Fixed
