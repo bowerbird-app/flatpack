@@ -59,7 +59,7 @@ module FlatPack
           data: {
             controller: "flat-pack--color-swatch",
             selected: @selected.to_s,
-            flat_pack__color_swatch_color_value: picker_hex
+            flat_pack__color_swatch_color_value: controller_color_value
           }
         ).except(:id)
         attrs[:data] = merge_data_attributes(attrs[:data], {action: RESET_ACTIONS})
@@ -83,6 +83,7 @@ module FlatPack
       def render_control
         content_tag(:div, **control_attributes) do
           safe_join([
+            (tag.input(**submitted_input_attributes) if submitted_hidden_input?),
             tag.input(**input_attributes),
             render_swatch_face
           ])
@@ -146,7 +147,7 @@ module FlatPack
         attrs = {
           type: "color",
           id: input_id,
-          value: input_value,
+          value: picker_hex,
           disabled: @disabled,
           class: classes(
             "absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0",
@@ -158,7 +159,7 @@ module FlatPack
             action: "input->flat-pack--color-swatch#update change->flat-pack--color-swatch#update"
           }
         }
-        attrs[:name] = @name if @name
+        attrs[:name] = @name if @name && !submitted_hidden_input?
 
         attrs
       end
@@ -175,18 +176,41 @@ module FlatPack
         @input_id ||= @system_arguments[:id].presence || "flat_pack_color_swatch_#{SecureRandom.hex(4)}"
       end
 
-      def input_value
-        candidate = @value.presence || @color
-        return candidate if FlatPack::AttributeSanitizer::CSS_HEX_COLOR_PATTERN.match?(candidate)
+      def submitted_color
+        @value.presence || @color
+      end
 
-        DEFAULT_COLOR
+      def submitted_hidden_input?
+        @name.present? && !css_hex_color?(submitted_color)
+      end
+
+      def submitted_input_attributes
+        {
+          type: "hidden",
+          name: @name,
+          value: submitted_color,
+          disabled: @disabled,
+          data: {flat_pack__color_swatch_target: "submitted"}
+        }
       end
 
       def picker_hex
-        candidate = input_value.to_s.downcase
-        return candidate if candidate.match?(/\A#[0-9a-f]{6}\z/)
+        candidate = submitted_color.to_s
+        return candidate if css_hex_color?(candidate)
 
-        DEFAULT_COLOR
+        nil
+      end
+
+      def controller_color_value
+        candidate = picker_hex.to_s.downcase
+        return candidate if candidate.match?(/\A#[0-9a-f]{6}\z/)
+        return DEFAULT_COLOR if css_hex_color?(submitted_color)
+
+        submitted_color
+      end
+
+      def css_hex_color?(color)
+        FlatPack::AttributeSanitizer::CSS_HEX_COLOR_PATTERN.match?(color.to_s)
       end
 
       def normalize_color(color)

@@ -27,6 +27,9 @@ function loadController() {
         this.type = type
         this.bubbles = options.bubbles || false
       }
+    },
+    getComputedStyle(element) {
+      return {backgroundColor: element.computedBackgroundColor || element.style?.backgroundColor || ""}
     }
   }
   context.globalThis = context
@@ -34,7 +37,13 @@ function loadController() {
   return context.module.exports
 }
 
-function build({inputValue = "#321100", colorValue = "#321100", swatchColor = "#321100"} = {}) {
+function build({
+  inputValue = "#321100",
+  colorValue = "#321100",
+  swatchColor = "#321100",
+  computedBackground = null,
+  submittedValue = null
+} = {}) {
   const ControllerClass = loadController()
   const controller = new ControllerClass()
   const events = []
@@ -48,7 +57,15 @@ function build({inputValue = "#321100", colorValue = "#321100", swatchColor = "#
       return true
     }
   }
-  const swatch = {style: {backgroundColor: swatchColor}}
+  const swatch = {
+    style: {backgroundColor: swatchColor},
+    computedBackgroundColor: computedBackground
+  }
+  const submitted = submittedValue == null ? null : {
+    value: submittedValue,
+    attributes: {value: submittedValue},
+    setAttribute(name, next) { this.attributes[name] = next }
+  }
 
   controller.element = {
     dispatchEvent(event) {
@@ -61,9 +78,11 @@ function build({inputValue = "#321100", colorValue = "#321100", swatchColor = "#
   controller.swatchTarget = swatch
   controller.hasInputTarget = true
   controller.hasSwatchTarget = true
+  controller.submittedTarget = submitted
+  controller.hasSubmittedTarget = submitted != null
   controller.connect()
 
-  return {controller, input, swatch, events, inputEvents}
+  return {controller, input, swatch, submitted, events, inputEvents}
 }
 
 test("connect paints the face from the input and does not snapshot that value", () => {
@@ -133,6 +152,62 @@ test("reset rejects a colour that is not #rrggbb", () => {
   assert.throws(() => controller.reset({detail: {value: "red"}}), /#rrggbb/)
   assert.throws(() => controller.reset({detail: {value: "#fff"}}), /#rrggbb/)
   assert.throws(() => controller.reset({detail: {value: "var(--color-primary)"}}), /#rrggbb/)
+})
+
+test("connect keeps a CSS variable face and only hexes the picker", () => {
+  const {controller, input, swatch, submitted, events} = build({
+    inputValue: "",
+    colorValue: "var(--color-primary)",
+    swatchColor: "var(--color-primary)",
+    computedBackground: "rgb(50, 17, 0)",
+    submittedValue: "var(--color-primary)"
+  })
+
+  assert.equal(swatch.style.backgroundColor, "var(--color-primary)")
+  assert.equal(submitted.value, "var(--color-primary)")
+  assert.equal(input.value, "#321100")
+  assert.equal(input.attributes.value, "#321100")
+  assert.equal(events.length, 0)
+  assert.equal(controller.colorValue, "var(--color-primary)")
+})
+
+test("a later pick submits hex and paints the face", () => {
+  const {controller, input, swatch, submitted, events} = build({
+    inputValue: "",
+    colorValue: "var(--color-primary)",
+    swatchColor: "var(--color-primary)",
+    computedBackground: "rgb(50, 17, 0)",
+    submittedValue: "var(--color-primary)"
+  })
+
+  input.value = "#00ff00"
+  controller.update()
+
+  assert.equal(swatch.style.backgroundColor, "#00ff00")
+  assert.equal(submitted.value, "#00ff00")
+  assert.equal(events.at(-1).detail.value, "#00ff00")
+})
+
+test("reset restores a CSS variable face and submitted token", () => {
+  const {controller, input, swatch, submitted, events} = build({
+    inputValue: "",
+    colorValue: "var(--color-primary)",
+    swatchColor: "var(--color-primary)",
+    computedBackground: "rgb(50, 17, 0)",
+    submittedValue: "var(--color-primary)"
+  })
+
+  input.value = "#00ff00"
+  controller.update()
+  events.length = 0
+  swatch.computedBackgroundColor = "rgb(50, 17, 0)"
+  controller.reset()
+
+  assert.equal(submitted.value, "var(--color-primary)")
+  assert.equal(swatch.style.backgroundColor, "var(--color-primary)")
+  assert.equal(input.value, "#321100")
+  assert.equal(events.at(-1).type, "color-swatch:change")
+  assert.equal(events.at(-1).detail.value, "var(--color-primary)")
 })
 
 test("reset is a no-op without an input target", () => {
