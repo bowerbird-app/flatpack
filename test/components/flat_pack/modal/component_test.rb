@@ -422,6 +422,14 @@ module FlatPack
         assert_includes page.native.to_html, "Try again"
       end
 
+      def test_navigable_placeholder_and_loading_overlay_use_skeletons_without_spinner
+        render_inline(Component.new(id: "gallery-editor", title: "Gallery", navigable: true, src: "/demo/modals/gallery_editor"))
+
+        assert_selector "turbo-frame#gallery-editor-screen [role='status'][aria-busy='true']", count: 2
+        assert_selector "[data-flat-pack--navigable-target='loading'] [role='status'][aria-busy='true']", count: 2, visible: :all
+        refute_selector ".fp-spinner", visible: :all
+      end
+
       def test_navigable_keeps_size_scroll_and_sticky_footer
         render_inline(Component.new(
           id: "gallery-editor",

@@ -524,7 +524,6 @@ module FlatPack
       def render_navigable_frame_placeholder
         content_tag(:div, class: "flex flex-col items-center justify-center gap-3 py-12") do
           safe_join([
-            render(FlatPack::Spinner::Component.new(size: :lg)),
             render(FlatPack::Skeleton::Component.new(variant: :title, class: "max-w-xs")),
             render(FlatPack::Skeleton::Component.new(variant: :text, class: "max-w-sm"))
           ])
@@ -537,7 +536,6 @@ module FlatPack
           hidden: true,
           data: {"flat-pack--navigable-target": "loading"}) do
           safe_join([
-            render(FlatPack::Spinner::Component.new(size: :lg, label: fp_t("modal.loading"))),
             render(FlatPack::Skeleton::Component.new(variant: :title, class: "max-w-xs")),
             render(FlatPack::Skeleton::Component.new(variant: :text, class: "max-w-sm"))
           ])
