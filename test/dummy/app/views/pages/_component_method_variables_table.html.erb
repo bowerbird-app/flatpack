@@ -1624,6 +1624,21 @@
         { variable: "**system_arguments", accepts: "Hash", example: "class: \"max-w-3xl\", id: \"studio-map\"" }
       ]
     },
+    cover: {
+      label: "Cover",
+      method_call: "render FlatPack::Cover::Component.new(src: photo_path, alt: \"North window\") do |cover| cover.overlap { render FlatPack::Avatar::Component.new(initials: \"JP\", size: :\"2xl\", show_tooltip: false) } end",
+      variables: [
+        { variable: "src", accepts: "http(s) or relative URL, or nil", example: "src: photo_path" },
+        { variable: "alt", accepts: "String", example: "alt: \"North window\"" },
+        { variable: "aspect_ratio", accepts: "\"3/1\", \"16/9\", \"4/3\", \"1/1\", or a custom ratio", example: "aspect_ratio: \"3/1\"" },
+        { variable: "height", accepts: "nil, :sm, :md, :lg", example: "height: :md" },
+        { variable: "radius", accepts: ":default, :none, :sm, :md, :lg, :xl, :xxl, :xxxl", example: "radius: :lg" },
+        { variable: "background", accepts: ":neutral, :shaded, :brand, :none", example: "background: :neutral" },
+        { variable: "align", accepts: ":start, :center, :end", example: "align: :start" },
+        { variable: "overlap", accepts: "slot block", example: "cover.overlap { render FlatPack::Avatar::Component.new(initials: \"JP\", size: :\"2xl\") }" },
+        { variable: "**system_arguments", accepts: "Hash", example: "class: \"max-w-3xl\", id: \"north-window\"" }
+      ]
+    },
     video_preview: {
       label: "Video preview",
       method_call: "render FlatPack::VideoPreview::Component.new(label: \"Play: Launch trailer\") do |preview| preview.with_media { image_tag poster_path, alt: \"\" }; preview.with_item(placement: :bottom_left, inset: :sm) { render FlatPack::Badge::Component.new(text: \"2:14\", size: :sm) }; preview.with_player { tag.iframe(src: trailer_embed_url, title: \"Launch trailer\") } end",

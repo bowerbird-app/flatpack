@@ -1,0 +1,111 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Cover",
+  subtitle: "A banner across the page, or across the top of a card."
+) %>
+
+<section class="mb-12" id="on-its-own">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Across the page",
+    anchor_link: true,
+    subtitle: "The photo runs the full width. The mark sits on the bottom edge."
+  ) %>
+
+  <div class="mb-10" id="cover-standalone-photo">
+    <%= render FlatPack::Cover::Component.new(
+      src: "/images/hero-subscription-box.webp",
+      alt: "A subscription box on a linen cloth"
+    ) do |cover| %>
+      <% cover.overlap do %>
+        <%= render FlatPack::Avatar::Component.new(initials: "JP", name: "June Park", size: :"2xl", show_tooltip: false) %>
+      <% end %>
+    <% end %>
+    <%= render FlatPack::Heading::Component.new(text: "North window", level: :h2, size: :xl) %>
+    <%= render FlatPack::Text::Component.new(text: "The stool gets the good light.", style: :muted) %>
+  </div>
+
+  <div id="cover-standalone-fallback">
+    <%= render FlatPack::SectionTitle::Component.new(
+      title: "No photo",
+      anchor_link: true,
+      subtitle: "Leave the image off and the banner stays a neutral fill."
+    ) %>
+    <%= render FlatPack::Cover::Component.new(alt: "") do |cover| %>
+      <% cover.overlap do %>
+        <%= render FlatPack::Avatar::Component.new(initials: "NB", name: "New bench", size: :"2xl", show_tooltip: false) %>
+      <% end %>
+    <% end %>
+    <%= render FlatPack::Heading::Component.new(text: "Empty wall", level: :h2, size: :xl) %>
+    <%= render FlatPack::Text::Component.new(text: "Hang a photo when you have one.", style: :muted) %>
+  </div>
+</section>
+
+<section class="mb-12" id="on-a-card">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "On a card",
+    anchor_link: true,
+    subtitle: "The photo meets the card corner. The mark stays out of the body."
+  ) %>
+
+  <%= render FlatPack::Grid::Component.new(cols: 2, gap: :lg) do %>
+    <div id="cover-card-photo">
+      <%= render FlatPack::Card::Component.new(padding: :none, body_align: :center) do |card| %>
+        <% card.cover(src: "/images/hero-stool.jpg", alt: "Oak stool by a north window") do |cover| %>
+          <% cover.overlap do %>
+            <%= render FlatPack::Avatar::Component.new(initials: "JP", name: "June Park", size: :"2xl", show_tooltip: false) %>
+          <% end %>
+        <% end %>
+        <% card.body(padding_top: 1) do %>
+          <%= render FlatPack::Heading::Component.new(text: "June Park", level: :h2, size: :lg) %>
+          <%= render FlatPack::Text::Component.new(text: "Keeps the room quiet.", style: :muted) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div id="cover-card-fallback">
+      <%= render FlatPack::Card::Component.new(padding: :none, body_align: :center) do |card| %>
+        <% card.cover(alt: "") do |cover| %>
+          <% cover.overlap do %>
+            <%= render FlatPack::Avatar::Component.new(initials: "NB", name: "New bench", size: :"2xl", show_tooltip: false) %>
+          <% end %>
+        <% end %>
+        <% card.body(padding_top: 1) do %>
+          <%= render FlatPack::Heading::Component.new(text: "New bench", level: :h2, size: :lg) %>
+          <%= render FlatPack::Text::Component.new(text: "No photo yet.", style: :muted) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div id="cover-card-start">
+      <%= render FlatPack::Card::Component.new(padding: :none, body_align: :start) do |card| %>
+        <% card.cover(src: "/images/hero-packaging.jpg", alt: "Packaging on a bench", align: :start) do |cover| %>
+          <% cover.overlap do %>
+            <%= render FlatPack::Avatar::Component.new(initials: "HS", name: "Harbour stool", size: :"2xl", shape: :rounded, show_tooltip: false) %>
+          <% end %>
+        <% end %>
+        <% card.body(padding_top: 1) do %>
+          <%= render FlatPack::Heading::Component.new(text: "Harbour stool", level: :h2, size: :lg) %>
+          <%= render FlatPack::Text::Component.new(text: "Oak and linen.", style: :muted) %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<%= render FlatPack::CodeBlock::Component.new(
+  title: "ERB",
+  language: "erb",
+  code: CGI.unescapeHTML(<<~'CODE')
+    &lt;%= render FlatPack::Card::Component.new(padding: :none, body_align: :center) do |card| %&gt;
+      &lt;% card.cover(src: photo_path, alt: "Oak stool by a north window") do |cover| %&gt;
+        &lt;% cover.overlap do %&gt;
+          &lt;%= render FlatPack::Avatar::Component.new(initials: "JP", size: :"2xl", show_tooltip: false) %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+      &lt;% card.body(padding_top: 1) do %&gt;
+        &lt;p&gt;June Park&lt;/p&gt;
+      &lt;% end %&gt;
+    &lt;% end %&gt;
+  CODE
+) %>
+
+<%= render "pages/component_method_variables_table", component: :cover %>

@@ -1532,6 +1532,116 @@
   margin-block-start: auto;
 }
 
+.fp-cover {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  --fp-cover-fill: var(--surface-muted-background-color);
+  --fp-cover-ring: 0.25rem;
+}
+
+.fp-cover--background-shaded {
+  --fp-cover-fill: var(--card-background-shaded);
+}
+
+.fp-cover--background-brand {
+  --fp-cover-fill: var(--card-background-brand-subtle);
+}
+
+.fp-cover--background-none {
+  --fp-cover-fill: transparent;
+}
+
+.fp-cover__banner {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: var(--fp-cover-fill);
+  border-radius: var(--fp-cover-radius, var(--media-radius, var(--radius-lg)));
+  aspect-ratio: var(--fp-cover-aspect, 3 / 1);
+}
+
+.fp-cover--height-sm .fp-cover__banner {
+  height: 8rem;
+  aspect-ratio: auto;
+}
+
+.fp-cover--height-md .fp-cover__banner {
+  height: 12rem;
+  aspect-ratio: auto;
+}
+
+.fp-cover--height-lg .fp-cover__banner {
+  height: 16rem;
+  aspect-ratio: auto;
+}
+
+.fp-cover__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The dock keeps the emblem's full height in flow. The ring shifts up by half
+   of itself, so the lower half of the dock is clear and the next block cannot
+   meet the emblem. */
+.fp-cover__dock {
+  display: flex;
+  padding-inline: var(--space-4);
+  min-width: 0;
+}
+
+.fp-cover__ring {
+  translate: 0 -50%;
+  margin-inline: auto;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  line-height: 0;
+}
+
+.fp-cover--align-start .fp-cover__ring {
+  margin-inline: 0;
+}
+
+.fp-cover--align-end .fp-cover__ring {
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+
+.fp-cover__ring > * {
+  box-shadow: 0 0 0 var(--fp-cover-ring) var(--flat-pack-surface-fill, var(--surface-background-color));
+}
+
+.fp-card > .fp-cover .fp-cover__banner,
+.fp-card > [data-fp-card-padding="none"] > .fp-cover:first-child .fp-cover__banner {
+  border-start-start-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));
+  border-start-end-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.fp-card > .fp-cover:last-child:not(:has(.fp-cover__dock)) .fp-cover__banner,
+.fp-card > [data-fp-card-padding="none"] > .fp-cover:first-child:last-child:not(:has(.fp-cover__dock)) .fp-cover__banner {
+  border-end-start-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));
+  border-end-end-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));
+}
+
+.fp-card--body-center:not(.fp-card--featured):has(> .fp-cover) > .flex-1 {
+  text-align: center;
+}
+
+.fp-card--body-end:not(.fp-card--featured):has(> .fp-cover) > .flex-1 {
+  text-align: end;
+}
+
 :where(.fp-card--featured [data-fp-card-part="footer"] > *) {
   display: flex;
   flex-wrap: wrap;

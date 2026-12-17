@@ -224,6 +224,7 @@ class DemoCatalog
       title: "Layout",
       entries: [
         {type: :item, title: "Hero", path: "/pages/hero", description: "Landing-page heroes on the page surface, not a gradient wash", icon: :rectangle_group},
+        {type: :item, title: "Cover", path: "/demo/cover", description: "A full-width banner, on a page or on a card", icon: :image},
         {
           type: :group,
           title: "Cards",
@@ -233,7 +234,8 @@ class DemoCatalog
             {title: "Styles", search_title: "Cards: Styles", path: "/demo/cards/styles", description: "Card styles, padding, slots, and clickable cards", icon: :box},
             {title: "Colour", search_title: "Cards: Colour", path: "/demo/cards/tones", description: "Card backgrounds plus shadow, border, and hover", icon: :box},
             {title: "Media", search_title: "Cards: Media", path: "/demo/cards/media", description: "Media gallery cards and aspect ratios", icon: :image},
-            {title: "Composed", search_title: "Cards: Composed", path: "/demo/cards/composed", description: "Product, stat, profile, pricing, and list cards", icon: :box}
+            {title: "Composed", search_title: "Cards: Composed", path: "/demo/cards/composed", description: "Product, stat, profile, pricing, and list cards", icon: :box},
+            {title: "Cover", search_title: "Cards: Cover", path: "/demo/cover", description: "Banner on the top of a card, with an emblem on the edge", icon: :image}
           ]
         },
         {

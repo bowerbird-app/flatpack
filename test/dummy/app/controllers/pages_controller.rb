@@ -737,6 +737,9 @@ class PagesController < ApplicationController
   def cards
   end
 
+  def cover
+  end
+
   def cards_styles
   end
 
