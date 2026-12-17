@@ -17,7 +17,7 @@ Use Search where users need quick keyword filtering in top nav or content surfac
 | `name` | String | `"q"` | No | Input `name` and query param key used for live search requests. |
 | `value` | String | `nil` | No | Initial input value. |
 | `search_url` | String | `nil` | No | Enables remote live search when present. URL is sanitized (safe protocols + relative URLs). Ignored when `items` is present. |
-| `items` | Array | `[]` | No | Local results to filter in the browser. Each item is `{ title:, description:, url: }`. Prefer this for static catalogs. Title matches rank above description matches, and description matches whole tokens (`form` matches Forms, not "formatting"). |
+| `items` | Array | `[]` | No | Local results to filter in the browser. Each item is `{ title:, description:, url: }`. Extra string, number, and boolean keys are kept, so a trailing control named `scope` can match `scope`. Prefer this for static catalogs. Title matches rank above description matches, and description matches whole tokens (`form` matches Forms, not "formatting"). |
 | `max_width` | Symbol | `:md` | No | Wrapper max width. Allowed: `:none`, `:md`, `:lg`, `:xl`. |
 | `size` | Symbol | `:md` | No | Field size. Allowed: `:sm`, `:md`, `:lg`. `:md` matches the previous default height and type. |
 | `min_characters` | Integer | `2` | No | Minimum trimmed query length before results are shown. |
@@ -31,7 +31,10 @@ Use Search where users need quick keyword filtering in top nav or content surfac
 | `**system_arguments` | Hash | `{}` | No | Standard HTML attributes merged into the wrapper/input (`class`, `id`, `data`, `aria`). `aria: { label: }` names the round button. |
 
 ## Slots
-None.
+
+| name | description |
+|------|-------------|
+| `trailing` | Content after the input, inside the same shell. Call `with_trailing`. A `<select name="scope">`, a filter button, or anything else the host draws. Search does not grow filter props. Omit the block and the field markup matches a Search with no slot. |
 
 ## Variants
 - Sizes: `:sm`, `:md` (default), `:lg`
@@ -85,7 +88,7 @@ Rounded sets `--search-input-radius` to `--radius-full`, including when dark is 
 
 Escape, a click outside, or blur while the focused field is empty collapses it and returns focus to the button. A click elsewhere leaves an open field alone until that field holds focus. Tabbing to another control collapses an empty field and leaves focus on that control. A typed value stays open. Enter still submits a host form. Search itself is not a form.
 
-`grow: :end` (default) anchors the start edge. `grow: :start` anchors the end edge, so a trailing toolbar slot opens back into the bar. On a narrow row the open width is `min(100%, var(--search-expanded-width))` and the shell can shrink beside a sibling.
+`grow: :end` (default) anchors the start edge. `grow: :start` anchors the end edge, so a trailing toolbar slot opens back into the bar. On a narrow row the open width is `min(100%, var(--search-expanded-width))` and the shell can shrink beside a sibling. With `with_trailing`, the open width is `calc(var(--search-expanded-width) + 8rem)`. The toggle stays on `--button-round-size-*`. The slot sits in the open field, after a hairline, and the collapsed control stays a square or a circle.
 
 ```erb
 <div class="flex items-center gap-2">
@@ -121,8 +124,52 @@ Search is not a form. Put it in a host GET or POST form when the X should run th
 <% end %>
 ```
 
+## Trailing slot
+
+The slot is generic. Pair it with `FlatPack::Modal` or `FlatPack::ModalFilter` from the host. Search does not open modals and does not count filters.
+
+When the slot is present, the shell owns the border, the background, `--search-input-radius` (including `round: true`), and one inset focus ring. On a collapsible field that chrome sits on `.fp-search__field`, so the resting toggle is unchanged. A `border-left` in `--search-input-border-color` splits the input from the slot. The clear button stays in `.fp-search__query`.
+
+`flat-pack--search` reads named `input`, `select`, and `textarea` controls inside the slot when it searches. Blank values, disabled fields, buttons, and a control whose name is the query param are skipped. A remote `search_url` request adds the rest beside `q`. Local `items` keep a row when it has no matching key, and drop it when the key is set and differs. `change` inside the slot calls `search()` again. A query shorter than `min_characters` still closes the list.
+
+```erb
+<%= render FlatPack::Search::Component.new(
+  items: [
+    {title: "Buttons", url: "/demo/buttons", scope: "controls"},
+    {title: "Modal", url: "/demo/modals", scope: "overlays"}
+  ],
+  placeholder: "Find a component"
+) do |search| %>
+  <% search.with_trailing do %>
+    <select name="scope" aria-label="Scope">
+      <option value="">All</option>
+      <option value="controls">Controls</option>
+      <option value="overlays">Overlays</option>
+    </select>
+  <% end %>
+<% end %>
+```
+
+A filter count uses the same slot. The button opens a `FlatPack::Modal`. `FlatPack::ModalFilter` is the same idea when the trigger lives outside the field.
+
+```erb
+<%= render FlatPack::Search::Component.new(placeholder: "Search the catalog") do |search| %>
+  <% search.with_trailing do %>
+    <%= render FlatPack::Button::Component.new(
+      text: "Filters",
+      type: "button",
+      data: {"modal-id": "search-filters"}
+    ) do |button| %>
+      <% button.with_trailing do %>
+        <%= render FlatPack::Badge::Component.new(text: "2", style: :primary, size: :xs) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
 ## Accessibility
-When live search is enabled (`items` or `search_url`), the input includes `aria-haspopup="listbox"` and toggles `aria-expanded` as the dropdown opens/closes. `Escape` closes the dropdown. On a collapsible field that is empty, that same Escape then collapses the field.
+When live search is enabled (`items` or `search_url`), the input includes `aria-haspopup="listbox"` and toggles `aria-expanded` as the dropdown opens/closes. `Escape` closes the dropdown. On a collapsible field that is empty, that same Escape then collapses the field. Give a trailing `<select>` its own accessible name. The joined shell uses one focus ring for the input and the slot.
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).
