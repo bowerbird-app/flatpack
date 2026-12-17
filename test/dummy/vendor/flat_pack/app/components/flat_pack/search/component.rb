@@ -40,6 +40,10 @@ module FlatPack
         lg: "right-4"
       }.freeze
 
+      PASSTHROUGH_SKIP = %w[title description url].freeze
+
+      renders_one :trailing
+
       def initialize(
         placeholder: FlatPack::Copy::OMITTED,
         name: "q",
@@ -90,9 +94,7 @@ module FlatPack
       def render_field
         content_tag(:div, **wrapper_attributes) do
           safe_join([
-            render_icon,
-            render_input,
-            render_clear_button,
+            *query_controls,
             (render_dropdown if live_search?)
           ].compact)
         end
@@ -102,12 +104,50 @@ module FlatPack
         content_tag(:div, **collapsible_wrapper_attributes) do
           safe_join([
             render_toggle,
-            content_tag(:div, **field_attributes) do
-              safe_join([render_icon, render_input, render_clear_button].compact)
-            end,
+            content_tag(:div, **field_attributes) { collapsible_field_controls },
             (render_dropdown if live_search?)
           ].compact)
         end
+      end
+
+      def query_controls
+        controls = [render_icon, render_input, render_clear_button]
+        return controls unless trailing?
+
+        [
+          content_tag(:div, safe_join(controls.compact), class: "fp-search__query"),
+          render_trailing
+        ]
+      end
+
+      def collapsible_field_controls
+        unless trailing?
+          return safe_join([render_icon, render_input, render_clear_button].compact)
+        end
+
+        safe_join([
+          render_icon,
+          content_tag(:div, safe_join([render_input, render_clear_button].compact), class: "fp-search__query"),
+          render_trailing
+        ].compact)
+      end
+
+      def render_trailing
+        return unless trailing?
+
+        content_tag(:div, **trailing_attributes) { trailing.to_s.html_safe }
+      end
+
+      def trailing_attributes
+        attributes = {class: "fp-search__trailing"}
+        return attributes unless live_search?
+
+        attributes.merge(
+          data: {
+            flat_pack__search_target: "trailing",
+            action: "change->flat-pack--search#search"
+          }
+        )
       end
 
       def render_toggle
@@ -137,7 +177,8 @@ module FlatPack
         content_tag(:span, class: icon_wrapper_classes) do
           render FlatPack::Shared::IconComponent.new(
             name: :search,
-            size: search_glyph_size
+            size: search_glyph_size,
+            optical_nudge: false
           )
         end
       end
@@ -202,6 +243,7 @@ module FlatPack
           "fp-search",
           "fp-search--collapsible",
           ("fp-search--round" if @round),
+          ("fp-search--with-trailing" if trailing?),
           "relative",
           "flex",
           "items-center",
@@ -254,6 +296,7 @@ module FlatPack
         classes(
           "fp-search",
           ("fp-search--round" if @round),
+          ("fp-search--with-trailing" if trailing?),
           "relative",
           "flex",
           "items-center",
@@ -332,19 +375,27 @@ module FlatPack
         classes(
           "fp-search__input",
           "w-full",
-          ("min-w-0" if @collapse.active?),
+          ("min-w-0" if @collapse.active? || trailing?),
           size_classes,
-          "bg-[var(--search-input-background-color)]",
           "text-[var(--search-input-text-color)]",
+          *input_chrome_classes,
+          "placeholder:text-[var(--search-input-placeholder-color)]"
+        )
+      end
+
+      def input_chrome_classes
+        return [] if trailing?
+
+        [
+          "bg-[var(--search-input-background-color)]",
           "border",
           "border-[var(--search-input-border-color)]",
           "focus:outline-none",
           "focus:ring-2",
           "focus:ring-inset",
           "focus:ring-[var(--search-input-focus-ring-color)]",
-          "focus:border-transparent",
-          "placeholder:text-[var(--search-input-placeholder-color)]"
-        )
+          "focus:border-transparent"
+        ]
       end
 
       def size_classes
@@ -437,12 +488,28 @@ module FlatPack
           title = hash[:title] || hash["title"]
           next if title.blank?
 
-          {
+          normalized = {
             title: title.to_s,
             description: (hash[:description] || hash["description"]).to_s.presence,
             url: hash[:url] || hash["url"]
           }.compact
+
+          hash.each do |key, value|
+            name = key.to_s
+            next if PASSTHROUGH_SKIP.include?(name)
+            next unless passthrough_value?(value)
+
+            normalized[name.to_sym] = value
+          end
+
+          normalized
         end
+      end
+
+      def passthrough_value?(value)
+        return false if value.is_a?(String) && value.blank?
+
+        value.is_a?(String) || value.is_a?(Numeric) || value == true || value == false
       end
 
       def validate_search_url!(original_url)

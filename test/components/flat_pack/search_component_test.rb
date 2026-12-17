@@ -26,8 +26,8 @@ module FlatPack
         render_inline(Component.new)
 
         assert_heroicon "magnifying-glass"
-        assert_selector "svg.block.shrink-0"
-        assert_includes CGI.unescapeHTML(rendered_content), "-translate-y-0.5"
+        assert_selector "span.inset-y-0.items-center svg.block.shrink-0"
+        refute_includes CGI.unescapeHTML(rendered_content), "translate-y-0.5"
       end
 
       def test_merges_custom_classes
@@ -214,7 +214,31 @@ module FlatPack
         field = page.find(".fp-search__icon svg")
 
         refute_includes toggle[:class].to_s, "translate-y-0.5"
-        assert_includes field[:class].to_s, "-translate-y-0.5"
+        refute_includes field[:class].to_s, "translate-y-0.5"
+      end
+
+      def test_field_icon_stays_centered_with_and_without_a_trailing_slot
+        %i[sm md lg].each do |size|
+          render_inline(Component.new(size: size, round: size == :lg, id: "plain-#{size}"))
+
+          icon = page.find("span.inset-y-0.items-center svg")
+          refute_includes icon[:class].to_s, "translate-y"
+
+          render_inline(Component.new(size: size, id: "slot-#{size}")) do |search|
+            search.with_trailing { scope_select }
+          end
+
+          icon = page.find(".fp-search__query span.inset-y-0.items-center svg")
+          refute_includes icon[:class].to_s, "translate-y"
+        end
+
+        render_inline(Component.new(collapsible: true, collapsed: false, round: true, id: "open-slot")) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        icon = page.find(".fp-search__icon svg")
+        refute_includes icon[:class].to_s, "translate-y"
+        assert_selector ".fp-search__field > .fp-search__icon"
       end
 
       def test_collapsible_renders_a_round_search_button
@@ -330,6 +354,125 @@ module FlatPack
         assert_includes html, "focus:ring-inset"
         assert_includes html, "rounded-[var(--menu-radius)]"
         refute_includes html, "rounded-[var(--search-input-radius)]"
+      end
+
+      def test_plain_search_has_no_trailing_shell
+        render_inline(Component.new(value: "lamps"))
+
+        refute_selector ".fp-search--with-trailing"
+        refute_selector ".fp-search__query"
+        refute_selector ".fp-search__trailing"
+        assert_selector "div.fp-search > input.fp-search__input"
+        assert_selector "div.fp-search > button[aria-label='Clear search'].right-3"
+        html = CGI.unescapeHTML(rendered_content)
+        assert_includes html, "border-[var(--search-input-border-color)]"
+        assert_includes html, "focus:ring-inset"
+      end
+
+      def test_trailing_slot_joins_the_shell_and_keeps_clear_beside_the_input
+        render_inline(Component.new(value: "lamps")) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector "div.fp-search.fp-search--with-trailing"
+        assert_selector ".fp-search__query > input.fp-search__input[value='lamps']"
+        assert_selector ".fp-search__query > button.right-3[aria-label='Clear search']"
+        assert_selector ".fp-search__query + .fp-search__trailing > select[name='scope']"
+        refute_selector ".fp-search__trailing button[aria-label='Clear search']"
+        refute_selector ".fp-search__query select"
+        html = CGI.unescapeHTML(rendered_content)
+        refute_includes html, "border-[var(--search-input-border-color)]"
+        refute_includes html, "focus:ring-inset"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
+      end
+
+      def test_trailing_keeps_size_insets_on_the_clear_button
+        {sm: "right-2", md: "right-3", lg: "right-4"}.each do |size, inset|
+          render_inline(Component.new(size: size, value: "q")) do |search|
+            search.with_trailing { scope_select }
+          end
+
+          assert_selector ".fp-search--with-trailing .fp-search__query > button.#{inset}"
+        end
+      end
+
+      def test_round_trailing_keeps_the_round_modifier
+        render_inline(Component.new(round: true)) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector "div.fp-search.fp-search--round.fp-search--with-trailing"
+        html = CGI.unescapeHTML(rendered_content)
+        refute_includes html, "rounded-[var(--radius-full)]"
+        refute_includes html, "rounded-[var(--search-input-radius)]"
+      end
+
+      def test_collapsible_trailing_keeps_a_square_toggle_and_the_slot_in_the_field
+        render_inline(Component.new(collapsible: true, collapsed: false, round: true, id: "open-trailing")) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector "div.fp-search--collapsible.fp-search--with-trailing.fp-search--round[data-fp-collapsed='false']"
+        assert_selector "button.fp-search__toggle"
+        assert_selector ".fp-search__field > .fp-search__icon"
+        assert_selector ".fp-search__field > .fp-search__query > input"
+        assert_selector ".fp-search__field > .fp-search__trailing > select[name='scope']"
+        refute_selector ".fp-search__query .fp-search__icon"
+      end
+
+      def test_live_search_reads_trailing_controls_on_change
+        render_inline(Component.new(items: [
+          {title: "Buttons", url: "/demo/buttons", scope: "controls"}
+        ])) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector ".fp-search__trailing[data-flat-pack--search-target='trailing'][data-action='change->flat-pack--search#search']"
+        items = JSON.parse(page.find("[data-flat-pack--search-items-value]")["data-flat-pack--search-items-value"])
+        assert_equal "controls", items.first["scope"]
+        assert_equal "Buttons", items.first["title"]
+      end
+
+      def test_local_items_keep_scalar_keys_and_drop_blanks_and_objects
+        render_inline(Component.new(items: [
+          {title: "Buttons", url: "/demo/buttons", scope: "controls", category: "ui", label: "Buttons", extra: {nested: true}, blank: ""}
+        ]))
+
+        items = JSON.parse(page.find("[data-flat-pack--search-items-value]")["data-flat-pack--search-items-value"])
+        item = items.first
+        assert_equal "controls", item["scope"]
+        assert_equal "ui", item["category"]
+        assert_equal "Buttons", item["label"]
+        assert_equal "/demo/buttons", item["url"]
+        refute item.key?("extra")
+        refute item.key?("blank")
+      end
+
+      def test_trailing_without_live_search_is_markup_only
+        render_inline(Component.new) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector ".fp-search__trailing > select[name='scope']"
+        refute_selector "[data-flat-pack--search-target='trailing']"
+        refute_includes rendered_content, "flat-pack--search#"
+      end
+
+      def test_trailing_shell_reuses_search_tokens
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+
+        assert_includes css, ".fp-search--with-trailing:not(.fp-search--collapsible)"
+        assert_includes css, "border-radius: var(--search-input-radius);"
+        assert_includes css, "box-shadow: inset 0 0 0 2px var(--search-input-focus-ring-color);"
+        assert_includes css, "border-left: 1px solid var(--search-input-border-color);"
+        assert_includes css, "calc(var(--search-expanded-width) + 8rem)"
+        assert_includes css, ".fp-search__input {\n  border-radius: var(--search-input-radius);\n}"
+      end
+
+      private
+
+      def scope_select
+        '<select name="scope"><option value="">All</option><option value="controls">Controls</option></select>'.html_safe
       end
     end
   end

@@ -4,7 +4,7 @@ import { onClickOutside } from "flat_pack/click_outside"
 import { createRemoteQuery } from "flat_pack/remote_query"
 
 export default class extends Controller {
-  static targets = ["input", "dropdown", "results", "noResults", "loading"]
+  static targets = ["input", "dropdown", "results", "noResults", "loading", "trailing"]
   static values = {
     url: String,
     param: { type: String, default: "q" },
@@ -48,10 +48,11 @@ export default class extends Controller {
 
   filterLocalItems(query) {
     const normalizedQuery = query.toLowerCase()
+    const extras = this.trailingParams()
 
     return this.itemsValue
       .map((item) => ({item, score: this.scoreItem(item, normalizedQuery)}))
-      .filter(({score}) => score > 0)
+      .filter(({item, score}) => score > 0 && this.matchesTrailing(item, extras))
       .sort((left, right) => {
         if (right.score !== left.score) return right.score - left.score
         const leftTitle = String(left.item.title || left.item.label || "")
@@ -104,7 +105,8 @@ export default class extends Controller {
     try {
       const response = await this.remote.fetch(this.urlValue, {
         query,
-        param: this.paramValue
+        param: this.paramValue,
+        params: this.trailingParams()
       })
 
       if (!response.ok) {
@@ -162,6 +164,42 @@ export default class extends Controller {
 
     listItem.append(link)
     return listItem
+  }
+
+  trailingParams() {
+    if (!this.hasTrailingTarget) return {}
+
+    const params = {}
+    this.trailingTarget.querySelectorAll("input[name], select[name], textarea[name]").forEach((field) => {
+      const value = this.trailingValue(field)
+      if (value == null) return
+      params[field.name] = value
+    })
+    return params
+  }
+
+  trailingValue(field) {
+    if (field.disabled || field.name === this.paramValue) return null
+
+    const type = String(field.type || "").toLowerCase()
+    if (type === "submit" || type === "button" || type === "file" || type === "reset" || type === "image") return null
+    if ((type === "checkbox" || type === "radio") && !field.checked) return null
+
+    if (type === "select-multiple") {
+      const selected = [...field.selectedOptions].map((option) => option.value.trim()).filter(Boolean)
+      return selected.length ? selected.join(",") : null
+    }
+
+    const value = String(field.value ?? "").trim()
+    return value === "" ? null : value
+  }
+
+  matchesTrailing(item, extras) {
+    return Object.entries(extras).every(([key, value]) => {
+      if (!Object.prototype.hasOwnProperty.call(item, key)) return true
+      if (item[key] == null || item[key] === "") return true
+      return String(item[key]) === String(value)
+    })
   }
 
   resetResults() {

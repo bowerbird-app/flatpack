@@ -49,7 +49,7 @@ None.
 
 An unknown name, after alias lookup, raises `ArgumentError` in development and test. In other environments it logs `[FlatPack] Unknown heroicon: "..."` and renders an empty SVG with the same size, viewBox, and variant attributes. An invalid size or variant raises in every environment.
 
-Handle-heavy artwork (`magnifying-glass`, `magnifying-glass-plus`, `magnifying-glass-minus`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` when `optical_nudge` is true (the default). That lift lines the glyph up with text. Omit the class with `optical_nudge: false` when the glyph sits alone, as `FlatPack::Button::Component` does for `icon_only: true`. Add other names to `OPTICAL_NUDGES` instead of per-component CSS.
+Handle-heavy artwork (`magnifying-glass`, `magnifying-glass-plus`, `magnifying-glass-minus`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` when `optical_nudge` is true (the default). That lift lines the glyph up with text. Omit the class with `optical_nudge: false` when the glyph sits alone, as `FlatPack::Button::Component` does for `icon_only: true` and `FlatPack::Search::Component` does for the field icon. Add other names to `OPTICAL_NUDGES` instead of per-component CSS.
 
 Remote select items and picker items that draw an icon include `icon_svg`, the HTML from this component. A name alone does not become a glyph in the browser.
 
