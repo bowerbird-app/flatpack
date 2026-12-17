@@ -149,6 +149,162 @@
   ) %>
 </section>
 
+<% scope_items = [
+  {title: "Buttons", description: "Press styles", url: "/demo/buttons", scope: "controls"},
+  {title: "Forms", description: "Inputs and labels", url: "/demo/forms", scope: "controls"},
+  {title: "Modal", description: "Dialogs", url: "/demo/modals", scope: "overlays"},
+  {title: "Search", description: "This field", url: "/demo/search", scope: "controls"}
+] %>
+<% scope_menu = tag.select(name: "scope", aria: {label: "Scope"}) do %>
+  <% concat tag.option("All", value: "") %>
+  <% concat tag.option("Controls", value: "controls") %>
+  <% concat tag.option("Overlays", value: "overlays") %>
+<% end %>
+
+<section class="mb-12" id="scope">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Scope", anchor_link: true, subtitle: "All, Controls, or Overlays. The menu is just a select in the field.") %>
+  <div class="rounded-lg border border-[var(--surface-border-color)] p-6 bg-[var(--surface-background-color)] mb-4 space-y-8">
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Type o, then switch the menu. Items without a scope stay.</p>
+      <%= render FlatPack::Search::Component.new(
+        items: scope_items,
+        value: "bu",
+        id: "scope-search",
+        placeholder: "Find a component",
+        min_characters: 1,
+        no_results_text: "Nothing in this scope"
+      ) do |search| %>
+        <% search.with_trailing do %><%= scope_menu %><% end %>
+      <% end %>
+    </div>
+    <div id="scope-sizes" class="space-y-4">
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-2">Small, medium, and large.</p>
+      <% {sm: "Small", md: "Medium", lg: "Large"}.each do |size, label| %>
+        <div>
+          <p class="text-xs text-[var(--surface-muted-content-color)] mb-2"><%= label %></p>
+          <%= render FlatPack::Search::Component.new(
+            value: "bu",
+            size: size,
+            id: "scope-#{size}",
+            placeholder: "Find a component"
+          ) do |search| %>
+            <% search.with_trailing do %><%= scope_menu %><% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Round, and open from a circle.</p>
+      <div class="space-y-4">
+        <%= render FlatPack::Search::Component.new(
+          round: true,
+          value: "bu",
+          id: "scope-round",
+          placeholder: "Find a component"
+        ) do |search| %>
+          <% search.with_trailing do %><%= scope_menu %><% end %>
+        <% end %>
+        <%= render FlatPack::Search::Component.new(
+          collapsible: true,
+          collapsed: false,
+          round: true,
+          value: "bu",
+          id: "scope-open",
+          placeholder: "Find a component"
+        ) do |search| %>
+          <% search.with_trailing do %><%= scope_menu %><% end %>
+        <% end %>
+        <%= render FlatPack::Search::Component.new(
+          collapsible: true,
+          round: true,
+          id: "scope-collapsed",
+          placeholder: "Find a component"
+        ) do |search| %>
+          <% search.with_trailing do %><%= scope_menu %><% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Search::Component.new(items: items, placeholder: "Find a component") do |search| %&gt;
+        &lt;% search.with_trailing do %&gt;
+          &lt;select name="scope" aria-label="Scope"&gt;
+            &lt;option value=""&gt;All&lt;/option&gt;
+            &lt;option value="controls"&gt;Controls&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
+<section class="mb-12" id="filters">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Filters", anchor_link: true, subtitle: "Two filters on. The count sits in the field. The form sits in a modal.") %>
+  <div class="rounded-lg border border-[var(--surface-border-color)] p-6 bg-[var(--surface-background-color)] mb-4">
+    <%= render FlatPack::Search::Component.new(
+      items: DemoCatalog.searchable_items,
+      value: "lamps",
+      id: "filter-search",
+      placeholder: "Search the catalog",
+      min_characters: 1,
+      no_results_text: "No demo pages found"
+    ) do |search| %>
+      <% search.with_trailing do %>
+        <%= render FlatPack::Button::Component.new(
+          text: "Filters",
+          style: :ghost,
+          size: :sm,
+          type: "button",
+          data: {action: "click->flat-pack--modal#open", "modal-id": "search-filters"}
+        ) do |button| %>
+          <% button.with_trailing do %>
+            <%= render FlatPack::Badge::Component.new(text: "2", style: :primary, size: :xs) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render FlatPack::Modal::Component.new(id: "search-filters", title: "Filters", size: :sm) do |modal| %>
+      <% modal.body do %>
+        <div class="space-y-3">
+          <%= render FlatPack::Checkbox::Component.new(name: "in_stock", label: "In stock", checked: true) %>
+          <%= render FlatPack::Checkbox::Component.new(name: "on_sale", label: "On sale", checked: true) %>
+        </div>
+      <% end %>
+      <% modal.footer do %>
+        <%= render FlatPack::Button::Component.new(
+          text: "Apply",
+          style: :primary,
+          size: :sm,
+          type: "button",
+          data: {action: "click->flat-pack--modal#close"}
+        ) %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Search::Component.new(placeholder: "Search the catalog") do |search| %&gt;
+        &lt;% search.with_trailing do %&gt;
+          &lt;%= render FlatPack::Button::Component.new(text: "Filters", type: "button", data: { "modal-id": "search-filters" }) do |button| %&gt;
+            &lt;% button.with_trailing do %&gt;
+              &lt;%= render FlatPack::Badge::Component.new(text: "2", style: :primary, size: :xs) %&gt;
+            &lt;% end %&gt;
+          &lt;% end %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+      &lt;%= render FlatPack::Modal::Component.new(id: "search-filters", title: "Filters") do |modal| %&gt;
+        &lt;% modal.body do %&gt;
+          &lt;%= render FlatPack::Checkbox::Component.new(name: "in_stock", label: "In stock", checked: true) %&gt;
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <section class="mb-12" id="submit-on-clear">
   <%= render FlatPack::SectionTitle::Component.new(title: "Clear to search", anchor_link: true, subtitle: "The X can empty the field and run the search again.") %>
   <div class="rounded-lg border border-[var(--surface-border-color)] p-6 bg-[var(--surface-background-color)] mb-4 space-y-8">

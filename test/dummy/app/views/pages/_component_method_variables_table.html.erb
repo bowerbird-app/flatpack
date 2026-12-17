@@ -1557,7 +1557,7 @@
         { variable: "name", accepts: "String", example: "name: \"query\"" },
         { variable: "value", accepts: "String or nil", example: "value: \"tabs\"" },
         { variable: "search_url", accepts: "Relative/allowed URL or nil", example: "search_url: demo_search_path" },
-        { variable: "items", accepts: "Array of { title:, description:, url: } hashes", example: "items: [{ title: \"Buttons\", url: \"/demo/buttons\" }]" },
+        { variable: "items", accepts: "Array of { title:, description:, url: } hashes. Extra string, number, and boolean keys are kept for trailing filters.", example: "items: [{ title: \"Buttons\", url: \"/demo/buttons\", scope: \"controls\" }]" },
         { variable: "max_width", accepts: ":none, :md, :lg, :xl", example: "max_width: :lg" },
         { variable: "size", accepts: ":sm, :md, :lg", example: "size: :lg" },
         { variable: "min_characters", accepts: "Integer", example: "min_characters: 2" },
@@ -1568,6 +1568,7 @@
         { variable: "grow", accepts: ":end, :start", example: "grow: :start" },
         { variable: "round", accepts: "true, false", example: "round: true" },
         { variable: "submit_on_clear", accepts: "true, false", example: "submit_on_clear: true" },
+        { variable: "with_trailing", accepts: "slot block", example: "search.with_trailing { tag.select(name: \"scope\", aria: { label: \"Scope\" }) { tag.option(\"All\", value: \"\") } }" },
         { variable: "**system_arguments", accepts: "Hash", example: "class: \"max-w-xl\", data: { testid: \"search\" }" }
       ]
     },
