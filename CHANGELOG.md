@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.9] - 2026-12-17
+
+### Fixed
+- The floating close button on an edge-to-edge `FlatPack::Modal` (`padding: :none`, no header slot) centers the `x-mark` in the circle. `.fp-modal__close:not(.fp-modal__back) .fp-button` still sets `justify-content: flex-end` for the header close button. `.fp-modal__close.fp-modal__close--overlay .fp-button` uses `display: grid`, `place-items: center`, and `justify-content: stretch`, the same grid centering as the copy button. Kit `application.css` still does not use `justify-content: center`. Padding stays `var(--space-1)` from the shared close rule. The button is still at least `--hit-target-min` on each side. Even padding does not move a centered glyph. Header close buttons stay end-aligned. The back button stays start-aligned. The drawer close button stays start-aligned. Lightbox and carousel close controls already center and do not use this rule.
+
+### Upgrade notes
+- Patch bump from 0.5.8. Bump the gem. Hosts that copy `flat_pack/application.css` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The × on a `padding: :none` modal with no header sits in the middle of the chip. Header close buttons and the back button look the same as 0.5.8.
+
 ## [0.5.8] - 2026-12-17
 
 ### Fixed
