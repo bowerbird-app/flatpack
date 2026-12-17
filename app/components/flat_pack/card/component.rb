@@ -10,6 +10,7 @@ module FlatPack
       renders_one :body_slot, FlatPack::Card::Body::Component
       renders_one :footer_slot, FlatPack::Card::Footer::Component
       renders_one :media_slot, FlatPack::Card::Media::Component
+      renders_one :cover_slot, FlatPack::Cover::Component
       renders_one :badge_slot
       renders_one :title_slot, FlatPack::Card::Title::Component
 
@@ -17,6 +18,7 @@ module FlatPack
       undef_method :with_body_slot, :with_body_slot_content
       undef_method :with_footer_slot, :with_footer_slot_content
       undef_method :with_media_slot, :with_media_slot_content
+      undef_method :with_cover_slot, :with_cover_slot_content
       undef_method :with_badge_slot, :with_badge_slot_content
       undef_method :with_title_slot, :with_title_slot_content
 
@@ -42,6 +44,12 @@ module FlatPack
         return media_slot if args.empty? && !block
 
         set_slot(:media_slot, nil, **merge_slot_arguments(default_media_arguments, args), &block)
+      end
+
+      def cover(**args, &block)
+        return cover_slot if args.empty? && !block
+
+        set_slot(:cover_slot, nil, **args, &block)
       end
 
       def badge(**args, &block)
@@ -74,6 +82,10 @@ module FlatPack
 
       def media?
         media_slot?
+      end
+
+      def cover?
+        cover_slot?
       end
 
       def badge?
@@ -199,6 +211,7 @@ module FlatPack
         return render_featured_content if featured?
 
         safe_join([
+          (cover if cover?),
           (media if media?),
           (header if header?),
           (wrap_part("badge", badge, pad: true) if badge?),
@@ -216,9 +229,16 @@ module FlatPack
           copy
         ].compact
 
-        return content if parts.empty?
+        return content if parts.empty? && !cover?
 
-        content_tag(:div, safe_join(parts), class: "fp-card__featured-grid")
+        grid = if parts.empty?
+          nil
+        else
+          content_tag(:div, safe_join(parts), class: "fp-card__featured-grid")
+        end
+        return grid unless cover?
+
+        safe_join([cover, grid].compact)
       end
 
       def featured_media
@@ -287,7 +307,7 @@ module FlatPack
       end
 
       def featured_slot_content?
-        media? || header? || badge? || title? || body? || footer?
+        cover? || media? || header? || badge? || title? || body? || footer?
       end
 
       def container_attributes
@@ -350,7 +370,7 @@ module FlatPack
       end
 
       def slot_based_content?
-        media? || header? || badge? || title? || body? || footer?
+        cover? || media? || header? || badge? || title? || body? || footer?
       end
 
       def default_media_arguments

@@ -79,6 +79,7 @@ class FlatpackComponentsApiTest < ActionDispatch::IntegrationTest
       [
         {"name" => "badge", "collection" => false},
         {"name" => "body", "collection" => false},
+        {"name" => "cover", "collection" => false},
         {"name" => "footer", "collection" => false},
         {"name" => "header", "collection" => false},
         {"name" => "media", "collection" => false},
