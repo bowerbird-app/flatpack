@@ -54,7 +54,7 @@
             <%= render FlatPack::Avatar::Component.new(initials: "JP", name: "June Park", size: :"2xl", show_tooltip: false) %>
           <% end %>
         <% end %>
-        <% card.body(padding_top: 1) do %>
+        <% card.body do %>
           <%= render FlatPack::Heading::Component.new(text: "June Park", level: :h2, size: :lg) %>
           <%= render FlatPack::Text::Component.new(text: "Keeps the room quiet.", style: :muted) %>
         <% end %>
@@ -68,7 +68,7 @@
             <%= render FlatPack::Avatar::Component.new(initials: "NB", name: "New bench", size: :"2xl", show_tooltip: false) %>
           <% end %>
         <% end %>
-        <% card.body(padding_top: 1) do %>
+        <% card.body do %>
           <%= render FlatPack::Heading::Component.new(text: "New bench", level: :h2, size: :lg) %>
           <%= render FlatPack::Text::Component.new(text: "No photo yet.", style: :muted) %>
         <% end %>
@@ -82,9 +82,23 @@
             <%= render FlatPack::Avatar::Component.new(initials: "HS", name: "Harbour stool", size: :"2xl", shape: :rounded, show_tooltip: false) %>
           <% end %>
         <% end %>
-        <% card.body(padding_top: 1) do %>
+        <% card.body do %>
           <%= render FlatPack::Heading::Component.new(text: "Harbour stool", level: :h2, size: :lg) %>
           <%= render FlatPack::Text::Component.new(text: "Oak and linen.", style: :muted) %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div id="cover-card-end">
+      <%= render FlatPack::Card::Component.new(padding: :none, body_align: :end) do |card| %>
+        <% card.cover(src: "/images/hero-subscription-box.webp", alt: "A subscription box on a linen cloth", align: :end) do |cover| %>
+          <% cover.overlap do %>
+            <%= render FlatPack::Avatar::Component.new(initials: "EW", name: "East wall", size: :"2xl", show_tooltip: false) %>
+          <% end %>
+        <% end %>
+        <% card.body do %>
+          <%= render FlatPack::Heading::Component.new(text: "East wall", level: :h2, size: :lg) %>
+          <%= render FlatPack::Text::Component.new(text: "The mark sits on the end.", style: :muted) %>
         <% end %>
       <% end %>
     </div>
@@ -101,7 +115,7 @@
           &lt;%= render FlatPack::Avatar::Component.new(initials: "JP", size: :"2xl", show_tooltip: false) %&gt;
         &lt;% end %&gt;
       &lt;% end %&gt;
-      &lt;% card.body(padding_top: 1) do %&gt;
+      &lt;% card.body do %&gt;
         &lt;p&gt;June Park&lt;/p&gt;
       &lt;% end %&gt;
     &lt;% end %&gt;

@@ -49,6 +49,7 @@ module FlatPack
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-range-value"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-aspect"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-fill"
+      assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-overlap-offset"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-radius"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-ring"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-range-scale"

@@ -1587,17 +1587,25 @@
   object-fit: cover;
 }
 
-/* The dock keeps the emblem's full height in flow. The ring shifts up by half
-   of itself, so the lower half of the dock is clear and the next block cannot
-   meet the emblem. */
+/* Half the emblem overlaps the banner. The rest stays in flow, so the
+   emblem's bottom is the cover's bottom. --fp-cover-ring is a box-shadow
+   and is not part of this offset. The default is half of an md avatar.
+   A custom emblem sets --fp-cover-overlap-offset on .fp-cover. */
 .fp-cover__dock {
   display: flex;
   padding-inline: var(--space-4);
   min-width: 0;
+  margin-top: var(--fp-cover-overlap-offset, -1.25rem);
 }
 
+.fp-cover:has(.fp-cover__ring .h-6.w-6) { --fp-cover-overlap-offset: -0.75rem; }
+.fp-cover:has(.fp-cover__ring .h-8.w-8) { --fp-cover-overlap-offset: -1rem; }
+.fp-cover:has(.fp-cover__ring .h-10.w-10) { --fp-cover-overlap-offset: -1.25rem; }
+.fp-cover:has(.fp-cover__ring .h-12.w-12) { --fp-cover-overlap-offset: -1.5rem; }
+.fp-cover:has(.fp-cover__ring .h-16.w-16) { --fp-cover-overlap-offset: -2rem; }
+.fp-cover:has(.fp-cover__ring .h-24.w-24) { --fp-cover-overlap-offset: -3rem; }
+
 .fp-cover__ring {
-  translate: 0 -50%;
   margin-inline: auto;
   position: relative;
   z-index: 1;

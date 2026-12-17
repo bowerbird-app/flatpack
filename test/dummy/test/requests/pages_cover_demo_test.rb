@@ -13,6 +13,8 @@ class PagesCoverDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-cover__image"
     assert_includes response.body, 'alt="A subscription box on a linen cloth"'
     assert_includes response.body, "fp-cover--align-start"
+    assert_includes response.body, "fp-cover--align-end"
+    refute_includes response.body, "padding_top: 1"
     assert_includes response.body, "fp-card--body-center"
     assert_includes response.body, "body_align: :center"
     assert_select "#cover-standalone-fallback .fp-cover__banner"

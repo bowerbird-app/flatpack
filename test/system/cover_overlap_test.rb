@@ -53,25 +53,27 @@ class CoverOverlapTest < ActionDispatch::SystemTestCase
     start = overlap_box("#cover-card-start .fp-cover")
     center = overlap_box("#cover-card-photo .fp-cover")
     ending = overlap_box("#cover-card-end .fp-cover")
-    assert_in_delta 16, start.fetch("emblemLeft") - start.fetch("coverLeft"), 2
-    assert_in_delta center.fetch("coverCenter"), center.fetch("emblemCenter"), 2
-    assert_in_delta 16, ending.fetch("coverRight") - ending.fetch("emblemRight"), 2
+    assert_in_delta start.fetch("padStart"), start.fetch("emblemLeft") - start.fetch("coverLeft"), 1
+    assert_in_delta center.fetch("coverCenter"), center.fetch("emblemCenter"), 1
+    assert_in_delta ending.fetch("padEnd"), ending.fetch("coverRight") - ending.fetch("emblemRight"), 1
   end
 
   test "avatar sizes set the overlap offset and a cover style overrides them" do
     visit "/demo/cover"
 
     offsets = page.evaluate_script(<<~JS)
-      const cover = document.querySelector("#cover-standalone-fallback .fp-cover");
-      const emblem = cover.querySelector(".fp-cover__ring").firstElementChild;
-      const sizes = #{AVATAR_OFFSETS.keys.to_json};
-      return sizes.map((pair) => {
-        emblem.className = pair;
-        return {
-          classes: pair,
-          marginTop: parseFloat(getComputedStyle(cover.querySelector(".fp-cover__dock")).marginTop)
-        };
-      });
+      (function() {
+        var cover = document.querySelector("#cover-standalone-fallback .fp-cover");
+        var emblem = cover.querySelector(".fp-cover__ring").firstElementChild;
+        var sizes = #{AVATAR_OFFSETS.keys.to_json};
+        return sizes.map(function(pair) {
+          emblem.className = pair;
+          return {
+            classes: pair,
+            marginTop: parseFloat(getComputedStyle(cover.querySelector(".fp-cover__dock")).marginTop)
+          };
+        });
+      })()
     JS
 
     AVATAR_OFFSETS.each_with_index do |(classes, (margin, _height)), index|
@@ -80,16 +82,18 @@ class CoverOverlapTest < ActionDispatch::SystemTestCase
     end
 
     custom = page.evaluate_script(<<~JS)
-      const cover = document.querySelector("#cover-standalone-photo .fp-cover");
-      const emblem = cover.querySelector(".h-24");
-      cover.style.setProperty("--fp-cover-overlap-offset", "-1rem");
-      const banner = cover.querySelector(".fp-cover__banner").getBoundingClientRect();
-      const emblemBox = emblem.getBoundingClientRect();
-      const coverBox = cover.getBoundingClientRect();
-      return {
-        deadBelowEmblem: coverBox.bottom - emblemBox.bottom,
-        centerDelta: ((emblemBox.top + emblemBox.bottom) / 2) - banner.bottom
-      };
+      (function() {
+        var cover = document.querySelector("#cover-standalone-photo .fp-cover");
+        var emblem = cover.querySelector(".h-24");
+        cover.style.setProperty("--fp-cover-overlap-offset", "-1rem");
+        var banner = cover.querySelector(".fp-cover__banner").getBoundingClientRect();
+        var emblemBox = emblem.getBoundingClientRect();
+        var coverBox = cover.getBoundingClientRect();
+        return {
+          deadBelowEmblem: coverBox.bottom - emblemBox.bottom,
+          centerDelta: ((emblemBox.top + emblemBox.bottom) / 2) - banner.bottom
+        };
+      })()
     JS
 
     assert_in_delta 0, custom.fetch("deadBelowEmblem"), 1
@@ -100,15 +104,16 @@ class CoverOverlapTest < ActionDispatch::SystemTestCase
 
   def overlap_box(selector)
     page.evaluate_script(<<~JS)
-      const cover = document.querySelector(#{selector.to_json});
-      const banner = cover.querySelector(".fp-cover__banner");
-      const dock = cover.querySelector(".fp-cover__dock");
-      const ring = cover.querySelector(".fp-cover__ring");
-      const emblem = ring.querySelector(".h-24, .h-16, .h-12, .h-10, .h-8, .h-6") || ring.firstElementChild;
-      const coverBox = cover.getBoundingClientRect();
-      const bannerBox = banner.getBoundingClientRect();
-      const emblemBox = emblem.getBoundingClientRect();
-      const card = cover.closest(".fp-card");
+      (function() {
+      var cover = document.querySelector(#{selector.to_json});
+      var banner = cover.querySelector(".fp-cover__banner");
+      var dock = cover.querySelector(".fp-cover__dock");
+      var ring = cover.querySelector(".fp-cover__ring");
+      var emblem = ring.querySelector(".h-24, .h-16, .h-12, .h-10, .h-8, .h-6") || ring.firstElementChild;
+      var coverBox = cover.getBoundingClientRect();
+      var bannerBox = banner.getBoundingClientRect();
+      var emblemBox = emblem.getBoundingClientRect();
+      var card = cover.closest(".fp-card");
       return {
         deadBelowEmblem: coverBox.bottom - emblemBox.bottom,
         centerDelta: ((emblemBox.top + emblemBox.bottom) / 2) - bannerBox.bottom,
@@ -122,12 +127,15 @@ class CoverOverlapTest < ActionDispatch::SystemTestCase
         coverCenter: (coverBox.left + coverBox.right) / 2,
         cardTop: card ? card.getBoundingClientRect().top : null,
         dockMarginTop: parseFloat(getComputedStyle(dock).marginTop),
+        padStart: parseFloat(getComputedStyle(dock).paddingLeft),
+        padEnd: parseFloat(getComputedStyle(dock).paddingRight),
         ringShadow: getComputedStyle(emblem).boxShadow,
         coverOverflow: getComputedStyle(cover).overflow,
         bannerOverflow: getComputedStyle(banner).overflow,
         cardOverflow: card ? getComputedStyle(card).overflow : null,
         emblemTopInsideBanner: emblemBox.top >= bannerBox.top - 1 && emblemBox.top < bannerBox.bottom
       };
+      })()
     JS
   end
 end

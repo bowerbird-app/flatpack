@@ -48,6 +48,7 @@ module FlatPack
       --fp-collage-from-y
       --fp-cover-aspect
       --fp-cover-fill
+      --fp-cover-overlap-offset
       --fp-cover-radius
       --fp-cover-ring
       --fp-trash-button-size
