@@ -138,11 +138,24 @@ module FlatPack
         refute_selector ".fp-cover"
       end
 
-      def test_kit_css_clips_the_banner_to_the_card_and_reserves_the_overlap
+      def test_kit_css_clips_the_banner_and_pulls_the_emblem_up_by_half
         css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
 
         assert_includes css, ".fp-cover__ring"
-        assert_includes css, "translate: 0 -50%;"
+        assert_includes css, "margin-top: var(--fp-cover-overlap-offset, -1.25rem);"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-6.w-6)"
+        assert_includes css, "--fp-cover-overlap-offset: -0.75rem;"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-8.w-8)"
+        assert_includes css, "--fp-cover-overlap-offset: -1rem;"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-10.w-10)"
+        assert_includes css, "--fp-cover-overlap-offset: -1.25rem;"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-12.w-12)"
+        assert_includes css, "--fp-cover-overlap-offset: -1.5rem;"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-16.w-16)"
+        assert_includes css, "--fp-cover-overlap-offset: -2rem;"
+        assert_includes css, ".fp-cover:has(.fp-cover__ring .h-24.w-24)"
+        assert_includes css, "--fp-cover-overlap-offset: -3rem;"
+        refute_includes css, "translate: 0 -50%;"
         assert_includes css, "margin-inline: auto;"
         refute_includes css, "justify-content: center"
         assert_includes css, "--flat-pack-surface-fill, var(--surface-background-color)"

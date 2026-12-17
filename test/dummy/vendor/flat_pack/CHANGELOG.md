@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-17
+
+### Fixed
+- `FlatPack::Cover` no longer leaves an empty strip under `overlap`. `.fp-cover__ring` used `translate: 0 -50%`, which paints the emblem on the banner edge and still keeps the emblem's full height in the layout. Half of that height sat under the visible emblem before the next block. `.fp-cover__dock` now uses `margin-top: var(--fp-cover-overlap-offset, -1.25rem)`. The emblem's bottom is the bottom of `.fp-cover`. The emblem still straddles the bottom edge of `.fp-cover__banner`. `--fp-cover-ring` stays a box-shadow, so the halo is not part of the offset.
+- A standard `FlatPack::Avatar` sets `--fp-cover-overlap-offset` from its size. `xs` is `-0.75rem`, `sm` is `-1rem`, `md` is `-1.25rem`, `lg` is `-1.5rem`, `xl` is `-2rem`, and `2xl` is `-3rem`. The default is half of `md`, which is the avatar default. A custom emblem sets `--fp-cover-overlap-offset` on `.fp-cover`. Pass it through `style:`. An inline value on `.fp-cover` wins over the avatar size.
+
+### Upgrade notes
+- Patch bump from 0.5.7. Bump the gem. Hosts that copy `flat_pack/application.css` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The empty half under `cover.overlap` is gone. A `card.body` that used a small `padding_top:` because that strip was already there can use normal body padding again. The `/demo/cover` cards dropped `padding_top: 1`.
+
 ## [0.5.7] - 2026-12-17
 
 ### Added
