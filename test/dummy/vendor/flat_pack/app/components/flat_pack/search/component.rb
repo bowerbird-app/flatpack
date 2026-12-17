@@ -177,7 +177,8 @@ module FlatPack
         content_tag(:span, class: icon_wrapper_classes) do
           render FlatPack::Shared::IconComponent.new(
             name: :search,
-            size: search_glyph_size
+            size: search_glyph_size,
+            optical_nudge: false
           )
         end
       end

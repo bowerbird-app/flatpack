@@ -26,8 +26,8 @@ module FlatPack
         render_inline(Component.new)
 
         assert_heroicon "magnifying-glass"
-        assert_selector "svg.block.shrink-0"
-        assert_includes CGI.unescapeHTML(rendered_content), "-translate-y-0.5"
+        assert_selector "span.inset-y-0.items-center svg.block.shrink-0"
+        refute_includes CGI.unescapeHTML(rendered_content), "translate-y-0.5"
       end
 
       def test_merges_custom_classes
@@ -214,7 +214,31 @@ module FlatPack
         field = page.find(".fp-search__icon svg")
 
         refute_includes toggle[:class].to_s, "translate-y-0.5"
-        assert_includes field[:class].to_s, "-translate-y-0.5"
+        refute_includes field[:class].to_s, "translate-y-0.5"
+      end
+
+      def test_field_icon_stays_centered_with_and_without_a_trailing_slot
+        %i[sm md lg].each do |size|
+          render_inline(Component.new(size: size, round: size == :lg, id: "plain-#{size}"))
+
+          icon = page.find("span.inset-y-0.items-center svg")
+          refute_includes icon[:class].to_s, "translate-y"
+
+          render_inline(Component.new(size: size, id: "slot-#{size}")) do |search|
+            search.with_trailing { scope_select }
+          end
+
+          icon = page.find(".fp-search__query span.inset-y-0.items-center svg")
+          refute_includes icon[:class].to_s, "translate-y"
+        end
+
+        render_inline(Component.new(collapsible: true, collapsed: false, round: true, id: "open-slot")) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        icon = page.find(".fp-search__icon svg")
+        refute_includes icon[:class].to_s, "translate-y"
+        assert_selector ".fp-search__field > .fp-search__icon"
       end
 
       def test_collapsible_renders_a_round_search_button

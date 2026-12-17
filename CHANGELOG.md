@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.5.10] - 2026-12-17
 
+### Fixed
+- The search magnifying glass skips `-translate-y-0.5`. The icon span is already centred on the input. The nudge lifted the glass 2px above the field and the clear button. Plain search had the same offset. The trailing shell did not move the span.
+
 ### Added
 - `FlatPack::Search::Component` takes a `trailing` slot. Call `with_trailing`. Put a scope `<select>`, a filter button with a count badge, or any other control in the field. Search does not gain filter props. `FlatPack::ModalFilter` is unchanged.
 - When the slot is present, the shell owns the border, background, `--search-input-radius`, and one inset focus ring. On `collapsible: true` that chrome sits on the open `.fp-search__field`, so the resting toggle stays a square or a circle. A hairline uses `--search-input-border-color`. The clear button stays in `.fp-search__query`, beside the input. The open collapsible width is `calc(var(--search-expanded-width) + 8rem)`.
@@ -17,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Patch bump from 0.5.9. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` or `app/javascript/flat_pack/controllers/search_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - Existing Search calls look the same. The slot is opt-in. A local item may now carry keys besides `title`, `description`, and `url`. Those keys do nothing until a trailing control uses the same name.
+- The field glass sits on the vertical centre of the input. The optical nudge is off.
 
 ## [0.5.9] - 2026-12-17
 
