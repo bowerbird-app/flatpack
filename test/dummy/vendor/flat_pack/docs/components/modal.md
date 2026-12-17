@@ -60,7 +60,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 <% end %>
 ```
 
-A picture or clip that should meet the corners. `padding: :none` drops the dialog padding and the body's top padding. The body is a column, so an inline picture does not leave a gap under the frame. Pass `title`. With no header slot, that title is visually hidden and still names the dialog. The close control floats on a surface chip in the top end. A header or footer keeps its own inset (`p-[var(--modal-padding)]` and `sm:p-[var(--modal-padding-wide)]`) so the text does not sit on the edge. Omit `padding`, or pass `:default`, and the markup matches a modal that never heard of this prop.
+A picture or clip that should meet the corners. `padding: :none` drops the dialog padding and the body's top padding. The body is a column, so an inline picture does not leave a gap under the frame. Pass `title`. With no header slot, that title is visually hidden and still names the dialog. The close control floats on a surface chip in the top end. The × sits in the center of that circle. Header close buttons stay end-aligned, and the back button stays start-aligned. A header or footer keeps its own inset (`p-[var(--modal-padding)]` and `sm:p-[var(--modal-padding-wide)]`) so the text does not sit on the edge. Omit `padding`, or pass `:default`, and the markup matches a modal that never heard of this prop.
 
 ```erb
 <%= render FlatPack::Modal::Component.new(

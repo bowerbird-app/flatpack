@@ -16,8 +16,10 @@ class ModalOverlayCloseTest < ActionDispatch::SystemTestCase
 
     overlay = close_geometry("#stool-modal .fp-modal__close--overlay .fp-button")
 
-    assert_equal "center", overlay.fetch("justifyContent")
+    assert_equal "grid", overlay.fetch("display")
+    assert_equal "center", overlay.fetch("justifyItems")
     assert_equal "center", overlay.fetch("alignItems")
+    assert_equal "stretch", overlay.fetch("justifyContent")
     assert_in_delta 0, overlay.fetch("dx"), 1, overlay.inspect
     assert_in_delta 0, overlay.fetch("dy"), 1, overlay.inspect
     assert_in_delta overlay.fetch("width"), overlay.fetch("height"), 0.5
@@ -28,7 +30,7 @@ class ModalOverlayCloseTest < ActionDispatch::SystemTestCase
     assert_equal overlay.fetch("paddingTop"), overlay.fetch("paddingLeft")
 
     find("#stool-modal .fp-modal__close--overlay .fp-button").click
-    assert_selector "#stool-modal[aria-hidden='true']"
+    assert_selector "#stool-modal[aria-hidden='true']", visible: :all
 
     find("[data-modal-id='basic-modal']").click
     assert_selector "#basic-modal[aria-hidden='false']"
@@ -51,7 +53,9 @@ class ModalOverlayCloseTest < ActionDispatch::SystemTestCase
         const iconBox = icon.getBoundingClientRect()
         const style = getComputedStyle(button)
         return {
+          display: style.display,
           justifyContent: style.justifyContent,
+          justifyItems: style.justifyItems,
           alignItems: style.alignItems,
           paddingTop: style.paddingTop,
           paddingRight: style.paddingRight,
