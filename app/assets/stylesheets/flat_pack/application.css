@@ -6224,6 +6224,119 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   --search-input-radius: var(--radius-full);
 }
 
+.fp-search--with-trailing:not(.fp-search--collapsible) {
+  border: 1px solid var(--search-input-border-color);
+  background-color: var(--search-input-background-color);
+  border-radius: var(--search-input-radius);
+}
+
+.fp-search--with-trailing:not(.fp-search--collapsible):focus-within {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--search-input-focus-ring-color);
+}
+
+.fp-search--collapsible.fp-search--with-trailing .fp-search__field {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 100%;
+  border: 1px solid var(--search-input-border-color);
+  background-color: var(--search-input-background-color);
+  border-radius: var(--search-input-radius);
+}
+
+.fp-search--collapsible.fp-search--with-trailing .fp-search__field:focus-within {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--search-input-focus-ring-color);
+}
+
+.fp-search--collapsible.fp-search--with-trailing[data-fp-collapsed="false"] {
+  flex-basis: calc(var(--search-expanded-width) + 8rem);
+  width: calc(var(--search-expanded-width) + 8rem);
+}
+
+.fp-search__query {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.fp-search--with-trailing .fp-search__input {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.fp-search--with-trailing .fp-search__input:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fp-search__trailing {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  flex: 0 0 auto;
+  min-width: 0;
+  color: var(--search-input-text-color);
+  border-left: 1px solid var(--search-input-border-color);
+}
+
+.fp-search__trailing > select {
+  appearance: none;
+  margin: 0;
+  height: 100%;
+  max-width: 11rem;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  padding-inline: var(--space-3);
+  padding-inline-end: 1.75rem;
+  border-start-end-radius: var(--search-input-radius);
+  border-end-end-radius: var(--search-input-radius);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235c6570' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 0.7rem 0.7rem;
+}
+
+[data-theme~="dark"] .fp-search__trailing > select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c4c8d0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.5 8 10.5 12 6.5'/%3E%3C/svg%3E");
+}
+
+.fp-search__trailing > select:focus {
+  outline: none;
+}
+
+.fp-search__trailing > .fp-button {
+  height: 100%;
+  min-height: 0;
+  border-width: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  border-start-end-radius: var(--search-input-radius);
+  border-end-end-radius: var(--search-input-radius);
+}
+
+.fp-search__trailing > .fp-button:hover {
+  background-color: color-mix(in oklab, var(--search-input-text-color) 8%, transparent);
+}
+
+.fp-search__trailing > .fp-button:focus,
+.fp-search__trailing > .fp-button:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Search grows. The toolbar stays at the end and wraps under the field when the row is narrow. */
 .fp-picker__toolbar-row {
   display: flex;
