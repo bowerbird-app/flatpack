@@ -365,6 +365,17 @@ components:
     primary_class: FlatPack::ContentEditor::Component
     status: documented
 
+  - key: cover
+    title: Cover
+    doc: docs/components/cover.md
+    primary_class: FlatPack::Cover::Component
+    related_classes:
+      - FlatPack::Card::Component
+      - FlatPack::Avatar::Component
+    classes:
+      - fp-cover
+    status: documented
+
   - key: comments_composer
     title: Comments Composer
     doc: docs/components/comments-composer.md

@@ -159,6 +159,7 @@ Rails.application.routes.draw do
   get "demo/notices", to: "pages#notices"
   get "demo/flash", to: "pages#flash_demo"
   get "demo/cards", to: "pages#cards"
+  get "demo/cover", to: "pages#cover"
   get "demo/cards/styles", to: "pages#cards_styles"
   get "demo/cards/media", to: "pages#cards_media"
   get "demo/cards/composed", to: "pages#cards_composed"

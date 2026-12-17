@@ -46,6 +46,10 @@ module FlatPack
       --fp-collage-mobile
       --fp-collage-from-x
       --fp-collage-from-y
+      --fp-cover-aspect
+      --fp-cover-fill
+      --fp-cover-radius
+      --fp-cover-ring
       --fp-trash-button-size
       --fp-collection-min-item-width
       --fp-fab-offset

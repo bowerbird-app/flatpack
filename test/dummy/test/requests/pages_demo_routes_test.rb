@@ -63,6 +63,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/alerts
     /demo/notices
     /demo/cards
+    /demo/cover
     /demo/cards/styles
     /demo/cards/media
     /demo/cards/composed

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-17
+
+### Added
+- `FlatPack::Cover::Component` is a full-width banner. Pass `src:` and `alt:` for a photo, or leave `src:` off for a neutral fill (`background: :neutral`, `:shaded`, `:brand`, or `:none`). `aspect_ratio:` defaults to `"3/1"`. `height: :sm`, `:md`, or `:lg` sets a fixed banner height instead. `radius:` uses the card radius steps and defaults to `:default` (`--media-radius`). `align:` places the `overlap` slot on the bottom edge (`:start`, `:center`, `:end`). The slot takes an avatar, a logo, or any other emblem. A ring in the surface colour separates it from the banner. The lower half of that emblem stays in the layout, so the next block does not run into it.
+- `FlatPack::Card` accepts a `cover` slot that renders that component before the body. The banner's top corners follow the card radius. The emblem is not inside `Card::Body`, so the body's `overflow-hidden` does not clip it. On a stacked card, `body_align: :center` or `:end` also sets the body text alignment when that cover is a direct child. Cards that do not use the slot render as before. A `media` slot still sets `overflow-hidden` on the card.
+
+### Upgrade notes
+- Patch bump from 0.5.6. Bump the gem. Hosts that copy `flat_pack/application.css` or the Card component by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing cards keep their markup. The new slot is opt-in. `card.cover` is `FlatPack::Cover`, not a profile card. Put the name and the rest of the copy in the body yourself.
+
 ## [0.5.6] - 2026-12-16
 
 ### Fixed

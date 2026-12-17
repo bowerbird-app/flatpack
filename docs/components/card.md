@@ -8,7 +8,7 @@ Use Card to group related content in a consistent surface with optional hover an
 
 ## Class
 - Primary: `FlatPack::Card::Component`
-- Related classes: `FlatPack::Card::Header::Component`, `FlatPack::Card::Body::Component`, `FlatPack::Card::Footer::Component`, `FlatPack::Card::Media::Component`, `FlatPack::Card::Title::Component`, `FlatPack::Card::Stat::Component`
+- Related classes: `FlatPack::Card::Header::Component`, `FlatPack::Card::Body::Component`, `FlatPack::Card::Footer::Component`, `FlatPack::Card::Media::Component`, `FlatPack::Cover::Component`, `FlatPack::Card::Title::Component`, `FlatPack::Card::Stat::Component`
 
 ## Props
 | name | type | default | required | description |
@@ -23,15 +23,15 @@ Use Card to group related content in a consistent surface with optional hover an
 | `inset` | Symbol, nil | `nil` | no | Sets `--card-inset` without adding padding. `nil` follows `padding:` exactly. `:sm`, `:md`, and `:lg` map to `--card-padding-sm`, `--card-padding-md`, and `--card-padding-lg` through `data-fp-card-inset`. Unknown values raise `ArgumentError`. |
 | `radius` | Symbol | `:default` | no | `:default`, `:none`, `:sm`, `:md`, `:lg`, `:xl`, `:xxl`, `:xxxl`. `:default` keeps the theme `--card-radius` and adds no markup. Other values set inline `--card-radius`. Independent of `padding:`. Invalid values raise `ArgumentError`. The inline value carries through to `--media-radius` and `--card-inner-radius`. `FlatPack::Card::Stat::Component` does not take `radius:`. |
 | `variant` | Symbol, nil | `:default` | no | Layout. `:default` is the stacked card (media, header, badge, title, body, footer). `nil` is `:default`. `:featured` is a large cover: square media beside the copy once the card is about 640px (`40rem`) wide, stacked below that. The split follows the card width, not the viewport. Invalid values raise `ArgumentError`. `FlatPack::Card::Stat::Component` does not take `variant:`. |
-| `body_align` | Symbol, nil | `:start` | no | Where the main cluster sits when the card is taller than its copy. `:start` (the default, including `nil`) adds no markup. `:center` and `:end` add `fp-card--body-center` or `fp-card--body-end`. On `:featured`, that class moves `.fp-card__featured-main` with `margin-block` auto. The header stays at the top of the copy column. The footer stays at the bottom. On the stacked card (`flex` + `flex-col`, body `flex-1`), the same class moves the body in an equal-height grid. Invalid values raise `ArgumentError`. |
+| `body_align` | Symbol, nil | `:start` | no | Where the main cluster sits when the card is taller than its copy. `:start` (the default, including `nil`) adds no markup. `:center` and `:end` add `fp-card--body-center` or `fp-card--body-end`. On `:featured`, that class moves `.fp-card__featured-main` with `margin-block` auto. The header stays at the top of the copy column. The footer stays at the bottom. On the stacked card (`flex` + `flex-col`, body `flex-1`), the same class moves the body in an equal-height grid. When a `cover` slot is a direct child, `:center` and `:end` also set `text-align` on that body. Invalid values raise `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes for card root. |
 
 Behavior note:
 - The card does not set a height. A grid stretches a card that is the cell. Pass `class: "h-full"` when the card should fill a parent that already has a height.
 - Card root uses `overflow-visible` by default so pop-out UI (for example, dropdown menus) is not clipped by the card container.
 - A divided list that is the first or last child of the card, or of the body slot, follows the card corner on that outer edge. Middle rows stay square. The corner length is `max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--card-inset)))`. See [List](list.md).
-- When the `media` slot is present, card root switches to `overflow-hidden` to preserve media edge clipping.
-- The `body` slot applies `overflow-hidden` by default to prevent inner content from overflowing the card boundaries.
+- When the `media` slot is present, card root switches to `overflow-hidden` to preserve media edge clipping. A `cover` slot does not. The banner clips itself, and the emblem hangs into the cover, outside the body.
+- The `body` slot applies `overflow-hidden` by default to prevent inner content from overflowing the card boundaries. Put `FlatPack::Cover` in the `cover` slot, not in the body, so that clip does not wrap the emblem.
 - The root sets `data-fp-card-padding` to the card's `padding:` step (`none`, `sm`, `md`, or `lg`), including when slots move the padding utility onto the header, footer, or media slot. The body slot publishes its own step on the body element and sets `--card-inset` from that step. `FlatPack::Card::Stat::Component` publishes `md`, which is the padding it already uses.
 - `variant: :featured` adds `.fp-card--featured` and `data-fp-card-variant="featured"`. The default variant adds neither. Featured still uses the same slots. It does not add an `actions` slot. Header is the top action row. Footer is the bottom action row.
 - `body_align: :start` (or omit it) leaves markup unchanged. `:center` and `:end` only add the matching `fp-card--body-*` class on the root.
@@ -90,6 +90,7 @@ A photo with its own inset uses `padding: :none` and `inset:` so `radius: :card_
 ## Slots
 | name | type | required | description |
 |---|---|---|---|
+| `cover` | slot | no | `FlatPack::Cover::Component`, rendered before media and the body. Full-bleed banner. The overlap sits on the banner edge and is not inside the body. See [Cover](cover.md). |
 | `header` | slot | no | Header slot wrapper (`FlatPack::Card::Header::Component`). On `:featured`, that element is the top action row (right-aligned in the copy column when the card is side by side, over the photo when the card is stacked). A host class, padding, border, or divider on `card.header` still applies. The row is not `display: contents`. |
 | `badge` | slot | no | Small identity mark. On `:featured`, an info badge sits above the title. Pass `FlatPack::Badge::Component`. |
 | `title` | slot | no | `FlatPack::Card::Title::Component`, which renders `FlatPack::Heading::Component`. The heading reads `--card-title-size`, `--card-title-weight`, and `--card-title-color`. Featured defaults are on `:where(.fp-card--featured)` (`--text-4xl`, `--display-weight`, `--surface-content-color`), so a declaration on the card wins. The weight fallback is `--display-weight`. The title does not add `font-semibold`; the weight variable is the only weight. |
