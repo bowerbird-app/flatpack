@@ -305,7 +305,7 @@ module FlatPack
 
         dropdown = FlatPack::Button::Dropdown::Component.new(
           **overflow_trigger_options,
-          style: :default,
+          style: overflow_trigger_style,
           size: :md,
           round: true,
           mobile_full_width: @mobile_full_width,
@@ -313,6 +313,13 @@ module FlatPack
         )
         slots.each { |slot| dropdown.menu_html(menu_entry(slot)) }
         render(dropdown)
+      end
+
+      # The outlined pill already draws the ring. A default trigger would paint
+      # a second border around the ellipsis. Joined has no pill, so the
+      # trigger keeps its own.
+      def overflow_trigger_style
+        outlined? ? :ghost : :default
       end
 
       # No label: the icon alone, named with the locale string. A label: that
