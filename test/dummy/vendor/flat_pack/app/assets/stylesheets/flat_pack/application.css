@@ -6728,13 +6728,14 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   box-shadow: none;
 }
 
-/* Joined collapse groups print a shadow onto every wide row at this
-   collapse_at. The attribute selector beats that tag. An empty outlined
-   shell would keep a second ring around the overflow button. */
+/* Joined collapse groups print a shadow, a moderate radius, stretch, and no
+   gap onto every wide row that shares this collapse_at. The attribute
+   selector beats that tag. The overflow trigger is ghost, so the outlined
+   pill stays the only ring. */
 .fp-button-group-menu[data-collapse-at] > .fp-button-group--outlined.fp-button-group--overflow-only {
-  padding: 0;
-  border-width: 0;
-  background-color: transparent;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--button-group-radius);
   box-shadow: none;
 }
 
