@@ -352,8 +352,9 @@ module FlatPack
 
       def search_classes
         [
-          "w-full border border-[var(--surface-border-color)] bg-[var(--surface-background-color)]",
-          "text-[var(--surface-content-color)] rounded-[var(--form-control-radius)]",
+          "fp-phone-input__search w-full border border-[var(--surface-border-color)]",
+          "bg-[var(--surface-background-color)] text-[var(--surface-content-color)]",
+          "rounded-[var(--form-control-radius)]",
           *form_control_padding_classes,
           *form_control_type_classes,
           "focus:outline-none focus:ring-1 focus:ring-inset focus:ring-ring"
@@ -371,7 +372,7 @@ module FlatPack
       end
 
       def menu_classes
-        "fp-menu-surface inset-auto m-0 hidden h-auto min-w-[18rem] max-h-80 w-max overflow-hidden rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-0 text-inherit shadow-lg"
+        "fp-phone-input__menu fp-menu-surface inset-auto m-0 hidden h-auto min-w-[18rem] max-h-80 w-max overflow-hidden rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-0 text-[var(--surface-content-color)] shadow-lg"
       end
 
       def field_error

@@ -1345,6 +1345,20 @@
 [data-flat-pack--button-dropdown-target="menu"],
 [data-flat-pack--combobox-target="list"] { --flat-pack-surface-fill: var(--surface-background-color); }
 
+/* Phone country menu. Unlayered so it beats the popover user-agent background
+   and the transparent input preflight. Same opaque surface as Select and Combobox.
+   The popover backdrop stays clear. */
+.fp-phone-input__menu,
+.fp-phone-input__menu .fp-phone-input__search {
+  background-color: var(--surface-background-color);
+  background-image: none;
+  color: var(--surface-content-color);
+}
+
+.fp-phone-input__menu::backdrop {
+  background: none;
+}
+
 .fp-card,
 [data-flat-pack--modal-target="dialog"],
 [data-controller~="flat-pack--popover"],

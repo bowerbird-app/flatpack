@@ -149,6 +149,8 @@ module FlatPack
         assert_selector "[role='option'][data-code='AU'][aria-selected='true']", visible: :all
         assert_includes page.native.to_html, 'popover="manual"'
         assert_includes page.native.to_html, "min-w-[18rem]"
+        assert_includes page.native.to_html, "fp-phone-input__menu"
+        assert_includes page.native.to_html, "fp-phone-input__search"
 
         codes = page.all("[role='option']", visible: :all).map { |option| option["data-code"] }
         assert_equal %w[AU NZ US GB], codes.first(4)
