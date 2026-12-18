@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.14] - 2026-12-18
+## [0.5.15] - 2026-12-18
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.13. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.13 keeps the same components.
+- Patch bump from 0.5.14. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.14 keeps the same components.
+
+## [0.5.14] - 2026-12-18
+
+### Fixed
+- An outlined `FlatPack::ButtonGroup` no longer draws a second ring on the overflow trigger. The pill already has the border. The trigger is `style: :ghost` (`size: :md`, `round: true`). A joined group still uses `style: :default`. When every child is in the overflow menu, the outlined pill stays. The ghost trigger has no ring of its own.
+
+### Upgrade notes
+- Patch bump from 0.5.13. Bump the gem. Hosts that copy `app/components/flat_pack/button_group/component.rb` or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- An outlined overflow trigger is a ghost button. A joined overflow trigger looks the same as 0.5.13.
 
 ## [0.5.13] - 2026-12-18
 
