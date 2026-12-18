@@ -119,6 +119,153 @@ module FlatPack
         refute_selector "input[onclick]"
       end
 
+      def test_plain_mode_omits_the_country_control
+        render_inline(Component.new(name: "phone", label: "Phone"))
+
+        assert_selector "input[type='tel'][name='phone']"
+        refute_selector "[data-controller='flat-pack--phone-input']"
+        refute_selector "input[type='hidden']", visible: :all
+        refute_selector "button"
+        refute_selector "input[inputmode='tel']"
+      end
+
+      def test_international_mode_renders_the_country_group
+        render_inline(Component.new(
+          name: "user[phone]",
+          id: "user_phone",
+          label: "Mobile",
+          country_name: "user[phone_country]",
+          country_value: "au",
+          preferred_countries: %w[AU NZ US GB]
+        ))
+
+        assert_selector "label[for='user_phone'][id='user_phone_label']", text: "Mobile"
+        assert_selector "[role='group'][aria-labelledby='user_phone_label']"
+        assert_selector "input[type='hidden'][name='user[phone_country]'][value='AU']", visible: :all
+        assert_selector "button[aria-label='Country code: Australia +61']", text: "AU +61"
+        assert_selector "button[aria-haspopup='listbox'][aria-expanded='false']"
+        assert_selector "input[type='tel'][name='user[phone]'][inputmode='tel'][autocomplete='tel-national']"
+        assert_selector "input.flat-pack-input.min-w-0"
+        assert_selector "[role='option'][data-code='AU'][aria-selected='true']", visible: :all
+        assert_includes page.native.to_html, 'popover="manual"'
+        assert_includes page.native.to_html, "min-w-[18rem]"
+
+        codes = page.all("[role='option']", visible: :all).map { |option| option["data-code"] }
+        assert_equal %w[AU NZ US GB], codes.first(4)
+        assert_equal 1, codes.count("AU")
+      end
+
+      def test_default_country_fills_a_blank_value
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          country_name: "phone_country",
+          country_value: "",
+          default_country: :nz
+        ))
+
+        assert_selector "input[type='hidden'][value='NZ']", visible: :all
+        assert_selector "button", text: "NZ +64"
+      end
+
+      def test_blank_country_renders_a_neutral_trigger
+        render_inline(Component.new(name: "phone", id: "phone", country_name: "phone_country"))
+
+        assert_selector "input[type='hidden'][name='phone_country'][value='']", visible: :all
+        assert_selector "button[aria-label='Country code']", text: "+"
+        refute_selector "[role='option'][aria-selected='true']", visible: :all
+      end
+
+      def test_countries_override_limits_the_list
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          country_name: "phone_country",
+          country_value: "NZ",
+          countries: [
+            {code: "AU", name: "Australia", dial: "+61"},
+            {"code" => "NZ", "name" => "New Zealand", "dial_code" => "64"}
+          ]
+        ))
+
+        codes = page.all("[role='option']", visible: :all).map { |option| option["data-code"] }
+        assert_equal %w[AU NZ], codes.sort
+        assert_selector "button", text: "NZ +64"
+      end
+
+      def test_country_error_marks_the_trigger_and_phone_error_marks_the_input
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          label: "Mobile",
+          country_name: "phone_country",
+          country_value: "AU",
+          error: "Phone number is invalid",
+          country_error: "Choose a country"
+        ))
+
+        assert_selector "input[type='tel'][aria-invalid='true']"
+        trigger = page.find("button[aria-invalid='true']")
+        assert_includes trigger[:class], "text-[var(--color-error)]"
+        assert_selector "p", text: "Phone number is invalid"
+        assert_selector "p", text: "Choose a country"
+        assert_includes page.native.to_html, "border-[var(--color-error)]"
+      end
+
+      def test_country_error_alone_does_not_mark_the_phone_input
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          country_name: "phone_country",
+          country_error: "Choose a country"
+        ))
+
+        assert_selector "button[aria-invalid='true']"
+        refute_selector "input[type='tel'][aria-invalid='true']"
+        assert_selector "p", text: "Choose a country"
+      end
+
+      def test_international_size_and_disabled
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          country_name: "phone_country",
+          country_value: "AU",
+          size: :lg,
+          disabled: true,
+          required: true,
+          round: true
+        ))
+
+        group = page.find("[role='group']")
+        assert_includes group[:class], "rounded-[var(--form-control-round-radius)]"
+        assert_includes group[:class], "opacity-50"
+        assert_includes page.find("button")[:class], "fp-control-size-lg"
+        assert_includes page.find("button")[:class], "py-[var(--control-padding-y-lg)]"
+        assert_selector "button[disabled]"
+        assert_selector "input[type='tel'][disabled][required]"
+        assert_selector "input[type='hidden'][disabled]", visible: :all
+      end
+
+      def test_international_keeps_extra_attributes_on_the_phone_input
+        render_inline(Component.new(
+          name: "phone",
+          id: "phone",
+          country_name: "phone_country",
+          class: "custom-phone-class",
+          data: {format: "international"}
+        ))
+
+        assert_selector "input[type='tel'].custom-phone-class[data-format='international']"
+      end
+
+      def test_rejects_a_country_code_that_is_not_two_letters
+        error = assert_raises(ArgumentError) do
+          Component.new(name: "phone", country_name: "phone_country", country_value: "AUS")
+        end
+        assert_equal "country_value must be an ISO country code", error.message
+      end
+
       def test_renders_with_all_parameters
         render_inline(Component.new(
           name: "phone",

@@ -80,6 +80,7 @@ Phone number input with numeric keypad on mobile.
 Features:
 - HTML5 telephone input (type="tel")
 - Mobile keyboards show numeric keypad
+- Optional `country_name:` adds an ISO country trigger and a hidden country field. Omit it and the markup stays a plain telephone input. See [Input Components](../../../docs/components/inputs.md#phone-input).
 
 ### 5. SearchInput
 Search field with auto-appearing clear button.

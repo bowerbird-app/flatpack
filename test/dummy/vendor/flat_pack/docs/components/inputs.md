@@ -80,6 +80,38 @@ Component-specific props:
 | `show_tooltip` | Boolean | `true` | no | RadioGroup `variant: :swatches` only. Wraps each circle in `FlatPack::Tooltip::Component` when the option `label` is present. Other variants ignore it. |
 | `tooltip_placement` | Symbol | `:top` | no | RadioGroup `variant: :swatches` only. Tooltip placement: `:top`, `:right`, `:bottom`, `:left`. |
 
+## Phone input
+
+`FlatPack::PhoneInput::Component` renders a plain `type="tel"` field when `country_name:` is omitted. Pass `country_name:` to add an international country control. Existing calls stay the same.
+
+| name | type | default | required | description |
+| --- | --- | --- | --- | --- |
+| `country_name` | String | `nil` | no | Hidden field name for the ISO code, such as `"user[phone_country]"`. Omit it and the component stays a plain telephone input. |
+| `country_value` | String, Symbol | `nil` | no | ISO 3166-1 alpha-2 code. Case-insensitive. Stored and rendered in uppercase. An unknown code falls through to `default_country`. |
+| `default_country` | String, Symbol | `nil` | no | ISO code used when `country_value` is blank. When both are blank, the trigger shows `+` and the hidden value is empty. |
+| `preferred_countries` | Array | `nil` | no | ISO codes pinned to the top of the list, in the order given. Example: `%w[AU NZ US GB]`. |
+| `countries` | Array | built-in list | no | Override the list. Each entry is a hash or object with `code`, `name`, and `dial` (digits, a leading `+` is stripped). |
+| `country_error` | String | `nil` | no | Error for the country control. Shown with `error:` under the group. The control that has an error gets error styling and `aria-invalid="true"`. |
+
+The group is one bordered control: a country trigger (`AU +61` and a chevron), a hairline divider, and the telephone input. `size:` uses the same `--control-padding-*`, `--control-font-size-*`, and `fp-control-size-*` tokens as a button. The menu is at least `18rem` wide, flips above the field near the bottom of the viewport, and stays inside the screen. Codes and dial codes are text. There are no flag emojis.
+
+The trigger's accessible name is `Country code: Australia +61`. The telephone input uses `inputmode="tel"` and `autocomplete="tel-national"`. `required:` applies to that input. `disabled: true` disables the trigger, the telephone input, and the hidden country field.
+
+Search matches the English name, the ISO code (`AU` or `au`), or the dial code (`+61` or `61`). Arrow keys move the active row. Enter selects it. Escape closes the menu and returns focus to the trigger. Pasting or typing a number that starts with `+` or `00` selects the longest matching dial code and strips that prefix. A shared code such as `+1` keeps the current country when it uses that code, otherwise the first `preferred_countries` match, otherwise the first country in the list. A national number without `+` or `00` does not change the country.
+
+The built-in list is ISO 3166-1 alpha-2 with English names and dial codes (`FlatPack::PhoneCountries`). No extra gem is required.
+
+```erb
+<%= render FlatPack::PhoneInput::Component.new(
+  name: "user[phone]",
+  label: "Mobile",
+  country_name: "user[phone_country]",
+  country_value: "AU",
+  preferred_countries: %w[AU NZ US GB],
+  placeholder: "412 345 678"
+) %>
+```
+
 ## Slots
 Most inputs have no slots. `FileInput` has an `actions` slot for host controls beside the dropzone or the button. See [File Input](file_input.md).
 
