@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "gem": {
     "name": "flat_pack",
-    "version": "0.5.10"
+    "version": "0.5.11"
   },
   "compatibility": {
     "ruby": ">= 3.2.0",

@@ -20,7 +20,7 @@ function loadDropdownController(globals) {
     )
     .replace('import { onClickOutside } from "flat_pack/click_outside"\n', "")
     .replace('import { focusableElements } from "flat_pack/focus_trap"\n', "")
-    .replace('import { place, readEdgeOffset, watchViewport } from "flat_pack/positioning"\n', "")
+    .replace('import { mobileMenuFrame, place, readEdgeOffset, watchViewport } from "flat_pack/positioning"\n', "")
     .replace("export default class extends Controller", "class ButtonDropdownController extends Controller")
 
   const context = {
@@ -112,7 +112,8 @@ function mount({
   edge = "8px",
   role = "menu",
   maxHeight,
-  state = null
+  state = null,
+  mobileFullWidth = false
 } = {}) {
   const windowEvents = events()
   const windowStub = {
@@ -175,6 +176,7 @@ function mount({
   controller.menuTarget = menuElement
   controller.triggerTarget = trigger
   controller.placementValue = placement
+  controller.mobileFullWidthValue = mobileFullWidth
   controller.hasChevronTarget = false
   if (maxHeight != null) {
     controller.hasMaxHeightValue = true
@@ -371,6 +373,73 @@ test("an explicit max height leaves the menu height to CSS", () => {
   })
 
   assert.equal(menuElement.style.maxHeight, undefined)
+})
+
+test("a narrow viewport stretches the menu between the edge gutters", () => {
+  const below = mount({
+    placement: "bottom_right",
+    anchor: triggerRect,
+    viewport: { width: 390, height: 844 },
+    edge: "8px",
+    mobileFullWidth: true
+  })
+  const above = mount({
+    placement: "top_left",
+    anchor: triggerRect,
+    viewport: { width: 390, height: 844 },
+    edge: "8px",
+    mobileFullWidth: true
+  })
+
+  assert.equal(below.menuElement.style.left, "8px")
+  assert.equal(below.menuElement.style.width, "374px")
+  assert.equal(below.menuElement.style.minWidth, "0")
+  assert.equal(below.menuElement.style.top, "148px")
+  assert.equal(below.menuElement.style.maxHeight, "688px")
+  assert.equal(above.menuElement.style.left, "8px")
+  assert.equal(above.menuElement.style.width, "374px")
+  assert.equal(above.menuElement.style.top, "12px")
+  assert.equal(above.menuElement.style.maxHeight, "84px")
+})
+
+test("mobile full width clears when the viewport reaches 768", () => {
+  const { menuElement, windowStub, controller } = mount({
+    anchor: triggerRect,
+    viewport: { width: 390, height: 844 },
+    edge: "8px",
+    mobileFullWidth: true
+  })
+
+  assert.equal(menuElement.style.width, "374px")
+
+  windowStub.innerWidth = 768
+  controller.positionMenu()
+
+  assert.equal(menuElement.style.left, "120px")
+  assert.equal(menuElement.style.width, "")
+  assert.equal(menuElement.style.minWidth, "")
+  assert.equal(menuElement.style.maxWidth, "")
+})
+
+test("mobile full width is declared on unless a host turns it off", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "..", "app", "javascript", "flat_pack", "controllers", "button_dropdown_controller.js"),
+    "utf8"
+  )
+
+  assert.match(source, /mobileFullWidth: \{ type: Boolean, default: true \}/)
+})
+
+test("mobile_full_width false keeps the compact menu on a phone", () => {
+  const { menuElement } = mount({
+    anchor: triggerRect,
+    viewport: { width: 390, height: 844 },
+    edge: "8px",
+    mobileFullWidth: false
+  })
+
+  assert.equal(menuElement.style.left, "120px")
+  assert.equal(menuElement.style.width, "")
 })
 
 test("an oversized menu sticks to the edge offset", () => {

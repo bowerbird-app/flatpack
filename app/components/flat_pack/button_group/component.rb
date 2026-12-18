@@ -29,6 +29,7 @@ module FlatPack
         visible: nil,
         overflow_label: nil,
         overflow_icon: nil,
+        mobile_full_width: true,
         **system_arguments
       )
         @variant = normalize_variant!(variant)
@@ -40,7 +41,9 @@ module FlatPack
         @visible = normalize_visible!(visible)
         @overflow_label = normalize_overflow_label!(overflow_label)
         @overflow_icon = normalize_overflow_icon!(overflow_icon)
+        @mobile_full_width = mobile_full_width
         @child_overflow = []
+        validate_mobile_full_width!
         super(**system_arguments)
       end
 
@@ -87,7 +90,8 @@ module FlatPack
           {
             controller: "flat-pack--button-group-menu",
             open: "false",
-            collapse_at: @collapse_at
+            collapse_at: @collapse_at,
+            mobile_full_width: @mobile_full_width ? "true" : "false"
           }
         )
         attributes
@@ -304,6 +308,7 @@ module FlatPack
           style: :default,
           size: :md,
           round: true,
+          mobile_full_width: @mobile_full_width,
           class: "fp-button-group__overflow"
         )
         slots.each { |slot| dropdown.menu_html(menu_entry(slot)) }
@@ -420,6 +425,12 @@ module FlatPack
         return icon.to_s if icon.is_a?(String) || icon.is_a?(Symbol)
 
         raise ArgumentError, "overflow_icon must be a string"
+      end
+
+      def validate_mobile_full_width!
+        return if @mobile_full_width == true || @mobile_full_width == false
+
+        raise ArgumentError, "Invalid mobile_full_width: #{@mobile_full_width.inspect}. Must be true or false."
       end
 
       def normalize_overflow!(value)

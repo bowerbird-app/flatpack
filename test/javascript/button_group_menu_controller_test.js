@@ -13,7 +13,10 @@ function loadController(filename, className, sandbox = {}, extraReplacements = [
     .replace(/import \{[^}]+\} from "flat_pack\/click_outside"\n/, "")
   const clickOutsidePath = path.join(__dirname, "..", "..", "app", "javascript", "flat_pack", "click_outside.js")
   const clickOutsideSource = fs.readFileSync(clickOutsidePath, "utf8").replaceAll("export function ", "function ")
-  source = clickOutsideSource + "\n" + source
+  const positioningPath = path.join(__dirname, "..", "..", "app", "javascript", "flat_pack", "positioning.js")
+  const positioningSource = fs.readFileSync(positioningPath, "utf8").replaceAll("export function ", "function ")
+  source = source.replace(/import \{[^}]+\} from "flat_pack\/positioning"\n/, "")
+  source = clickOutsideSource + "\n" + positioningSource + "\n" + source
 
   extraReplacements.forEach(([from, to]) => {
     source = source.replace(from, to)
@@ -129,4 +132,86 @@ test("a press inside the panel stays open and a press outside closes", () => {
   press(outside)
   assert.equal(group.dataset.open, "false")
   assert.equal(trigger.getAttribute("aria-expanded"), "false")
+})
+
+function frameHarness({ width, mobileFullWidth = "true", collapseAt = "768", triggerRight = 360, edge = "8px", space = "8px" }) {
+  const listeners = []
+  const windowStub = {
+    innerWidth: width,
+    innerHeight: 844,
+    addEventListener(type, listener, capture) {
+      listeners.push({ type, listener, capture: capture === true })
+    },
+    removeEventListener(type, listener) {
+      const index = listeners.findIndex((entry) => entry.type === type && entry.listener === listener)
+      if (index >= 0) listeners.splice(index, 1)
+    },
+    dispatch(type) {
+      listeners.filter((entry) => entry.type === type).forEach((entry) => entry.listener())
+    }
+  }
+  const document = {
+    documentElement: {},
+    addEventListener() {},
+    removeEventListener() {}
+  }
+  const Group = loadController("button_group_menu_controller.js", "ButtonGroupMenuController", {
+    document,
+    window: windowStub,
+    getComputedStyle() {
+      return {
+        getPropertyValue(name) {
+          if (name === "--overlay-edge-offset") return edge
+          if (name === "--space-2") return space
+          return ""
+        }
+      }
+    }
+  })
+  const controller = new Group()
+  const group = element("div")
+  const trigger = element("button")
+  const panel = element("div")
+  group.dataset = { open: "false", mobileFullWidth, collapseAt }
+  trigger.getBoundingClientRect = () => ({ top: 80, bottom: 120, left: triggerRight - 40, right: triggerRight, width: 40, height: 40 })
+  panel.style = {}
+  controller.element = group
+  controller.triggerTarget = trigger
+  controller.panelTarget = panel
+  controller.connect()
+  return { controller, panel, windowStub }
+}
+
+test("the phone panel spans the viewport gutters even when the trigger is at the end", () => {
+  const { controller, panel, windowStub } = frameHarness({ width: 390, triggerRight: 366 })
+  controller.show()
+
+  assert.equal(panel.style.position, "fixed")
+  assert.equal(panel.style.left, "8px")
+  assert.equal(panel.style.width, "374px")
+  assert.equal(panel.style.top, "128px")
+  assert.equal(panel.style.insetInlineEnd, "auto")
+
+  windowStub.innerWidth = 900
+  windowStub.dispatch("resize")
+  assert.equal(panel.style.width, "")
+  assert.equal(panel.style.left, "")
+  assert.equal(panel.style.position, "")
+})
+
+test("mobile_full_width false keeps the compact panel", () => {
+  const { controller, panel } = frameHarness({ width: 390, mobileFullWidth: "false", triggerRight: 366 })
+  controller.show()
+
+  assert.equal(panel.style.width, "")
+  assert.equal(panel.style.left, "")
+  assert.equal(panel.style.position, "")
+})
+
+test("a custom collapse_at still stretches the panel below that width", () => {
+  const { controller, panel } = frameHarness({ width: 800, collapseAt: "900" })
+  controller.show()
+
+  assert.equal(panel.style.left, "8px")
+  assert.equal(panel.style.width, "784px")
 })

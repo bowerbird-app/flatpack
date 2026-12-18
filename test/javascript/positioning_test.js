@@ -9,7 +9,7 @@ function loadPositioning() {
   const source = fs.readFileSync(filePath, "utf8").replaceAll("export function ", "function ")
   const context = { module: { exports: {} }, exports: {} }
   vm.runInNewContext(
-    `${source}\nmodule.exports = { place, readEdgeOffset, applyFixedPosition, watchViewport }\n`,
+    `${source}\nmodule.exports = { place, readEdgeOffset, mobileMenuFrame, readCssPx, applyFixedPosition, watchViewport }\n`,
     context,
     { filename: filePath }
   )
@@ -354,4 +354,18 @@ test("watchViewport follows scroll and resize, ignores a second add, and remove 
   watch.remove()
   watch.remove()
   assert.equal(entries.length, 0)
+})
+
+test("mobileMenuFrame spans the viewport inside the edge gutter", () => {
+  const { mobileMenuFrame } = loadPositioning().module.exports
+  const phone = mobileMenuFrame(390, 8, true)
+  const wideGroup = mobileMenuFrame(800, 12, true, 900)
+
+  assert.equal(phone.left, 8)
+  assert.equal(phone.width, 374)
+  assert.equal(mobileMenuFrame(768, 8, true), null)
+  assert.equal(mobileMenuFrame(390, 8, false), null)
+  assert.equal(wideGroup.left, 12)
+  assert.equal(wideGroup.width, 776)
+  assert.equal(mobileMenuFrame(900, 12, true, 900), null)
 })

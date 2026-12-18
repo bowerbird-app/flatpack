@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 import { prefersReducedMotion, motionDuration, motionTransition } from "controllers/flat_pack/reduced_motion"
 import { onClickOutside } from "flat_pack/click_outside"
 import { focusableElements } from "flat_pack/focus_trap"
-import { place, readEdgeOffset, watchViewport } from "flat_pack/positioning"
+import { mobileMenuFrame, place, readEdgeOffset, watchViewport } from "flat_pack/positioning"
 
 const ITEM_HOOK = '[data-flat-pack-dropdown-item], [role="menuitem"]'
 
@@ -16,7 +16,8 @@ export default class extends Controller {
   static targets = ["trigger", "menu", "chevron", "triggerState"]
   static values = {
     maxHeight: String,
-    placement: { type: String, default: "bottom_right" }
+    placement: { type: String, default: "bottom_right" },
+    mobileFullWidth: { type: Boolean, default: true }
   }
 
   connect() {
@@ -488,21 +489,26 @@ export default class extends Controller {
       menu.style.maxHeight = `${this.spaceToward(placement)}px`
     }
 
+    const edge = readEdgeOffset(menu)
+    const frame = mobileMenuFrame(window.innerWidth, edge, this.mobileFullWidthValue === true)
     const placed = place(
       this.triggerTarget.getBoundingClientRect(),
-      { width: menu.offsetWidth, height: menu.offsetHeight },
+      { width: frame ? frame.width : menu.offsetWidth, height: menu.offsetHeight },
       { width: window.innerWidth, height: window.innerHeight },
       {
         placement,
         gap: MENU_GAP,
-        edge: readEdgeOffset(menu),
+        edge,
         flip: false,
         stickToEdge: true
       }
     )
 
     menu.style.top = `${placed.top}px`
-    menu.style.left = `${placed.left}px`
+    menu.style.left = `${frame ? frame.left : placed.left}px`
+    menu.style.width = frame ? `${frame.width}px` : ""
+    menu.style.minWidth = frame ? "0" : ""
+    menu.style.maxWidth = frame ? "none" : ""
     menu.style.transformOrigin = this.originFor(placed.placement)
   }
 

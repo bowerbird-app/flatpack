@@ -18,6 +18,12 @@
 //   bound is at least `edge`.
 //
 // readEdgeOffset(node) reads --overlay-edge-offset as px. Anything else is 8.
+// mobileMenuFrame(viewportWidth, edge, enabled, maxWidth = 768)
+//   { left, width } when enabled is true and viewportWidth is below maxWidth.
+//   left is the edge gutter. width is the viewport minus that gutter on both
+//   sides. Otherwise null. 768 is the md breakpoint.
+// readCssPx(node, property, fallback) reads a custom property as px.
+//   A rem value uses the root font size. Anything else is fallback.
 // applyFixedPosition(element, { top, left }) sets position, top, and left.
 //   top and left are viewport coordinates. If an ancestor is the fixed
 //   containing block, those coordinates are shifted by its padding edge.
@@ -114,6 +120,31 @@ export function readEdgeOffset(node) {
   const raw = getComputedStyle(node).getPropertyValue("--overlay-edge-offset")
   const match = String(raw || "").trim().match(/^(-?(?:\d+\.\d+|\d+))px$/)
   return match ? Number(match[1]) : EDGE_OFFSET_FALLBACK
+}
+
+export function mobileMenuFrame(viewportWidth, edge, enabled, maxWidth = 768) {
+  if (enabled !== true) return null
+  if (typeof viewportWidth !== "number" || viewportWidth >= maxWidth) return null
+
+  const inset = Number.isFinite(edge) ? edge : 0
+  return { left: inset, width: Math.max(0, viewportWidth - inset * 2) }
+}
+
+export function readCssPx(node, property, fallback) {
+  if (!node || typeof getComputedStyle !== "function") return fallback
+
+  const raw = String(getComputedStyle(node).getPropertyValue(property) || "").trim()
+  const pixels = raw.match(/^(-?(?:\d+\.\d+|\d+))px$/)
+  if (pixels) return Number(pixels[1])
+
+  const rems = raw.match(/^(-?(?:\d+\.\d+|\d+))rem$/)
+  if (!rems || typeof document === "undefined") return fallback
+
+  const root = String(getComputedStyle(document.documentElement).fontSize || "").trim()
+  const rootPixels = root.match(/^(-?(?:\d+\.\d+|\d+))px$/)
+  if (!rootPixels) return fallback
+
+  return Number(rems[1]) * Number(rootPixels[1])
 }
 
 export function applyFixedPosition(element, { top, left }) {

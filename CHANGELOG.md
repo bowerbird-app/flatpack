@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-12-18
+
+### Changed
+- `FlatPack::Button::Dropdown` opens full width on a phone. Below 768px the menu's `left` is `--overlay-edge-offset` and its `width` is the viewport minus that gutter on both sides. `top` and `max-height` still follow the trigger for `bottom_*` and `top_*`. At 768px and above the menu is the same compact width as 0.5.10. Pass `mobile_full_width: false` to keep the compact width on a phone.
+- `FlatPack::ButtonGroup` with `collapse: :menu` does the same for `.fp-button-group-menu__panel` below `collapse_at` (768 by default). The panel stays under the trigger and does not run off the side when the trigger is at the end of the row. `mobile_full_width: false` keeps the compact panel. An overflow dropdown receives the same flag.
+
+### Upgrade notes
+- Patch bump from 0.5.10. Bump the gem. Hosts that copy `app/javascript/flat_pack/positioning.js`, `app/javascript/flat_pack/controllers/button_dropdown_controller.js`, or `app/javascript/flat_pack/controllers/button_group_menu_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Menus on a phone are wider by default. Desktop rows and desktop menus look the same as 0.5.10. Opt out per component with `mobile_full_width: false`.
+
 ## [0.5.10] - 2026-12-17
 
 ### Fixed
