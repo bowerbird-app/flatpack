@@ -251,6 +251,7 @@ Rails.application.routes.draw do
   get "demo/backdrop", to: "pages#backdrop"
   get "demo/backdrop/full", to: "pages#backdrop_full"
   get "demo/page_layout", to: "pages#page_layout"
+  get "demo/page_transition", to: "demo/page_transitions#show", as: :demo_page_transition
   get "demo/page_nav_registry", to: "pages#page_nav_registry"
   get "demo/overlay", to: "pages#overlay"
   get "demo/video_preview", to: "pages#video_preview"

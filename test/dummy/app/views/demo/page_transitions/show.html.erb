@@ -1,0 +1,87 @@
+<% path_for = ->(story:, wait: nil, note: nil) {
+  demo_page_transition_path(shell: @shell, story: story, wait: wait, note: note)
+} %>
+
+<% top_bar = capture do %>
+  <%= render FlatPack::TopNav::Component.new(padding: :none) do |nav| %>
+    <% nav.left do %>
+      <span class="text-sm font-medium">Field notes</span>
+    <% end %>
+    <% nav.right do %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Library",
+        href: path_for.call(story: "Library"),
+        style: :ghost,
+        size: :sm,
+        id: "library-link"
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% story_body = capture do %>
+  <article id="story-card" class="rounded-[var(--radius-xl)] bg-[var(--surface-background-color)] p-[var(--space-6)] shadow-[var(--shadow-sm)]">
+    <p class="m-0 text-sm text-[var(--surface-muted-content-color)]">Field notes</p>
+    <h1 id="story" class="mt-[var(--space-2)] text-3xl font-medium"><%= @story %></h1>
+    <p class="mt-[var(--space-4)] max-w-prose text-[var(--surface-content-color)]">
+      A morning page. The bar stays while the next note loads.
+    </p>
+    <div class="mt-[var(--space-6)] flex flex-wrap gap-[var(--space-3)]">
+      <%= render FlatPack::Button::Component.new(
+        text: "Open the dock",
+        href: path_for.call(story: "Dock", wait: "1.5"),
+        style: :primary,
+        id: "slow-link"
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Read the dock",
+        href: path_for.call(story: "Dock"),
+        style: :default,
+        id: "dock-link"
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Go offline",
+        href: path_for.call(story: "Missing", wait: "2"),
+        style: :ghost,
+        id: "offline-link"
+      ) %>
+      <%= link_to "On this page", "#story", id: "hash-link", class: "self-center text-sm" %>
+    </div>
+    <%= turbo_frame_tag "margin", class: "mt-[var(--space-6)] block" do %>
+      <p id="note-copy" class="m-0 text-sm text-[var(--surface-muted-content-color)]"><%= @note %></p>
+      <%= link_to "Add a margin note", path_for.call(story: @story, note: "A note in the margin."), id: "frame-link", class: "mt-[var(--space-2)] inline-block text-sm" %>
+    <% end %>
+  </article>
+<% end %>
+
+<% if @shell == "sidebar" %>
+  <%= render FlatPack::SidebarLayout::Component.new(page_transition: :clear) do |layout| %>
+    <% layout.sidebar do %>
+      <%= render FlatPack::Sidebar::Component.new do |sidebar| %>
+        <% sidebar.header do %>
+          <span id="rail-label">Rail</span>
+        <% end %>
+        <% sidebar.items do %>
+          <%= render FlatPack::Sidebar::Item::Component.new(text: "Harbour", href: path_for.call(story: "Harbour"), active: @story == "Harbour") %>
+          <%= render FlatPack::Sidebar::Item::Component.new(text: "Dock", href: path_for.call(story: "Dock"), active: @story == "Dock", id: "rail-dock") %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% layout.top_nav do %>
+      <%= top_bar %>
+    <% end %>
+    <% layout.main do %>
+      <%= story_body %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render FlatPack::PageLayout::Component.new(page_transition: :clear, width: :default) do |layout| %>
+    <% layout.top_nav do %>
+      <%= top_bar %>
+    <% end %>
+    <%= story_body %>
+    <% layout.footer do %>
+      <p class="m-0 text-sm text-[var(--surface-muted-content-color)]">Notes from the harbour.</p>
+    <% end %>
+  <% end %>
+<% end %>

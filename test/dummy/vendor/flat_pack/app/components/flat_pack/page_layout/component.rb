@@ -17,6 +17,7 @@ module FlatPack
       ALIGNS = %i[top center].freeze
       CONTENT_SCROLLS = %i[behind below].freeze
       TOP_NAV_WIDTHS = %i[content full].freeze
+      PAGE_TRANSITIONS = %i[none clear].freeze
       REMOVED_KEYWORDS = %i[floating_top_nav].freeze
 
       def initialize(
@@ -24,6 +25,7 @@ module FlatPack
         align: :top,
         content_scroll: :below,
         top_nav_width: :content,
+        page_transition: :none,
         **system_arguments
       )
         reject_removed!(system_arguments)
@@ -32,11 +34,13 @@ module FlatPack
         @align = symbolize(align)
         @content_scroll = symbolize(content_scroll)
         @top_nav_width = symbolize(top_nav_width)
+        @page_transition = symbolize(page_transition)
 
         validate_width!
         validate_align!
         validate_content_scroll!
         validate_top_nav_width!
+        validate_page_transition!
       end
 
       def top_nav(**args, &block)
@@ -143,13 +147,15 @@ module FlatPack
       end
 
       def container_data
-        {
+        data = {
           "fp-page-layout-width": @width.to_s,
           "fp-page-layout-align": @align.to_s,
           "fp-page-layout-top-nav-width": @top_nav_width.to_s,
           "flat-pack-layout-background": ("true" if background?),
           "flat-pack-layout-scroll": ("page" if content_scroll_behind?)
-        }.compact
+        }
+        data[:controller] = "flat-pack--page-transition" if @page_transition == :clear
+        data.compact
       end
 
       def frame_classes
@@ -201,6 +207,12 @@ module FlatPack
         return if TOP_NAV_WIDTHS.include?(@top_nav_width)
 
         raise ArgumentError, "top_nav_width must be :content or :full"
+      end
+
+      def validate_page_transition!
+        return if PAGE_TRANSITIONS.include?(@page_transition)
+
+        raise ArgumentError, "page_transition must be :none or :clear"
       end
     end
   end
