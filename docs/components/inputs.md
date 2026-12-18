@@ -93,7 +93,7 @@ Component-specific props:
 | `countries` | Array | built-in list | no | Override the list. Each entry is a hash or object with `code`, `name`, and `dial` (digits, a leading `+` is stripped). |
 | `country_error` | String | `nil` | no | Error for the country control. Shown with `error:` under the group. The control that has an error gets error styling and `aria-invalid="true"`. |
 
-The group is one bordered control: a country trigger (`AU +61` and a chevron), a hairline divider, and the telephone input. `size:` uses the same `--control-padding-*`, `--control-font-size-*`, and `fp-control-size-*` tokens as a button. The menu is at least `18rem` wide, flips above the field near the bottom of the viewport, and stays inside the screen. Codes and dial codes are text. There are no flag emojis.
+The group is one bordered control: a country trigger (`AU +61` and a chevron), a hairline divider, and the telephone input. `size:` uses the same `--control-padding-*`, `--control-font-size-*`, and `fp-control-size-*` tokens as a button. The menu is `20rem` wide, anchored to the left edge of the field, and caps to the viewport minus the overlay gutter on a narrow screen. It flips above the field near the bottom of the viewport. Codes and dial codes are text. There are no flag emojis.
 
 The trigger's accessible name is `Country code: Australia +61`. The telephone input uses `inputmode="tel"` and `autocomplete="tel-national"`. `required:` applies to that input. `disabled: true` disables the trigger, the telephone input, and the hidden country field.
 

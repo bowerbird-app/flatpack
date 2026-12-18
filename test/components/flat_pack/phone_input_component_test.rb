@@ -148,8 +148,11 @@ module FlatPack
         assert_selector "input.flat-pack-input.min-w-0"
         assert_selector "[role='option'][data-code='AU'][aria-selected='true']", visible: :all
         assert_includes page.native.to_html, 'popover="manual"'
-        assert_includes page.native.to_html, "min-w-[18rem]"
+        refute_includes page.native.to_html, "min-w-[18rem]"
         assert_includes page.native.to_html, "fp-phone-input__menu"
+        controller = File.read(FlatPack::Engine.root.join("app/javascript/flat_pack/controllers/phone_input_controller.js"))
+        assert_includes controller, "const width = Math.min(20 * rootSize, maxWidth)"
+        assert_includes controller, 'placement: "bottom_left"'
         assert_includes page.native.to_html, "fp-phone-input__search"
 
         codes = page.all("[role='option']", visible: :all).map { |option| option["data-code"] }

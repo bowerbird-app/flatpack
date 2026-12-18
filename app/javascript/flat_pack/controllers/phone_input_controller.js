@@ -260,12 +260,12 @@ export default class extends Controller {
     const anchorBox = anchor.getBoundingClientRect()
     const edge = readEdgeOffset(menu)
     const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-    const minWidth = 18 * rootSize
     const maxWidth = Math.max(0, window.innerWidth - edge * 2)
-    const width = Math.min(Math.max(anchorBox.width, minWidth), maxWidth)
+    const width = Math.min(20 * rootSize, maxWidth)
 
     menu.style.width = `${width}px`
-    menu.style.maxWidth = `${maxWidth}px`
+    menu.style.maxWidth = `${width}px`
+    menu.style.minWidth = "0"
     menu.style.right = "auto"
     menu.style.bottom = "auto"
 

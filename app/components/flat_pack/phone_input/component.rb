@@ -11,7 +11,7 @@ module FlatPack
       # "px-[var(--control-padding-x-sm)]" "py-[var(--control-padding-y-sm)]" "fp-control-size-sm"
       # "px-[var(--control-padding-x-md)]" "py-[var(--control-padding-y-md)]" "fp-control-size-md"
       # "px-[var(--control-padding-x-lg)]" "py-[var(--control-padding-y-lg)]" "fp-control-size-lg"
-      # "fp-type-control" "min-w-[18rem]" "max-h-80" "flex-1" "min-w-0"
+      # "fp-type-control" "max-h-80" "flex-1" "min-w-0"
       # "focus-within:ring-2" "focus-within:ring-inset" "focus-within:ring-ring" "focus-within:border-transparent"
       # "bg-[var(--list-item-hover-background-color)]" "bg-[var(--surface-active-background-color)]"
       # "text-[var(--surface-active-text-color)]" "hover:bg-[var(--list-item-hover-background-color)]"
@@ -372,7 +372,7 @@ module FlatPack
       end
 
       def menu_classes
-        "fp-phone-input__menu fp-menu-surface inset-auto m-0 hidden h-auto min-w-[18rem] max-h-80 w-max overflow-hidden rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-0 text-[var(--surface-content-color)] shadow-lg"
+        "fp-phone-input__menu fp-menu-surface inset-auto m-0 hidden h-auto max-h-80 overflow-hidden rounded-[var(--menu-radius)] border border-[var(--surface-border-color)] bg-[var(--surface-background-color)] p-0 text-[var(--surface-content-color)] shadow-lg"
       end
 
       def field_error
