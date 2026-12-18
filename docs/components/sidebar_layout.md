@@ -24,6 +24,7 @@ Use Sidebar Layout as the application chrome: persistent sidebar, optional top b
 | `height` | Symbol | `:full` | No | Height of the floating desktop rail. `:full` is today's rail (viewport minus the float insets). `:content` sizes the rail to its items and caps it at that same viewport height. The items scroll inside the cap. Ignored when `floating` is false. The mobile drawer stays full height. Not the image `height` attribute. |
 | `width` | Symbol | `:fixed` | No | Width of the open desktop rail. `:fixed` uses `--sidebar-width` (`16rem`). `:content` sizes the rail to its widest item, clamped by `--sidebar-content-min-width` (`12rem`) and `--sidebar-content-max-width` (`20rem`). Collapsed width stays `--sidebar-collapsed-width` (`4rem`). The mobile drawer stays `--sidebar-width`. Unknown values raise `ArgumentError`. |
 | `resizable` | Boolean | `false` | No | Desktop separator on the rail. `true` or `false`. Anything else raises `ArgumentError`. |
+| `page_transition` | Symbol | `:none` | No | `:none` adds nothing. `:clear` adds `flat-pack--page-transition` beside `flat-pack--sidebar-layout` and hides the pane as soon as a Turbo Drive visit starts. The rail and `.fp-layout-top-nav` stay visible. Back (`restore`) shows the cached page at once. A frame, a failed fetch, and a same-page hash do not leave the pane blank. A string `"clear"` is accepted. Anything else raises `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | No | Standard HTML attributes merged into root container. |
 
 ## Slots
@@ -155,6 +156,9 @@ This shell does not read the page nav registry and does not place the buttons. R
   </div>
 <% end %>
 ```
+
+## Page transition
+`page_transition: :none` is the default and leaves the root controller as `flat-pack--sidebar-layout`. `page_transition: :clear` adds `flat-pack--page-transition` on the same element. A Turbo Drive visit sets `data-fp-page-transition="clearing"` on `<html>` immediately. `[data-flat-pack-layout-main] > :not(.fp-layout-top-nav)` is `visibility: hidden`. The rail and `.fp-layout-top-nav` stay visible and can still be clicked. The pane keeps its height. Back is a `restore` visit: the attribute comes off before the cached page paints, including when Back happens mid-request. A preview render leaves the attribute until the fresh response. `turbo:load`, `turbo:before-cache`, and a failed fetch take it off. A failed fetch stays on the current page. A frame, `data-turbo="false"`, a download, `mailto:` or `tel:`, and a cancelled `turbo:before-visit` do not fire `turbo:visit`, so the pane stays. A same-page hash may still emit `turbo:visit`. The controller ignores a visit with the same path and query, so the pane stays.
 
 ## Accessibility
 Mobile drawer backdrop uses `aria-hidden` and supports Escape to close via controller behavior. Focus is moved to the open panel and returned to the previous control on close. Backdrop fill is `--drawer-backdrop-color` (aliases `--modal-backdrop-color`). One backdrop serves the rail drawer and the aside drawer. Opening one closes the other. `closeMobile` closes whichever shell drawer is open.

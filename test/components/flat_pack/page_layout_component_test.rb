@@ -188,6 +188,40 @@ module FlatPack
 
         refute_includes page.native.to_html, "fp-pane-scroll"
       end
+
+      def test_page_transition_clear_hides_the_footer_with_the_column
+        css = File.read(File.expand_path("../../../app/assets/stylesheets/flat_pack/application.css", __dir__))
+        rule = css[/html\[data-fp-page-transition="clearing"\][^{]+\{/]
+
+        assert_includes rule, "main.fp-page-layout-main"
+        assert_includes rule, "footer.fp-page-layout-footer"
+        assert_includes css, "visibility: hidden;"
+      end
+
+      def test_page_transition_defaults_to_none
+        render_inline(Component.new) { "Story" }
+
+        refute_includes page.native.to_html, "flat-pack--page-transition"
+        refute_includes page.native.to_html, "data-fp-page-transition"
+      end
+
+      def test_page_transition_clear_attaches_the_controller
+        render_inline(Component.new(page_transition: :clear, data: {controller: "notes"})) { "Story" }
+
+        assert_equal "notes flat-pack--page-transition", page.find(".fp-page-layout")["data-controller"]
+      end
+
+      def test_page_transition_accepts_a_string
+        render_inline(Component.new(page_transition: "clear")) { "Story" }
+
+        assert_equal "flat-pack--page-transition", page.find(".fp-page-layout")["data-controller"]
+      end
+
+      def test_page_transition_rejects_unknown_values
+        error = assert_raises(ArgumentError) { Component.new(page_transition: :slide) }
+
+        assert_equal "page_transition must be :none or :clear", error.message
+      end
     end
   end
 end
