@@ -132,7 +132,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Collapses on a phone",
     anchor_link: true,
-    subtitle: "Same buttons. A row when the window is wide, one menu when it is narrow. Share opens its items in that menu."
+    subtitle: "Same buttons. A row when the window is wide, one menu when it is narrow. On a phone the menu uses the screen width. Share opens its items in that menu."
   ) %>
   <div id="collapsing-menu-preview" class="mb-4 flex min-h-72 items-start justify-end">
     <%= render FlatPack::ButtonGroup::Component.new(collapse: :menu, menu_label: "More") do |group| %>
@@ -149,6 +149,36 @@
       &lt;%= render FlatPack::ButtonGroup::Component.new(collapse: :menu, menu_label: "More") do |group| %&gt;
         &lt;% group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary, icon: "pencil")) %&gt;
         &lt;% group.button(FlatPack::Button::Dropdown::Component.new(text: "Share", style: :secondary)) do |dropdown| %&gt;
+          &lt;% dropdown.menu_item(text: "Copy link", href: "#") %&gt;
+          &lt;% dropdown.menu_item(text: "Email", href: "#") %&gt;
+        &lt;% end %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Archive", style: :danger)) %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
+<section class="mb-12" id="narrow-group">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Narrow on a phone",
+    anchor_link: true,
+    subtitle: "Same buttons. The panel stays as wide as its items."
+  ) %>
+  <div id="narrow-group-preview" class="mb-4 flex min-h-72 items-start justify-end">
+    <%= render FlatPack::ButtonGroup::Component.new(collapse: :menu, menu_label: "More", mobile_full_width: false) do |group| %>
+      <% group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary, icon: "pencil")) %>
+      <% group.button(FlatPack::Button::Dropdown::Component.new(text: "Share", style: :secondary, mobile_full_width: false)) do |dropdown| %>
+        <% dropdown.menu_item(text: "Copy link", href: "#") %>
+        <% dropdown.menu_item(text: "Email", href: "#") %>
+      <% end %>
+      <% group.button(FlatPack::Button::Component.new(text: "Archive", style: :danger)) %>
+    <% end %>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::ButtonGroup::Component.new(collapse: :menu, menu_label: "More", mobile_full_width: false) do |group| %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary, icon: "pencil")) %&gt;
+        &lt;% group.button(FlatPack::Button::Dropdown::Component.new(text: "Share", style: :secondary, mobile_full_width: false)) do |dropdown| %&gt;
           &lt;% dropdown.menu_item(text: "Copy link", href: "#") %&gt;
           &lt;% dropdown.menu_item(text: "Email", href: "#") %&gt;
         &lt;% end %&gt;

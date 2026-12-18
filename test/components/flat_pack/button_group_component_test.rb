@@ -138,6 +138,33 @@ module FlatPack
         assert_raises(ArgumentError) { Component.new(collapse: :menu, collapse_at: "768px") }
       end
 
+      def test_mobile_full_width_defaults_true_and_reaches_the_overflow_dropdown
+        render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+        end
+
+        assert_selector ".fp-button-group-menu[data-mobile-full-width='true']"
+
+        render_inline(Component.new(collapse: :menu, mobile_full_width: false)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+        end
+
+        assert_selector ".fp-button-group-menu[data-mobile-full-width='false']"
+
+        render_inline(Component.new(visible: 1, mobile_full_width: false)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+          group.button(FlatPack::Button::Component.new(text: "Share", style: :secondary))
+        end
+
+        assert_selector ".fp-button-group__overflow[data-flat-pack--button-dropdown-mobile-full-width-value='false']"
+        assert_no_selector ".fp-button-group-menu"
+
+        [nil, "true", :yes].each do |value|
+          error = assert_raises(ArgumentError) { Component.new(mobile_full_width: value) }
+          assert_match(/mobile_full_width/, error.message)
+        end
+      end
+
       def test_wide_row_styles_direct_children_only
         render_inline(Component.new(collapse: :menu)) do |group|
           group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary, href: "/rename", icon: "pencil"))

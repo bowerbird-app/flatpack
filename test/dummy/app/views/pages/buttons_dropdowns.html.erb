@@ -93,6 +93,28 @@
   ) %>
 </section>
 
+<section class="mb-12" id="narrow-menu">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Narrow menu",
+    anchor_link: true,
+    subtitle: "This one stays as wide as its items on a phone."
+  ) %>
+  <div class="mb-4" id="narrow-menu-preview">
+    <%= render FlatPack::Button::Dropdown::Component.new(text: "Compact", style: :secondary, mobile_full_width: false) do |dropdown| %>
+      <% dropdown.menu_item(text: "Search", icon: "search", href: "#") %>
+      <% dropdown.menu_item(text: "Settings", icon: "settings", href: "#") %>
+    <% end %>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Button::Dropdown::Component.new(text: "Compact", mobile_full_width: false) do |dropdown| %&gt;
+        &lt;% dropdown.menu_item(text: "Search", icon: "search", href: "#") %&gt;
+        &lt;% dropdown.menu_item(text: "Settings", icon: "settings", href: "#") %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <!-- Button Dropdowns - Sizes -->
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Dropdown Sizes", anchor_link: true, subtitle: "Examples for Dropdown Sizes.") %>

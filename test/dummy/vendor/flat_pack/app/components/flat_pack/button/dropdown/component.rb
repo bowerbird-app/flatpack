@@ -36,6 +36,7 @@ module FlatPack
           style: :default,
           size: :md,
           round: false,
+          mobile_full_width: true,
           icon: nil,
           icon_variant: nil,
           icon_style: nil,
@@ -55,6 +56,7 @@ module FlatPack
           @style = style.to_sym
           @size = size.to_sym
           @round = round
+          @mobile_full_width = mobile_full_width
           @icon = icon
           @icon_variant = IconOptions.normalize_variant!(icon_variant)
           @icon_style = IconOptions.normalize_style!(icon_style)
@@ -71,6 +73,7 @@ module FlatPack
           validate_style!
           validate_placement!
           validate_round!
+          validate_mobile_full_width!
           validate_size!
           validate_icon_only!
         end
@@ -133,7 +136,8 @@ module FlatPack
           {
             controller: "flat-pack--button-dropdown",
             flat_pack__button_dropdown_max_height_value: @max_height.presence,
-            flat_pack__button_dropdown_placement_value: @placement
+            flat_pack__button_dropdown_placement_value: @placement,
+            flat_pack__button_dropdown_mobile_full_width_value: @mobile_full_width ? "true" : "false"
           }.compact
         end
 
@@ -355,6 +359,12 @@ module FlatPack
           return if @round == true || @round == false
 
           raise ArgumentError, "Invalid round: #{@round.inspect}. Must be true or false."
+        end
+
+        def validate_mobile_full_width!
+          return if @mobile_full_width == true || @mobile_full_width == false
+
+          raise ArgumentError, "Invalid mobile_full_width: #{@mobile_full_width.inspect}. Must be true or false."
         end
 
         def validate_size!

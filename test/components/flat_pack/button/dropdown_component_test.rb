@@ -731,6 +731,25 @@ module FlatPack
         end
       end
 
+      def test_mobile_full_width_defaults_true_and_rejects_other_values
+        render_inline(Dropdown::Component.new(text: "Actions")) do |dropdown|
+          dropdown.menu_item(text: "Search", href: "#")
+        end
+
+        assert_selector "[data-flat-pack--button-dropdown-mobile-full-width-value='true']"
+
+        render_inline(Dropdown::Component.new(text: "Actions", mobile_full_width: false)) do |dropdown|
+          dropdown.menu_item(text: "Search", href: "#")
+        end
+
+        assert_selector "[data-flat-pack--button-dropdown-mobile-full-width-value='false']"
+
+        [nil, "true", 1].each do |value|
+          error = assert_raises(ArgumentError) { Dropdown::Component.new(text: "Actions", mobile_full_width: value) }
+          assert_match(/mobile_full_width/, error.message)
+        end
+      end
+
       def test_menu_class_appends_to_the_menu
         render_inline(Dropdown::Component.new(text: "Actions", menu_class: "min-w-[18rem]"))
 
