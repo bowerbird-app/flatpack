@@ -188,6 +188,31 @@ module FlatPack
 
         refute_includes page.native.to_html, "fp-pane-scroll"
       end
+
+      def test_page_transition_defaults_to_none
+        render_inline(Component.new) { "Story" }
+
+        refute_includes page.native.to_html, "flat-pack--page-transition"
+        refute_includes page.native.to_html, "data-fp-page-transition"
+      end
+
+      def test_page_transition_clear_attaches_the_controller
+        render_inline(Component.new(page_transition: :clear, data: {controller: "notes"})) { "Story" }
+
+        assert_equal "notes flat-pack--page-transition", page.find(".fp-page-layout")["data-controller"]
+      end
+
+      def test_page_transition_accepts_a_string
+        render_inline(Component.new(page_transition: "clear")) { "Story" }
+
+        assert_equal "flat-pack--page-transition", page.find(".fp-page-layout")["data-controller"]
+      end
+
+      def test_page_transition_rejects_unknown_values
+        error = assert_raises(ArgumentError) { Component.new(page_transition: :slide) }
+
+        assert_equal "page_transition must be :none or :clear", error.message
+      end
     end
   end
 end

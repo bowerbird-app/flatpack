@@ -18,6 +18,7 @@ Use Page Layout for a page with no sidebar: a press kit, an article, a landing p
 | `align` | Symbol | `:top` | No | `:top` starts the column under the bar. `:center` centers it in the viewport, horizontally and vertically. Anything else raises `ArgumentError`. |
 | `content_scroll` | Symbol | `:below` | No | `:below` keeps the bar in flow above the column. The space under the bar is `--page-layout-gap` only. `:behind` lets the page scroll under the bar and pads with `--top-nav-height` plus the top safe area. A large TopNav (`size: :lg`) makes that token `96px`. Anything else raises `ArgumentError`. |
 | `top_nav_width` | Symbol | `:content` | No | `:content` keeps the band full window width and constrains an inner wrapper to the same measure and inline inset as the column. `:full` leaves the slot content full width. Anything else raises `ArgumentError`. |
+| `page_transition` | Symbol | `:none` | No | `:none` adds nothing. `:clear` hides `<main>` as soon as a Turbo Drive visit starts, and leaves `.fp-layout-top-nav` visible. Back (`restore`) shows the cached page at once. A frame, a failed fetch, and a same-page hash do not leave the column blank. A string `"clear"` is accepted. Anything else raises `ArgumentError`. |
 
 ## Slots
 
@@ -156,6 +157,9 @@ This shell does not read the page nav registry and does not place the buttons. R
   <%= page_nav_button_group(styles: FlatPack::PageNavRoleStyles::SOLID, collapse: :menu) %>
 </div>
 ```
+
+## Page transition
+`page_transition: :none` is the default and adds no controller. `page_transition: :clear` connects `flat-pack--page-transition` on `.fp-page-layout`. A Turbo Drive visit sets `data-fp-page-transition="clearing"` on `<html>` immediately. `main.fp-page-layout-main` is `visibility: hidden`. `.fp-layout-top-nav` stays visible and can still be clicked. The column keeps its height, so the bar does not move. Back is a `restore` visit: the attribute comes off before the cached page paints, including when Back happens mid-request. A preview render leaves the attribute until the fresh response. `turbo:load`, `turbo:before-cache`, and a failed fetch take it off. A failed fetch stays on the current page. A frame, `data-turbo="false"`, a download, `mailto:` or `tel:`, and a cancelled `turbo:before-visit` do not fire `turbo:visit`, so the column stays. A same-page hash may still emit `turbo:visit`. The controller ignores a visit with the same path and query, so the column stays.
 
 ## Accessibility
 The bar is a `<header>` (or the `<header>` from `TopNav`). The column is `<main>`. The footer slot is `<footer>`. The photo is decorative. `FlatPack::Backdrop::Component` marks it `aria-hidden="true"`. Pass `alt=""` on the image. Under `prefers-reduced-transparency: reduce`, or when `filter: blur()` is unavailable, the photo is hidden and the tint becomes solid.

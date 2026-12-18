@@ -14,6 +14,7 @@ module FlatPack
       renders_one :aside_slot
 
       CONTENT_SCROLLS = %i[behind below].freeze
+      PAGE_TRANSITIONS = %i[none clear].freeze
       REMOVED_KEYWORDS = %i[floating_top_nav].freeze
       SCROLLS = %i[pane page].freeze
       HEIGHTS = %i[full content].freeze
@@ -31,6 +32,7 @@ module FlatPack
         height: :full,
         width: :fixed,
         resizable: false,
+        page_transition: :none,
         **system_arguments
       )
         reject_removed!(system_arguments)
@@ -45,6 +47,7 @@ module FlatPack
         @height = height.is_a?(String) ? height.to_sym : height
         @width = width.is_a?(String) ? width.to_sym : width
         @resizable = resizable
+        @page_transition = page_transition.is_a?(String) ? page_transition.to_sym : page_transition
         @aside_open = true
         @aside_resizable = false
         @aside_mobile = :drawer
@@ -58,6 +61,7 @@ module FlatPack
         validate_height!
         validate_width!
         validate_resizable!(@resizable)
+        validate_page_transition!
       end
 
       def sidebar(**args, &block)
@@ -402,7 +406,7 @@ module FlatPack
 
       def controller_data
         data = {
-          controller: "flat-pack--sidebar-layout",
+          controller: layout_controllers,
           "flat-pack--sidebar-layout-side-value": @side.to_s,
           "flat-pack--sidebar-layout-open-value": @open,
           "flat-pack--sidebar-layout-storage-key-value": @storage_key,
@@ -500,6 +504,18 @@ module FlatPack
 
       def backdrop_classes
         "fixed inset-0 bg-[var(--drawer-backdrop-color)] z-[var(--z-scrim)] md:hidden opacity-0 pointer-events-none transition-opacity duration-[var(--duration-slow)] ease-[var(--easing-enter)]"
+      end
+
+      def layout_controllers
+        names = ["flat-pack--sidebar-layout"]
+        names << "flat-pack--page-transition" if @page_transition == :clear
+        names.join(" ")
+      end
+
+      def validate_page_transition!
+        return if PAGE_TRANSITIONS.include?(@page_transition)
+
+        raise ArgumentError, "page_transition must be :none or :clear"
       end
 
       def validate_side!

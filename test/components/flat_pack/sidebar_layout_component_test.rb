@@ -890,6 +890,33 @@ module FlatPack
         assert_equal "scrollbar must be :hidden or :visible", error.message
       end
 
+      def test_page_transition_defaults_to_the_sidebar_controller_only
+        render_inline(Component.new) { |layout| layout.main { "Main" } }
+
+        assert_selector "div[data-controller='flat-pack--sidebar-layout']"
+        refute_includes page.native.to_html, "flat-pack--page-transition"
+      end
+
+      def test_page_transition_clear_keeps_the_sidebar_controller
+        render_inline(Component.new(page_transition: :clear)) { |layout| layout.main { "Main" } }
+
+        assert_equal "flat-pack--sidebar-layout flat-pack--page-transition", page.find("div[data-controller]")["data-controller"]
+      end
+
+      def test_page_transition_accepts_a_string
+        render_inline(Component.new(page_transition: "clear", data: {controller: "notes"})) do |layout|
+          layout.main { "Main" }
+        end
+
+        assert_equal "notes flat-pack--sidebar-layout flat-pack--page-transition", page.find("div[data-controller]")["data-controller"]
+      end
+
+      def test_page_transition_rejects_unknown_values
+        error = assert_raises(ArgumentError) { Component.new(page_transition: "wipe") }
+
+        assert_equal "page_transition must be :none or :clear", error.message
+      end
+
       def test_page_scroll_leaves_the_window_bar_and_still_hides_the_aside
         render_inline(Component.new(scroll: :page)) do |layout|
           layout.main { "Main" }

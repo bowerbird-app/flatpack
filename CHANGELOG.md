@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.12] - 2026-12-18
+
+### Added
+- `FlatPack::PageLayout` and `FlatPack::SidebarLayout` take `page_transition:`. The default is `:none` and adds nothing. `:clear` connects `flat-pack--page-transition`. A Turbo Drive visit sets `data-fp-page-transition="clearing"` on `<html>` at once. Page Layout hides `main.fp-page-layout-main`. Sidebar Layout hides `[data-flat-pack-layout-main] > :not(.fp-layout-top-nav)`. The top bar stays visible and can still be clicked. On a sidebar shell the rail stays too. `visibility: hidden` keeps the column's height, so the bar does not jump. Back is a `restore` visit and shows the cached page at once, including when Back happens mid-request. A preview render leaves the attribute until the fresh response. `turbo:load`, `turbo:before-cache`, and a failed fetch take it off. A failed fetch stays on the current page. A frame, `data-turbo="false"`, a download, `mailto:` or `tel:`, and a cancelled `turbo:before-visit` do not fire `turbo:visit`. A same-page hash may still emit `turbo:visit`. The controller ignores a visit with the same path and query, so the column stays. A string `"clear"` is accepted. Anything else raises `ArgumentError`.
+
+### Upgrade notes
+- Patch bump from 0.5.11. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` or `app/javascript/flat_pack/controllers/page_transition_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Layouts look the same until a shell passes `page_transition: :clear`.
+
 ## [0.5.11] - 2026-12-18
 
 ### Changed

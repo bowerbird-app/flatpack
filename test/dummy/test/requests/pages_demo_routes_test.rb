@@ -127,6 +127,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     /demo/backdrop
     /demo/backdrop/full
     /demo/page_layout
+    /demo/page_transition
     /demo/overlay
     /demo/video_preview
     /demo/embed
