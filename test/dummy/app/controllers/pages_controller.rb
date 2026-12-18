@@ -469,6 +469,15 @@ class PagesController < ApplicationController
   end
 
   def forms_phone_input
+    @html_theme = "" if params[:theme].to_s == "default"
+  end
+
+  def forms_phone_input_create
+    @phone_submission = {
+      number: params[:phone].to_s,
+      country: params[:phone_country].to_s
+    }
+    render :forms_phone_input
   end
 
   def forms_search_input

@@ -651,6 +651,15 @@
   .mt-\[var\(--sidebar-float-inset\)\] {
     margin-top: var(--sidebar-float-inset);
   }
+  .mt-\[var\(--space-2\)\] {
+    margin-top: var(--space-2);
+  }
+  .mt-\[var\(--space-4\)\] {
+    margin-top: var(--space-4);
+  }
+  .mt-\[var\(--space-6\)\] {
+    margin-top: var(--space-6);
+  }
   .mt-auto {
     margin-top: auto;
   }
@@ -1283,6 +1292,9 @@
   .max-w-none {
     max-width: none;
   }
+  .max-w-prose {
+    max-width: 65ch;
+  }
   .max-w-sm {
     max-width: var(--container-sm);
   }
@@ -1663,6 +1675,9 @@
   .gap-\[var\(--sidebar-item-gap\)\] {
     gap: var(--sidebar-item-gap);
   }
+  .gap-\[var\(--space-3\)\] {
+    gap: var(--space-3);
+  }
   .gap-\[var\(--stack-gap-lg\)\] {
     gap: var(--stack-gap-lg);
   }
@@ -1861,6 +1876,9 @@
     :where(& > :not(:last-child)) {
       border-color: var(--table-row-divider-color);
     }
+  }
+  .self-center {
+    align-self: center;
   }
   .self-start {
     align-self: flex-start;
@@ -2871,6 +2889,9 @@
   }
   .p-\[var\(--sidebar-padding\)\] {
     padding: var(--sidebar-padding);
+  }
+  .p-\[var\(--space-6\)\] {
+    padding: var(--space-6);
   }
   .p-\[var\(--tabs-stacked-padding\)\] {
     padding: var(--tabs-stacked-padding);
@@ -4733,6 +4754,11 @@
   .focus-within\:border-\[var\(--comments-composer-focus-border-color\)\] {
     &:focus-within {
       border-color: var(--comments-composer-focus-border-color);
+    }
+  }
+  .focus-within\:border-transparent {
+    &:focus-within {
+      border-color: transparent;
     }
   }
   .focus-within\:opacity-100 {

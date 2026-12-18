@@ -100,6 +100,12 @@ en:
       error: Search failed
       searching: Searching...
       type_to_search: Type at least %{count} characters to search
+    phone_input:
+      search: Search countries
+      empty: No countries
+      list: Countries
+      country_code: "Country code: %{name} +%{dial}"
+      country_code_empty: Country code
     command_palette:
       placeholder: Search commands
       empty: No matching commands
