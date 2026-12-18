@@ -380,7 +380,7 @@ For hierarchical parent/child checkbox selection, see the `flat-pack--nested-mul
 - **TextInput** - Single-line text field
 - **PasswordInput** - Masked input with show/hide toggle
 - **EmailInput** - Email field with mobile keyboard support
-- **PhoneInput** - Phone field with numeric keypad
+- **PhoneInput** - Phone field with numeric keypad. Pass `country_name:` for an opt-in country code.
 - **SearchInput** - Search field with clear button
 - **TextArea** - Multi-line auto-expanding text area; set `rich_text: true` for full TipTap editor
 - **UrlInput** - URL field with validation

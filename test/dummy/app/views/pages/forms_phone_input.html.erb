@@ -60,3 +60,105 @@
     title: "Phone Input Examples"
   ) %>
 </section>
+
+<section class="mb-12" id="phone-international">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Country code", anchor_link: true, subtitle: "Opt in with country_name. The number stays a telephone field.") %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <%= form_with url: "/demo/forms/phone_input", method: :post, id: "phone-international-form", data: {turbo: false} do %>
+        <%= render FlatPack::PhoneInput::Component.new(
+          name: "phone",
+          id: "studio-phone",
+          label: "Mobile",
+          country_name: "phone_country",
+          country_value: @phone_submission ? @phone_submission[:country].presence : "US",
+          preferred_countries: %w[AU NZ US GB],
+          value: @phone_submission&.dig(:number),
+          placeholder: "412 345 678",
+          help_text: "Paste a number that starts with + and the country updates."
+        ) %>
+        <%= render FlatPack::Button::Component.new(text: "Save number", type: "submit") %>
+      <% end %>
+
+      <% if @phone_submission %>
+        <p id="phone-submission" class="text-sm text-[var(--surface-content-color)]"><%= @phone_submission[:country] %> <%= @phone_submission[:number] %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="phone-sizes">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Sizes", anchor_link: true, subtitle: "The group matches a field and a button at the same size.") %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <% %i[sm md lg].each do |size| %>
+        <div class="flex items-center gap-3" data-phone-size="<%= size %>">
+          <div class="w-56 shrink-0">
+            <%= render FlatPack::TextInput::Component.new(
+              name: "align_text_#{size}",
+              placeholder: "Ada Lovelace",
+              size: size
+            ) %>
+          </div>
+          <div class="w-72 shrink-0">
+            <%= render FlatPack::PhoneInput::Component.new(
+              name: "align_phone_#{size}",
+              id: "align-phone-#{size}",
+              country_name: "align_phone_country_#{size}",
+              country_value: "AU",
+              preferred_countries: %w[AU NZ US GB],
+              placeholder: "412 345 678",
+              size: size
+            ) %>
+          </div>
+          <%= render FlatPack::Button::Component.new(text: "Save", type: "button", size: size) %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12" id="phone-states">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Empty, error, disabled", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <%= render FlatPack::PhoneInput::Component.new(
+        name: "optional_phone",
+        id: "optional-phone",
+        label: "Optional",
+        country_name: "optional_phone_country",
+        placeholder: "National number"
+      ) %>
+      <%= render FlatPack::PhoneInput::Component.new(
+        name: "phone_country_error",
+        id: "phone-country-error",
+        label: "Country",
+        country_name: "phone_country_error_code",
+        country_error: "Choose a country",
+        placeholder: "412 345 678"
+      ) %>
+      <%= render FlatPack::PhoneInput::Component.new(
+        name: "phone_both_errors",
+        id: "phone-both-errors",
+        label: "Both",
+        country_name: "phone_both_country",
+        country_value: "AU",
+        value: "12",
+        error: "Phone number is invalid",
+        country_error: "Choose a country"
+      ) %>
+      <%= render FlatPack::PhoneInput::Component.new(
+        name: "phone_disabled",
+        id: "phone-disabled",
+        label: "Disabled",
+        country_name: "phone_disabled_country",
+        country_value: "AU",
+        value: "412 345 678",
+        disabled: true
+      ) %>
+    <% end %>
+  <% end %>
+</section>

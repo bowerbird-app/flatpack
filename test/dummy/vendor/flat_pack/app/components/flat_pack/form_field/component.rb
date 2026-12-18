@@ -25,6 +25,7 @@ module FlatPack
         error: nil,
         help_text: nil,
         help_text_class: DEFAULT_HELP_TEXT_CLASS,
+        label_id: nil,
         **system_arguments
       )
         system_arguments[:class] = system_arguments[:class].presence || DEFAULT_WRAPPER_CLASS
@@ -34,6 +35,7 @@ module FlatPack
         @help_text = help_text
         @field_id = field_id
         @help_text_class = help_text_class
+        @label_id = label_id.presence
       end
 
       def call
@@ -53,7 +55,9 @@ module FlatPack
       def render_label
         return unless @label
 
-        label_tag(@field_id, @label, class: DEFAULT_LABEL_CLASS)
+        options = {class: DEFAULT_LABEL_CLASS}
+        options[:id] = @label_id if @label_id
+        label_tag(@field_id, @label, options)
       end
 
       def render_error

@@ -100,6 +100,12 @@ fr:
       error: Recherche impossible
       searching: Recherche...
       type_to_search: Saisissez au moins %{count} caractères pour rechercher
+    phone_input:
+      search: Rechercher un pays
+      empty: Aucun pays
+      list: Pays
+      country_code: "Indicatif : %{name} +%{dial}"
+      country_code_empty: Indicatif
     command_palette:
       placeholder: Rechercher des commandes
       empty: Aucune commande correspondante

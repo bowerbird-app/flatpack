@@ -114,6 +114,7 @@ Rails.application.routes.draw do
   get "demo/forms/password_input", to: "pages#forms_password_input"
   get "demo/forms/email_input", to: "pages#forms_email_input"
   get "demo/forms/phone_input", to: "pages#forms_phone_input"
+  post "demo/forms/phone_input", to: "pages#forms_phone_input_create"
   get "demo/forms/search_input", to: "pages#forms_search_input"
   get "demo/forms/url_input", to: "pages#forms_url_input"
   get "demo/forms/text_area", to: "pages#forms_text_area"
