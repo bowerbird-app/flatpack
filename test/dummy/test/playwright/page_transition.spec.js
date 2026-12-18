@@ -32,6 +32,7 @@ test('page layout clears the column and keeps the bar', async ({ page }) => {
   await page.locator('#slow-link').click()
   await expect(page.locator('html')).toHaveAttribute('data-fp-page-transition', 'clearing')
   await expect(page.locator('main.fp-page-layout-main')).toHaveCSS('visibility', 'hidden')
+  await expect(page.locator('footer.fp-page-layout-footer')).toHaveCSS('visibility', 'hidden')
   await expect(page.locator('.fp-layout-top-nav')).toHaveCSS('visibility', 'visible')
   await assertBarStaysClickable(page)
   await page.screenshot({ path: `${ARTIFACTS}/page-layout-clearing.png` })
@@ -39,6 +40,7 @@ test('page layout clears the column and keeps the bar', async ({ page }) => {
   await expect(page.locator('#story')).toHaveText('Dock')
   await expect(page.locator('html')).not.toHaveAttribute('data-fp-page-transition', 'clearing')
   await expect(page.locator('main.fp-page-layout-main')).toHaveCSS('visibility', 'visible')
+  await expect(page.locator('footer.fp-page-layout-footer')).toHaveCSS('visibility', 'visible')
 })
 
 test('sidebar layout clears the pane and keeps the rail and the bar', async ({ page }) => {

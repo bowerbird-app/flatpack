@@ -189,6 +189,15 @@ module FlatPack
         refute_includes page.native.to_html, "fp-pane-scroll"
       end
 
+      def test_page_transition_clear_hides_the_footer_with_the_column
+        css = File.read(File.expand_path("../../../app/assets/stylesheets/flat_pack/application.css", __dir__))
+        rule = css[/html\[data-fp-page-transition="clearing"\][^{]+\{/]
+
+        assert_includes rule, "main.fp-page-layout-main"
+        assert_includes rule, "footer.fp-page-layout-footer"
+        assert_includes css, "visibility: hidden;"
+      end
+
       def test_page_transition_defaults_to_none
         render_inline(Component.new) { "Story" }
 

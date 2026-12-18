@@ -2018,6 +2018,7 @@ html:has(.fp-top-nav[data-fp-top-nav-size="lg"]) {
 
 /* Instant hide of the page body during a Turbo visit. The bar and the rail stay put. */
 html[data-fp-page-transition="clearing"] main.fp-page-layout-main,
+html[data-fp-page-transition="clearing"] footer.fp-page-layout-footer,
 html[data-fp-page-transition="clearing"] [data-flat-pack-layout-main] > :not(.fp-layout-top-nav) {
   visibility: hidden;
 }
