@@ -468,6 +468,8 @@ Use `--easing-enter` for modal, drawer, command palette, toast, dropdown, popove
 --hero-overlay-on-light-button-secondary-border-color
 --hero-overlay-min-height
 --hero-overlay-copy-padding-top
+--media-scrim-top
+--media-scrim-bottom
 --hero-headline-size
 --hero-description-size
 --hero-title-md-size
