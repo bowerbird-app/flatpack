@@ -154,6 +154,8 @@ module FlatPack
         assert_includes css, '.fp-card--overlay[data-fp-card-scrim="none"]::before'
         assert_includes css, "aspect-ratio: var(--fp-card-aspect, auto);"
         assert_includes css, "object-fit: cover;"
+        assert_includes css, ".fp-card__overlay-content > [data-fp-card-part=\"body\"] > * {\n  flex: 0 0 auto;"
+        refute_includes css, "justify-content: center"
 
         variables = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
         assert_includes variables, "--media-scrim-top: linear-gradient(to bottom, rgb(0 0 0 / 0.72)"

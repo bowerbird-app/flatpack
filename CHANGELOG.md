@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.fp-on-media` points `--surface-content-color` and `--surface-muted-content-color` at the hero overlay text tokens. A `style: :secondary` button on that class uses the same translucent outline as `.fp-hero-overlay`. Overlay cards put the class on the content layer. Hero markup is unchanged.
 - The component catalog lists `overlay` on `variant` and `:none`, `:edges`, `:top`, `:bottom` on `scrim`.
 
+### Fixed
+- Overlay `body_align: :center` and `:end` keep the body at its content height. Clearing only `flex-grow` left `.flex-1`'s `flex-basis: 0%`, which collapsed the body and clipped the copy.
+
 ### Upgrade notes
 - Patch bump from 0.5.15. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb`, `app/assets/stylesheets/flat_pack/application.css`, or `app/assets/stylesheets/flat_pack/variables.css` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
 - Existing cards look the same. `:default` and `:featured` do not gain the overlay class, the scrim, or the aspect variable. Both arguments are opt-in.

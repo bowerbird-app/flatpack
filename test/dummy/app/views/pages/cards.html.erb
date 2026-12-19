@@ -145,7 +145,7 @@
     style: :muted
   ) %>
   <%= render FlatPack::Grid::Component.new(cols: 12, gap: :lg, align: :start) do |grid| %>
-    <% grid.with_item(span: {base: 2, md: 4, lg: 6}) do %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 6}) do %>
       <%= render FlatPack::Card::Component.new(
         variant: :overlay,
         aspect_ratio: "2/3",
@@ -154,7 +154,7 @@
         background: :none,
         border: :none,
         shadow: :md,
-        radius: :xxl
+        radius: :xl
       ) do |card| %>
         <% card.media do |media| %>
           <%= media.image(src: "/images/hero-stool.jpg", alt: "A stool beside an open box", width: 1200, height: 900) %>
@@ -186,10 +186,10 @@
         <% end %>
       <% end %>
     <% end %>
-    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 6}) do %>
       <%= render FlatPack::Card::Component.new(
         variant: :overlay,
-        aspect_ratio: "4/5",
+        aspect_ratio: "2/3",
         scrim: :top,
         padding: :lg,
         background: :none,
@@ -205,10 +205,10 @@
         <% end %>
       <% end %>
     <% end %>
-    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 6}) do %>
       <%= render FlatPack::Card::Component.new(
         variant: :overlay,
-        aspect_ratio: "16/9",
+        aspect_ratio: "2/3",
         scrim: :bottom,
         padding: :lg,
         background: :none,
@@ -233,10 +233,10 @@
         <% end %>
       <% end %>
     <% end %>
-    <% grid.with_item(span: {base: 2, md: 4, lg: 6}) do %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 6}) do %>
       <%= render FlatPack::Card::Component.new(
         variant: :overlay,
-        aspect_ratio: "4/5",
+        aspect_ratio: "2/3",
         scrim: :none,
         padding: :lg,
         background: :none,

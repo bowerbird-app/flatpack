@@ -1617,6 +1617,14 @@
   min-height: 0;
 }
 
+/* .flex-1 is flex-basis: 0%. Clearing only flex-grow leaves that basis and the body collapses. */
+.fp-card__overlay-content > [data-fp-card-part="body"] > * {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: min-content;
+  overflow: visible;
+}
+
 .fp-card__overlay-content > [data-fp-card-part="footer"] {
   margin-top: auto;
 }
@@ -1626,14 +1634,10 @@
 }
 
 .fp-card--body-center.fp-card--overlay .fp-card__overlay-content > [data-fp-card-part="body"] > * {
-  flex-grow: 0;
-  width: 100%;
   margin-block: auto;
 }
 
 .fp-card--body-end.fp-card--overlay .fp-card__overlay-content > [data-fp-card-part="body"] > * {
-  flex-grow: 0;
-  width: 100%;
   margin-block-start: auto;
 }
 
