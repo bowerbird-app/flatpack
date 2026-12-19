@@ -57,6 +57,7 @@ module FlatPack
       {constant: :COLS, kwargs: %i[cols]},
       {constant: :ALIGNS, kwargs: %i[align]},
       {constant: :BODY_ALIGNS, kwargs: %i[body_align]},
+      {constant: :SCRIMS, kwargs: %i[scrim]},
       {constant: :JUSTIFIES, kwargs: %i[justify]},
       {constant: :ONS, kwargs: %i[on]},
       {constant: :SEPARATORS, kwargs: %i[separator]},

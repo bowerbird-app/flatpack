@@ -46,6 +46,7 @@ module FlatPack
       --fp-collage-mobile
       --fp-collage-from-x
       --fp-collage-from-y
+      --fp-card-aspect
       --fp-cover-aspect
       --fp-cover-fill
       --fp-cover-overlap-offset

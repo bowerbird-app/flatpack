@@ -3,8 +3,10 @@
 module FlatPack
   module Card
     class Component < FlatPack::BaseComponent
-      VARIANTS = %i[default featured].freeze
+      VARIANTS = %i[default featured overlay].freeze
       BODY_ALIGNS = %i[start center end].freeze
+      SCRIMS = %i[none edges top bottom].freeze
+      ASPECT_RATIO = /\A\d+(?:\.\d+)?\/\d+(?:\.\d+)?\z/
 
       renders_one :header_slot, FlatPack::Card::Header::Component
       renders_one :body_slot, FlatPack::Card::Body::Component
@@ -157,6 +159,8 @@ module FlatPack
         radius: :default,
         variant: :default,
         body_align: :start,
+        aspect_ratio: nil,
+        scrim: nil,
         **system_arguments
       )
         reject_removed_theme!(system_arguments)
@@ -171,6 +175,8 @@ module FlatPack
         @radius = radius.to_sym
         @variant = normalize_variant(variant)
         @body_align = normalize_body_align(body_align)
+        @aspect_ratio = normalize_aspect_ratio(aspect_ratio)
+        @scrim = normalize_scrim(scrim)
         @title_padding_top = nil
         @title_padding_bottom = nil
 
@@ -191,6 +197,7 @@ module FlatPack
         validate_radius!
         validate_variant!
         validate_body_align!
+        validate_scrim!
       end
 
       def call
@@ -209,6 +216,7 @@ module FlatPack
 
       def render_card_content
         return render_featured_content if featured?
+        return render_overlay_content if overlay?
 
         safe_join([
           (cover if cover?),
@@ -302,8 +310,36 @@ module FlatPack
         padding_classes.presence
       end
 
+      def render_overlay_content
+        safe_join([
+          (cover if cover?),
+          content_tag(:div, (media if media?), class: "fp-card__overlay-media", data: {fp_card_part: "media"}),
+          content_tag(
+            :div,
+            overlay_stack,
+            class: "fp-card__overlay-content fp-on-media",
+            data: {fp_card_part: "content"}
+          )
+        ].compact)
+      end
+
+      def overlay_stack
+        safe_join([
+          (wrap_part("header", header) if header?),
+          (wrap_part("badge", badge, pad: true) if badge?),
+          (wrap_part("title", title, pad: true) if title?),
+          (wrap_part("body", body) if body?),
+          (wrap_part("footer", footer) if footer?),
+          (content unless slot_based_content?)
+        ].compact)
+      end
+
       def featured?
         @variant == :featured
+      end
+
+      def overlay?
+        @variant == :overlay
       end
 
       def featured_slot_content?
@@ -326,6 +362,7 @@ module FlatPack
         classes(
           "fp-card",
           ("fp-card--featured" if featured?),
+          ("fp-card--overlay" if overlay?),
           (body_align_modifier_class unless body_align_start?),
           "rounded-[var(--card-radius)]",
           overflow_class,
@@ -345,11 +382,11 @@ module FlatPack
       end
 
       def joined_style
-        declaration = radius_declaration
-        return caller_style if declaration.nil?
-        return declaration if caller_style.blank?
+        declarations = [radius_declaration, aspect_declaration].compact
+        return caller_style if declarations.empty?
 
-        "#{caller_style.to_s.sub(/;\s*\z/, "")}; #{declaration}"
+        base = caller_style.to_s.sub(/;\s*\z/, "").strip
+        [base.presence, *declarations].compact.join("; ")
       end
 
       def radius_declaration
@@ -359,8 +396,14 @@ module FlatPack
         "--card-radius: #{length}"
       end
 
+      def aspect_declaration
+        return unless overlay? && @aspect_ratio
+
+        "--fp-card-aspect: #{@aspect_ratio.sub("/", " / ")}"
+      end
+
       def overflow_class
-        media? ? "overflow-hidden" : "overflow-visible"
+        (media? || overlay?) ? "overflow-hidden" : "overflow-visible"
       end
 
       def container_padding_classes
@@ -375,16 +418,17 @@ module FlatPack
 
       def default_media_arguments
         return {padding: :none, aspect_ratio: "1/1", cover: true, class: "fp-card__cover"} if featured?
+        return {padding: :none, cover: true} if overlay?
 
         {padding: @padding}
       end
 
       def header_slot_arguments(args)
-        merge_slot_arguments({padding: @padding}.merge(featured_chrome_arguments), args)
+        merge_slot_arguments({padding: @padding}.merge(chrome_arguments), args)
       end
 
       def footer_slot_arguments(args)
-        merge_slot_arguments({padding: @padding}.merge(featured_chrome_arguments), args)
+        merge_slot_arguments({padding: @padding}.merge(chrome_arguments), args)
       end
 
       def body_slot_arguments(args)
@@ -393,10 +437,11 @@ module FlatPack
         {padding: :none}.merge(args)
       end
 
-      def featured_chrome_arguments
-        return {} unless featured?
+      def chrome_arguments
+        return {padding: :none, divider: false} if featured?
+        return {divider: false} if overlay?
 
-        {padding: :none, divider: false}
+        {}
       end
 
       def merge_slot_arguments(defaults, args)
@@ -454,7 +499,8 @@ module FlatPack
       def card_data
         data = {background: @background.to_s, fp_card_padding: @padding.to_s}
         data[:fp_card_inset] = @inset.to_s if @inset
-        data[:fp_card_variant] = @variant.to_s if featured?
+        data[:fp_card_variant] = @variant.to_s if featured? || overlay?
+        data[:fp_card_scrim] = @scrim.to_s if overlay?
         data
       end
 
@@ -492,6 +538,32 @@ module FlatPack
         return if VARIANTS.include?(@variant)
 
         raise ArgumentError, "Invalid variant: #{@variant.inspect}. Must be one of: #{VARIANTS.join(", ")}"
+      end
+
+      def normalize_aspect_ratio(value)
+        return if value.nil?
+
+        ratio = value.to_s.strip.delete(" ")
+        return ratio if ratio.match?(ASPECT_RATIO)
+
+        raise ArgumentError, "aspect_ratio must look like \"16/9\""
+      end
+
+      def normalize_scrim(scrim)
+        return default_scrim if scrim.nil?
+        return scrim.to_sym if scrim.respond_to?(:to_sym)
+
+        scrim
+      end
+
+      def default_scrim
+        overlay? ? :edges : :none
+      end
+
+      def validate_scrim!
+        return if SCRIMS.include?(@scrim)
+
+        raise ArgumentError, "Invalid scrim: #{@scrim.inspect}. Must be one of: #{SCRIMS.join(", ")}"
       end
 
       def normalize_body_align(body_align)

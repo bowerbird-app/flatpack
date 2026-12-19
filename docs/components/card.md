@@ -22,7 +22,9 @@ Use Card to group related content in a consistent surface with optional hover an
 | `padding` | Symbol | `:md` | no | Container padding for non-slot content: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. |
 | `inset` | Symbol, nil | `nil` | no | Sets `--card-inset` without adding padding. `nil` follows `padding:` exactly. `:sm`, `:md`, and `:lg` map to `--card-padding-sm`, `--card-padding-md`, and `--card-padding-lg` through `data-fp-card-inset`. Unknown values raise `ArgumentError`. |
 | `radius` | Symbol | `:default` | no | `:default`, `:none`, `:sm`, `:md`, `:lg`, `:xl`, `:xxl`, `:xxxl`. `:default` keeps the theme `--card-radius` and adds no markup. Other values set inline `--card-radius`. Independent of `padding:`. Invalid values raise `ArgumentError`. The inline value carries through to `--media-radius` and `--card-inner-radius`. `FlatPack::Card::Stat::Component` does not take `radius:`. |
-| `variant` | Symbol, nil | `:default` | no | Layout. `:default` is the stacked card (media, header, badge, title, body, footer). `nil` is `:default`. `:featured` is a large cover: square media beside the copy once the card is about 640px (`40rem`) wide, stacked below that. The split follows the card width, not the viewport. Invalid values raise `ArgumentError`. `FlatPack::Card::Stat::Component` does not take `variant:`. |
+| `variant` | Symbol, nil | `:default` | no | Layout. `:default` is the stacked card (media, header, badge, title, body, footer). `nil` is `:default`. `:featured` is a large cover: square media beside the copy once the card is about 640px (`40rem`) wide, stacked below that. The split follows the card width, not the viewport. `:overlay` paints the `media` slot edge to edge behind `header`, `body`, and `footer`. Invalid values raise `ArgumentError`. `FlatPack::Card::Stat::Component` does not take `variant:`. |
+| `aspect_ratio` | String, nil | `nil` | no | Frame for `variant: :overlay`, such as `"2/3"`, `"4/5"`, or `"16/9"`. The card sets `--fp-card-aspect` (spaces around the slash, same idea as Cover's `--fp-cover-aspect`). Omit it and the card follows its content. Other variants ignore a valid ratio and do not emit the variable. A value that is not `width/height` raises `ArgumentError`. |
+| `scrim` | Symbol, nil | `:edges` on `:overlay`, otherwise `:none` | no | Wash over an overlay photo. `:none`, `:edges`, `:top`, `:bottom`. `:edges` paints `--media-scrim-top` and `--media-scrim-bottom`. `:top` and `:bottom` paint one of those gradients. The stops are neutral black. Other variants accept a valid scrim and ignore it. Invalid values raise `ArgumentError`. |
 | `body_align` | Symbol, nil | `:start` | no | Where the main cluster sits when the card is taller than its copy. `:start` (the default, including `nil`) adds no markup. `:center` and `:end` add `fp-card--body-center` or `fp-card--body-end`. On `:featured`, that class moves `.fp-card__featured-main` with `margin-block` auto. The header stays at the top of the copy column. The footer stays at the bottom. On the stacked card (`flex` + `flex-col`, body `flex-1`), the same class moves the body in an equal-height grid. When a `cover` slot is a direct child, `:center` and `:end` also set `text-align` on that body. Invalid values raise `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes for card root. |
 
@@ -34,6 +36,7 @@ Behavior note:
 - The `body` slot applies `overflow-hidden` by default to prevent inner content from overflowing the card boundaries. Put `FlatPack::Cover` in the `cover` slot, not in the body, so that clip does not wrap the emblem.
 - The root sets `data-fp-card-padding` to the card's `padding:` step (`none`, `sm`, `md`, or `lg`), including when slots move the padding utility onto the header, footer, or media slot. The body slot publishes its own step on the body element and sets `--card-inset` from that step. `FlatPack::Card::Stat::Component` publishes `md`, which is the padding it already uses.
 - `variant: :featured` adds `.fp-card--featured` and `data-fp-card-variant="featured"`. The default variant adds neither. Featured still uses the same slots. It does not add an `actions` slot. Header is the top action row. Footer is the bottom action row.
+- `variant: :overlay` adds `.fp-card--overlay`, `data-fp-card-variant="overlay"`, and `data-fp-card-scrim`. The photo sits in `.fp-card__overlay-media`. Header, badge, title, body, and footer sit in `.fp-card__overlay-content.fp-on-media`, above the photo. The card clips to `radius:`. A scrim uses `::before` and does not add a node. `.fp-on-media` is also a public class for any dark wash: it points `--surface-content-color` and `--surface-muted-content-color` at the hero overlay text tokens, and it gives `style: :secondary` buttons the same translucent outline as `.fp-hero-overlay`. Hero markup does not change.
 - `body_align: :start` (or omit it) leaves markup unchanged. `:center` and `:end` only add the matching `fp-card--body-*` class on the root.
 
 ## Inner radius
@@ -103,14 +106,14 @@ Slot props:
 
 | name | type | default | required | description |
 |---|---|---|---|---|
-| `header.divider` | Boolean | `true` (`false` on `:featured`) | no | Adds bottom border separator. Featured defaults to no divider. |
+| `header.divider` | Boolean | `true` (`false` on `:featured` and `:overlay`) | no | Adds bottom border separator. Featured and overlay default to no divider. |
 | `body.padding` | Symbol | `:md` (`:none` on `:featured`) | no | Body inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured pads the copy column instead. |
 | `body.padding_top` | Integer, nil | `nil` | no | Overrides the top side only. `1`–`6` map to `pt-[var(--space-1)]` through `pt-[var(--space-6)]`. `nil` leaves the top on `body.padding`. The other sides stay on `body.padding`. Anything else raises `ArgumentError`. |
 | `body.padding_bottom` | Integer, nil | `nil` | no | Overrides the bottom side only. `1`–`6` map to `pb-[var(--space-1)]` through `pb-[var(--space-6)]`. `nil` leaves the bottom on `body.padding`. The other sides stay on `body.padding`. Anything else raises `ArgumentError`. |
-| `footer.divider` | Boolean | `true` (`false` on `:featured`) | no | Adds top border separator. Featured defaults to no divider. |
+| `footer.divider` | Boolean | `true` (`false` on `:featured` and `:overlay`) | no | Adds top border separator. Featured and overlay default to no divider. |
 | `media.aspect_ratio` | String | `nil` (`"1/1"` on `:featured`) | no | Aspect ratio class (`"16/9"`, `"4/3"`, `"1/1"`, or custom ratio string). Featured defaults to square. |
-| `media.cover` | Boolean | `false` (`true` on `:featured`) | no | Forwarded to `FlatPack::Media` when the block calls `image`. `true` omits `h-auto`. `false` keeps it. On a featured card the slot default is `true`. Pass `cover: false` on the slot, or on `image`, to opt out. Invalid values raise `ArgumentError`. |
-| `media.padding` | Symbol | `:md` (`:none` on `:featured`) | no | Media inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured insets the photo with `--card-inset`. When this is not `:none` and `aspect_ratio` is set, the padding stays on the outer element and the ratio moves to an inner frame. |
+| `media.cover` | Boolean | `false` (`true` on `:featured` and `:overlay`) | no | Forwarded to `FlatPack::Media` when the block calls `image`. `true` omits `h-auto`. `false` keeps it. On a featured or overlay card the slot default is `true`. Pass `cover: false` on the slot, or on `image`, to opt out. Invalid values raise `ArgumentError`. |
+| `media.padding` | Symbol | `:md` (`:none` on `:featured` and `:overlay`) | no | Media inset spacing: `:none`, `:sm`, `:md`, `:lg`; invalid values raise `ArgumentError`. Featured insets the photo with `--card-inset`. Overlay keeps the photo flush to the card edge. When this is not `:none` and `aspect_ratio` is set, the padding stays on the outer element and the ratio moves to an inner frame. |
 | `media.hover_actions.placement` | Symbol | `:top_right` | no | Overlay cell. Same nine-cell grid as `FlatPack::Overlay::Item`: `:top_left`, `:top_center`, `:top_right`, `:middle_left`, `:center`, `:middle_right`, `:bottom_left`, `:bottom_center`, `:bottom_right`. Invalid values raise `ArgumentError`. |
 | `media.hover_actions.inset` | Symbol | `:sm` | no | Gap from the media edge. `:sm`, `:md`, or `:lg`. Invalid values raise `ArgumentError`. `:center` ignores it. |
 | `title.prefix` | String | `nil` | no | Optional text before the title. Include the separator, for example `"Press kit: "`. |
@@ -119,14 +122,19 @@ Slot props:
 | `title.padding_bottom` | Integer, nil | `nil` | no | On the stacked title wrapper. `1`–`6` map to `pb-[var(--space-1)]` through `pb-[var(--space-6)]`. `nil` leaves the bottom on the card `padding`. The other sides stay on that padding. On `:featured` the wrapper has no card padding, so a step adds only that side. Anything else raises `ArgumentError`. |
 
 ## Variants
-- Layout: `:default`, `:featured`.
+- Layout: `:default`, `:featured`, `:overlay`.
+- Overlay scrim: `:none`, `:edges`, `:top`, `:bottom`.
 - Body align: `:start`, `:center`, `:end`.
 - Background: `:default`, `:none`, `:shaded`, `:brand`, `:brand_subtle`, `:gradient`.
 - Shadow variants: `:none`, `:sm`, `:md`.
 - Border variants: `:none`, `:default`, `:strong`.
 - Hover variants: `:none`, `:subtle`, `:strong`.
 
-`:featured` is a two-column cover when the card is at least `40rem` (about 640px) wide. The card sets `container-type: inline-size` and `container-name: fp-card` from `@layer components` inside `:where()`, so the split follows the card, not the viewport, and a host utility can override that containment. Flatpack does not set `width: 100%` on the card. A block already fills a parent that has a definite width, and a host `w-*` utility wins. Give the card that definite-width parent. Inline-size containment collapses the card when the parent is shrink-to-fit: `inline-block`, `w-fit`, a float, or `position: absolute` (or `fixed`). In that parent, set an explicit width on the card. Side by side, the columns are `min(50%, var(--card-featured-media-max)) minmax(var(--card-featured-copy-min), 1fr)`. The theme defaults are `28rem` and `18rem`. Below that the card stays stacked: a full-width square cover, with the header actions on the photo. Header position and width use the same layer and `:where()`, so a host `absolute`, `static`, or `w-*` utility on the header wins. The photo stays square at every width, including when the copy column is taller. It is inset with `--card-inset` on every side while stacked, and on the top, start, and bottom when side by side (flush toward the copy). The media column aligns to the start once the columns sit side by side, instead of stretching with the copy. When the columns are side by side, the copy stacks from the top and the footer, if present, pins to the bottom. `body_align: :center` or `:end` moves `.fp-card__featured-main` in the free space between the header and that footer. Direct children of the body are separated by `--card-body-gap` (default `--space-4`). The featured main cluster uses the same token for its gap. Side-by-side copy uses `--card-featured-copy-gap` (default `--space-5`) and `--card-featured-copy-padding` (default `--space-6`). While the featured card is stacked, copy still uses `--space-4` for both. The featured card is the nearest inline-size container, so an unnamed `@container` query inside the card, including the body, resolves against the card. Tailwind container variants such as `@md:` do the same. Viewport variants such as `md:` still follow the viewport. A named query can use `fp-card`. Use `padding: :none`, `inset: :md`, `radius: :xxxl`, `shadow: :md`, and `border: :none` for a large raised cover. Pair the photo with `FlatPack::Media` `radius: :card_inner`. Put a label and value (for example a release date) in one body element, and any longer copy in the next. Put action buttons in `footer`. Do not wrap the card in `href` when the footer has buttons. Header content must not rely on duplicate ids: one header node is used, and CSS places it on the photo while the card is stacked.
+`:featured` is a two-column cover when the card is at least `40rem` (about 640px) wide. The card sets `container-type: inline-size` and `container-name: fp-card` from `@layer components` inside `:where()`, so the split follows the card, not the viewport, and a host utility can override that containment. Flatpack does not set `width: 100%` on the card. A block already fills a parent that has a definite width, and a host `w-*` utility wins. Give the card that definite-width parent. Inline-size containment collapses the card when the parent is shrink-to-fit: `inline-block`, `w-fit`, a float, or `position: absolute` (or `fixed`). In that parent, set an explicit width on the card. Side by side, the columns are `min(50%, var(--card-featured-media-max)) minmax(var(--card-featured-copy-min), 1fr)`. The theme defaults are `28rem` and `18rem`. Below that the card stays stacked: a full-width square cover, with the header actions on the photo. Header position and width use the same layer and `:where()`, so a host `absolute`, `static`, or `w-*` utility on the header wins. The photo stays square at every width, including when the copy column is taller. It is inset with `--card-inset` on every side while stacked, and on the top, start, and bottom when side by side (flush toward the copy). The media column aligns to the start once the columns sit side by side, instead of stretching with the copy. When the columns are side by side, the copy stacks from the top and the footer, if present, pins to the bottom. `body_align: :center` or `:end` moves `.fp-card__featured-main` in the free space between the header and that footer. Direct children of the body are separated by `--card-body-gap` (default `--space-4`). The featured main cluster uses the same token for its gap. Side-by-side copy uses `--card-featured-copy-gap` (default `--space-5`) and `--card-featured-copy-padding` (default `--space-6`). While the featured card is stacked, copy still uses `--space-4` for both. The featured card is the nearest inline-size container, so an unnamed `@container` query inside the card, including the body, resolves against the card. Tailwind container variants such as `@md:` do the same. Viewport variants such as `md:` still follow the viewport. A named query can use `fp-card`.
+
+`:overlay` keeps the same slots. The `media` slot is `position: absolute` and `object-fit: cover`, clipped by the card radius. Header stays at the top. Footer stays at the bottom. The body takes the space between them. `body_align: :center` or `:end` moves that body. `body_align: :start` leaves it at the top. Slot padding is the card's `padding:`, so the type sits in from the edge. Dividers default off. Pass `divider: true` on a slot to put one back. `--media-scrim-top` fades down from the top edge. `--media-scrim-bottom` fades up from the bottom edge. Both are neutral black. A host can replace either gradient. `.fp-on-media` is on the content layer, so `FlatPack::Text`, `FlatPack::Heading`, and a secondary `FlatPack::Button` pick up light type and the translucent outline without new arguments.
+
+Use `padding: :none`, `inset: :md`, `radius: :xxxl`, `shadow: :md`, and `border: :none` for a large raised cover. Pair the photo with `FlatPack::Media` `radius: :card_inner`. Put a label and value (for example a release date) in one body element, and any longer copy in the next. Put action buttons in `footer`. Do not wrap the card in `href` when the footer has buttons. Header content must not rely on duplicate ids: one header node is used, and CSS places it on the photo while the card is stacked.
 
 ## Backgrounds
 Each background is four theme tokens. The fill token is a CSS `background`, so a gradient can live there. Host themes set the colours. The card does not take a raw colour.
@@ -285,6 +293,33 @@ The slot is visible by default. On `(hover: hover)` it starts hidden and appears
 ```
 
 ```erb
+<%= render FlatPack::Card::Component.new(
+  variant: :overlay,
+  aspect_ratio: "2/3",
+  body_align: :center,
+  padding: :lg,
+  background: :none,
+  border: :none
+) do |card| %>
+  <% card.media do |media| %>
+    <%= media.image(src: photo_path, alt: "Open box", width: 1200, height: 900) %>
+  <% end %>
+  <% card.header do %>
+    <%= render FlatPack::Text::Component.new(text: "Studio notes", size: :sm, style: :muted) %>
+  <% end %>
+  <% card.body do %>
+    <%= render FlatPack::Heading::Component.new(text: "Leave the lid open", level: :h3, size: :"3xl") %>
+    <%= render FlatPack::Text::Component.new(text: "The stool is built. The box can wait.") %>
+  <% end %>
+  <% card.footer do %>
+    <%= render FlatPack::Button::Component.new(icon: "arrow-right", icon_only: true, style: :secondary, round: true, aria: { label: "See the build" }) %>
+  <% end %>
+<% end %>
+```
+
+`scrim:` defaults to `:edges`. Pass `:top`, `:bottom`, or `:none` when the photo only needs a wash on one side, or none.
+
+```erb
 <%= render FlatPack::Card::Stat::Component.new(
   value: "$12,400",
   label: "Monthly revenue",
@@ -299,6 +334,7 @@ The slot is visible by default. On `(hover: hover)` it starts hidden and appears
 - Clickable cards become a single focusable link target.
 - Keep nested interactive controls out of fully clickable cards to avoid conflicting focus targets.
 - `media.hover_actions` is visual only. The control needs its own label. It stays in the tab order. On a hover pointer it is hidden until the media is hovered or the control is focused. On a touch device it stays visible.
+- Overlay copy sits on a photograph. `--media-scrim-top` and `--media-scrim-bottom` are neutral black washes. Check the real photo. A very light picture may need a stronger host gradient. `scrim: :none` does not add contrast. Icon-only buttons on the photo still need an accessible name.
 - `FlatPack::Card::Stat::Component` paints up/down trend copy with `--color-success-background-color` / `--color-danger-background-color`, not a Tailwind green or red.
 
 ## Dependencies
