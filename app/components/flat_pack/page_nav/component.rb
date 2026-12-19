@@ -29,6 +29,7 @@ module FlatPack
         @size = size
         @items = []
         @history_back = false
+        @reload_back = false
         @fallback_url = nil
         validate_round!
       end
@@ -39,10 +40,12 @@ module FlatPack
         remember { capture_item(&block) }
       end
 
-      def with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil)
+      def with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil, history: true, reload: false)
+        raise ArgumentError, "Page nav back needs an href." if !history && href.blank?
+
         label = tooltip.presence || fp_t("page_nav.back")
         link = href.presence
-        record_history(link, fallback_url)
+        record_history(link, fallback_url, history: history, reload: reload)
         remember do
           icon_control(
             icon: icon.presence || "chevron-left",
@@ -50,7 +53,7 @@ module FlatPack
             style: style,
             size: size,
             href: link,
-            data: link.present? ? nil : {action: "click->flat-pack--page-nav#back"}
+            data: history ? {action: "click->flat-pack--page-nav#back"} : nil
           )
         end
       end
@@ -107,11 +110,12 @@ module FlatPack
         nil
       end
 
-      def record_history(link, fallback_url)
-        return if link.present?
+      def record_history(link, fallback_url, history:, reload:)
+        return unless history
 
         @history_back = true
-        @fallback_url = fallback_url.presence
+        @reload_back = true if reload
+        @fallback_url = fallback_url.presence if link.blank?
       end
 
       def nav_attributes
@@ -128,6 +132,7 @@ module FlatPack
       def history_nav_data
         data = {controller: "flat-pack--page-nav"}
         data[:flat_pack__page_nav_fallback_url_value] = @fallback_url if @fallback_url.present?
+        data[:flat_pack__page_nav_reload_value] = true if @reload_back
         data
       end
 
