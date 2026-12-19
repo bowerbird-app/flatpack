@@ -35,12 +35,50 @@ module FlatPack
         assert_match(/unknown keyword: :?secondary_anchor_href/, secondary.message)
       end
 
-      def test_renders_back_href_as_a_link_without_history_action
+      def test_renders_back_href_as_a_history_link
         render_inline(Component.new) { |nav| nav.with_back(href: "/studio") }
+
+        assert_selector "nav[data-controller='flat-pack--page-nav']"
+        assert_selector "a[href='/studio'][aria-label='Go back'][data-action='click->flat-pack--page-nav#back']"
+        refute_selector "nav[data-flat-pack--page-nav-fallback-url-value]"
+        refute_selector "nav[data-flat-pack--page-nav-reload-value]"
+      end
+
+      def test_with_back_reload_sets_the_reload_value
+        render_inline(Component.new) { |nav| nav.with_back(reload: true) }
+
+        assert_selector "nav[data-controller='flat-pack--page-nav'][data-flat-pack--page-nav-reload-value='true']"
+        assert_selector "button[data-action='click->flat-pack--page-nav#back']"
+      end
+
+      def test_with_back_href_and_reload_keeps_the_href
+        render_inline(Component.new) { |nav| nav.with_back(href: "/studio", reload: true) }
+
+        assert_selector "nav[data-flat-pack--page-nav-reload-value='true']"
+        assert_selector "a[href='/studio'][data-action='click->flat-pack--page-nav#back']"
+      end
+
+      def test_with_back_history_false_renders_a_plain_link
+        render_inline(Component.new) { |nav| nav.with_back(href: "/studio", history: false) }
 
         assert_selector "a[href='/studio'][aria-label='Go back']"
         refute_selector "[data-action='click->flat-pack--page-nav#back']"
         refute_selector "[data-controller='flat-pack--page-nav']"
+      end
+
+      def test_with_back_history_false_needs_an_href
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new) { |nav| nav.with_back(history: false) }
+        end
+
+        assert_match(/needs an href/, error.message)
+      end
+
+      def test_with_back_href_prefers_the_link_over_fallback_url
+        render_inline(Component.new) { |nav| nav.with_back(href: "/studio", fallback_url: "/demo") }
+
+        assert_selector "a[href='/studio'][data-action='click->flat-pack--page-nav#back']"
+        refute_selector "nav[data-flat-pack--page-nav-fallback-url-value]"
       end
 
       def test_sets_fallback_url_when_history_back_has_one

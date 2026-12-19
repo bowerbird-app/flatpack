@@ -42,7 +42,7 @@
 <%= render "pages/component_method_variables_table", component: :page_nav %>
 
 <section class="mb-12">
-  <%= render FlatPack::SectionTitle::Component.new(title: "Back link", anchor_link: true, subtitle: "The back icon is a link.") %>
+  <%= render FlatPack::SectionTitle::Component.new(title: "Back link", anchor_link: true, subtitle: "The back icon is a link. History back stays on, so a click uses in-app history when it can.") %>
   <div class="mb-4">
     <%= render FlatPack::PageNav::Component.new do |nav| %>
       <% nav.with_back(href: demo_path) %>

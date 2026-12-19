@@ -23,7 +23,7 @@ Use Page Nav when the layout needs a short row of icon actions at the top of a p
 Call these on the component, in the order they should appear. The row is one `flex items-center gap-2` container. It stays one line. Gap uses the existing `gap-2` utility. There is no trailing zone and no `ml-auto`. Inside a Top Nav the row stays in that slot. A longer set of page actions belongs in `page_nav_button_group` with `collapse: :menu`. Top Nav does not fold them.
 
 - `with_item { ... }`: Arbitrary content at this position. `round:` does not restyle it.
-- `with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil)`: History button when `href` is blank. The nav then carries `data-controller="flat-pack--page-nav"`. `fallback_url` sets `data-flat-pack--page-nav-fallback-url-value` for that history button. A present `href` renders a link and does not attach the controller. `FlatPack::Button::Component` sanitizes `href`. The default icon is `chevron-left`. The default tooltip is `flatpack.page_nav.back` ("Go back").
+- `with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil, history: true, reload: false)`: History back by default. The nav carries `data-controller="flat-pack--page-nav"` and the control carries `click->flat-pack--page-nav#back`, including when `href` is present. A present `href` stays on the rendered link. `fallback_url` sets `data-flat-pack--page-nav-fallback-url-value` when `href` is blank. `reload: true` sets `data-flat-pack--page-nav-reload-value="true"` and clears the Turbo cache before `history.back`. `history: false` renders a plain link and needs an `href`. `FlatPack::Button::Component` sanitizes `href`. The default icon is `chevron-left`. The default tooltip is `flatpack.page_nav.back` ("Go back").
 - `with_close(href:, icon: nil, tooltip: nil, style: nil, size: nil)`: Icon link. A blank `href` raises `ArgumentError`. The default icon is `x-mark`. The default tooltip is `flatpack.page_nav.close` ("Close").
 - `with_link(href:, icon:, tooltip:, style: nil, size: nil)`: Icon link. `href`, `icon`, and `tooltip` are required. The tooltip is the accessible name. This is not breadcrumbs.
 - `with_action(**button_arguments, &block)`: A `FlatPack::Button::Component` at this position. The nav's `round:` is passed through and wins over a `round:` on the action.
@@ -33,7 +33,9 @@ An empty item list renders the nav chrome and no controls.
 ## Variants
 - Empty row
 - History back (`with_back`)
-- Back link (`with_back(href:)`)
+- History back link (`with_back(href:)`)
+- Plain back link (`with_back(href:, history: false)`)
+- Reload back (`with_back(reload: true)`)
 - Round buttons (`round: true`)
 - Any order of back, links, close, and action
 
@@ -62,8 +64,8 @@ An empty item list renders the nav chrome and no controls.
 ## Accessibility
 - Wrapper renders `nav[aria-label="Page navigation"]`.
 - Icon-only controls include an explicit `aria-label`. For back, close, and link, that label is the tooltip.
-- A history `with_back` is a button. The nav carries `data-controller="flat-pack--page-nav"` only when at least one history back is present. `fallback_url` sets `data-flat-pack--page-nav-fallback-url-value`. The click calls `history.back` when `history.length` is greater than 1 and the referrer is empty or same-origin. Otherwise it assigns the fallback href when one exists. With no fallback href, it calls `history.back`.
-- `with_back(href:)` is a link. That link has no page-nav click action.
+- A history `with_back` is a button when `href` is blank, and a link when `href` is present. The nav carries `data-controller="flat-pack--page-nav"` when at least one history back is present. `fallback_url` sets `data-flat-pack--page-nav-fallback-url-value` when `href` is blank. `reload: true` sets `data-flat-pack--page-nav-reload-value="true"`. The click ignores modified and non-primary clicks. It calls `history.back` when `history.length` is greater than 1 and the page has same-origin in-app history: a same-origin referrer, or a Turbo visit in this page lifetime. Turbo writes `history.state.turbo` on first load, so that state alone is not in-app history. When there is no in-app history, a link with `href` follows that href through Turbo. Otherwise the controller visits `fallback_url` with `Turbo.visit`, or `location.assign` when Turbo is absent. With no href and no fallback, it calls `history.back`. `reload: true` clears the Turbo cache before `history.back`.
+- `with_back(href:, history: false)` is a plain link. That link has no page-nav click action. A blank `href` with `history: false` raises `ArgumentError`.
 - Omit `with_back` when the row should not go back.
 - `with_close` and `with_link` are links.
 
@@ -164,7 +166,7 @@ Unknown keys raise `ArgumentError`. `show_back`, `right_slot`, `back_label`, `an
 
 Component keys are `round`, `style`, `size`, `class`, `id`, `data`, and `aria`. Arrangement keys for the default row are `back_href`, `back_icon`, `back_tooltip`, `back_style`, `back_size`, `anchor_href`, `anchor_icon`, `anchor_tooltip`, `anchor_style`, and `anchor_size`.
 
-With no block, the tag renders `with_back` and, when `anchor_href` is present, `with_close`. `back_href` becomes the back link. `anchor_href` is also the history back `fallback_url`. A block replaces that default. Call `with_back`, `with_close`, `with_link`, `with_action`, and `with_item` in the order you want. A block does not gain a close control when `return_to` fills a blank anchor. The filled anchor is still the value the page carries forward.
+With no block, the tag renders `with_back` and, when `anchor_href` is present, `with_close`. `back_href` becomes the back `href`. History back stays on, so that href is the Turbo fallback when there is no in-app history. `anchor_href` is also the history back `fallback_url` when `back_href` is blank. A block replaces that default. Call `with_back`, `with_close`, `with_link`, `with_action`, and `with_item` in the order you want. A block does not gain a close control when `return_to` fills a blank anchor. The filled anchor is still the value the page carries forward.
 
 ```erb
 <% flat_pack_page_nav(round: true) do |nav| %>
