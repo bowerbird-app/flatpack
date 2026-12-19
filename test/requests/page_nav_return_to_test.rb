@@ -25,6 +25,7 @@ class PageNavReturnToTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Custom order"
     assert_includes response.body, "The back icon is a link."
+    assert_includes response.body, "History back stays on"
     refute_includes response.body, "show_back:"
     refute_includes response.body, "right_slot"
     refute_includes response.body, "anchor_url"

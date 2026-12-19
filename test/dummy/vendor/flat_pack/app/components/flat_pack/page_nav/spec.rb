@@ -37,14 +37,16 @@ module FlatPack
         block.call(self)
       end
 
-      def with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil)
+      def with_back(href: nil, icon: nil, tooltip: nil, fallback_url: nil, style: nil, size: nil, history: true, reload: false)
         @items << Item.new(kind: :back, options: present_options(
           href: href,
           icon: icon,
           tooltip: tooltip,
           fallback_url: fallback_url,
           style: style,
-          size: size
+          size: size,
+          history: history,
+          reload: reload
         ))
       end
 
