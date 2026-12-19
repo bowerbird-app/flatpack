@@ -7,14 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.16] - 2026-12-19
+## [0.5.17] - 2026-12-19
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.15. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.15 keeps the same components.
+- Patch bump from 0.5.16. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.16 keeps the same components.
+
+## [0.5.16] - 2026-12-19
+
+### Added
+- `FlatPack::Card::Component` takes `variant: :overlay`. The `media` slot fills the card edge to edge and clips to `radius:`. `header` stays at the top, `body` sits in the middle, and `footer` stays at the bottom. `aspect_ratio:` writes `--fp-card-aspect` for any `width/height` pair, including `"2/3"`, `"4/5"`, and `"16/9"`. `scrim:` is `:none`, `:edges`, `:top`, or `:bottom`. Overlay defaults to `:edges`. A valid scrim on `:default` or `:featured` is ignored. `--media-scrim-top` and `--media-scrim-bottom` are neutral black gradients.
+- `.fp-on-media` points `--surface-content-color` and `--surface-muted-content-color` at the hero overlay text tokens. A `style: :secondary` button on that class uses the same translucent outline as `.fp-hero-overlay`. Overlay cards put the class on the content layer. Hero markup is unchanged.
+- The component catalog lists `overlay` on `variant` and `:none`, `:edges`, `:top`, `:bottom` on `scrim`.
+
+### Fixed
+- Overlay `body_align: :center` and `:end` keep the body at its content height. Clearing only `flex-grow` left `.flex-1`'s `flex-basis: 0%`, which collapsed the body and clipped the copy.
+
+### Upgrade notes
+- Patch bump from 0.5.15. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb`, `app/assets/stylesheets/flat_pack/application.css`, or `app/assets/stylesheets/flat_pack/variables.css` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing cards look the same. `:default` and `:featured` do not gain the overlay class, the scrim, or the aspect variable. Both arguments are opt-in.
 
 ## [0.5.15] - 2026-12-19
 

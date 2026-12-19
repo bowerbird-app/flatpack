@@ -384,8 +384,16 @@ module FlatPack
       payload = FlatPack::ComponentCatalog.show("Card::Component")
       variant = parameter_named(payload, "variant")
 
-      assert_equal %w[default featured], variant.fetch(:enum)
+      assert_equal %w[default featured overlay], variant.fetch(:enum)
       assert_equal "default", variant.fetch(:default)
+    end
+
+    test "show Card binds SCRIMS to scrim" do
+      payload = FlatPack::ComponentCatalog.show("Card::Component")
+      scrim = parameter_named(payload, "scrim")
+
+      assert_equal %w[none edges top bottom], scrim.fetch(:enum)
+      assert_nil scrim.fetch(:default)
     end
 
     test "show Card binds BODY_ALIGNS to body_align" do

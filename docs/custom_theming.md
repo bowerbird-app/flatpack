@@ -485,6 +485,8 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --hero-overlay-on-light-button-secondary-border-color: rgb(0 0 0 / 0.35);
   --hero-overlay-min-height: 560px;
   --hero-overlay-copy-padding-top: calc(var(--top-nav-height) + env(safe-area-inset-top, 0px) + 2rem);
+  --media-scrim-top: linear-gradient(to bottom, rgb(0 0 0 / 0.72) 0%, rgb(0 0 0 / 0.46) 16%, rgb(0 0 0 / 0.18) 34%, rgb(0 0 0 / 0) 52%);
+  --media-scrim-bottom: linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0.64) 24%, rgb(0 0 0 / 0.46) 48%, rgb(0 0 0 / 0.2) 70%, rgb(0 0 0 / 0) 88%);
   --carousel-viewport-background-color: var(--surface-muted-background-color);
   --carousel-viewport-border-color: var(--surface-border-color);
   --carousel-chevron-background-color: var(--overlay-scrim-color);
