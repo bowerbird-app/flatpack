@@ -24,8 +24,19 @@ export function placeToolbarAboveRect(toolbar, rect) {
   if (!toolbar || !rect) return
   const tw = toolbar.getBoundingClientRect().width
   const th = toolbar.getBoundingClientRect().height
-  toolbar.style.left = `${Math.max(4, rect.left + rect.width / 2 - tw / 2)}px`
-  toolbar.style.top = `${Math.max(4, rect.top - th - 8)}px`
+  const left = Math.max(4, rect.left + rect.width / 2 - tw / 2)
+  const top = Math.max(4, rect.top - th - 8)
+  toolbar.style.left = `${left}px`
+  toolbar.style.top = `${top}px`
+  if (!toolbar.hasAttribute?.("data-flat-pack-inline-edit-toolbar-live")) return
+
+  const placed = toolbar.getBoundingClientRect()
+  if (!(placed.width > 0) || !(placed.height > 0)) return
+  const dx = left - placed.left
+  const dy = top - placed.top
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+  toolbar.style.left = `${left + dx}px`
+  toolbar.style.top = `${top + dy}px`
 }
 
 export function applyFormat(command, { editorEl, selectedImage = null } = {}) {

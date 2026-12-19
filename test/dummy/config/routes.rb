@@ -299,6 +299,8 @@ Rails.application.routes.draw do
 
   namespace :demo do
     get "inline_edit", to: "inline_edits#show", as: :inline_edit
+    get "inline_edit/bench", to: "inline_edits#bench", as: :inline_edit_bench
+    get "inline_edit/frame", to: "inline_edits#frame", as: :inline_edit_frame
     patch "inline_edit", to: "inline_edits#update"
     patch "inline_edit/fail", to: "inline_edits#fail", as: :inline_edit_fail
 

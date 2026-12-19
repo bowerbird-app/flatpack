@@ -1,0 +1,79 @@
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Inline edit bench",
+  subtitle: "Forty plain notes and twenty rich notes. The numbers below are this render."
+) %>
+
+<%= render FlatPack::Stack::Component.new(gap: :lg) do %>
+  <%= render FlatPack::Text::Component.new(
+    text: "Plain notes keep their status marks. Rich notes share one toolbar.",
+    style: :muted
+  ) %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Plain notes",
+    subtitle: "Forty fields. No toolbar."
+  ) %>
+  <%= render "bench_plain" %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Rich notes",
+    subtitle: "Twenty fields. One shared toolbar."
+  ) %>
+  <%= render "bench_rich" %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "A frame",
+    subtitle: "Two rich notes load in a Turbo Frame."
+  ) %>
+  <%= turbo_frame_tag "inline-edit-bench", src: demo_inline_edit_frame_path do %>
+    <%= render FlatPack::Text::Component.new(text: "Loading the frame.", style: :muted) %>
+  <% end %>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "A dialog",
+    subtitle: "The rich note sits in a native dialog."
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    text: "Open the note",
+    id: "open-inline-edit-dialog",
+    type: "button"
+  ) %>
+  <dialog id="inline-edit-dialog">
+    <%= render FlatPack::Card::Component.new do |card| %>
+      <% card.body do %>
+        <%= render FlatPack::Stack::Component.new(gap: :sm) do %>
+          <%= render FlatPack::Text::Component.new(text: "A note in a dialog", weight: :semibold) %>
+          <%= render FlatPack::InlineEdit::Component.new(
+            name: "bench[dialog]",
+            mode: :rich,
+            tag: :div,
+            value: "<p>Dialog note. Select a word.</p>",
+            label: "Dialog note",
+            id: "dialog-rich"
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </dialog>
+
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "A moved ancestor",
+    subtitle: "The rich note sits under a transformed box."
+  ) %>
+  <%= render FlatPack::Stack::Component.new(id: "transformed-inline-edit", style: "transform: translate3d(12px, 8px, 0)") do %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      name: "bench[transformed]",
+      mode: :rich,
+      tag: :div,
+      value: "<p>Moved note. Select a word.</p>",
+      label: "Moved note",
+      id: "transformed-rich"
+    ) %>
+  <% end %>
+<% end %>
+
+<script>
+  document.getElementById("open-inline-edit-dialog")?.addEventListener("click", () => {
+    document.getElementById("inline-edit-dialog")?.showModal()
+  })
+</script>
