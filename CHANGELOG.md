@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - `hasInAppHistory()` no longer treats a blank referrer plus `history.length > 1` as in-app history. A bookmark or pasted URL in an existing tab no longer walks back to an external site. Turbo's first-load `history.state.turbo` is not treated as in-app history. A same-origin referrer, or a Turbo visit in this page lifetime, is.
+- Development lockfiles move `action_text-trix` from 2.1.19 to 2.1.21. That covers GHSA-9r93-g3mq-3hqw and GHSA-gvfx-pgvh-w672. The gem does not depend on Trix.
 
 ### Upgrade notes
 - Patch bump from 0.5.16. Bump the gem. Hosts that copy `app/components/flat_pack/page_nav/component.rb`, `app/components/flat_pack/page_nav/spec.rb`, or `app/javascript/flat_pack/controllers/page_nav_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
