@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.15] - 2026-12-19
+
+### Changed
+- Rich `FlatPack::InlineEdit::Component` fields share one server-rendered toolbar. The page, or a Turbo Frame response, writes the Content Editor balloon once inside `<template data-flat-pack-inline-edit-toolbar>`. The field being edited mounts that toolbar. A second rich field takes the same toolbar. Button titles stay on the `content_editor.*` keys. Content Editor still renders its own balloon in place.
+- `flat-pack--inline-edit` keeps one theme observer on `<html>` for the page. A `data-theme` change or a resize remeasures every inline edit together. Style reads run after the writes that clear the copied size and colour.
+
+### Upgrade notes
+- Patch bump from 0.5.14. Bump the gem. Hosts that copy `app/components/flat_pack/inline_edit/component.rb`, `app/javascript/flat_pack/controllers/inline_edit_controller.js`, or `app/javascript/flat_pack/controllers/exec_command_bubble.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Callers keep the same arguments. Plain and text fields look the same. A rich field no longer carries its own toolbar markup. The shared template is the toolbar source.
+
 ## [0.5.14] - 2026-12-18
 
 ### Fixed

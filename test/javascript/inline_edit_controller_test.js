@@ -556,3 +556,227 @@ test("a theme change remeasures the text colour", () => {
   controller.teardownTextCue()
   assert.equal(observer.disconnected, true)
 })
+
+function cueDocument(reads) {
+  let observerCount = 0
+  let observer = null
+  const doc = {
+    documentElement: {themeRoot: true},
+    defaultView: {
+      getComputedStyle(node) {
+        reads.count += 1
+        reads.order.push("read")
+        return node.computedStyle || {fontSize: "16px", color: "rgb(0, 0, 0)"}
+      },
+      addEventListener() {},
+      removeEventListener() {},
+      MutationObserver: class {
+        constructor(callback) {
+          observerCount += 1
+          this.callback = callback
+          observer = this
+        }
+        observe(root, options) { this.seen = {root, options} }
+        disconnect() { this.disconnected = true }
+      }
+    }
+  }
+  return {
+    doc,
+    observerCount: () => observerCount,
+    observer: () => observer
+  }
+}
+
+function cueController(Controller, doc, color, reads) {
+  const surfaceStyle = {fontSize: ""}
+  const surface = {
+    style: {
+      set fontSize(value) {
+        surfaceStyle.fontSize = value
+        reads.order.push("write")
+      },
+      get fontSize() { return surfaceStyle.fontSize }
+    },
+    computedStyle: {fontSize: "20px", color},
+    classList: classListStub()
+  }
+  const elementStyle = {fontSize: "", color: ""}
+  const element = {
+    style: {
+      set fontSize(value) {
+        elementStyle.fontSize = value
+        reads.order.push("write")
+      },
+      set color(value) {
+        elementStyle.color = value
+        reads.order.push("write")
+      },
+      get fontSize() { return elementStyle.fontSize },
+      get color() { return elementStyle.color }
+    },
+    ownerDocument: doc,
+    querySelector() { return null }
+  }
+  const controller = new Controller()
+  controller.element = element
+  controller.hasSurfaceTarget = true
+  controller.surfaceTarget = surface
+  controller.modeValue = "text"
+  return {controller, surface, element}
+}
+
+test("fields on one page share one theme observer and batch style reads", () => {
+  const loaded = loadController()
+  const reads = {count: 0, order: []}
+  const page = cueDocument(reads)
+  const first = cueController(loaded.Controller, page.doc, "rgb(10, 10, 10)", reads)
+  const second = cueController(loaded.Controller, page.doc, "rgb(20, 20, 20)", reads)
+
+  first.controller.watchTextCue()
+  reads.order.length = 0
+  reads.count = 0
+  second.controller.watchTextCue()
+  assert.equal(page.observerCount(), 1)
+  assert.equal(reads.count, 2)
+  const firstRead = reads.order.indexOf("read")
+  assert.ok(firstRead > 0)
+  assert.equal(reads.order.slice(0, firstRead).includes("read"), false)
+  assert.equal(first.element.style.color, "rgb(10, 10, 10)")
+  assert.equal(second.element.style.color, "rgb(20, 20, 20)")
+
+  first.controller.teardownTextCue()
+  assert.equal(page.observer().disconnected, undefined)
+  second.controller.teardownTextCue()
+  assert.equal(page.observer().disconnected, true)
+})
+
+test("a rich field mounts the shared toolbar and the next field takes it", () => {
+  const loaded = loadController()
+  const toolbar = {
+    attrs: {},
+    style: {},
+    parentElement: null,
+    setAttribute(name, value) { this.attrs[name] = String(value) },
+    remove() { this.parentElement = null }
+  }
+  const template = {
+    content: {
+      cloneNode() {
+        return {
+          querySelector(selector) {
+            return selector.includes("flat-pack-richtext-bubble-menu") ? toolbar : null
+          }
+        }
+      }
+    },
+    closest() { return null }
+  }
+  const doc = {
+    body: {appendChild() {}},
+    querySelector(selector) {
+      if (String(selector).includes("data-flat-pack-inline-edit-toolbar-live")) {
+        return toolbar.attrs["data-flat-pack-inline-edit-toolbar-live"] ? toolbar : null
+      }
+      if (String(selector).includes("template[data-flat-pack-inline-edit-toolbar]")) return template
+      return null
+    },
+    querySelectorAll() { return [] },
+    addEventListener() {}
+  }
+
+  function richField() {
+    const surface = {
+      innerHTML: "<p>Hello</p>",
+      innerText: "Hello",
+      textContent: "Hello",
+      attrs: {},
+      classList: classListStub(["fp-inline-edit__surface"]),
+      contains() { return false },
+      setAttribute() {},
+      getAttribute() { return null },
+      removeAttribute() {},
+      addEventListener() {},
+      removeEventListener() {},
+      focus() {},
+      style: {}
+    }
+    const element = {
+      classList: classListStub(["fp-inline-edit"]),
+      ownerDocument: doc,
+      children: [],
+      appendChild(node) {
+        node.parentElement = element
+        element.children.push(node)
+      },
+      querySelector(selector) {
+        if (String(selector).includes("data-flat-pack-inline-edit-toolbar-live") && toolbar.parentElement === element) return toolbar
+        return null
+      },
+      closest() { return null },
+      addEventListener() {},
+      removeEventListener() {}
+    }
+    const controller = new loaded.Controller()
+    controller.element = element
+    controller.hasSurfaceTarget = true
+    controller.surfaceTarget = surface
+    controller.hasFieldTarget = true
+    controller.fieldTarget = {value: ""}
+    controller.hasLiveTarget = false
+    controller.hasStateTarget = false
+    controller.modeValue = "rich"
+    controller.nameValue = "kit[intro]"
+    controller.labelValue = "Intro"
+    controller.placeholderValue = "Untitled"
+    controller.requiredValue = false
+    controller.saveOnBlurValue = true
+    controller.maxlengthValue = 0
+    controller.updateUrlValue = ""
+    controller.methodValue = "patch"
+    return {controller, element, surface}
+  }
+
+  const first = richField()
+  const second = richField()
+  first.controller.activate()
+  assert.equal(toolbar.parentElement, first.element)
+  assert.equal(toolbar.attrs["data-flat-pack-inline-edit-toolbar-live"], "true")
+  assert.equal(first.controller.toolbar, toolbar)
+
+  first.controller.teardownEditing()
+  second.controller.activate()
+  assert.equal(toolbar.parentElement, second.element)
+  assert.equal(second.controller.toolbar, toolbar)
+
+  second.controller.disconnect()
+  assert.equal(toolbar.parentElement, null)
+})
+
+test("the shared toolbar corrects a transformed containing block", () => {
+  const bubblePath = path.join(__dirname, "..", "..", "app", "javascript", "flat_pack", "controllers", "exec_command_bubble.js")
+  const bubbleSource = fs.readFileSync(bubblePath, "utf8")
+    .replace('import { flatPackCopy } from "flat_pack/copy"', "const flatPackCopy = () => \"\"")
+    .replace(/export function /g, "function ")
+    + "\nmodule.exports = { placeToolbarAboveRect }\n"
+  const context = {
+    module: {exports: {}},
+    document: {queryCommandValue() { return "" }, getSelection() { return null }},
+    prompt: () => null
+  }
+  vm.runInNewContext(bubbleSource, context, {filename: bubblePath})
+
+  const toolbar = {
+    style: {},
+    attrs: {"data-flat-pack-inline-edit-toolbar-live": "true"},
+    hasAttribute(name) { return name in this.attrs },
+    getBoundingClientRect() {
+      const left = Number.parseFloat(this.style.left) || 0
+      const top = Number.parseFloat(this.style.top) || 0
+      return {width: 80, height: 24, left: left + 40, top: top + 20}
+    }
+  }
+  context.module.exports.placeToolbarAboveRect(toolbar, {left: 100, top: 80, width: 40, height: 16})
+  assert.equal(toolbar.style.left, "40px")
+  assert.equal(toolbar.style.top, "28px")
+})

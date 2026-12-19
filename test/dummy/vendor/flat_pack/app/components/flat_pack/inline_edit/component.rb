@@ -69,15 +69,17 @@ module FlatPack
       end
 
       def call
-        content_tag(wrapper_tag, **wrapper_attributes) do
-          safe_join([
-            render_state,
-            render_surface,
-            render_hidden_field,
-            render_live_region,
-            (rich? ? render_bubble : nil)
-          ].compact)
-        end
+        safe_join([
+          (claim_toolbar_template! ? toolbar_template : nil),
+          content_tag(wrapper_tag, **wrapper_attributes) do
+            safe_join([
+              render_state,
+              render_surface,
+              render_hidden_field,
+              render_live_region
+            ])
+          end
+        ].compact)
       end
 
       private
@@ -243,10 +245,41 @@ module FlatPack
         )
       end
 
-      def render_bubble
-        render_exec_command_balloon(
-          controller: "flat-pack--inline-edit",
-          target: "bubble"
+      def claim_toolbar_template!
+        return false unless rich?
+
+        scopes = view_context.instance_variable_get(:@flat_pack_inline_edit_toolbar_scopes)
+        scopes = {} unless scopes.is_a?(Hash)
+        key = toolbar_scope_key
+        return false if scopes[key]
+
+        scopes[key] = true
+        view_context.instance_variable_set(:@flat_pack_inline_edit_toolbar_scopes, scopes)
+        true
+      end
+
+      def toolbar_scope_key
+        frame = requested_turbo_frame_id
+        frame.present? ? "frame:#{frame}" : "page"
+      end
+
+      def requested_turbo_frame_id
+        request = helpers.request
+        return if request.nil?
+
+        request.headers["Turbo-Frame"].to_s.presence
+      rescue
+        nil
+      end
+
+      def toolbar_template
+        content_tag(
+          :template,
+          render_exec_command_balloon(
+            controller: "flat-pack--inline-edit",
+            target: "bubble"
+          ),
+          data: {flat_pack_inline_edit_toolbar: true}
         )
       end
 

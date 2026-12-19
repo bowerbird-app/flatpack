@@ -144,16 +144,46 @@ module FlatPack
       def test_rich_mode_renders_bubble_toolbar
         render_inline(Component.new(name: "kit[intro]", mode: :rich, value: "<p>Hello</p>"))
 
-        assert_selector ".flat-pack-richtext-bubble-menu[data-flat-pack--inline-edit-target='bubble']", visible: :all
-        assert_selector "button[data-command='bold']", visible: :all
+        html = rendered_content
+        assert_selector "template[data-flat-pack-inline-edit-toolbar]", visible: :all
+        assert_includes html, "flat-pack-richtext-bubble-menu"
+        assert_includes html, "data-flat-pack--inline-edit-target=\"bubble\""
+        assert_includes html, "data-command=\"bold\""
+        assert_includes html, "title=\"Bold\""
+        refute_selector ".fp-inline-edit .flat-pack-richtext-bubble-menu", visible: :all
         refute_selector "button[data-flat-pack--content-editor-target]", visible: :all
         refute_selector ".flat-pack-content-editor-actions"
+      end
+
+      def test_rich_fields_share_one_toolbar_template
+        html = vc_test_controller.view_context.render(inline: <<~ERB)
+          <%= render FlatPack::InlineEdit::Component.new(name: "kit[one]", mode: :rich, value: "<p>One</p>") %>
+          <%= render FlatPack::InlineEdit::Component.new(name: "kit[two]", mode: :rich, value: "<p>Two</p>") %>
+          <%= render FlatPack::InlineEdit::Component.new(name: "kit[note]", mode: :plain, value: "Plain") %>
+        ERB
+
+        assert_equal 1, html.scan("data-flat-pack-inline-edit-toolbar").size
+        assert_equal 1, html.scan("flat-pack-richtext-bubble-menu").size
+        assert_includes html, "kit[one]"
+        assert_includes html, "kit[two]"
+        assert_includes html, "fp-inline-edit--plain"
+      end
+
+      def test_turbo_frame_request_gets_its_own_toolbar_template
+        vc_test_request.headers["Turbo-Frame"] = "kit-notes"
+        render_inline(Component.new(name: "kit[intro]", mode: :rich, value: "<p>Hello</p>"))
+
+        assert_selector "template[data-flat-pack-inline-edit-toolbar]", visible: :all
+        assert_includes rendered_content, "title=\"Bold\""
+      ensure
+        vc_test_request.headers["Turbo-Frame"] = nil
       end
 
       def test_text_mode_omits_bubble_toolbar
         render_inline(Component.new(name: "kit[title]", value: "Trail kit"))
 
-        refute_selector ".flat-pack-richtext-bubble-menu", visible: :all
+        refute_selector "template[data-flat-pack-inline-edit-toolbar]", visible: :all
+        refute_includes rendered_content, "flat-pack-richtext-bubble-menu"
       end
 
       def test_sanitizes_rich_html

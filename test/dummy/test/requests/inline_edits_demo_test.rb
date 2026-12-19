@@ -29,8 +29,36 @@ class InlineEditsDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-inline-edit--placement-top-left"
     assert_includes response.body, "fp-inline-edit--placement-bottom-right"
     assert_includes response.body, "flat-pack-richtext-bubble-menu"
+    assert_includes response.body, "data-flat-pack-inline-edit-toolbar"
     assert_includes response.body, demo_inline_edit_fail_path
     refute_includes response.body, "flat-pack-content-editor-actions"
+  end
+
+  test "bench page shares one rich toolbar and keeps plain status marks" do
+    get "/demo/inline_edit/bench"
+
+    assert_response :success
+    assert_equal 40, response.body.scan('data-flat-pack--inline-edit-name-value="bench[plain_').size
+    assert_equal 20, response.body.scan('data-flat-pack--inline-edit-name-value="bench[rich_').size
+    assert_includes response.body, "fp-inline-edit__status"
+    assert_equal 1, response.body.scan("data-flat-pack-inline-edit-toolbar").size
+    assert_equal 1, response.body.scan("flat-pack-richtext-bubble-menu").size
+    assert_includes response.body, "title=\"Bold\""
+    plain_at = response.body.index("id=\"plain-bench\"")
+    rich_at = response.body.index("id=\"rich-bench\"")
+    template_at = response.body.index("data-flat-pack-inline-edit-toolbar")
+    assert_operator plain_at, :<, rich_at
+    assert_operator rich_at, :<, template_at
+  end
+
+  test "turbo frame response carries its own toolbar template" do
+    get "/demo/inline_edit/frame", headers: {"Turbo-Frame" => "inline-edit-bench"}
+
+    assert_response :success
+    assert_includes response.body, "turbo-frame"
+    assert_equal 2, response.body.scan('data-flat-pack--inline-edit-name-value="bench[frame_').size
+    assert_equal 1, response.body.scan("data-flat-pack-inline-edit-toolbar").size
+    assert_equal 1, response.body.scan("flat-pack-richtext-bubble-menu").size
   end
 
   test "save endpoint returns a turbo stream" do

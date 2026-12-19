@@ -45,4 +45,8 @@ require "view_component/test_helpers"
 
 class ViewComponent::TestCase < ActiveSupport::TestCase
   include ViewComponent::TestHelpers
+
+  setup do
+    vc_test_controller.view_context.instance_variable_set(:@flat_pack_inline_edit_toolbar_scopes, nil)
+  end
 end
