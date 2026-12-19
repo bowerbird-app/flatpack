@@ -1,0 +1,13 @@
+<% count = local_assigns.fetch(:count, 20) %>
+<% prefix = local_assigns.fetch(:prefix, "rich") %>
+<%= render FlatPack::Stack::Component.new(id: "#{prefix}-bench", gap: :sm) do %>
+  <% count.times do |index| %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      name: "bench[#{prefix}_#{index}]",
+      mode: :rich,
+      tag: :div,
+      value: "<p>Rich note #{index + 1}. Select a word to format it.</p>",
+      label: "Rich note #{index + 1}"
+    ) %>
+  <% end %>
+<% end %>

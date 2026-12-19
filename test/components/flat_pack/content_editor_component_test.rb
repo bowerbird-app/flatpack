@@ -73,6 +73,8 @@ module FlatPack
         render_inline(Component.new(update_url: "/articles/1", toolbar: true))
         assert_selector "div[data-flat-pack--content-editor-target='balloonToolbar']", visible: false
         assert_selector ".flat-pack-richtext-bubble-menu", visible: false
+        refute_selector "template[data-flat-pack-inline-edit-toolbar]", visible: :all
+        assert_includes rendered_content, "data-flat-pack--content-editor-target=\"balloonToolbar\""
       end
 
       def test_omits_balloon_toolbar_when_toolbar_false

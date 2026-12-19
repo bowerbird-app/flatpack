@@ -1,0 +1,12 @@
+<%= render FlatPack::Stack::Component.new(id: "plain-bench", gap: :sm) do %>
+  <% 40.times do |index| %>
+    <%= render FlatPack::InlineEdit::Component.new(
+      name: "bench[plain_#{index}]",
+      mode: :plain,
+      tag: :p,
+      value: "Plain note #{index + 1}",
+      label: "Plain note #{index + 1}",
+      placeholder: "Write a note"
+    ) %>
+  <% end %>
+<% end %>

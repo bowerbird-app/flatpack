@@ -12,6 +12,113 @@ import {
 const SAVED_HOLD_MS = 1500
 const SAVED_BRIEF_MS = 150
 const SAVED_FADE_MS = 150
+const TOOLBAR_TEMPLATE = "template[data-flat-pack-inline-edit-toolbar]"
+const LIVE_TOOLBAR = "data-flat-pack-inline-edit-toolbar-live"
+const HOISTED_TEMPLATE = "data-flat-pack-inline-edit-toolbar-hoisted"
+
+const cueGroups = new WeakMap()
+const hookedDocuments = new WeakSet()
+
+function cueGroup(doc) {
+  let group = cueGroups.get(doc)
+  if (!group) {
+    group = { fields: new Set(), observer: null, onResize: null, scheduled: false, view: null }
+    cueGroups.set(doc, group)
+  }
+  return group
+}
+
+function scheduleCueSync(group) {
+  if (group.scheduled) return
+  group.scheduled = true
+  const view = group.view
+  const run = () => {
+    group.scheduled = false
+    flushCueSync(group)
+  }
+  if (view && typeof view.requestAnimationFrame === "function") view.requestAnimationFrame(run)
+  else run()
+}
+
+function flushCueSync(group) {
+  const view = group.view
+  if (!view || typeof view.getComputedStyle !== "function") return
+
+  const entries = []
+  for (const controller of group.fields) {
+    const surface = controller.surface
+    if (!surface || surface === controller.element || !surface.style || !controller.element?.style) continue
+    surface.style.fontSize = ""
+    controller.element.style.fontSize = ""
+    controller.element.style.color = ""
+    entries.push({ controller, surface })
+  }
+
+  const measured = entries.map(({ surface }) => view.getComputedStyle(surface))
+  entries.forEach(({ controller, surface }, index) => {
+    const fontSize = measured[index]?.fontSize
+    const color = measured[index]?.color
+    if (fontSize) {
+      surface.style.fontSize = fontSize
+      controller.element.style.fontSize = fontSize
+    }
+    if (color) controller.element.style.color = color
+  })
+}
+
+function ensureCueObservers(group, doc, view) {
+  if (group.observer) return
+  group.view = view
+  if (typeof view.addEventListener === "function") {
+    group.onResize = () => scheduleCueSync(group)
+    view.addEventListener("resize", group.onResize)
+  }
+  const root = doc.documentElement
+  const Observer = view.MutationObserver
+  if (!root || typeof Observer !== "function") return
+  group.observer = new Observer(() => scheduleCueSync(group))
+  group.observer.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-theme"] })
+}
+
+function releaseCueGroup(group, doc, view) {
+  if (group.fields.size > 0) return
+  if (group.onResize && view?.removeEventListener) view.removeEventListener("resize", group.onResize)
+  group.onResize = null
+  if (group.observer) group.observer.disconnect()
+  group.observer = null
+  cueGroups.delete(doc)
+}
+
+function toolbarTemplateFor(element) {
+  const frame = element.closest?.("turbo-frame")
+  const local = frame?.querySelector?.(TOOLBAR_TEMPLATE)
+  if (local) return local
+  return element.ownerDocument?.querySelector?.(TOOLBAR_TEMPLATE) || null
+}
+
+function hoistToolbarTemplate(element) {
+  const doc = element.ownerDocument
+  if (!doc?.body || typeof doc.querySelectorAll !== "function") return
+  const templates = [...doc.querySelectorAll(TOOLBAR_TEMPLATE)]
+  if (templates.some((node) => !node.closest?.("turbo-frame"))) return
+  const source = toolbarTemplateFor(element)
+  if (!source?.cloneNode) return
+  const copy = source.cloneNode(true)
+  copy.setAttribute(HOISTED_TEMPLATE, "true")
+  doc.body.appendChild(copy)
+}
+
+function clearLiveToolbars(doc) {
+  if (!doc?.querySelectorAll) return
+  doc.querySelectorAll(`[${LIVE_TOOLBAR}]`).forEach((node) => node.remove())
+  doc.querySelectorAll(`[${HOISTED_TEMPLATE}]`).forEach((node) => node.remove())
+}
+
+function installToolbarPageHooks(doc) {
+  if (!doc || hookedDocuments.has(doc) || typeof doc.addEventListener !== "function") return
+  hookedDocuments.add(doc)
+  doc.addEventListener("turbo:before-cache", () => clearLiveToolbars(doc))
+}
 
 export default class extends Controller {
   static targets = ["surface", "field", "live", "state", "bubble"]
@@ -42,9 +149,9 @@ export default class extends Controller {
     this.syncEmpty()
     this.syncField()
     this.bindStatusTooltip()
-    this.syncTextCue()
     this.watchTextCue()
     this.captureRestWidth()
+    if (this.modeValue === "rich") this.prepareSharedToolbar()
     if (this.#emptyWidth === 0 && typeof globalThis.requestAnimationFrame === "function") {
       globalThis.requestAnimationFrame(() => this.captureRestWidth())
     }
@@ -58,6 +165,10 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.releaseSharedToolbar()
+    if (this.boundMorph && this.element.removeEventListener) {
+      this.element.removeEventListener("turbo:before-morph-element", this.boundMorph)
+    }
     this.teardownTextCue()
     if (this.boundPointerEnter && this.element.removeEventListener) {
       this.element.removeEventListener("pointerenter", this.boundPointerEnter)
@@ -107,27 +218,63 @@ export default class extends Controller {
   }
 
   watchTextCue() {
-    const view = this.element?.ownerDocument?.defaultView
-    if (!view || typeof view.addEventListener !== "function" || typeof view.getComputedStyle !== "function") return
-    this.boundTextCue = () => this.syncTextCue()
-    view.addEventListener("resize", this.boundTextCue)
+    const doc = this.element?.ownerDocument
+    const view = doc?.defaultView
+    if (!doc || !view || typeof view.getComputedStyle !== "function") return
 
-    const root = this.element.ownerDocument.documentElement
-    const Observer = view.MutationObserver
-    if (!root || typeof Observer !== "function") return
-
-    this.themeObserver = new Observer(() => this.syncTextCue())
-    this.themeObserver.observe(root, { attributes: true, subtree: true, attributeFilter: ["data-theme"] })
+    const group = cueGroup(doc)
+    group.fields.add(this)
+    this.cueGroup = group
+    this.cueDocument = doc
+    ensureCueObservers(group, doc, view)
+    scheduleCueSync(group)
   }
 
   teardownTextCue() {
-    const view = this.element?.ownerDocument?.defaultView
-    if (this.boundTextCue && view?.removeEventListener) {
-      view.removeEventListener("resize", this.boundTextCue)
+    const group = this.cueGroup
+    const doc = this.cueDocument
+    if (!group) return
+    group.fields.delete(this)
+    releaseCueGroup(group, doc, group.view)
+    this.cueGroup = null
+    this.cueDocument = null
+  }
+
+  prepareSharedToolbar() {
+    const doc = this.element?.ownerDocument
+    if (!doc) return
+    installToolbarPageHooks(doc)
+    hoistToolbarTemplate(this.element)
+    if (!this.element.addEventListener) return
+    this.boundMorph = (event) => {
+      if (event.target !== this.element) return
+      this.releaseSharedToolbar()
     }
-    this.boundTextCue = null
-    if (this.themeObserver) this.themeObserver.disconnect()
-    this.themeObserver = null
+    this.element.addEventListener("turbo:before-morph-element", this.boundMorph)
+  }
+
+  mountSharedToolbar() {
+    const template = toolbarTemplateFor(this.element)
+    if (!template?.content?.cloneNode) return
+    const doc = this.element.ownerDocument
+    let live = doc.querySelector?.(`[${LIVE_TOOLBAR}]`)
+    if (!live) {
+      const clone = template.content.cloneNode(true)
+      live = clone.querySelector?.(".flat-pack-richtext-bubble-menu")
+      if (!live) return
+      live.setAttribute(LIVE_TOOLBAR, "true")
+    }
+    if (live.parentElement !== this.element) this.element.appendChild(live)
+    this.toolbar = live
+  }
+
+  releaseSharedToolbar() {
+    const live = this.element?.querySelector?.(`[${LIVE_TOOLBAR}]`)
+    if (live) {
+      hideToolbar(live)
+      live.remove()
+    }
+    this.toolbar = null
   }
 
   decorateSurface() {
@@ -252,11 +399,14 @@ export default class extends Controller {
     this.bindPaste()
     this.bindInput()
 
-    if (this.modeValue === "rich" && this.hasBubbleTarget) {
-      this.#selectionHandler = () => {
-        updateToolbarFromSelection(this.bubbleTarget, surface)
+    if (this.modeValue === "rich") {
+      this.mountSharedToolbar()
+      if (this.toolbar) {
+        this.#selectionHandler = () => {
+          updateToolbarFromSelection(this.toolbar, surface)
+        }
+        document.addEventListener("selectionchange", this.#selectionHandler)
       }
-      document.addEventListener("selectionchange", this.#selectionHandler)
     }
   }
 
@@ -387,7 +537,8 @@ export default class extends Controller {
       document.removeEventListener("selectionchange", this.#selectionHandler)
       this.#selectionHandler = null
     }
-    if (this.hasBubbleTarget) hideToolbar(this.bubbleTarget)
+    if (this.toolbar) hideToolbar(this.toolbar)
+    this.releaseSharedToolbar()
     this.clearEmptyWidthLock()
   }
 

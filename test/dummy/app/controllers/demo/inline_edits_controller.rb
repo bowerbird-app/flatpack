@@ -8,6 +8,13 @@ module Demo
       @kit = demo_kit
     end
 
+    def bench
+    end
+
+    def frame
+      render layout: false
+    end
+
     def update
       value = submitted_value
       respond_to do |format|
