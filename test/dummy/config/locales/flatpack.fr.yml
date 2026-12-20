@@ -302,6 +302,8 @@ fr:
       loading: Chargement…
     skip_link:
       text: Aller au contenu
+    page_transition:
+      loading: Chargement
     spinner:
       loading: Chargement
     stepper:
