@@ -74,9 +74,10 @@ module FlatPack
 
         # Set by the parent dropdown while it renders a dialog panel.
         attr_writer :plain_actions
+        attr_reader :rendered_icon
 
         def menu_row
-          {
+          @menu_row ||= {
             divider: false,
             label: @text,
             href: @href,
@@ -94,6 +95,15 @@ module FlatPack
             description: @description,
             description_id: (@description.present? ? description_id : nil)
           }
+        end
+
+        # Phone and overflow copies sit beside the desktop item, so they cannot
+        # reuse that item's description id.
+        def collapse_description_id
+          return unless @description.present?
+
+          @collapse_description_count = @collapse_description_count.to_i + 1
+          "fp-dropdown-item-#{object_id}-collapse-#{@collapse_description_count}-description"
         end
 
         def call
@@ -141,7 +151,7 @@ module FlatPack
         end
 
         def item_icon
-          render(FlatPack::Shared::IconComponent.new(**item_icon_arguments))
+          @rendered_icon ||= render(FlatPack::Shared::IconComponent.new(**item_icon_arguments))
         end
 
         def item_attributes

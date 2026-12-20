@@ -110,10 +110,10 @@ module FlatPack
               safe_join(menu.filter_map { |item|
                 next unless item.respond_to?(:menu_row)
 
-                row = item.menu_row
+                row = collapse_menu_row(item)
                 next if row[:skip]
 
-                menu_collapse_item(row)
+                menu_collapse_item(row, item)
               })
             end
           end
@@ -396,10 +396,21 @@ module FlatPack
           explicit_aria_label.presence || @text.presence
         end
 
-        def menu_collapse_item(row)
+        def collapse_menu_row(item)
+          row = item.menu_row
+          return row unless row.is_a?(Hash)
+          return row unless item.respond_to?(:collapse_description_id)
+
+          collapse_id = item.collapse_description_id
+          return row if collapse_id.blank?
+
+          row.merge(description_id: collapse_id)
+        end
+
+        def menu_collapse_item(row, item = nil)
           return content_tag(:div, "", class: "fp-menu-collapse__divider", role: "separator") if row[:divider]
 
-          control = menu_collapse_control(row)
+          control = menu_collapse_control(row, item)
           return control if row[:url].blank?
 
           render_submit_form(
@@ -410,8 +421,8 @@ module FlatPack
           ) { control }
         end
 
-        def menu_collapse_control(row)
-          body = menu_collapse_body(row)
+        def menu_collapse_control(row, item = nil)
+          body = menu_collapse_body(row, item)
           attributes = {class: "fp-menu-collapse__item"}
           data = {}
           data[:fp_style] = "danger" if row[:destructive]
@@ -448,9 +459,19 @@ module FlatPack
           end
         end
 
-        def menu_collapse_body(row)
+        def menu_collapse_body(row, item = nil)
           label = menu_collapse_label(row)
           return label if row[:icon].blank?
+
+          icon = collapse_icon(row, item)
+          return safe_join([label, icon]) if row[:icon_position] == :end
+
+          safe_join([icon, label])
+        end
+
+        def collapse_icon(row, item)
+          cached = item.rendered_icon if item.respond_to?(:rendered_icon)
+          return cached if cached.present?
 
           icon_arguments = IconOptions.component_arguments(
             name: row[:icon],
@@ -461,10 +482,7 @@ module FlatPack
           if row[:icon_position] == :end
             icon_arguments[:class] = [icon_arguments[:class], "ms-auto"].compact.join(" ")
           end
-          icon = render(FlatPack::Shared::IconComponent.new(**icon_arguments))
-          return safe_join([label, icon]) if row[:icon_position] == :end
-
-          safe_join([icon, label])
+          render(FlatPack::Shared::IconComponent.new(**icon_arguments))
         end
 
         def extract_nested_attributes(attrs, key)

@@ -7,14 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.18] - 2026-12-19
+## [0.5.19] - 2026-12-20
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.17. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.17 keeps the same components.
+- Patch bump from 0.5.18. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.18 keeps the same components.
+
+## [0.5.18] - 2026-12-20
+
+### Changed
+- `FlatPack::Button::Dropdown::Component#menu_row` reuses each item's menu data, and a rendered item icon when that icon is already drawn, when it builds the phone or overflow collapse rows.
+
+### Fixed
+- A dropdown item with a `description` no longer repeats the desktop description id on the collapse copy. The phone or overflow row gets its own id, and `aria-describedby` on that row points at it.
+
+### Upgrade notes
+- Patch bump from 0.5.17. Bump the gem. Hosts that copy `app/components/flat_pack/button/dropdown/component.rb` or `app/components/flat_pack/button/dropdown_item/component.rb` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Desktop dropdown markup is unchanged. Collapse copies of described items now use ids like `fp-dropdown-item-<object>-collapse-<n>-description`. A host that queried the desktop description id inside the phone menu should read the collapse row's `aria-describedby` instead.
 
 ## [0.5.17] - 2026-12-19
 

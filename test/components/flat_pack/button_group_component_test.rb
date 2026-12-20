@@ -250,6 +250,76 @@ module FlatPack
         refute_match(/display:\s*contents/, rendered_content)
       end
 
+      def test_collapse_menu_gives_dropdown_descriptions_their_own_phone_ids
+        render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
+          group.button(FlatPack::Button::Dropdown::Component.new(text: "Workspace", style: :secondary)) do |dropdown|
+            dropdown.menu_item(text: "New workspace", href: "/workspaces/new", description: "Ask an admin to add one.")
+            dropdown.menu_item(text: "Rename", href: "/workspaces/rename")
+          end
+        end
+
+        desktop = page.find(".fp-button-group-menu__row a[href='/workspaces/new']")
+        phone = page.find(".fp-button-group-menu__panel a.fp-menu-collapse__item[href='/workspaces/new']", visible: :all)
+        desktop_description = desktop.find("span.text-xs", text: "Ask an admin to add one.")
+        phone_description = phone.find("span.text-xs", text: "Ask an admin to add one.", visible: :all)
+
+        refute_equal desktop_description["id"], phone_description["id"]
+        assert_equal desktop_description["id"], desktop["aria-describedby"]
+        assert_equal phone_description["id"], phone["aria-describedby"]
+        assert_match(/\Afp-dropdown-item-\d+-description\z/, desktop_description["id"])
+        assert_match(/\Afp-dropdown-item-\d+-collapse-\d+-description\z/, phone_description["id"])
+        assert_equal 1, page.all("[id='#{desktop_description["id"]}']", visible: :all).size
+        assert_equal 1, page.all("[id='#{phone_description["id"]}']", visible: :all).size
+        assert_selector ".fp-button-group-menu__panel .fp-menu-collapse__item[href='/workspaces/rename']", text: "Rename", visible: :all
+      end
+
+      def test_collapse_menu_keeps_overflow_and_phone_description_ids_distinct
+        render_inline(Component.new(collapse: :menu, visible: 1)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+          group.button(FlatPack::Button::Dropdown::Component.new(text: "Workspace", style: :secondary), overflow: true) do |dropdown|
+            dropdown.menu_item(text: "New workspace", description: "Ask an admin to add one.")
+          end
+        end
+
+        overflow = page.find(".fp-button-group__overflow button.fp-menu-collapse__item", text: "New workspace", visible: :all)
+        phone = page.find(".fp-button-group-menu__panel button.fp-menu-collapse__item", text: "New workspace", visible: :all)
+        overflow_id = overflow.find("span.text-xs", visible: :all)["id"]
+        phone_id = phone.find("span.text-xs", visible: :all)["id"]
+
+        refute_equal overflow_id, phone_id
+        assert_equal overflow_id, overflow["aria-describedby"]
+        assert_equal phone_id, phone["aria-describedby"]
+        assert_equal 1, page.all("[id='#{overflow_id}']", visible: :all).size
+        assert_equal 1, page.all("[id='#{phone_id}']", visible: :all).size
+        assert_no_selector ".fp-button-group-menu__row > .fp-button-dropdown:not(.fp-button-group__overflow)"
+      end
+
+      def test_collapse_menu_still_uses_a_child_menu_row
+        render_inline(Component.new(collapse: :menu)) do |group|
+          group.button(ButtonGroupOverflowHost.new)
+        end
+
+        assert_selector ".fp-button-group-menu__row #publish-wide", text: "Publish"
+        assert_selector ".fp-button-group-menu__panel .fp-menu-row[data-fp-style=danger]", text: "Publish"
+        assert_no_selector ".fp-button-group-menu__panel #publish-wide"
+      end
+
+      def test_collapse_menu_skips_dropdown_form_panels_and_raw_menu_html
+        render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
+          group.button(FlatPack::Button::Dropdown::Component.new(text: "Share", style: :secondary)) do |dropdown|
+            dropdown.menu_item(text: "Copy link", href: "/copy")
+            dropdown.menu_html('<span class="raw-menu-html">Raw entry</span>'.html_safe)
+            dropdown.menu_form { '<form class="share-form"><input name="name"></form>'.html_safe }
+          end
+        end
+
+        assert_selector ".fp-button-group-menu__row .raw-menu-html", text: "Raw entry"
+        assert_selector ".fp-button-group-menu__row .share-form input[name='name']", visible: :all
+        assert_selector ".fp-button-group-menu__panel .fp-menu-collapse__item[href='/copy']", text: "Copy link", visible: :all
+        assert_no_selector ".fp-button-group-menu__panel .raw-menu-html"
+        assert_no_selector ".fp-button-group-menu__panel .share-form"
+      end
+
       def test_collapse_menu_repeats_a_child_without_menu_row
         render_inline(Component.new(collapse: :menu)) do |group|
           group.button('<span class="raw-child">Raw</span>'.html_safe)
