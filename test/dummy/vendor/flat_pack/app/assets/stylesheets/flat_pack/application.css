@@ -6396,6 +6396,10 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   border-radius: var(--search-input-radius);
 }
 
+.fp-search--modal .fp-search__toggle {
+  border-radius: var(--search-input-radius);
+}
+
 .fp-search--round {
   --search-input-radius: var(--radius-full);
 }

@@ -95,10 +95,19 @@ export default class extends Controller {
   }
 
   handleKeydown(event) {
-    if (event.key === "Escape") {
+    if (event.key !== "Escape") return
+
+    const dropdownOpen = !this.dropdownTarget.classList.contains("hidden")
+    const inDialog = Boolean(this.element.closest?.("[role='dialog']"))
+
+    if (inDialog && dropdownOpen) {
+      event.stopPropagation()
       this.close()
-      this.inputTarget.blur()
+      return
     }
+
+    this.close()
+    if (!inDialog) this.inputTarget.blur()
   }
 
   async fetchResults(query) {

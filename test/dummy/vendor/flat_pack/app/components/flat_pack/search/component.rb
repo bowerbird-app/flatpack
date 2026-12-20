@@ -16,6 +16,7 @@ module FlatPack
       # "py-[var(--search-padding-y-md)]" "pl-[var(--search-padding-inline-md)]" "pr-[var(--search-padding-inline-md)]" "text-sm"
       # "py-[var(--search-padding-y-lg)]" "pl-[var(--search-padding-inline-lg)]" "pr-[var(--search-padding-inline-lg)]" "text-base"
       # "left-2" "left-3" "left-4" "right-2" "right-3" "right-4"
+      # "flex-col" "items-stretch"
       SIZES = {
         sm: "py-[var(--search-padding-y-sm)] pl-[var(--search-padding-inline-sm)] pr-[var(--search-padding-inline-sm)] text-xs",
         md: "py-[var(--search-padding-y-md)] pl-[var(--search-padding-inline-md)] pr-[var(--search-padding-inline-md)] text-sm",
@@ -60,6 +61,7 @@ module FlatPack
         grow: :end,
         round: false,
         submit_on_clear: false,
+        modal: false,
         **system_arguments
       )
         super(**system_arguments)
@@ -75,17 +77,23 @@ module FlatPack
         @no_results_text = fp_text(no_results_text, "search.no_results")
         @round = round
         @submit_on_clear = submit_on_clear
+        @modal = modal
         @collapse = Collapse.resolve(collapsible: collapsible, collapsed: collapsed, grow: grow, value: @value)
-        @generated_input_id = "fp-search-#{SecureRandom.hex(4)}" if @collapse.active?
+        @generated_input_id = "fp-search-#{SecureRandom.hex(4)}" if @collapse.active? || modal?
+        @generated_modal_id = "fp-search-modal-#{SecureRandom.hex(4)}" if modal?
 
         validate_search_url!(search_url) if search_url.present?
         validate_max_width!
         validate_size!
         validate_round!
         validate_submit_on_clear!
+        validate_modal!
+        validate_modal_collapsible!
       end
 
       def call
+        return render_modal if modal?
+
         @collapse.active? ? render_collapsible : render_field
       end
 
@@ -110,8 +118,64 @@ module FlatPack
         end
       end
 
+      def render_modal
+        content_tag(:div, **modal_host_attributes) do
+          safe_join([
+            render_modal_trigger,
+            render_search_dialog
+          ])
+        end
+      end
+
+      def render_search_dialog
+        render FlatPack::Modal::Component.new(
+          id: modal_dialog_id,
+          title: toggle_label,
+          size: :lg,
+          align: :start
+        ) do |dialog|
+          dialog.body { render_modal_field }
+        end
+      end
+
+      def render_modal_field
+        previous_max_width = @max_width
+        @max_width = :none
+        @in_modal_field = true
+        render_field
+      ensure
+        @max_width = previous_max_width
+        @in_modal_field = false
+      end
+
+      def render_modal_trigger
+        render FlatPack::Button::Component.new(
+          text: toggle_label,
+          icon: :search,
+          icon_only: true,
+          round: true,
+          size: @size,
+          type: "button",
+          class: "fp-search__toggle",
+          data: {
+            modal_id: modal_dialog_id,
+            flat_pack__search_modal_target: "trigger"
+          },
+          aria: {
+            haspopup: "dialog",
+            expanded: "false",
+            controls: modal_dialog_id
+          }
+        )
+      end
+
       def query_controls
         controls = [render_icon, render_input, render_clear_button]
+        if modal?
+          wrapped = [content_tag(:div, safe_join(controls.compact), class: "fp-search__query relative w-full")]
+          wrapped << render_trailing if trailing?
+          return wrapped
+        end
         return controls unless trailing?
 
         [
@@ -213,7 +277,37 @@ module FlatPack
 
         attrs[:data].merge!(live_search_data)
 
+        return attrs if @in_modal_field
+
         merge_attributes(**attrs)
+      end
+
+      def modal_host_attributes
+        attrs = {
+          class: modal_host_classes,
+          data: {
+            controller: "flat-pack--search-modal",
+            flat_pack__search_modal_modal_id_value: modal_dialog_id
+          }
+        }
+
+        merged = merge_attributes(**attrs)
+        label = merged[:aria]
+        return merged unless label.is_a?(Hash)
+
+        stripped = label.except(:label, "label")
+        stripped.empty? ? merged.except(:aria) : merged.merge(aria: stripped)
+      end
+
+      def modal_host_classes
+        classes(
+          "fp-search",
+          "fp-search--modal",
+          ("fp-search--round" if @round),
+          "inline-flex",
+          "items-center",
+          "min-w-0"
+        )
       end
 
       def collapsible_wrapper_attributes
@@ -286,10 +380,19 @@ module FlatPack
       end
 
       def input_control_id
-        return unless @collapse.active?
+        return unless @collapse.active? || modal?
 
         host_id = html_attributes[:id].presence
         host_id ? "#{host_id}-field" : @generated_input_id
+      end
+
+      def modal_dialog_id
+        host_id = html_attributes[:id].presence
+        host_id ? "#{host_id}-dialog" : @generated_modal_id
+      end
+
+      def modal?
+        @modal == true
       end
 
       def wrapper_classes
@@ -299,7 +402,8 @@ module FlatPack
           ("fp-search--with-trailing" if trailing?),
           "relative",
           "flex",
-          "items-center",
+          (modal? ? "flex-col" : nil),
+          (modal? ? "items-stretch" : "items-center"),
           "w-full",
           max_width_class
         )
@@ -357,7 +461,8 @@ module FlatPack
           class: input_classes,
           data: input_data
         }
-        attrs[:id] = input_control_id if @collapse.active?
+        attrs[:id] = input_control_id if @collapse.active? || modal?
+        attrs[:data][:fp_modal_initial_focus] = true if modal?
 
         if live_search?
           attrs[:autocomplete] = "off"
@@ -368,14 +473,17 @@ module FlatPack
           }
         end
 
-        merge_attributes(**attrs.compact)
+        merged = merge_attributes(**attrs.compact)
+        return merged unless @in_modal_field
+
+        merged.except(:id).merge(id: input_control_id)
       end
 
       def input_classes
         classes(
           "fp-search__input",
           "w-full",
-          ("min-w-0" if @collapse.active? || trailing?),
+          ("min-w-0" if @collapse.active? || trailing? || modal?),
           size_classes,
           "text-[var(--search-input-text-color)]",
           *input_chrome_classes,
@@ -445,7 +553,7 @@ module FlatPack
       def render_dropdown
         content_tag(:div, **dropdown_attributes) do
           safe_join([
-            content_tag(:ul, "", class: "max-h-72 overflow-y-auto", data: {flat_pack__search_target: "results"}, role: "listbox"),
+            content_tag(:ul, "", class: results_list_classes, data: {flat_pack__search_target: "results"}, role: "listbox"),
             content_tag(:div, @no_results_text, class: "hidden px-[var(--search-result-padding-x)] py-[var(--search-result-padding-y)] text-sm text-[var(--search-dropdown-muted-text-color)]", data: {flat_pack__search_target: "noResults"}),
             content_tag(:div, fp_t("search.searching"), class: "hidden px-[var(--search-result-padding-x)] py-[var(--search-result-padding-y)] text-sm text-[var(--search-dropdown-muted-text-color)]", data: {flat_pack__search_target: "loading"})
           ])
@@ -456,24 +564,28 @@ module FlatPack
         {
           class: classes(
             "hidden",
-            "absolute",
-            "left-0",
-            "right-0",
-            "top-full",
+            (modal? ? "relative" : "absolute"),
+            ("left-0" unless modal?),
+            ("right-0" unless modal?),
+            ("top-full" unless modal?),
             "mt-2",
-            "z-[var(--z-dropdown)]",
+            ("z-[var(--z-dropdown)]" unless modal?),
             "rounded-[var(--menu-radius)]",
             "border",
             "border-[var(--search-dropdown-border-color)]",
             "bg-[var(--search-dropdown-background-color)]",
             "shadow-sm",
-            "overflow-hidden",
+            ("overflow-hidden" unless modal?),
             "p-[var(--search-menu-padding)]"
           ),
           data: {
             flat_pack__search_target: "dropdown"
           }
         }
+      end
+
+      def results_list_classes
+        modal? ? nil : "max-h-72 overflow-y-auto"
       end
 
       def live_search?
@@ -540,6 +652,18 @@ module FlatPack
         return if @submit_on_clear == true || @submit_on_clear == false
 
         raise ArgumentError, "Invalid submit_on_clear: #{@submit_on_clear.inspect}. Must be true or false."
+      end
+
+      def validate_modal!
+        return if @modal == true || @modal == false
+
+        raise ArgumentError, "Invalid modal: #{@modal.inspect}. Must be true or false."
+      end
+
+      def validate_modal_collapsible!
+        return unless modal? && @collapse.active?
+
+        raise ArgumentError, "modal: true cannot be combined with collapsible: true."
       end
     end
   end

@@ -80,6 +80,59 @@
   ) %>
 </section>
 
+<section class="mb-12" id="modal">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Modal", anchor_link: true, subtitle: "A search button that opens a field at the top of the screen.") %>
+  <div class="rounded-lg border border-[var(--surface-border-color)] p-6 bg-[var(--surface-background-color)] mb-4 space-y-8">
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Live catalog. Type form, then pick a page.</p>
+      <div id="modal-live-toolbar" class="flex items-center gap-2">
+        <%= render FlatPack::Search::Component.new(
+          modal: true,
+          items: DemoCatalog.searchable_items,
+          id: "modal-live-search",
+          placeholder: "Find pages",
+          min_characters: 1,
+          no_results_text: "No demo pages found"
+        ) %>
+        <%= render FlatPack::Button::Component.new(
+          icon: "bell",
+          icon_only: true,
+          round: true,
+          aria: { label: "Notifications" }
+        ) %>
+      </div>
+    </div>
+    <div>
+      <%= render FlatPack::Text::Component.new(
+        text: params[:modal_q].present? ? "Showing matches for #{params[:modal_q]}." : "No modal query yet.",
+        size: :sm,
+        style: :muted,
+        class: "mb-3"
+      ) %>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Page reload. Open the button, type, then press Enter.</p>
+      <%= form_with url: demo_search_path, method: :get, html: {id: "modal-form-search-form"} do %>
+        <%= render FlatPack::Search::Component.new(
+          modal: true,
+          name: "modal_q",
+          value: params[:modal_q],
+          submit_on_clear: true,
+          id: "modal-form-search",
+          placeholder: "Find pages"
+        ) %>
+      <% end %>
+    </div>
+  </div>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Search::Component.new(modal: true, items: items, placeholder: "Find pages") %&gt;
+      &lt;%= form_with url: demo_search_path, method: :get do %&gt;
+        &lt;%= render FlatPack::Search::Component.new(modal: true, name: "modal_q", placeholder: "Find pages") %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <section class="mb-12" id="round">
   <%= render FlatPack::SectionTitle::Component.new(title: "Round", anchor_link: true, subtitle: "A pill field that matches round buttons and pill links beside it.") %>
   <div class="rounded-lg border border-[var(--surface-border-color)] p-6 bg-[var(--surface-background-color)] mb-4 space-y-8">
