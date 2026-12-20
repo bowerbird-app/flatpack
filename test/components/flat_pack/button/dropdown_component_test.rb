@@ -1414,6 +1414,67 @@ module FlatPack
         assert_equal "true", trigger["aria-haspopup"]
         assert_equal "false", trigger["aria-expanded"]
       end
+
+      def test_menu_row_gives_described_items_unique_collapse_ids
+        component = Dropdown::Component.new(text: "Workspace")
+        render_inline(component) do |dropdown|
+          dropdown.menu_item(
+            text: "New workspace",
+            href: "/workspaces/new",
+            icon: "plus",
+            description: "Ask an admin to add one."
+          )
+        end
+
+        desktop = page.find("a[href='/workspaces/new']")
+        desktop_description = desktop.find("span.text-xs", text: "Ask an admin to add one.")
+        first = Nokogiri::HTML.fragment(component.menu_row)
+        second = Nokogiri::HTML.fragment(component.menu_row)
+        first_item = first.at_css("a.fp-menu-collapse__item[href='/workspaces/new']")
+        second_item = second.at_css("a.fp-menu-collapse__item[href='/workspaces/new']")
+        first_description = first_item.at_css("span.text-xs")
+        second_description = second_item.at_css("span.text-xs")
+
+        assert_equal desktop_description["id"], desktop["aria-describedby"]
+        refute_equal desktop_description["id"], first_description["id"]
+        refute_equal first_description["id"], second_description["id"]
+        assert_equal first_description["id"], first_item["aria-describedby"]
+        assert_equal second_description["id"], second_item["aria-describedby"]
+        assert_match(/\Afp-dropdown-item-\d+-collapse-\d+-description\z/, first_description["id"])
+        assert_equal desktop.native.at_css("svg").to_html, first_item.at_css("svg").to_html
+      end
+
+      def test_menu_row_keeps_links_dividers_and_disabled_items
+        component = Dropdown::Component.new(text: "Share", icon: "pencil")
+        render_inline(component) do |dropdown|
+          dropdown.menu_item(text: "Copy link", href: "/copy", icon: "pencil")
+          dropdown.menu_divider
+          dropdown.menu_item(text: "Remove", destructive: true, disabled: true)
+        end
+
+        fragment = Nokogiri::HTML.fragment(component.menu_row)
+
+        assert fragment.at_css(".fp-menu-collapse__button", text: "Share")
+        assert fragment.at_css("a.fp-menu-collapse__item[href='/copy'] svg")
+        assert fragment.at_css(".fp-menu-collapse__divider[role='separator']")
+        disabled = fragment.at_css("button.fp-menu-collapse__item[disabled]")
+        assert_equal "Remove", disabled.text.squish
+      end
+
+      def test_menu_row_skips_form_panels_and_raw_html_entries
+        component = Dropdown::Component.new(text: "Share")
+        render_inline(component) do |dropdown|
+          dropdown.menu_item(text: "Copy link", href: "/copy")
+          dropdown.menu_html('<span class="raw-menu-html">Raw entry</span>'.html_safe)
+          dropdown.menu_form { '<form class="share-form"><input name="name"></form>'.html_safe }
+        end
+
+        fragment = Nokogiri::HTML.fragment(component.menu_row)
+
+        assert fragment.at_css("a.fp-menu-collapse__item[href='/copy']")
+        assert_nil fragment.at_css(".raw-menu-html")
+        assert_nil fragment.at_css(".share-form")
+      end
     end
   end
 end
