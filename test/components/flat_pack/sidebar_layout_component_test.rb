@@ -917,6 +917,38 @@ module FlatPack
         assert_equal "page_transition must be :none or :clear", error.message
       end
 
+      def test_page_transition_loader_defaults_off
+        render_inline(Component.new(page_transition: :clear)) { |layout| layout.main { "Main" } }
+
+        refute_selector ".fp-page-transition-loader", visible: :all
+      end
+
+      def test_page_transition_loader_renders_in_the_main_column
+        render_inline(Component.new(page_transition: :clear, page_transition_loader: true)) do |layout|
+          layout.main { "Main" }
+        end
+
+        assert_selector "[data-flat-pack-layout-main] > .fp-page-transition-loader[hidden][role='status'] .fp-spinner", visible: :all
+      end
+
+      def test_page_transition_loader_slot_replaces_the_default
+        render_inline(Component.new(page_transition: :clear)) do |layout|
+          layout.page_transition_loader { "Harbour wait" }
+          layout.main { "Main" }
+        end
+
+        assert_selector ".fp-page-transition-loader", text: "Harbour wait", visible: :all
+        refute_selector ".fp-page-transition-loader .fp-spinner", visible: :all
+      end
+
+      def test_page_transition_loader_needs_clear
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(page_transition_loader: true)) { |layout| layout.main { "Main" } }
+        end
+
+        assert_equal "page_transition_loader needs page_transition: :clear", error.message
+      end
+
       def test_page_scroll_leaves_the_window_bar_and_still_hides_the_aside
         render_inline(Component.new(scroll: :page)) do |layout|
           layout.main { "Main" }

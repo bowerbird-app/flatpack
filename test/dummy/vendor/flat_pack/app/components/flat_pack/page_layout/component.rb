@@ -6,12 +6,14 @@ module FlatPack
     # The host owns the words, the cards, and the photos.
     class Component < FlatPack::BaseComponent
       include FlatPack::Layout::Shell
+      include FlatPack::Layout::PageTransition
 
       private :layout_top_nav, :layout_background
 
       renders_one :top_nav_slot
       renders_one :footer_slot
       renders_one :background_slot
+      renders_one :page_transition_loader_slot
 
       WIDTHS = %i[narrow default wide full].freeze
       ALIGNS = %i[top center].freeze
@@ -26,6 +28,7 @@ module FlatPack
         content_scroll: :below,
         top_nav_width: :content,
         page_transition: :none,
+        page_transition_loader: false,
         **system_arguments
       )
         reject_removed!(system_arguments)
@@ -35,12 +38,14 @@ module FlatPack
         @content_scroll = symbolize(content_scroll)
         @top_nav_width = symbolize(top_nav_width)
         @page_transition = symbolize(page_transition)
+        @page_transition_loader = page_transition_loader
 
         validate_width!
         validate_align!
         validate_content_scroll!
         validate_top_nav_width!
         validate_page_transition!
+        validate_page_transition_loader!
       end
 
       def top_nav(**args, &block)
@@ -79,7 +84,8 @@ module FlatPack
             render_background,
             render_page_surface,
             render_frame,
-            render_footer
+            render_footer,
+            render_page_transition_loader
           ].compact)
         end
       end

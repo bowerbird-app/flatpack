@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.19] - 2026-12-20
+## [0.5.20] - 2026-12-20
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.18. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.18 keeps the same components.
+- Patch bump from 0.5.19. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.19 keeps the same components.
+
+## [0.5.19] - 2026-12-20
+
+### Added
+- `FlatPack::PageLayout` and `FlatPack::SidebarLayout` take `page_transition_loader:`. The default is `false` and adds nothing. `true` needs `page_transition: :clear` and renders a centred Flatpack spinner in the cleared column. A `page_transition_loader` slot replaces that default. The loader stays hidden until the visit is still pending after 400ms. Fast visits never flash it. It comes off on `turbo:load`, `turbo:before-cache`, a failed fetch, a fresh render, and a `restore` visit. A preview render leaves it if it was already showing. Pending timers are cancelled so a stale wait cannot show the mark later. The mark is `role="status"` and uses the kit spinner, which pulses under `prefers-reduced-motion`. On a page that opted in, `.turbo-progress-bar` is hidden so the two waits do not compete. Turbo itself is unchanged. Pages without the loader still show Turbo's bar.
+
+### Upgrade notes
+- Patch bump from 0.5.18. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css`, `app/javascript/flat_pack/controllers/page_transition_controller.js`, `app/components/flat_pack/page_layout/component.rb`, `app/components/flat_pack/sidebar_layout/component.rb`, or `app/components/flat_pack/layout/page_transition.rb` by hand should take those files. Rebuild Tailwind if the host scans gem templates. Do not rerun `flat_pack:install`.
+- Layouts look the same until a shell passes `page_transition_loader: true` or fills the `page_transition_loader` slot. That pair needs `page_transition: :clear`. Anything else raises `ArgumentError`.
 
 ## [0.5.18] - 2026-12-20
 

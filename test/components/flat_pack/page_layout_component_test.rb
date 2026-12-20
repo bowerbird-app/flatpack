@@ -196,6 +196,8 @@ module FlatPack
         assert_includes rule, "main.fp-page-layout-main"
         assert_includes rule, "footer.fp-page-layout-footer"
         assert_includes css, "visibility: hidden;"
+        assert_includes css, "html:has(.fp-page-transition-loader) .turbo-progress-bar"
+        assert_includes css, "prefers-reduced-motion"
       end
 
       def test_page_transition_defaults_to_none
@@ -221,6 +223,44 @@ module FlatPack
         error = assert_raises(ArgumentError) { Component.new(page_transition: :slide) }
 
         assert_equal "page_transition must be :none or :clear", error.message
+      end
+
+      def test_page_transition_loader_defaults_off
+        render_inline(Component.new(page_transition: :clear)) { "Story" }
+
+        refute_selector ".fp-page-transition-loader", visible: :all
+      end
+
+      def test_page_transition_loader_renders_the_kit_spinner
+        render_inline(Component.new(page_transition: :clear, page_transition_loader: true)) { "Story" }
+
+        assert_selector ".fp-page-transition-loader[hidden][role='status'] .fp-spinner[aria-hidden='true']", visible: :all
+        assert_selector ".fp-page-transition-loader-label", text: "Loading", visible: :all
+      end
+
+      def test_page_transition_loader_slot_replaces_the_default
+        render_inline(Component.new(page_transition: :clear)) do |layout|
+          layout.page_transition_loader { "Harbour wait" }
+          "Story"
+        end
+
+        assert_selector ".fp-page-transition-loader", text: "Harbour wait", visible: :all
+        refute_selector ".fp-page-transition-loader .fp-spinner", visible: :all
+        assert_selector ".fp-page-transition-loader .sr-only", text: "Loading", visible: :all
+      end
+
+      def test_page_transition_loader_needs_clear
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(page_transition_loader: true)) { "Story" }
+        end
+
+        assert_equal "page_transition_loader needs page_transition: :clear", error.message
+      end
+
+      def test_page_transition_loader_rejects_non_booleans
+        error = assert_raises(ArgumentError) { Component.new(page_transition: :clear, page_transition_loader: :spin) }
+
+        assert_equal "page_transition_loader must be true or false", error.message
       end
     end
   end
