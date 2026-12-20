@@ -2156,9 +2156,8 @@ html[data-fp-page-transition="clearing"] [data-flat-pack-layout-main] > :not(.fp
   left: 0;
   top: 0;
   z-index: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  place-items: center;
+  align-content: center;
   gap: var(--space-3);
   pointer-events: none;
   color: var(--surface-muted-content-color);
@@ -2170,7 +2169,7 @@ html[data-fp-page-transition="clearing"] [data-flat-pack-layout-main] > :not(.fp
 }
 
 html[data-fp-page-transition="clearing"][data-fp-page-transition-loader="visible"] .fp-page-transition-loader {
-  display: flex;
+  display: grid;
 }
 
 .fp-page-transition-loader-label {
