@@ -377,6 +377,12 @@ export default class extends Controller {
   }
 
   trapFocus() {
+    const preferred = this.initialFocusElement()
+    if (preferred) {
+      preferred.focus()
+      return
+    }
+
     const focusable = this.focusableElements()
 
     if (focusable.length > 0) {
@@ -384,6 +390,12 @@ export default class extends Controller {
     } else if (this.hasDialogTarget) {
       this.dialogTarget.focus()
     }
+  }
+
+  initialFocusElement() {
+    if (!this.hasDialogTarget || typeof this.dialogTarget.querySelector !== "function") return null
+
+    return this.dialogTarget.querySelector("[data-fp-modal-initial-focus]")
   }
 
   handleKeydown(event) {

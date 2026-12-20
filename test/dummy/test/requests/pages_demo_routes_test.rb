@@ -1412,6 +1412,7 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, ">debounce</td>"
     assert_includes response.body, ">no_results_text</td>"
     assert_includes response.body, ">round</td>"
+    assert_includes response.body, ">modal</td>"
     assert_includes response.body, "**system_arguments"
   end
 
@@ -1424,6 +1425,8 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Try form, accordion, or chart..."
     assert_includes response.body, "Toolbar"
     assert_includes response.body, "id=\"toolbar-search\""
+    assert_includes response.body, "id=\"modal-live-search\""
+    assert_includes response.body, "id=\"modal-form-search\""
     assert_includes response.body, "data-fp-grow=\"start\""
     assert_includes response.body, "data-fp-collapsed=\"false\""
     assert_includes response.body, "value=\"lamps\""

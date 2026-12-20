@@ -156,6 +156,10 @@ function buildController({ buttons, hidden = false, documentStub, reduceMotion =
     contains(node) { return focusable.includes(node) },
     focus() { this.focused = true },
     querySelectorAll() { return focusable },
+    querySelector(selector) {
+      if (selector === "[data-fp-modal-initial-focus]") return this.initialFocus || null
+      return null
+    },
     addEventListener(type, handler) {
       listeners[type] = listeners[type] || []
       listeners[type].push(handler)
@@ -772,6 +776,17 @@ test('turbo:before-cache skips flat-pack:modal-closed when a close is already in
   assert.equal(closed.length, 1)
   assert.equal(controller.element.classList.contains('hidden'), true)
   assert.equal(controller.closing, false)
+})
+
+test('trapFocus prefers the marked initial focus control', () => {
+  const preferred = button('search-field')
+  const { controller, dialog, focusable } = buildController({ buttons: [button('close'), preferred] })
+  dialog.initialFocus = preferred
+
+  controller.trapFocus()
+
+  assert.equal(preferred.focused, true)
+  assert.equal(focusable[0].focused, undefined)
 })
 
 test('turbo:before-cache puts the open overlay back in its slot', () => {

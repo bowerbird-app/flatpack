@@ -53,6 +53,25 @@ module FlatPack
         assert_selector "[data-flat-pack--modal-close-on-backdrop-value]"
       end
 
+      def test_align_start_keeps_the_dialog_at_the_top
+        render_inline(Component.new(id: "top-modal", title: "Find", align: :start)) do |modal|
+          modal.body { "Search from the top." }
+        end
+
+        html = page.native.to_html
+        assert_includes html, "items-start"
+        refute_includes html, "sm:items-center"
+        refute_includes html, "sm:my-auto"
+      end
+
+      def test_invalid_align_raises
+        error = assert_raises(ArgumentError) do
+          Component.new(id: "bad-align", title: "Find", align: :bottom)
+        end
+
+        assert_match "Invalid align", error.message
+      end
+
       def test_tab_trap_stays_wired_when_escape_close_is_disabled
         render_inline(Component.new(id: "locked-modal", title: "Locked", close_on_escape: false)) do |modal|
           modal.body { "Tab still cycles inside the dialog." }

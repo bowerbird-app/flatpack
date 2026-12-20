@@ -28,6 +28,7 @@ Use Search where users need quick keyword filtering in top nav or content surfac
 | `grow` | Symbol | `:end` | No | Which way the field grows. `:end` keeps the start edge put. `:start` keeps the end edge put, for a control on the trailing side of a toolbar. |
 | `round` | Boolean | `false` | No | `true` adds `fp-search--round` and sets `--search-input-radius` to `--radius-full` on any theme. The open field is a pill and the collapsed button is a circle. The inset focus ring follows that radius. `false` leaves the theme token. Rounded sets it to `--radius-full`. Other themes alias `--form-control-radius`. The results dropdown still uses `--menu-radius`. Anything other than `true` or `false` raises `ArgumentError`. Off is the default for collapsible Search too. |
 | `submit_on_clear` | Boolean | `false` | No | `true` makes the clear X empty the field, keep focus, dispatch `input`, then call `form.requestSubmit()` when the input is inside a form. Works with Turbo GET forms. Typing the field empty does not submit. Escape, blur, and live search ignore this flag. Off omits `data-flat-pack--search-input-submit-on-clear-value`. Anything other than `true` or `false` raises `ArgumentError`. |
+| `modal` | Boolean | `false` | No | Rest as the same square icon button as collapsible Search. Click opens a top-anchored `FlatPack::Modal` with the full-width field (`max_width: :none`). Live results render in the dialog body. Combining `modal: true` with `collapsible: true` raises `ArgumentError`. Anything other than `true` or `false` raises `ArgumentError`. Off leaves a plain field. |
 | `**system_arguments` | Hash | `{}` | No | Standard HTML attributes merged into the wrapper/input (`class`, `id`, `data`, `aria`). `aria: { label: }` names the round button. |
 
 ## Slots
@@ -109,6 +110,39 @@ Escape, a click outside, or blur while the focused field is empty collapses it a
 
 The button's accessible name is `flatpack.common.search` ("Search"). Pass `aria: { label: }` to replace it. `aria-expanded` and `aria-controls` live on that button. Live search keeps its own `aria-expanded` on the input.
 
+## Modal toolbar
+
+`modal: true` is for compact and phone toolbars where an inline or collapsible field wraps awkwardly. The resting control is the same icon-only button as collapsible Search. Click, Enter, or Space opens a `FlatPack::Modal` with `align: :start`, so the dialog stays at the top of the viewport and a phone keyboard does not cover the field.
+
+The dialog title is the button's accessible name. The body holds the same Search field at `max_width: :none`. Opening focuses that input, not the close control. Closing returns focus to the button. The overlay uses Modal's frost, focus trap, scroll lock, backdrop close, Escape close, and `turbo:before-cache` cleanup.
+
+Live results (`items:` or `search_url:`) render in the dialog body, under the field. They are not an absolute dropdown, so `overflow-hidden` on the card does not clip them. Tall lists scroll with the modal body. Escape closes an open result list first. A second Escape closes the dialog. Closing the dialog also hides the list.
+
+Search is still not a form. Put `modal: true` inside a host GET or POST form when Enter should submit the query. Opening the dialog moves the overlay to `document.body`, so the field is no longer a descendant of that form. `flat-pack--search-modal` writes the HTML `form` attribute on named controls inside the dialog, pointing at the host form. Enter, and `submit_on_clear: true`, then submit that form in a normal request and in Turbo. Give the host form an `id`, or Search assigns one.
+
+```erb
+<div class="flex items-center gap-2">
+  <%= render FlatPack::Search::Component.new(
+    modal: true,
+    items: [
+      {title: "Buttons", url: "/demo/buttons"}
+    ],
+    placeholder: "Find pages",
+    min_characters: 1
+  ) %>
+</div>
+
+<%= form_with url: search_path, method: :get do %>
+  <%= render FlatPack::Search::Component.new(
+    modal: true,
+    name: "q",
+    value: params[:q],
+    submit_on_clear: true,
+    placeholder: "Find pages"
+  ) %>
+<% end %>
+```
+
 ## Clear and submit
 
 Search is not a form. Put it in a host GET or POST form when the X should run that form again with an empty field. Pass `submit_on_clear: true`. The existing clear button stays a `type="button"`. It empties the input, keeps focus, fires `input` for live-search listeners, then calls `this.inputTarget.form?.requestSubmit()`. Typing the field empty still only toggles the X. Omit the flag and the X behaves as it does today.
@@ -169,10 +203,11 @@ A filter count uses the same slot. The button opens a `FlatPack::Modal`. `FlatPa
 ```
 
 ## Accessibility
-When live search is enabled (`items` or `search_url`), the input includes `aria-haspopup="listbox"` and toggles `aria-expanded` as the dropdown opens/closes. `Escape` closes the dropdown. On a collapsible field that is empty, that same Escape then collapses the field. Give a trailing `<select>` its own accessible name. The joined shell uses one focus ring for the input and the slot.
+When live search is enabled (`items` or `search_url`), the input includes `aria-haspopup="listbox"` and toggles `aria-expanded` as the dropdown opens/closes. `Escape` closes the dropdown. On a collapsible field that is empty, that same Escape then collapses the field. On a modal field, Escape closes an open list first, then the dialog. Give a trailing `<select>` its own accessible name. The joined shell uses one focus ring for the input and the slot. The modal trigger uses `aria-haspopup="dialog"` and `aria-controls` for the dialog id.
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).
 - Live search behavior requires Stimulus controller `flat-pack--search`.
 - `collapsible: true` requires Stimulus controller `flat-pack--search-collapse`. Importmap hosts already pin the controllers directory. esbuild, webpack, and Vite hosts register `flat-pack--search-collapse` by hand.
+- `modal: true` requires Stimulus controllers `flat-pack--search-modal` and `flat-pack--modal`. Importmap hosts already pin the controllers directory. esbuild, webpack, and Vite hosts register `flat-pack--search-modal` by hand.
 - The field icon is centred in the input and skips the magnifying-glass optical nudge, the same way an icon-only button does. The collapsible toggle is an icon-only button, so that nudge is off there too. Add other handle-heavy icons to `IconComponent::OPTICAL_NUDGES` instead of Search CSS.

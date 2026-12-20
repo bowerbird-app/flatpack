@@ -28,6 +28,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `navigable` | Boolean | `false` | no | Opt-in multi-screen navigation. Off keeps today’s markup and behaviour. |
 | `src` | String | `nil` | with `navigable` | Turbo Frame URL loaded lazily on open. Required when `navigable: true`. Relative, `http`, and `https` only. Not a clickable `href`. |
 | `origin` | Symbol | `:center` | no | Enter/exit origin. `:center` is today’s fade and scale (markup unchanged). `:trigger` grows the panel out of the control that opened it and shrinks back on close. Not a shape morph. |
+| `align` | Symbol | `:center` | no | Dialog placement. `:center` is today’s top alignment on small screens and vertical centre from `sm`. `:start` keeps the dialog at the top on every viewport. Search modal uses `:start`. Anything else raises `ArgumentError`. |
 | `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
 | `padding` | Symbol | `:default` | no | `:default` or `:none`. `:default` keeps the dialog padding and the body's top padding. `:none` drops both so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay, so the media is clipped to the corners. Anything else raises `ArgumentError`. `title` is required with `:none`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
@@ -44,6 +45,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 - Scroll variants via `scroll` (`:body`, `:page`).
 - Body sizing variants via `body_height_mode` (`:auto`, `:fixed`, `:min`).
 - Origin variants via `origin` (`:center`, `:trigger`).
+- Alignment variants via `align` (`:center`, `:start`).
 - Padding variants via `padding` (`:default`, `:none`).
 
 ## Example
