@@ -276,6 +276,10 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_select "#account-menu-panel a[href='#account-menu']", text: "My profile"
     assert_select "#account-menu-panel form.contents[action='#{demo_buttons_dropdowns_sign_out_path}'][method='post']"
     assert_select "#account-menu-panel input[name='_method'][value='delete']"
+    assert_select "#dropdown-share-modal a[href='https://example.com/docs'][target='_blank'][rel='noopener noreferrer']", text: "Open docs"
+    assert_select "#dropdown-share-modal button[data-flat-pack--clipboard-text-value='https://example.com/takes/share'][data-flat-pack--clipboard-feedback-value='toast']", text: "Copy link"
+    assert_select "#modal-header-collapse a.fp-menu-collapse__item[href='https://example.com/docs'][target='_blank'][rel='noopener noreferrer']", text: "Open docs"
+    assert_select "#modal-header-collapse button.fp-menu-collapse__item[data-flat-pack--clipboard-text-value='https://example.com/takes/share']", text: "Copy link"
   end
 
   test "account menu sign out returns to the dropdown demo" do

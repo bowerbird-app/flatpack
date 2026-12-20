@@ -45,6 +45,9 @@ module FlatPack
           icon_position: :start,
           keep_open: false,
           description: nil,
+          target: nil,
+          rel: nil,
+          copy_text: nil,
           **system_arguments
         )
           super(**system_arguments)
@@ -61,7 +64,11 @@ module FlatPack
           @keep_open = keep_open
           @turbo = turbo
           @params = params
+          @target = target.presence
+          @rel = rel.presence
+          @copy_text = normalize_copy_text!(copy_text)
           assign_destination!(href, url, method)
+          validate_copy_destination!
 
           validate_badge_style! if @badge
           validate_icon_position!
@@ -93,7 +100,11 @@ module FlatPack
             destructive: @destructive,
             disabled: @disabled,
             description: @description,
-            description_id: (@description.present? ? description_id : nil)
+            description_id: (@description.present? ? description_id : nil),
+            target: @target,
+            rel: resolved_rel,
+            copy_text: @copy_text,
+            data: collapse_data
           }
         end
 
@@ -162,7 +173,12 @@ module FlatPack
           }
           attrs[:role] = "menuitem" unless @plain_actions
           attrs[:type] = "submit" if @url
+          attrs[:type] = "button" if copy_item? && !@url
           attrs[:disabled] = true if @disabled && !@href
+          if @href && !@disabled
+            attrs[:target] = @target if @target
+            attrs[:rel] = resolved_rel if resolved_rel
+          end
           describedby = item_describedby
           attrs[:aria] = {describedby: describedby} if describedby
           merge_attributes(**attrs)
@@ -182,7 +198,37 @@ module FlatPack
         def item_data
           data = {flat_pack_dropdown_item: true}
           data[:flat_pack_dropdown_keep_open] = true if @keep_open
-          data
+          merge_data_attributes(data, clipboard_data)
+        end
+
+        def collapse_data
+          merge_data_attributes(data_attributes, clipboard_data).presence
+        end
+
+        def clipboard_data
+          return {} unless copy_item?
+
+          {
+            controller: "flat-pack--clipboard",
+            action: "click->flat-pack--clipboard#copy",
+            flat_pack__clipboard_source_value: "text",
+            flat_pack__clipboard_text_value: @copy_text,
+            flat_pack__clipboard_feedback_value: "toast",
+            flat_pack__clipboard_copied_announcement_value: fp_t("clipboard.copied"),
+            flat_pack__clipboard_error_announcement_value: fp_t("clipboard.unable"),
+            flat_pack__clipboard_empty_announcement_value: fp_t("clipboard.nothing")
+          }
+        end
+
+        def copy_item?
+          @copy_text.present?
+        end
+
+        def resolved_rel
+          return @rel if @rel.present?
+          return "noopener noreferrer" if @target == "_blank"
+
+          nil
         end
 
         def item_icon_arguments
@@ -252,6 +298,18 @@ module FlatPack
           return if @keep_open == true || @keep_open == false
 
           raise ArgumentError, "Invalid keep_open: #{@keep_open.inspect}. Must be true or false."
+        end
+
+        def normalize_copy_text!(copy_text)
+          validate_text_option!(copy_text, name: :copy_text)
+          copy_text.presence
+        end
+
+        def validate_copy_destination!
+          return unless copy_item?
+          return if @href.blank? && @url.blank?
+
+          raise ArgumentError, "Pass copy_text: or href:/url:, not both."
         end
 
         def assign_destination!(href, url, method)

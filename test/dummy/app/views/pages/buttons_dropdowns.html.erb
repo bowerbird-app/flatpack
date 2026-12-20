@@ -580,6 +580,72 @@
   ) %>
 </section>
 
+<section class="mb-12" id="modal-header-menu">
+  <%= render "pages/toast_region" %>
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Menu in a modal",
+    anchor_link: true,
+    subtitle: "Open the modal, then the header menu. Copy shows a toast. Escape closes the menu and leaves the modal."
+  ) %>
+  <div class="mb-4">
+    <%= render FlatPack::Button::Component.new(
+      text: "Open share modal",
+      style: :primary,
+      data: {modal_id: "dropdown-share-modal"}
+    ) %>
+  </div>
+  <%= render FlatPack::Modal::Component.new(id: "dropdown-share-modal", size: :md) do |modal| %>
+    <% modal.header do %>
+      <div class="flex items-center justify-between gap-3 w-full">
+        <h2 class="text-xl font-semibold">Share take</h2>
+        <%= render FlatPack::Button::Dropdown::Component.new(
+          text: "Share",
+          style: :secondary,
+          size: :sm,
+          placement: :bottom_left
+        ) do |dropdown| %>
+          <% dropdown.menu_item(
+            text: "Open docs",
+            href: "https://example.com/docs",
+            target: "_blank",
+            icon: "arrow-top-right-on-square"
+          ) %>
+          <% dropdown.menu_item(
+            text: "Copy link",
+            copy_text: "https://example.com/takes/share",
+            icon: "clipboard-document",
+            data: {analytics_id: "copy-share-link"}
+          ) %>
+        <% end %>
+      </div>
+    <% end %>
+    <% modal.body do %>
+      <p class="text-[var(--surface-content-color)]">
+        The header menu has an external docs link and a copy action.
+      </p>
+    <% end %>
+  <% end %>
+
+  <div id="modal-header-collapse" class="mt-8">
+    <%= render FlatPack::ButtonGroup::Component.new(collapse: :menu, menu_label: "Share") do |group| %>
+      <% group.button(FlatPack::Button::Dropdown::Component.new(text: "Share", style: :secondary)) do |dropdown| %>
+        <% dropdown.menu_item(
+          text: "Open docs",
+          href: "https://example.com/docs",
+          target: "_blank",
+          icon: "arrow-top-right-on-square"
+        ) %>
+        <% dropdown.menu_item(
+          text: "Copy link",
+          copy_text: "https://example.com/takes/share",
+          icon: "clipboard-document",
+          data: {analytics_id: "copy-share-link"}
+        ) %>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+
 <%= render "shared/related_demos",
   links: [
     {text: "Buttons", href: demo_buttons_path},

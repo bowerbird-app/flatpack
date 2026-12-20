@@ -7,14 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.21] - 2026-12-20
+## [0.5.22] - 2026-12-20
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.20. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.20 keeps the same components.
+- Patch bump from 0.5.21. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.21 keeps the same components.
+
+## [0.5.21] - 2026-12-20
+
+### Added
+- `FlatPack::Button::DropdownItem::Component` takes `target:`, `rel:`, and `copy_text:`. Link items keep `target` and `rel` on the desktop row and on the phone or overflow collapse copy. `target: "_blank"` adds `rel="noopener noreferrer"` when `rel` is omitted. `copy_text:` copies that string with toast feedback on both copies.
+
+### Fixed
+- Collapse copies of dropdown items keep custom `data` attributes and merge them with `fp_style` and `data-flat-pack-dropdown-keep-open`.
+- Escape on an open dropdown stops the event, so a parent `FlatPack::Modal` stays open.
+
+### Upgrade notes
+- Patch bump from 0.5.20. Bump the gem. Hosts that copy `app/components/flat_pack/button/dropdown_item/component.rb`, `app/components/flat_pack/button/dropdown/component.rb`, or `app/javascript/flat_pack/controllers/button_dropdown_controller.js` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing dropdown items look the same. A host that opened a modal around a dropdown and relied on Escape closing both should expect Escape to close only the open menu.
 
 ## [0.5.20] - 2026-12-20
 

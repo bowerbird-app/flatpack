@@ -1475,6 +1475,77 @@ module FlatPack
         assert_nil fragment.at_css(".raw-menu-html")
         assert_nil fragment.at_css(".share-form")
       end
+
+      def test_external_link_item_keeps_target_rel_and_data_on_desktop_and_collapse
+        component = Dropdown::Component.new(text: "Share")
+        render_inline(component) do |dropdown|
+          dropdown.menu_item(
+            text: "Docs",
+            href: "https://example.com/docs",
+            target: "_blank",
+            data: {analytics_id: "docs-link"}
+          )
+          dropdown.menu_item(
+            text: "Status",
+            href: "https://status.example.com",
+            target: "_blank",
+            rel: "nofollow"
+          )
+        end
+
+        assert_selector "a[href='https://example.com/docs'][target='_blank'][rel='noopener noreferrer'][data-analytics-id='docs-link'][data-flat-pack-dropdown-item='true']", text: "Docs"
+        assert_selector "a[href='https://status.example.com'][target='_blank'][rel='nofollow']", text: "Status"
+
+        row = DropdownItem::Component.new(
+          text: "Docs",
+          href: "https://example.com/docs",
+          target: "_blank",
+          data: {analytics_id: "docs-link"}
+        ).menu_row
+        assert_equal "_blank", row[:target]
+        assert_equal "noopener noreferrer", row[:rel]
+        assert_equal "docs-link", row[:data][:analytics_id] || row[:data]["analytics_id"]
+
+        fragment = Nokogiri::HTML.fragment(component.menu_row)
+        docs = fragment.at_css("a.fp-menu-collapse__item[href='https://example.com/docs']")
+        status = fragment.at_css("a.fp-menu-collapse__item[href='https://status.example.com']")
+        assert_equal "_blank", docs["target"]
+        assert_equal "noopener noreferrer", docs["rel"]
+        assert_equal "docs-link", docs["data-analytics-id"]
+        assert_nil docs["data-flat-pack-dropdown-item"]
+        assert_equal "nofollow", status["rel"]
+      end
+
+      def test_copy_text_item_wires_clipboard_toast_on_desktop_and_collapse
+        component = Dropdown::Component.new(text: "Share")
+        render_inline(component) do |dropdown|
+          dropdown.menu_item(
+            text: "Copy link",
+            copy_text: "https://example.com/invite",
+            data: {analytics_id: "copy-invite"}
+          )
+        end
+
+        assert_selector "button[type='button'][data-flat-pack-dropdown-item='true'][data-controller='flat-pack--clipboard'][data-action='click->flat-pack--clipboard#copy'][data-flat-pack--clipboard-source-value='text'][data-flat-pack--clipboard-text-value='https://example.com/invite'][data-flat-pack--clipboard-feedback-value='toast'][data-analytics-id='copy-invite']", text: "Copy link"
+
+        row = DropdownItem::Component.new(text: "Copy link", copy_text: "https://example.com/invite").menu_row
+        assert_equal "https://example.com/invite", row[:copy_text]
+        assert_nil row[:href]
+
+        fragment = Nokogiri::HTML.fragment(component.menu_row)
+        button = fragment.at_css("button.fp-menu-collapse__item[data-controller='flat-pack--clipboard']")
+        assert_equal "button", button["type"]
+        assert_equal "click->flat-pack--clipboard#copy", button["data-action"]
+        assert_equal "https://example.com/invite", button["data-flat-pack--clipboard-text-value"]
+        assert_equal "toast", button["data-flat-pack--clipboard-feedback-value"]
+        assert_equal "copy-invite", button["data-analytics-id"]
+        assert_nil button["data-flat-pack-dropdown-item"]
+
+        error = assert_raises(ArgumentError) do
+          DropdownItem::Component.new(text: "Copy link", copy_text: "https://example.com", href: "/copy")
+        end
+        assert_match(/copy_text/, error.message)
+      end
     end
   end
 end
