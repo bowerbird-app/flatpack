@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.20] - 2026-12-20
+
+### Added
+- `FlatPack::Search::Component` takes `modal: false`. `true` rests as the same icon-only button as collapsible Search and opens a top-anchored `FlatPack::Modal`. The dialog holds the full-width field. Live results render in the dialog body. Combining `modal: true` with `collapsible: true` raises `ArgumentError`.
+- `FlatPack::Modal::Component` takes `align: :center`. `:start` keeps the dialog at the top on every viewport. Search modal uses `:start`.
+- Opening a search modal moves the overlay to `document.body`. Named controls inside the dialog get a `form` attribute for the host form, so Enter and `submit_on_clear: true` still submit that form.
+
+### Upgrade notes
+- Patch bump from 0.5.19. Bump the gem. Hosts that copy `app/components/flat_pack/search/component.rb`, `app/components/flat_pack/modal/component.rb`, `app/javascript/flat_pack/controllers/search_controller.js`, `app/javascript/flat_pack/controllers/modal_controller.js`, `app/javascript/flat_pack/controllers/search_modal_controller.js`, or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Rebuild Tailwind if the host scans gem templates. esbuild, webpack, and Vite hosts register `flat-pack--search-modal`. Importmap hosts already pin the controllers directory. Do not rerun `flat_pack:install`.
+- Existing Search calls stay on `modal: false` and look the same. Modal dialogs stay on `align: :center` unless a caller passes `:start`.
+
 ## [0.5.19] - 2026-12-20
 
 ### Added

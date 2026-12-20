@@ -497,6 +497,7 @@ import ReadMoreController         from "${controllersDir}/read_more_controller.j
 import SearchController           from "${controllersDir}/search_controller.js";
 import SearchCollapseController   from "${controllersDir}/search_collapse_controller.js";
 import SearchInputController      from "${controllersDir}/search_input_controller.js";
+import SearchModalController      from "${controllersDir}/search_modal_controller.js";
 import SectionTitleAnchorController from "${controllersDir}/section_title_anchor_controller.js";
 import IconPickerController      from "${controllersDir}/icon_picker_controller.js";
 import SelectController           from "${controllersDir}/select_controller.js";
@@ -551,6 +552,7 @@ application.register("flat-pack--read-more",           ReadMoreController);
 application.register("flat-pack--search",              SearchController);
 application.register("flat-pack--search-collapse",     SearchCollapseController);
 application.register("flat-pack--search-input",        SearchInputController);
+application.register("flat-pack--search-modal",        SearchModalController);
 application.register("flat-pack--section-title-anchor", SectionTitleAnchorController);
 application.register("flat-pack--icon-picker",         IconPickerController);
 application.register("flat-pack--select",              SelectController);

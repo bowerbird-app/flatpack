@@ -467,6 +467,69 @@ module FlatPack
         assert_includes css, "border-left: 1px solid var(--search-input-border-color);"
         assert_includes css, "calc(var(--search-expanded-width) + 8rem)"
         assert_includes css, ".fp-search__input {\n  border-radius: var(--search-input-radius);\n}"
+        assert_includes css, ".fp-search--modal .fp-search__toggle"
+      end
+
+      def test_default_render_is_not_modal
+        render_inline(Component.new)
+
+        refute_selector ".fp-search--modal"
+        refute_includes rendered_content, "flat-pack--search-modal"
+        refute_selector "[data-fp-modal-initial-focus]"
+      end
+
+      def test_modal_renders_icon_trigger_and_top_aligned_dialog
+        render_inline(Component.new(modal: true, id: "phone-search", placeholder: "Find pages"))
+
+        assert_selector "div#phone-search.fp-search.fp-search--modal[data-controller='flat-pack--search-modal']"
+        assert_selector "button.fp-search__toggle[aria-label='Search'][aria-haspopup='dialog'][aria-expanded='false'][aria-controls='phone-search-dialog'][data-modal-id='phone-search-dialog']"
+        assert_selector "#phone-search-dialog[data-controller='flat-pack--modal']"
+        assert_selector "#phone-search-dialog .items-start"
+        refute_selector "#phone-search-dialog .sm\\:items-center"
+        assert_selector "#phone-search-dialog input#phone-search-field[name='q'][placeholder='Find pages'][data-fp-modal-initial-focus]"
+        assert_selector "#phone-search-dialog .fp-search.max-w-none.flex-col.items-stretch"
+        assert_selector "#phone-search-dialog .fp-search__query.relative input#phone-search-field"
+        refute_selector "#phone-search-dialog .max-w-md"
+        html = CGI.unescapeHTML(rendered_content)
+        assert_includes html, "rounded-[var(--button-round-border-radius)]"
+        refute_selector ".fp-search--collapsible"
+      end
+
+      def test_modal_live_results_render_in_flow
+        render_inline(Component.new(
+          modal: true,
+          id: "live-modal-search",
+          items: [{title: "Buttons", url: "/demo/buttons"}]
+        ))
+
+        dropdown = page.find("#live-modal-search-dialog [data-flat-pack--search-target='dropdown']")
+        assert_includes dropdown[:class], "relative"
+        refute_includes dropdown[:class], "absolute"
+        refute_includes dropdown[:class], "overflow-hidden"
+        results = page.find("#live-modal-search-dialog [data-flat-pack--search-target='results']")
+        refute_includes results[:class].to_s, "max-h-72"
+        refute_includes results[:class].to_s, "overflow-y-auto"
+      end
+
+      def test_modal_keeps_trailing_slot_and_submit_on_clear
+        render_inline(Component.new(modal: true, submit_on_clear: true, id: "slot-modal")) do |search|
+          search.with_trailing { scope_select }
+        end
+
+        assert_selector "#slot-modal-dialog .fp-search--with-trailing select[name='scope']"
+        assert_selector "#slot-modal-dialog [data-flat-pack--search-input-submit-on-clear-value='true']"
+      end
+
+      def test_invalid_modal_raises
+        error = assert_raises(ArgumentError) { Component.new(modal: :dialog) }
+
+        assert_match "Invalid modal", error.message
+      end
+
+      def test_modal_and_collapsible_cannot_combine
+        error = assert_raises(ArgumentError) { Component.new(modal: true, collapsible: true) }
+
+        assert_match "modal: true cannot be combined with collapsible: true", error.message
       end
 
       private

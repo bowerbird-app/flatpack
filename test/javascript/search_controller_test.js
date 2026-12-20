@@ -128,3 +128,34 @@ test("search waits for min characters before reading trailing controls", () => {
   controller.search()
   assert.equal(fetches.length, 0)
 })
+
+test("escape in a dialog closes an open list and leaves the dialog open", () => {
+  const {controller} = buildController()
+  controller.dropdownTarget.classList.remove("hidden")
+  controller.element = {closest() { return {} }}
+  let blurred = false
+  let stopped = false
+  controller.inputTarget.blur = () => { blurred = true }
+
+  controller.handleKeydown({
+    key: "Escape",
+    stopPropagation() { stopped = true }
+  })
+
+  assert.equal(controller.dropdownTarget.classList.contains("hidden"), true)
+  assert.equal(stopped, true)
+  assert.equal(blurred, false)
+})
+
+test("escape outside a dialog still closes the list and blurs", () => {
+  const {controller} = buildController()
+  controller.dropdownTarget.classList.remove("hidden")
+  controller.element = {closest() { return null }}
+  let blurred = false
+  controller.inputTarget.blur = () => { blurred = true }
+
+  controller.handleKeydown({key: "Escape", stopPropagation() {}})
+
+  assert.equal(controller.dropdownTarget.classList.contains("hidden"), true)
+  assert.equal(blurred, true)
+})

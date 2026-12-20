@@ -47,6 +47,7 @@ module FlatPack
       BODY_HEIGHT_MODES = %i[auto fixed min].freeze
       SCROLL_MODES = %i[body page].freeze
       ORIGINS = %i[center trigger].freeze
+      ALIGNS = %i[center start].freeze
       PADDINGS = %i[default none].freeze
       EDGE_INSET_CLASSES = [
         "p-[var(--modal-padding)]",
@@ -74,6 +75,7 @@ module FlatPack
         navigable: false,
         src: nil,
         origin: :center,
+        align: :center,
         body_class: nil,
         padding: :default,
         **system_arguments
@@ -92,6 +94,7 @@ module FlatPack
         @navigable = navigable
         @src = src
         @origin = (origin || :center).to_sym
+        @align = (align || :center).to_sym
         @body_class = body_class
         @padding = padding.respond_to?(:to_sym) ? padding.to_sym : padding
 
@@ -104,6 +107,7 @@ module FlatPack
         validate_navigable!
         validate_src!
         validate_origin!
+        validate_align!
         validate_padding!
         validate_edge_title!
       end
@@ -128,6 +132,10 @@ module FlatPack
 
       def trigger_origin?
         @origin == :trigger
+      end
+
+      def align_start?
+        @align == :start
       end
 
       def edge_to_edge?
@@ -262,7 +270,7 @@ module FlatPack
       def dialog_wrapper_classes
         classes(
           "relative z-[var(--z-modal)] flex w-full fp-modal-overlay-min justify-center fp-overlay-pad pointer-events-none",
-          page_scroll? ? "items-start" : "items-start sm:items-center"
+          (page_scroll? || align_start?) ? "items-start" : "items-start sm:items-center"
         )
       end
 
@@ -294,7 +302,7 @@ module FlatPack
           "w-full",
           (page_scroll? && !edge_to_edge?) ? nil : "overflow-hidden",
           sticky_footer? ? "fp-modal-page-sticky" : nil,
-          page_scroll? ? "sm:my-auto" : nil,
+          (page_scroll? && !align_start?) ? "sm:my-auto" : nil,
           size_classes,
           *(edge_to_edge? ? nil : EDGE_INSET_CLASSES),
           "bg-[var(--modal-surface-color)]",
@@ -688,6 +696,12 @@ module FlatPack
         return if ORIGINS.include?(@origin)
 
         raise ArgumentError, "Invalid origin: #{@origin}. Must be one of: #{ORIGINS.join(", ")}"
+      end
+
+      def validate_align!
+        return if ALIGNS.include?(@align)
+
+        raise ArgumentError, "Invalid align: #{@align}. Must be one of: #{ALIGNS.join(", ")}"
       end
 
       def validate_padding!
