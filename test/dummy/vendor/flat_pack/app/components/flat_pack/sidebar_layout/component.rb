@@ -4,6 +4,7 @@ module FlatPack
   module SidebarLayout
     class Component < FlatPack::BaseComponent
       include FlatPack::Layout::Shell
+      include FlatPack::Layout::PageTransition
 
       private :layout_top_nav, :layout_background
 
@@ -12,6 +13,7 @@ module FlatPack
       renders_one :main_slot
       renders_one :background_slot
       renders_one :aside_slot
+      renders_one :page_transition_loader_slot
 
       CONTENT_SCROLLS = %i[behind below].freeze
       PAGE_TRANSITIONS = %i[none clear].freeze
@@ -33,6 +35,7 @@ module FlatPack
         width: :fixed,
         resizable: false,
         page_transition: :none,
+        page_transition_loader: false,
         **system_arguments
       )
         reject_removed!(system_arguments)
@@ -48,6 +51,7 @@ module FlatPack
         @width = width.is_a?(String) ? width.to_sym : width
         @resizable = resizable
         @page_transition = page_transition.is_a?(String) ? page_transition.to_sym : page_transition
+        @page_transition_loader = page_transition_loader
         @aside_open = true
         @aside_resizable = false
         @aside_mobile = :drawer
@@ -62,6 +66,7 @@ module FlatPack
         validate_width!
         validate_resizable!(@resizable)
         validate_page_transition!
+        validate_page_transition_loader!
       end
 
       def sidebar(**args, &block)
@@ -370,6 +375,7 @@ module FlatPack
         content_tag(:div, class: main_column_classes, data: {"flat-pack-layout-main": "true"}) do
           safe_join([
             render_top_nav,
+            render_page_transition_loader,
             content_tag(:div, body, **main_pane_attributes)
           ].compact)
         end

@@ -1,6 +1,8 @@
 <% path_for = ->(story:, wait: nil, note: nil) {
-  demo_page_transition_path(shell: @shell, story: story, wait: wait, note: note)
+  demo_page_transition_path(shell: @shell, story: story, wait: wait, note: note, loader: @loader)
 } %>
+<% loader_on = @loader.present? %>
+<% custom_loader = @loader == "custom" %>
 
 <% top_bar = capture do %>
   <%= render FlatPack::TopNav::Component.new(padding: :none) do |nav| %>
@@ -47,6 +49,12 @@
       ) %>
       <%= link_to "On this page", "#story", id: "hash-link", class: "self-center text-sm" %>
     </div>
+    <p class="mt-[var(--space-4)] mb-0 flex flex-wrap gap-[var(--space-3)] text-sm">
+      <%= link_to "Plain clear", demo_page_transition_path(shell: @shell), id: "plain-loader-link" %>
+      <%= link_to "Kit loader", demo_page_transition_path(shell: @shell, loader: "default"), id: "default-loader-link" %>
+      <%= link_to "Host loader", demo_page_transition_path(shell: @shell, loader: "custom"), id: "custom-loader-link" %>
+      <%= link_to "Other shell", demo_page_transition_path(shell: (@shell == "sidebar" ? "page" : "sidebar"), loader: @loader), id: "other-shell-link" %>
+    </p>
     <%= turbo_frame_tag "margin", class: "mt-[var(--space-6)] block" do %>
       <p id="note-copy" class="m-0 text-sm text-[var(--surface-muted-content-color)]"><%= @note %></p>
       <%= link_to "Add a margin note", path_for.call(story: @story, note: "A note in the margin."), id: "frame-link", class: "mt-[var(--space-2)] inline-block text-sm" %>
@@ -54,8 +62,15 @@
   </article>
 <% end %>
 
+<% custom_mark = capture do %>
+  <div id="host-loader" class="flex flex-col items-center gap-[var(--space-2)] text-[var(--surface-content-color)]">
+    <%= render FlatPack::Spinner::Component.new(size: :md, label: nil) %>
+    <span>Harbour wait</span>
+  </div>
+<% end %>
+
 <% if @shell == "sidebar" %>
-  <%= render FlatPack::SidebarLayout::Component.new(page_transition: :clear) do |layout| %>
+  <%= render FlatPack::SidebarLayout::Component.new(page_transition: :clear, page_transition_loader: loader_on && !custom_loader) do |layout| %>
     <% layout.sidebar do %>
       <%= render FlatPack::Sidebar::Component.new do |sidebar| %>
         <% sidebar.header do %>
@@ -70,14 +85,24 @@
     <% layout.top_nav do %>
       <%= top_bar %>
     <% end %>
+    <% if custom_loader %>
+      <% layout.page_transition_loader do %>
+        <%= custom_mark %>
+      <% end %>
+    <% end %>
     <% layout.main do %>
       <%= story_body %>
     <% end %>
   <% end %>
 <% else %>
-  <%= render FlatPack::PageLayout::Component.new(page_transition: :clear, width: :default) do |layout| %>
+  <%= render FlatPack::PageLayout::Component.new(page_transition: :clear, page_transition_loader: loader_on && !custom_loader, width: :default) do |layout| %>
     <% layout.top_nav do %>
       <%= top_bar %>
+    <% end %>
+    <% if custom_loader %>
+      <% layout.page_transition_loader do %>
+        <%= custom_mark %>
+      <% end %>
     <% end %>
     <%= story_body %>
     <% layout.footer do %>

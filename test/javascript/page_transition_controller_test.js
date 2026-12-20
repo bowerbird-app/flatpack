@@ -4,7 +4,7 @@ const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
 
-function loadController() {
+function loadController({ loaders = [] } = {}) {
   const filePath = path.join(
     __dirname,
     "..",
@@ -45,6 +45,9 @@ function loadController() {
   }
   const document = {
     documentElement: html,
+    querySelectorAll(selector) {
+      return selector === ".fp-page-transition-loader" ? loaders : []
+    },
     addEventListener(type, fn) {
       listeners.set(type, [...(listeners.get(type) || []), fn])
     },
@@ -52,11 +55,22 @@ function loadController() {
       listeners.set(type, (listeners.get(type) || []).filter((item) => item !== fn))
     }
   }
+  let now = 0
+  let nextTimer = 1
+  const timers = new Map()
   const context = {
     module: { exports: {} },
     exports: {},
     document,
     URL,
+    setTimeout(fn, delay) {
+      const id = nextTimer++
+      timers.set(id, { fn, at: now + delay })
+      return id
+    },
+    clearTimeout(id) {
+      timers.delete(id)
+    },
     window: {
       location: new URL("http://127.0.0.1:3000/demo/page_transition?shell=page")
     }
@@ -66,6 +80,19 @@ function loadController() {
   return {
     Controller: context.module.exports,
     html,
+    loaders,
+    advance(ms) {
+      now += ms
+      for (const [id, timer] of [...timers.entries()].sort((a, b) => a[1].at - b[1].at)) {
+        if (timer.at <= now) {
+          timers.delete(id)
+          timer.fn()
+        }
+      }
+    },
+    pendingTimers() {
+      return timers.size
+    },
     dispatch(type, detail) {
       const event = {
         detail,
@@ -81,6 +108,10 @@ function loadController() {
       return (listeners.get(type) || []).length
     }
   }
+}
+
+function fakeLoader() {
+  return { hidden: true }
 }
 
 test("a same-page hash does not clear the column", () => {
@@ -175,4 +206,118 @@ test("disconnect drops listeners and the attribute when the last shell leaves", 
   assert.equal(listenerCount("turbo:fetch-request-error"), 0)
   assert.equal(listenerCount("turbo:before-cache"), 0)
   assert.equal(html.getAttribute("data-fp-page-transition"), null)
+})
+
+test("the loader stays hidden until the visit is still pending after 400ms", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+
+  dispatch("turbo:visit", { action: "advance" })
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), null)
+  assert.equal(loader.hidden, true)
+
+  advance(399)
+  assert.equal(loader.hidden, true)
+
+  advance(1)
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), "visible")
+  assert.equal(loader.hidden, false)
+
+  controller.disconnect()
+})
+
+test("a fast load cancels the loader timer", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance, pendingTimers } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+
+  dispatch("turbo:visit", { action: "advance" })
+  dispatch("turbo:load", {})
+  assert.equal(pendingTimers(), 0)
+  advance(400)
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), null)
+  assert.equal(loader.hidden, true)
+
+  controller.disconnect()
+})
+
+test("restore, cache, a failed fetch, and a fresh render hide the loader", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+
+  for (const finish of [
+    () => dispatch("turbo:visit", { action: "restore" }),
+    () => dispatch("turbo:before-cache", {}),
+    () => dispatch("turbo:fetch-request-error", { error: new Error("offline") }),
+    () => dispatch("turbo:render", {})
+  ]) {
+    dispatch("turbo:visit", { action: "advance" })
+    advance(400)
+    assert.equal(loader.hidden, false)
+    finish()
+    assert.equal(html.getAttribute("data-fp-page-transition-loader"), null)
+    assert.equal(loader.hidden, true)
+  }
+
+  controller.disconnect()
+})
+
+test("a preview render leaves a showing loader until the fresh response", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+  dispatch("turbo:visit", { action: "advance" })
+  advance(400)
+  html.setAttribute("data-turbo-preview", "")
+
+  dispatch("turbo:render", {})
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), "visible")
+  assert.equal(loader.hidden, false)
+
+  html.removeAttribute("data-turbo-preview")
+  dispatch("turbo:render", {})
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), null)
+  assert.equal(loader.hidden, true)
+
+  controller.disconnect()
+})
+
+test("an overlapping visit keeps a showing loader and drops a stale timer", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+
+  dispatch("turbo:visit", { action: "advance" })
+  advance(200)
+  dispatch("turbo:visit", { action: "advance" })
+  advance(200)
+  assert.equal(loader.hidden, true)
+
+  advance(200)
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), "visible")
+  assert.equal(loader.hidden, false)
+
+  dispatch("turbo:visit", { action: "advance" })
+  assert.equal(loader.hidden, false)
+
+  controller.disconnect()
+})
+
+test("clear without a loader never schedules a wait", () => {
+  const { Controller, dispatch, pendingTimers } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  dispatch("turbo:visit", { action: "advance" })
+  assert.equal(pendingTimers(), 0)
+  controller.disconnect()
 })
