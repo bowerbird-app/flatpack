@@ -2137,8 +2137,50 @@ html:has(.fp-top-nav[data-fp-top-nav-size="lg"]) {
 /* Instant hide of the page body during a Turbo visit. The bar and the rail stay put. */
 html[data-fp-page-transition="clearing"] main.fp-page-layout-main,
 html[data-fp-page-transition="clearing"] footer.fp-page-layout-footer,
-html[data-fp-page-transition="clearing"] [data-flat-pack-layout-main] > :not(.fp-layout-top-nav) {
+html[data-fp-page-transition="clearing"] [data-flat-pack-layout-main] > :not(.fp-layout-top-nav):not(.fp-page-transition-loader) {
   visibility: hidden;
+}
+
+/* Opt-in wait mark. Hidden until the visit is still pending after 400ms.
+   Centred in the cleared column, below the bar and beside the rail. */
+.fp-page-layout:has(> .fp-page-transition-loader),
+[data-flat-pack-layout-main]:has(> .fp-page-transition-loader) {
+  position: relative;
+}
+
+.fp-page-transition-loader {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  pointer-events: none;
+  color: var(--surface-muted-content-color);
+}
+
+.fp-page-layout:has(> .fp-page-layout-frame > .fp-layout-top-nav) > .fp-page-transition-loader,
+[data-flat-pack-layout-main]:has(> .fp-layout-top-nav) > .fp-page-transition-loader {
+  top: var(--top-nav-height);
+}
+
+html[data-fp-page-transition="clearing"][data-fp-page-transition-loader="visible"] .fp-page-transition-loader {
+  display: flex;
+}
+
+.fp-page-transition-loader-label {
+  font-size: var(--text-sm);
+}
+
+/* The cleared column is the wait. Turbo's top bar would compete with this mark.
+   Hide it only on a page that opted into the loader. Turbo itself is unchanged. */
+html:has(.fp-page-transition-loader) .turbo-progress-bar {
+  display: none;
 }
 
 /* :behind lays the bar over the scrolling pane. :below leaves it in flow. */

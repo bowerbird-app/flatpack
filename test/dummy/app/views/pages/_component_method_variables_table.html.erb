@@ -1581,6 +1581,7 @@
         { variable: "content_scroll", accepts: ":below, :behind", example: "content_scroll: :behind" },
         { variable: "top_nav_width", accepts: ":content, :full", example: "top_nav_width: :content" },
         { variable: "page_transition", accepts: ":none, :clear", example: "page_transition: :clear" },
+        { variable: "page_transition_loader", accepts: "true, false, slot block", example: "page_transition_loader: true" },
         { variable: "top_nav", accepts: "slot block", example: "layout.top_nav { render FlatPack::TopNav::Component.new(padding: :none) }" },
         { variable: "footer", accepts: "slot block", example: "layout.footer { \"Field notes\" }" },
         { variable: "background", accepts: "slot block", example: "layout.background { image_tag photo_path, alt: \"\" }" },
@@ -1715,6 +1716,7 @@
         { variable: "width", accepts: ":fixed, :content", example: "width: :content" },
         { variable: "resizable", accepts: "true, false", example: "resizable: true" },
         { variable: "page_transition", accepts: ":none, :clear", example: "page_transition: :clear" },
+        { variable: "page_transition_loader", accepts: "true, false, slot block", example: "page_transition_loader: true" },
         { variable: "aside", accepts: "slot. open: true or false. resizable: true or false. mobile: :drawer or :stack", example: "layout.aside(open: true, mobile: :stack)" },
         { variable: "aside_trigger", accepts: "label String", example: "layout.aside_trigger(\"Details\")" }
       ]

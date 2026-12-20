@@ -1,9 +1,60 @@
 import { Controller } from "@hotwired/stimulus"
 
 const ATTRIBUTE = "data-fp-page-transition"
+const LOADER_ATTRIBUTE = "data-fp-page-transition-loader"
+const LOADER_SELECTOR = ".fp-page-transition-loader"
+const LOADER_DELAY_MS = 400
 let activeCount = 0
+let loaderTimer = null
+let visitGeneration = 0
+
+function loaderNodes() {
+  return Array.from(document.querySelectorAll(LOADER_SELECTOR))
+}
+
+function loaderVisible() {
+  return document.documentElement.getAttribute(LOADER_ATTRIBUTE) === "visible"
+}
+
+function cancelLoaderTimer() {
+  if (loaderTimer == null) return
+  clearTimeout(loaderTimer)
+  loaderTimer = null
+}
+
+function hideLoader() {
+  cancelLoaderTimer()
+  document.documentElement.removeAttribute(LOADER_ATTRIBUTE)
+  loaderNodes().forEach((node) => {
+    node.hidden = true
+  })
+}
+
+function showLoader() {
+  if (loaderNodes().length === 0) return
+  document.documentElement.setAttribute(LOADER_ATTRIBUTE, "visible")
+  loaderNodes().forEach((node) => {
+    node.hidden = false
+  })
+}
+
+function scheduleLoader() {
+  cancelLoaderTimer()
+  if (loaderNodes().length === 0) return
+  if (loaderVisible()) return
+
+  const generation = visitGeneration
+  loaderTimer = setTimeout(() => {
+    loaderTimer = null
+    if (generation !== visitGeneration) return
+    if (document.documentElement.getAttribute(ATTRIBUTE) !== "clearing") return
+    showLoader()
+  }, LOADER_DELAY_MS)
+}
 
 function clearTransition() {
+  visitGeneration += 1
+  hideLoader()
   document.documentElement.removeAttribute(ATTRIBUTE)
 }
 
@@ -26,7 +77,9 @@ export default class extends Controller {
         return
       }
       if (sameDocument(event.detail?.url)) return
+      visitGeneration += 1
       document.documentElement.setAttribute(ATTRIBUTE, "clearing")
+      scheduleLoader()
     }
     this.onRender = () => {
       if (!document.documentElement.hasAttribute("data-turbo-preview")) {

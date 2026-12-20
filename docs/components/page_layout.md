@@ -19,6 +19,7 @@ Use Page Layout for a page with no sidebar: a press kit, an article, a landing p
 | `content_scroll` | Symbol | `:below` | No | `:below` keeps the bar in flow above the column. The space under the bar is `--page-layout-gap` only. `:behind` lets the page scroll under the bar and pads with `--top-nav-height` plus the top safe area. A large TopNav (`size: :lg`) makes that token `96px`. Anything else raises `ArgumentError`. |
 | `top_nav_width` | Symbol | `:content` | No | `:content` keeps the band full window width and constrains an inner wrapper to the same measure and inline inset as the column. `:full` leaves the slot content full width. Anything else raises `ArgumentError`. |
 | `page_transition` | Symbol | `:none` | No | `:none` adds nothing. `:clear` hides `<main>` and `footer.fp-page-layout-footer` as soon as a Turbo Drive visit starts, and leaves `.fp-layout-top-nav` visible. Back (`restore`) shows the cached page at once. A frame, a failed fetch, and a same-page hash do not leave the column blank. A string `"clear"` is accepted. Anything else raises `ArgumentError`. |
+| `page_transition_loader` | Boolean | `false` | No | `true` needs `page_transition: :clear` and shows a centred loader in the cleared column if the visit is still pending after 400ms. `false` adds nothing. Anything else raises `ArgumentError`. A loader without `:clear` raises `ArgumentError`. |
 
 ## Slots
 
@@ -28,6 +29,7 @@ Use Page Layout for a page with no sidebar: a press kit, an article, a landing p
 | content | block | No | The column. Rendered in `<main>`. |
 | `footer` | block slot | No | Optional footer. Wrapped in `<footer>`. |
 | `background` | block slot | No | Decorative photo (`img`, `picture`, or `video`) behind the page. Renders `FlatPack::Backdrop::Component` and stretches it to the shell, the same way Sidebar Layout does. The shell is at least one viewport tall. |
+| `page_transition_loader` | block slot | No | Custom wait mark. Filling the slot opts in, the same as `page_transition_loader: true`. Needs `page_transition: :clear`. Omit it and `true` uses the kit spinner. |
 
 ## Variants
 
@@ -161,8 +163,10 @@ This shell does not read the page nav registry and does not place the buttons. R
 ## Page transition
 `page_transition: :none` is the default and adds no controller. `page_transition: :clear` connects `flat-pack--page-transition` on `.fp-page-layout`. A Turbo Drive visit sets `data-fp-page-transition="clearing"` on `<html>` immediately. `main.fp-page-layout-main` and `footer.fp-page-layout-footer` are `visibility: hidden`. `.fp-layout-top-nav` stays visible and can still be clicked. The footer sits outside the frame, beside it. The column keeps its height, so the bar does not move. Back is a `restore` visit: the attribute comes off before the cached page paints, including when Back happens mid-request. A preview render leaves the attribute until the fresh response. `turbo:load`, `turbo:before-cache`, and a failed fetch take it off. A failed fetch stays on the current page. A frame, `data-turbo="false"`, a download, `mailto:` or `tel:`, and a cancelled `turbo:before-visit` do not fire `turbo:visit`, so the column stays. A same-page hash may still emit `turbo:visit`. The controller ignores a visit with the same path and query, so the column stays.
 
+`page_transition_loader: true`, or a `page_transition_loader` slot, adds `.fp-page-transition-loader` on the shell. The default mark is the kit spinner and the word Loading. The slot replaces that mark. The loader sits in the cleared column, centred below the bar. It stays `hidden` until the visit is still pending after 400ms, so a fast visit does not flash it. `data-fp-page-transition-loader="visible"` on `<html>` shows it. The same events that end clearing hide it and cancel the timer: load, cache, a failed fetch, a fresh render, and Back. A preview render leaves a showing loader until the fresh response. Overlapping visits keep a visible loader and restart the wait only when it is still hidden. The region is `role="status"`. The default spinner is decorative. Under `prefers-reduced-motion`, the spinner pulses. On a page with this loader, Flatpack hides `.turbo-progress-bar` so the two waits do not compete. Turbo's own progress behaviour is unchanged. A `:clear` page without the loader still shows Turbo's bar.
+
 ## Accessibility
-The bar is a `<header>` (or the `<header>` from `TopNav`). The column is `<main>`. The footer slot is `<footer>`. The photo is decorative. `FlatPack::Backdrop::Component` marks it `aria-hidden="true"`. Pass `alt=""` on the image. Under `prefers-reduced-transparency: reduce`, or when `filter: blur()` is unavailable, the photo is hidden and the tint becomes solid.
+The bar is a `<header>` (or the `<header>` from `TopNav`). The column is `<main>`. The footer slot is `<footer>`. The photo is decorative. `FlatPack::Backdrop::Component` marks it `aria-hidden="true"`. Pass `alt=""` on the image. Under `prefers-reduced-transparency: reduce`, or when `filter: blur()` is unavailable, the photo is hidden and the tint becomes solid. The page-transition loader is `role="status"` and stays `hidden` until the wait is long enough to announce. The default spinner is decorative.
 
 ## Dependencies
 - FlatPack install generator setup (`rails generate flat_pack:install`).

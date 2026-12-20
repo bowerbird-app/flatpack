@@ -302,6 +302,8 @@ en:
       loading: Loading…
     skip_link:
       text: Skip to content
+    page_transition:
+      loading: Loading
     spinner:
       loading: Loading
     stepper:
