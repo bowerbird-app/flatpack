@@ -906,11 +906,14 @@ test("a mouse click after Escape reopens the menu", () => {
   assert.equal(pressTriggerKey(controller, " "), true)
   assert.equal(controller.isOpen, true)
 
+  let stopped = 0
   controller.handleEscape({
     key: "Escape",
-    preventDefault() {}
+    preventDefault() {},
+    stopPropagation() { stopped += 1 }
   })
   assert.equal(controller.isOpen, false)
+  assert.equal(stopped, 1)
 
   runTriggerAction(controller, action, "click", {
     detail: 1,
@@ -959,6 +962,24 @@ test("tabbing past the last stop in a dialog closes it and returns focus to the 
   assert.equal(controller.isOpen, false)
   assert.equal(focused, 1)
   assert.equal(prevented, 1)
+})
+
+test("escape on an open menu stops the event so a parent modal stays open", () => {
+  const { controller } = mount({ anchor: triggerRect })
+  let prevented = 0
+  let stopped = 0
+  controller.isOpen = true
+  controller.close = () => { controller.isOpen = false }
+
+  controller.handleEscape({
+    key: "Escape",
+    preventDefault() { prevented += 1 },
+    stopPropagation() { stopped += 1 }
+  })
+
+  assert.equal(controller.isOpen, false)
+  assert.equal(prevented, 1)
+  assert.equal(stopped, 1)
 })
 
 test("a dialog focuses the first form field on open", () => {

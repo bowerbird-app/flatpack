@@ -209,6 +209,7 @@ export default class extends Controller {
 
     if (event.key === "Escape") {
       event.preventDefault()
+      event.stopPropagation()
       this.close()
       return
     }

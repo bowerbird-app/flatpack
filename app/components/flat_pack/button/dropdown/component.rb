@@ -424,9 +424,7 @@ module FlatPack
         def menu_collapse_control(row, item = nil)
           body = menu_collapse_body(row, item)
           attributes = {class: "fp-menu-collapse__item"}
-          data = {}
-          data[:fp_style] = "danger" if row[:destructive]
-          data[:flat_pack_dropdown_keep_open] = true if row[:keep_open]
+          data = collapse_control_data(row)
           attributes[:data] = data if data.any?
           attributes[:aria] = {describedby: row[:description_id]} if row[:description_id]
 
@@ -436,11 +434,22 @@ module FlatPack
             return button_tag(body, **attributes)
           end
 
-          return link_to(body, row[:href], **attributes) if row[:href].present? && !row[:disabled]
+          if row[:href].present? && !row[:disabled]
+            attributes[:target] = row[:target] if row[:target].present?
+            attributes[:rel] = row[:rel] if row[:rel].present?
+            return link_to(body, row[:href], **attributes)
+          end
 
           attributes[:type] = "button"
           attributes[:disabled] = true if row[:disabled]
           button_tag(body, **attributes)
+        end
+
+        def collapse_control_data(row)
+          data = (row[:data] || {}).dup
+          data[:fp_style] = "danger" if row[:destructive]
+          data[:flat_pack_dropdown_keep_open] = true if row[:keep_open]
+          data
         end
 
         def menu_collapse_label(row)
