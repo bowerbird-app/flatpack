@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FlatPack::Card::Component` takes `frame:` on `variant: :overlay`. `:none` (the default, including `nil`) keeps the photo edge to edge and adds no markup. `:sm`, `:md`, and `:lg` inset the photo, scrim, and copy by 4px, 8px, and 12px, and write `data-fp-card-frame`. The card fill is the mat. Other variants accept a valid frame and ignore it. Invalid values raise `ArgumentError`.
 
 ### Upgrade notes
-- Patch bump from 0.5.21. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb` or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Rebuild Tailwind if the host scans gem templates. Do not rerun `flat_pack:install`.
+- Patch bump from 0.5.21. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb` or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Rebuild Tailwind if the host scans gem templates. Do not rerun `flat_pack:install`. `docs/ai/install_contract.json` now reports 0.5.22.
 - Existing overlay cards stay full-bleed. Pass `frame:` only when the photo should sit inside the card fill.
 
 ## [0.5.21] - 2026-12-20
