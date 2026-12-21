@@ -68,6 +68,78 @@ module FlatPack
         assert_includes page.find(".fp-card")[:class], "fp-card--overlay"
       end
 
+      def test_default_frame_omits_the_attribute
+        render_inline(Component.new(variant: :overlay)) { "Note" }
+
+        card = page.find(".fp-card")
+        assert_nil card["data-fp-card-frame"]
+        refute_includes page.native.to_html, "data-fp-card-frame"
+
+        render_inline(Component.new(variant: :overlay, frame: nil)) { "Note" }
+        assert_nil page.find(".fp-card")["data-fp-card-frame"]
+
+        render_inline(Component.new(variant: :overlay, frame: :none)) { "Note" }
+        assert_nil page.find(".fp-card")["data-fp-card-frame"]
+      end
+
+      def test_frame_options_set_the_data_attribute
+        {
+          sm: "sm",
+          md: "md",
+          lg: "lg"
+        }.each do |frame, value|
+          render_inline(Component.new(variant: :overlay, frame: frame)) { "Note" }
+
+          assert_equal value, page.find(".fp-card")["data-fp-card-frame"]
+        end
+      end
+
+      def test_string_frame_is_accepted
+        render_inline(Component.new(variant: "overlay", frame: "md")) { "Note" }
+
+        assert_equal "md", page.find(".fp-card")["data-fp-card-frame"]
+      end
+
+      def test_framed_overlay_records_an_explicit_border_width
+        render_inline(Component.new(variant: :overlay, frame: :md, border: :default, radius: :xxxl)) { "Note" }
+
+        card = page.find(".fp-card")
+        assert_equal "md", card["data-fp-card-frame"]
+        assert_includes card[:style], "--card-radius: var(--radius-xxxl)"
+        assert_includes card[:style], "--card-border-width: 1px"
+
+        render_inline(Component.new(variant: :overlay, frame: :lg, border: :none)) { "Note" }
+        assert_includes page.find(".fp-card")[:style], "--card-border-width: 0px"
+
+        render_inline(Component.new(variant: :overlay, frame: :sm)) { "Note" }
+        refute_includes page.find(".fp-card")[:style].to_s, "--card-border-width"
+      end
+
+      def test_non_overlay_ignores_frame
+        render_inline(Component.new(frame: :md)) { "Note" }
+
+        html = page.native.to_html
+        refute_includes html, "data-fp-card-frame"
+        refute_includes html, "fp-card--overlay"
+
+        render_inline(Component.new(variant: :featured, frame: :lg)) do |card|
+          card.media { "Photo" }
+          card.body { "Copy" }
+        end
+
+        featured = page.find(".fp-card")
+        assert_includes featured[:class], "fp-card--featured"
+        assert_nil featured["data-fp-card-frame"]
+      end
+
+      def test_invalid_frame_raises
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(variant: :overlay, frame: :xl))
+        end
+
+        assert_includes error.message, "Invalid frame"
+      end
+
       def test_invalid_scrim_raises
         error = assert_raises(ArgumentError) do
           render_inline(Component.new(variant: :overlay, scrim: :middle))
@@ -152,6 +224,14 @@ module FlatPack
         assert_includes css, '.fp-card--overlay[data-fp-card-scrim="top"]::before'
         assert_includes css, '.fp-card--overlay[data-fp-card-scrim="bottom"]::before'
         assert_includes css, '.fp-card--overlay[data-fp-card-scrim="none"]::before'
+        assert_includes css, '.fp-card--overlay[data-fp-card-frame="sm"]'
+        assert_includes css, "--fp-card-frame: 0.25rem;"
+        assert_includes css, '.fp-card--overlay[data-fp-card-frame="md"]'
+        assert_includes css, "--fp-card-frame: 0.5rem;"
+        assert_includes css, '.fp-card--overlay[data-fp-card-frame="lg"]'
+        assert_includes css, "--fp-card-frame: 0.75rem;"
+        assert_includes css, "inset: var(--fp-card-frame);"
+        assert_includes css, "--fp-card-frame-radius: max(0px, calc(var(--card-radius) - var(--card-border-width, 0px) - var(--fp-card-frame)));"
         assert_includes css, "aspect-ratio: var(--fp-card-aspect, auto);"
         assert_includes css, "object-fit: cover;"
         assert_includes css, ".fp-card__overlay-content > [data-fp-card-part=\"body\"] > * {\n  flex: 0 0 auto;"
