@@ -253,6 +253,136 @@
       <% end %>
     <% end %>
   <% end %>
+  <%= render FlatPack::Text::Component.new(
+    text: "frame: :sm, :md, and :lg pull the photo in. The card fill is the mat. Full-bleed stays the default.",
+    style: :muted
+  ) %>
+  <div id="card-overlay-frame">
+  <%= render FlatPack::Grid::Component.new(cols: 12, gap: :lg, align: :start) do |grid| %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+      <%= render FlatPack::Card::Component.new(
+        variant: :overlay,
+        aspect_ratio: "2/3",
+        padding: :lg,
+        background: :default,
+        border: :default,
+        shadow: :sm,
+        radius: :xxxl
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(src: "/images/hero-stool.jpg", alt: "A stool beside an open box", width: 1200, height: 900) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Text::Component.new(text: "Full bleed", size: :sm, style: :muted) %>
+        <% end %>
+        <% card.body do %>
+          <%= render FlatPack::Heading::Component.new(text: "Leave the lid open", level: :h3, size: :xl) %>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Button::Component.new(
+            icon: "arrow-right",
+            icon_only: true,
+            style: :secondary,
+            round: true,
+            aria: {label: "See the full-bleed card"}
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+      <%= render FlatPack::Card::Component.new(
+        variant: :overlay,
+        aspect_ratio: "2/3",
+        frame: :sm,
+        padding: :lg,
+        background: :default,
+        border: :default,
+        shadow: :sm,
+        radius: :xxxl,
+        hover: :subtle
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(src: "/images/hero-stool.jpg", alt: "A stool beside an open box", width: 1200, height: 900) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Text::Component.new(text: "Frame sm", size: :sm, style: :muted) %>
+        <% end %>
+        <% card.body do %>
+          <%= render FlatPack::Heading::Component.new(text: "Leave the lid open", level: :h3, size: :xl) %>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Button::Component.new(
+            icon: "arrow-right",
+            icon_only: true,
+            style: :secondary,
+            round: true,
+            aria: {label: "See the small frame"}
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+      <%= render FlatPack::Card::Component.new(
+        variant: :overlay,
+        aspect_ratio: "2/3",
+        frame: :md,
+        padding: :lg,
+        background: :default,
+        border: :default,
+        shadow: :sm,
+        radius: :xxxl,
+        hover: :strong
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(src: "/masonry/cliff.svg", alt: "A warm cliff", width: 600, height: 400) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Text::Component.new(text: "Frame md", size: :sm, style: :muted) %>
+        <% end %>
+        <% card.body do %>
+          <%= render FlatPack::Heading::Component.new(text: "Warm stone", level: :h3, size: :xl) %>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Button::Component.new(
+            icon: "arrow-right",
+            icon_only: true,
+            style: :secondary,
+            round: true,
+            aria: {label: "See the medium frame"}
+          ) %>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% grid.with_item(span: {base: 2, md: 2, lg: 3}) do %>
+      <%= render FlatPack::Card::Component.new(
+        variant: :overlay,
+        aspect_ratio: "2/3",
+        frame: :lg,
+        padding: :lg,
+        background: :default,
+        border: :default,
+        shadow: :sm,
+        radius: :xxxl,
+        clickable: true,
+        href: "#card-overlay-frame",
+        hover: :subtle
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(src: "/masonry/harbour.svg", alt: "A dark harbour", width: 1120, height: 1400) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Text::Component.new(text: "Frame lg", size: :sm, style: :muted) %>
+        <% end %>
+        <% card.body do %>
+          <%= render FlatPack::Heading::Component.new(text: "After dusk", level: :h3, size: :xl) %>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Text::Component.new(text: "The whole card is the link", size: :sm, style: :muted) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  </div>
   <% end %>
 </section>
 

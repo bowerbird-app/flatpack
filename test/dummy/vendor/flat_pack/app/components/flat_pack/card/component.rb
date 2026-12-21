@@ -6,6 +6,7 @@ module FlatPack
       VARIANTS = %i[default featured overlay].freeze
       BODY_ALIGNS = %i[start center end].freeze
       SCRIMS = %i[none edges top bottom].freeze
+      FRAMES = %i[none sm md lg].freeze
       ASPECT_RATIO = /\A\d+(?:\.\d+)?\/\d+(?:\.\d+)?\z/
 
       renders_one :header_slot, FlatPack::Card::Header::Component
@@ -161,6 +162,7 @@ module FlatPack
         body_align: :start,
         aspect_ratio: nil,
         scrim: nil,
+        frame: nil,
         **system_arguments
       )
         reject_removed_theme!(system_arguments)
@@ -177,6 +179,7 @@ module FlatPack
         @body_align = normalize_body_align(body_align)
         @aspect_ratio = normalize_aspect_ratio(aspect_ratio)
         @scrim = normalize_scrim(scrim)
+        @frame = normalize_frame(frame)
         @title_padding_top = nil
         @title_padding_bottom = nil
 
@@ -198,6 +201,7 @@ module FlatPack
         validate_variant!
         validate_body_align!
         validate_scrim!
+        validate_frame!
       end
 
       def call
@@ -382,7 +386,7 @@ module FlatPack
       end
 
       def joined_style
-        declarations = [radius_declaration, aspect_declaration].compact
+        declarations = [radius_declaration, aspect_declaration, frame_border_declaration].compact
         return caller_style if declarations.empty?
 
         base = caller_style.to_s.sub(/;\s*\z/, "").strip
@@ -400,6 +404,13 @@ module FlatPack
         return unless overlay? && @aspect_ratio
 
         "--fp-card-aspect: #{@aspect_ratio.sub("/", " / ")}"
+      end
+
+      def frame_border_declaration
+        return unless overlay? && @frame != :none && !@border.nil?
+
+        width = {none: "0px", default: "1px", strong: "2px"}.fetch(@border)
+        "--card-border-width: #{width}"
       end
 
       def overflow_class
@@ -501,6 +512,7 @@ module FlatPack
         data[:fp_card_inset] = @inset.to_s if @inset
         data[:fp_card_variant] = @variant.to_s if featured? || overlay?
         data[:fp_card_scrim] = @scrim.to_s if overlay?
+        data[:fp_card_frame] = @frame.to_s if overlay? && @frame != :none
         data
       end
 
@@ -564,6 +576,19 @@ module FlatPack
         return if SCRIMS.include?(@scrim)
 
         raise ArgumentError, "Invalid scrim: #{@scrim.inspect}. Must be one of: #{SCRIMS.join(", ")}"
+      end
+
+      def normalize_frame(frame)
+        return :none if frame.nil?
+        return frame.to_sym if frame.respond_to?(:to_sym)
+
+        frame
+      end
+
+      def validate_frame!
+        return if FRAMES.include?(@frame)
+
+        raise ArgumentError, "Invalid frame: #{@frame.inspect}. Must be one of: #{FRAMES.join(", ")}"
       end
 
       def normalize_body_align(body_align)

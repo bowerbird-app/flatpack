@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.22] - 2026-12-20
+## [0.5.23] - 2026-12-21
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.21. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.21 keeps the same components.
+- Patch bump from 0.5.22. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.22 keeps the same components.
+
+## [0.5.22] - 2026-12-21
+
+### Added
+- `FlatPack::Card::Component` takes `frame:` on `variant: :overlay`. `:none` (the default, including `nil`) keeps the photo edge to edge and adds no markup. `:sm`, `:md`, and `:lg` inset the photo, scrim, and copy by 4px, 8px, and 12px, and write `data-fp-card-frame`. The card fill is the mat. Other variants accept a valid frame and ignore it. Invalid values raise `ArgumentError`.
+
+### Upgrade notes
+- Patch bump from 0.5.21. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb` or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Rebuild Tailwind if the host scans gem templates. Do not rerun `flat_pack:install`. `docs/ai/install_contract.json` now reports 0.5.22.
+- Existing overlay cards stay full-bleed. Pass `frame:` only when the photo should sit inside the card fill.
 
 ## [0.5.21] - 2026-12-20
 

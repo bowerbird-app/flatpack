@@ -48,6 +48,8 @@ module FlatPack
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-list-key-width"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-range-value"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-card-aspect"
+      assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-card-frame"
+      assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-card-frame-radius"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-aspect"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-fill"
       assert_includes TokenAuditor::RUNTIME_TOKENS, "--fp-cover-overlap-offset"
