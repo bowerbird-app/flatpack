@@ -25,6 +25,7 @@ Use Card to group related content in a consistent surface with optional hover an
 | `variant` | Symbol, nil | `:default` | no | Layout. `:default` is the stacked card (media, header, badge, title, body, footer). `nil` is `:default`. `:featured` is a large cover: square media beside the copy once the card is about 640px (`40rem`) wide, stacked below that. The split follows the card width, not the viewport. `:overlay` paints the `media` slot edge to edge behind `header`, `body`, and `footer`. Invalid values raise `ArgumentError`. `FlatPack::Card::Stat::Component` does not take `variant:`. |
 | `aspect_ratio` | String, nil | `nil` | no | Frame for `variant: :overlay`, such as `"2/3"`, `"4/5"`, or `"16/9"`. The card sets `--fp-card-aspect` (spaces around the slash, same idea as Cover's `--fp-cover-aspect`). Omit it and the card follows its content. Other variants ignore a valid ratio and do not emit the variable. A value that is not `width/height` raises `ArgumentError`. |
 | `scrim` | Symbol, nil | `:edges` on `:overlay`, otherwise `:none` | no | Wash over an overlay photo. `:none`, `:edges`, `:top`, `:bottom`. `:edges` paints `--media-scrim-top` and `--media-scrim-bottom`. `:top` and `:bottom` paint one of those gradients. The stops are neutral black. Other variants accept a valid scrim and ignore it. Invalid values raise `ArgumentError`. |
+| `frame` | Symbol, String, nil | `:none` | no | Mat around an overlay photo. `:none`, `:sm`, `:md`, `:lg`. `nil` is `:none`. `:none` keeps the photo edge to edge and omits `data-fp-card-frame`. `:sm`, `:md`, and `:lg` inset the photo, scrim, and copy by 4px, 8px, and 12px and write `data-fp-card-frame`. The card `background:` fill is the mat. Other variants accept a valid frame and ignore it. Invalid values raise `ArgumentError`. |
 | `body_align` | Symbol, nil | `:start` | no | Where the main cluster sits when the card is taller than its copy. `:start` (the default, including `nil`) adds no markup. `:center` and `:end` add `fp-card--body-center` or `fp-card--body-end`. On `:featured`, that class moves `.fp-card__featured-main` with `margin-block` auto. The header stays at the top of the copy column. The footer stays at the bottom. On the stacked card (`flex` + `flex-col`, body `flex-1`), the same class moves the body in an equal-height grid. When a `cover` slot is a direct child, `:center` and `:end` also set `text-align` on that body. Invalid values raise `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes for card root. |
 
@@ -36,7 +37,7 @@ Behavior note:
 - The `body` slot applies `overflow-hidden` by default to prevent inner content from overflowing the card boundaries. Put `FlatPack::Cover` in the `cover` slot, not in the body, so that clip does not wrap the emblem.
 - The root sets `data-fp-card-padding` to the card's `padding:` step (`none`, `sm`, `md`, or `lg`), including when slots move the padding utility onto the header, footer, or media slot. The body slot publishes its own step on the body element and sets `--card-inset` from that step. `FlatPack::Card::Stat::Component` publishes `md`, which is the padding it already uses.
 - `variant: :featured` adds `.fp-card--featured` and `data-fp-card-variant="featured"`. The default variant adds neither. Featured still uses the same slots. It does not add an `actions` slot. Header is the top action row. Footer is the bottom action row.
-- `variant: :overlay` adds `.fp-card--overlay`, `data-fp-card-variant="overlay"`, and `data-fp-card-scrim`. The photo sits in `.fp-card__overlay-media`. Header, badge, title, body, and footer sit in `.fp-card__overlay-content.fp-on-media`, above the photo. The card clips to `radius:`. A scrim uses `::before` and does not add a node. `.fp-on-media` is also a public class for any dark wash: it points `--surface-content-color` and `--surface-muted-content-color` at the hero overlay text tokens, and it gives `style: :secondary` buttons the same translucent outline as `.fp-hero-overlay`. Hero markup does not change.
+- `variant: :overlay` adds `.fp-card--overlay`, `data-fp-card-variant="overlay"`, and `data-fp-card-scrim`. The photo sits in `.fp-card__overlay-media`. Header, badge, title, body, and footer sit in `.fp-card__overlay-content.fp-on-media`, above the photo. The card clips to `radius:`. A scrim uses `::before` and does not add a node. `frame: :sm`, `:md`, or `:lg` also writes `data-fp-card-frame`. The photo and scrim then sit in from the padding edge by that step, with an inner radius of `max(0px, calc(var(--card-radius) - var(--card-border-width) - var(--fp-card-frame)))`. Overlay copy gets the same inset as padding, so type and buttons stay on the photo. `:none` and other variants omit the attribute. `.fp-on-media` is also a public class for any dark wash: it points `--surface-content-color` and `--surface-muted-content-color` at the hero overlay text tokens, and it gives `style: :secondary` buttons the same translucent outline as `.fp-hero-overlay`. Hero markup does not change.
 - `body_align: :start` (or omit it) leaves markup unchanged. `:center` and `:end` only add the matching `fp-card--body-*` class on the root.
 
 ## Inner radius
@@ -124,6 +125,7 @@ Slot props:
 ## Variants
 - Layout: `:default`, `:featured`, `:overlay`.
 - Overlay scrim: `:none`, `:edges`, `:top`, `:bottom`.
+- Overlay frame: `:none`, `:sm`, `:md`, `:lg`.
 - Body align: `:start`, `:center`, `:end`.
 - Background: `:default`, `:none`, `:shaded`, `:brand`, `:brand_subtle`, `:gradient`.
 - Shadow variants: `:none`, `:sm`, `:md`.
@@ -318,6 +320,30 @@ The slot is visible by default. On `(hover: hover)` it starts hidden and appears
 ```
 
 `scrim:` defaults to `:edges`. Pass `:top`, `:bottom`, or `:none` when the photo only needs a wash on one side, or none.
+
+`frame:` defaults to `:none`, so the photo stays edge to edge. Pass `:sm`, `:md`, or `:lg` to inset the photo inside the card fill. Pair it with a visible `background:` (the default fill is enough), `border: :default`, and `radius:` so the mat, hairline, and inner corner read as one card.
+
+```erb
+<%= render FlatPack::Card::Component.new(
+  variant: :overlay,
+  aspect_ratio: "2/3",
+  frame: :md,
+  padding: :lg,
+  radius: :xxxl,
+  border: :default,
+  shadow: :sm
+) do |card| %>
+  <% card.media do |media| %>
+    <%= media.image(src: photo_path, alt: "Open box", width: 1200, height: 900) %>
+  <% end %>
+  <% card.header do %>
+    <%= render FlatPack::Text::Component.new(text: "Studio notes", size: :sm, style: :muted) %>
+  <% end %>
+  <% card.body do %>
+    <%= render FlatPack::Heading::Component.new(text: "Leave the lid open", level: :h3, size: :"3xl") %>
+  <% end %>
+<% end %>
+```
 
 ```erb
 <%= render FlatPack::Card::Stat::Component.new(
