@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.23] - 2026-12-21
+## [0.5.24] - 2026-12-21
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.22. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.22 keeps the same components.
+- Patch bump from 0.5.23. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.23 keeps the same components.
+
+## [0.5.23] - 2026-12-21
+
+### Added
+- `flat-pack--page-transition` clears the page on a Turbo form submit when the form or the submitter has `data-fp-page-transition="clear"`. The page stays clear while a redirect is in flight, including a redirect back to the same URL. A failed submit, a 422, or a 200 that does not redirect restores the page. Ordinary Turbo forms stay unchanged.
+
+### Upgrade notes
+- Patch bump from 0.5.22. Bump the gem. Hosts that copy `app/javascript/flat_pack/controllers/page_transition_controller.js` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. `docs/ai/install_contract.json` now reports 0.5.23.
+- Existing visits look the same. Pass `data: { fp_page_transition: "clear" }` on a form or submitter to clear during that submit.
 
 ## [0.5.22] - 2026-12-21
 

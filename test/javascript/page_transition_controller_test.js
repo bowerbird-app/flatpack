@@ -93,9 +93,10 @@ function loadController({ loaders = [] } = {}) {
     pendingTimers() {
       return timers.size
     },
-    dispatch(type, detail) {
+    dispatch(type, detail, target) {
       const event = {
         detail,
+        target,
         defaultPrevented: false,
         preventDefault() {
           this.defaultPrevented = true
@@ -112,6 +113,22 @@ function loadController({ loaders = [] } = {}) {
 
 function fakeLoader() {
   return { hidden: true }
+}
+
+function fakeElement(attributes = {}) {
+  return {
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(attributes, name) ? attributes[name] : null
+    }
+  }
+}
+
+function submitStart(dispatch, { form, submitter } = {}) {
+  return dispatch("turbo:submit-start", { formSubmission: { submitter } }, form)
+}
+
+function submitEnd(dispatch, detail, form) {
+  return dispatch("turbo:submit-end", detail, form)
 }
 
 test("a same-page hash does not clear the column", () => {
@@ -197,10 +214,14 @@ test("disconnect drops listeners and the attribute when the last shell leaves", 
 
   first.disconnect()
   assert.equal(listenerCount("turbo:visit"), 1)
+  assert.equal(listenerCount("turbo:submit-start"), 1)
+  assert.equal(listenerCount("turbo:submit-end"), 1)
   assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
 
   second.disconnect()
   assert.equal(listenerCount("turbo:visit"), 0)
+  assert.equal(listenerCount("turbo:submit-start"), 0)
+  assert.equal(listenerCount("turbo:submit-end"), 0)
   assert.equal(listenerCount("turbo:render"), 0)
   assert.equal(listenerCount("turbo:load"), 0)
   assert.equal(listenerCount("turbo:fetch-request-error"), 0)
@@ -320,4 +341,169 @@ test("clear without a loader never schedules a wait", () => {
   dispatch("turbo:visit", { action: "advance" })
   assert.equal(pendingTimers(), 0)
   controller.disconnect()
+})
+
+test("an opted-in form clears the page on submit start", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement({ "data-fp-page-transition": "clear" })
+
+  submitStart(dispatch, { form })
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+
+  controller.disconnect()
+})
+
+test("an opted-in submitter clears the page on submit start", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement()
+  const submitter = fakeElement({ "data-fp-page-transition": "clear" })
+
+  submitStart(dispatch, { form, submitter })
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+
+  controller.disconnect()
+})
+
+test("an ordinary Turbo form does not clear the page", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement()
+  const submitter = fakeElement()
+
+  submitStart(dispatch, { form, submitter })
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  submitEnd(dispatch, { success: false }, form)
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  controller.disconnect()
+})
+
+test("a non-element submit target does not clear the page", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+
+  dispatch("turbo:submit-start", { formSubmission: { submitter: null } }, {})
+  dispatch("turbo:submit-start", { formSubmission: {} }, null)
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  controller.disconnect()
+})
+
+test("an opted-in form visit to the same URL keeps the clearing state and loader timer", () => {
+  const loader = fakeLoader()
+  const { Controller, html, dispatch, advance, pendingTimers } = loadController({ loaders: [loader] })
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement({ "data-fp-page-transition": "clear" })
+
+  submitStart(dispatch, { form })
+  advance(200)
+  assert.equal(pendingTimers(), 1)
+
+  dispatch("turbo:visit", {
+    action: "replace",
+    url: "http://127.0.0.1:3000/demo/page_transition?shell=page"
+  })
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+  assert.equal(pendingTimers(), 1)
+  assert.equal(loader.hidden, true)
+
+  advance(200)
+  assert.equal(html.getAttribute("data-fp-page-transition-loader"), "visible")
+  assert.equal(loader.hidden, false)
+
+  controller.disconnect()
+})
+
+test("restore still clears an opted-in form transition", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement({ "data-fp-page-transition": "clear" })
+
+  submitStart(dispatch, { form })
+  dispatch("turbo:visit", { action: "restore" })
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  controller.disconnect()
+})
+
+test("submit end clears a failed or non-redirecting opted-in form", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement({ "data-fp-page-transition": "clear" })
+
+  for (const detail of [
+    { success: false },
+    { success: false, fetchResponse: { redirected: false } },
+    { success: true, fetchResponse: { redirected: false } },
+    { success: true }
+  ]) {
+    submitStart(dispatch, { form })
+    assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+    submitEnd(dispatch, detail, form)
+    assert.equal(html.getAttribute("data-fp-page-transition"), null)
+  }
+
+  controller.disconnect()
+})
+
+test("submit end keeps clearing after a redirect until render or load", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  const form = fakeElement()
+  const submitter = fakeElement({ "data-fp-page-transition": "clear" })
+
+  submitStart(dispatch, { form, submitter })
+  submitEnd(dispatch, { success: true, fetchResponse: { redirected: true } }, form)
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+
+  dispatch("turbo:visit", {
+    action: "replace",
+    url: "http://127.0.0.1:3000/demo/page_transition?shell=page"
+  })
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+
+  dispatch("turbo:render", {})
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  submitStart(dispatch, { form, submitter })
+  submitEnd(dispatch, { success: true, fetchResponse: { redirected: true } }, form)
+  dispatch("turbo:load", {})
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
+
+  controller.disconnect()
+})
+
+test("submit end does not clear a visit that no form opted into", () => {
+  const { Controller, html, dispatch } = loadController()
+  const controller = new Controller()
+  controller.connect()
+
+  dispatch("turbo:visit", { action: "advance" })
+  submitEnd(dispatch, { success: false }, fakeElement())
+  assert.equal(html.getAttribute("data-fp-page-transition"), "clearing")
+
+  controller.disconnect()
+})
+
+test("disconnect clears an opted-in form transition and drops the new listeners", () => {
+  const { Controller, html, dispatch, listenerCount } = loadController()
+  const controller = new Controller()
+  controller.connect()
+  submitStart(dispatch, { form: fakeElement({ "data-fp-page-transition": "clear" }) })
+
+  controller.disconnect()
+  assert.equal(listenerCount("turbo:submit-start"), 0)
+  assert.equal(listenerCount("turbo:submit-end"), 0)
+  assert.equal(html.getAttribute("data-fp-page-transition"), null)
 })

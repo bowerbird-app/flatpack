@@ -918,6 +918,26 @@ module FlatPack
         refute_selector "form[action='/takes/1/archive'] input[name='_method']"
       end
 
+      def test_form_item_keeps_page_transition_clear_on_desktop_and_collapse
+        dropdown = Dropdown::Component.new(text: "Actions")
+        render_inline(dropdown) do |menu|
+          menu.menu_item(
+            text: "Publish",
+            url: "/takes/1",
+            method: :patch,
+            data: {fp_page_transition: "clear"}
+          )
+        end
+
+        assert_selector "form.contents[action='/takes/1'] button[type='submit'][data-fp-page-transition='clear']", text: "Publish"
+        refute_selector "form.contents[action='/takes/1'][data-fp-page-transition]"
+
+        fragment = Nokogiri::HTML.fragment(dropdown.menu_row)
+        collapse = fragment.at_css("form.contents[action='/takes/1'] button.fp-menu-collapse__item[type='submit']")
+        assert_equal "clear", collapse["data-fp-page-transition"]
+        assert_nil fragment.at_css("form.contents[action='/takes/1']")["data-fp-page-transition"]
+      end
+
       def test_form_item_get_skips_method_override_and_csrf
         render_inline(Dropdown::Component.new(text: "Actions")) do |dropdown|
           dropdown.menu_item(text: "Filter", url: "/takes", method: :get, turbo: false)
