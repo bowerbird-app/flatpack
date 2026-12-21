@@ -7,6 +7,7 @@ const LOADER_DELAY_MS = 400
 let activeCount = 0
 let loaderTimer = null
 let visitGeneration = 0
+let formTransitionInFlight = false
 
 function loaderNodes() {
   return Array.from(document.querySelectorAll(LOADER_SELECTOR))
@@ -52,10 +53,26 @@ function scheduleLoader() {
   }, LOADER_DELAY_MS)
 }
 
+function beginClearing() {
+  visitGeneration += 1
+  document.documentElement.setAttribute(ATTRIBUTE, "clearing")
+  scheduleLoader()
+}
+
 function clearTransition() {
+  formTransitionInFlight = false
   visitGeneration += 1
   hideLoader()
   document.documentElement.removeAttribute(ATTRIBUTE)
+}
+
+function optedIn(element) {
+  return typeof element?.getAttribute === "function" &&
+    element.getAttribute(ATTRIBUTE) === "clear"
+}
+
+function formOptedIn(event) {
+  return optedIn(event.target) || optedIn(event.detail?.formSubmission?.submitter)
 }
 
 // Turbo 8 still emits turbo:visit for a same-page hash. That click should not blank the column.
@@ -76,10 +93,19 @@ export default class extends Controller {
         clearTransition()
         return
       }
+      if (formTransitionInFlight) return
       if (sameDocument(event.detail?.url)) return
-      visitGeneration += 1
-      document.documentElement.setAttribute(ATTRIBUTE, "clearing")
-      scheduleLoader()
+      beginClearing()
+    }
+    this.onSubmitStart = (event) => {
+      if (!formOptedIn(event)) return
+      formTransitionInFlight = true
+      beginClearing()
+    }
+    this.onSubmitEnd = (event) => {
+      if (!formTransitionInFlight) return
+      if (event.detail?.success && event.detail?.fetchResponse?.redirected) return
+      clearTransition()
     }
     this.onRender = () => {
       if (!document.documentElement.hasAttribute("data-turbo-preview")) {
@@ -94,6 +120,8 @@ export default class extends Controller {
     }
 
     document.addEventListener("turbo:visit", this.onVisit)
+    document.addEventListener("turbo:submit-start", this.onSubmitStart)
+    document.addEventListener("turbo:submit-end", this.onSubmitEnd)
     document.addEventListener("turbo:render", this.onRender)
     document.addEventListener("turbo:load", this.onClear)
     document.addEventListener("turbo:fetch-request-error", this.onFetchError)
@@ -102,6 +130,8 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("turbo:visit", this.onVisit)
+    document.removeEventListener("turbo:submit-start", this.onSubmitStart)
+    document.removeEventListener("turbo:submit-end", this.onSubmitEnd)
     document.removeEventListener("turbo:render", this.onRender)
     document.removeEventListener("turbo:load", this.onClear)
     document.removeEventListener("turbo:fetch-request-error", this.onFetchError)
