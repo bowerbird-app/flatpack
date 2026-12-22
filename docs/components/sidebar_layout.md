@@ -302,7 +302,7 @@ Dummy chrome accepts `?resizable=1`. `/demo/sidebar_layout?aside=1&resizable=1` 
 
 ## Top bar
 
-The `top_nav` slot is wrapped in `.fp-layout-top-nav`. That wrapper is the full-width bar. It is sticky, filled with `--top-nav-background-color`, edged with `--top-nav-border-color`, and frosted with `--top-nav-backdrop-blur` after the page or the pane scrolls. `flat-pack--top-nav` sets `data-scrolled` on the wrapper. The row inside is [Top Nav](top_nav.md). The wrapper does not reach into that row.
+The `top_nav` slot is wrapped in `.fp-layout-top-nav`. That wrapper is the full-width bar. It is sticky. Fill from `--top-nav-background-color` and frost from `--top-nav-backdrop-blur` after scroll sit on `::before`, which extends `--top-nav-fade-height` below the bar and fades out. The bar itself is not masked, so menus and focus rings stay crisp. `flat-pack--top-nav` sets `data-scrolled` on the wrapper. The row inside is [Top Nav](top_nav.md). The wrapper does not reach into that row.
 
 Put `.fp-layout-content` on the main pane. Its `padding-inline` is `--layout-content-inset` (`1rem`, then `2rem` from `640px`). Put `.fp-layout-column` around the page. That column's `max-width` is `--layout-content-max-width` (`100%` by default). A length centers that measure. A nested `max-width` with auto margins is a second column. Page Layout uses this same bar. Its `top_nav_width: :content` adds a wrapper inside the slot so the row meets the column. The bar does not reach into that row. See [Page Layout](page_layout.md).
 

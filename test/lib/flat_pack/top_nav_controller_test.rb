@@ -31,7 +31,8 @@ module FlatPack
       refute_includes css, "[data-flat-pack--top-nav-target=\"menu\"]"
       refute_includes css, "data-flat-pack-top-nav-section"
       refute_includes css, ".fp-top-nav[data-scrolled=\"true\"]"
-      assert_includes css, ".fp-layout-top-nav[data-scrolled=\"true\"]"
+      assert_includes css, ".fp-layout-top-nav[data-scrolled=\"true\"]::before"
+      assert_includes css, "--top-nav-fade-height"
       assert_includes css, ".fp-top-nav__section :where(input, select, textarea)"
       none_at = css.index('.fp-top-nav[data-fp-top-nav-padding="none"]')
       refute_nil none_at
