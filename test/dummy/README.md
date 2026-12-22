@@ -196,9 +196,10 @@ The dummy app can be deployed to DigitalOcean App Platform with the checked-in e
 
 - The default dummy `Gemfile` and `Gemfile.lock` point at the checked-in `vendor/flat_pack` snapshot, so App Platform can use the standard Bundler flow.
 - `Gemfile.app_platform` mirrors the same vendored source for manual deploy-specific Bundler use.
-- Production stays on SQLite via `storage/production.sqlite3`
-- The checked-in App Platform spec runs `rails db:prepare` in the web command so the web instance initializes its own local SQLite database
-- Active Job defaults to `async` for the SQLite App Platform path, so the demo runs on a single web service by default
+- Production primary data stays on Postgres via `DATABASE_URL`
+- Production cache uses Solid Cache on SQLite at `storage/production_cache.sqlite3`
+- The checked-in App Platform spec runs `rails db:prepare` in the web command so the web instance initializes Postgres and the local SQLite cache database
+- Active Job defaults to `async` for the App Platform path, so the demo runs on a single web service by default
 - Set `SECRET_KEY_BASE` in App Platform secrets
 
 When FlatPack engine changes should be reflected in App Platform, refresh the vendored engine snapshot and lockfiles:
