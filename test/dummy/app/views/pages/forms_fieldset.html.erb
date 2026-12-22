@@ -75,6 +75,26 @@
 </section>
 
 <section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Without a hint", anchor_link: true, subtitle: "The title sits directly above the choices.") %>
+
+  <%= render FlatPack::Card::Component.new do |card| %>
+    <% card.body do %>
+      <%= render FlatPack::Fieldset::Component.new(title: "Notify me") do %>
+        <%= render FlatPack::Checkbox::Component.new(
+          name: "notify_email",
+          label: "Email"
+        ) %>
+        <%= render FlatPack::Checkbox::Component.new(
+          name: "notify_sms",
+          label: "Text message",
+          checked: true
+        ) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Needs attention", anchor_link: true, subtitle: "A message for the whole group.") %>
 
   <%= render FlatPack::Card::Component.new do |card| %>

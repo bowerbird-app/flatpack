@@ -5,7 +5,7 @@ module FlatPack
     class Component < FlatPack::BaseComponent
       # Tailwind CSS scanning requires these classes to be present as string literals.
       # DO NOT REMOVE - These duplicates ensure CSS generation:
-      # "text-[var(--color-error)]" "h-[var(--checkbox-size)]" "w-[var(--checkbox-size)]" "rounded-[var(--checkbox-radius)]" "focus:outline-none" "focus-visible:ring-2" "focus-visible:ring-ring" "focus:rounded-[var(--checkbox-radius)]" "ml-[var(--checkbox-label-gap)]" "shrink-0"
+      # "text-[var(--color-error)]" "h-[var(--checkbox-size)]" "w-[var(--checkbox-size)]" "rounded-[var(--checkbox-radius)]" "focus:outline-none" "focus-visible:ring-2" "focus-visible:ring-ring" "focus:rounded-[var(--checkbox-radius)]" "ml-[var(--checkbox-label-gap)]" "shrink-0" "mt-[calc((1.25rem-var(--checkbox-size))/2)]"
 
       SIZES = FlatPack::Shared::ControlSize::SIZES
 
@@ -122,6 +122,7 @@ module FlatPack
         base_classes = [
           "flat-pack-checkbox",
           "h-[var(--checkbox-size)] w-[var(--checkbox-size)]",
+          "mt-[calc((1.25rem-var(--checkbox-size))/2)]",
           "rounded-[var(--checkbox-radius)]",
           "border",
           "bg-[var(--surface-background-color)]",
