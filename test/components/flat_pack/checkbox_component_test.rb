@@ -176,6 +176,16 @@ module FlatPack
         assert_selector "div.flat-pack-checkbox-wrapper"
       end
 
+      def test_centers_the_box_on_the_first_label_line_for_every_size
+        %i[sm md lg].each do |size|
+          render_inline(Component.new(name: "agree_#{size}", label: "Agree", size: size))
+
+          input_class = page.find("input.flat-pack-checkbox")[:class]
+          assert_includes input_class, "mt-[calc((1.25rem-var(--checkbox-size))/2)]"
+          assert_selector ".flat-pack-checkbox-wrapper.flex.items-start"
+        end
+      end
+
       def test_raises_error_without_name
         assert_raises(ArgumentError) do
           Component.new(name: nil)

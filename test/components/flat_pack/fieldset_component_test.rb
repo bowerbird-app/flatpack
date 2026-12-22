@@ -19,6 +19,36 @@ module FlatPack
         assert_selector "fieldset > legend", text: "Shipping address"
       end
 
+      def test_cleared_blocks_use_padding_so_the_legend_gap_survives
+        render_inline(Component.new(
+          title: "Shipping address",
+          description: "Where should we send this order?"
+        )) { "Street" }
+
+        legend = page.find("legend")
+        description = page.find("p[id$='_description']")
+        fields = page.find("fieldset > div")
+
+        assert_includes legend[:class], "float-left"
+        assert_includes description[:class], "clear-both"
+        assert_includes description[:class], "pt-1"
+        refute_includes description[:class].split, "mt-1"
+        assert_includes fields[:class], "clear-both"
+        assert_includes fields[:class], "pt-3"
+        refute_includes fields[:class].split, "mt-3"
+      end
+
+      def test_fields_keep_padding_when_the_description_is_absent
+        render_inline(Component.new(title: "Billing address", error: "Add a street.")) { "Street" }
+
+        fields = page.find("fieldset > div")
+        error = page.find("p[id$='_error']")
+
+        assert_includes fields[:class], "pt-3"
+        refute_includes fields[:class].split, "mt-3"
+        assert_includes error[:class], "mt-1"
+      end
+
       def test_renders_description_and_links_it
         render_inline(Component.new(
           title: "Shipping address",
