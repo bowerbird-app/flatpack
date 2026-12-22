@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.25] - 2026-12-22
+
+### Changed
+- `FlatPack::Button::Component#menu_row` draws the `leading` slot when it is set. The slot sits in an icon-sized `.fp-button__leading` box so an Avatar lines up with other menu-row icons. Omit the slot and `icon:` still paints the row the same way. Loading still shows the spinner.
+
+### Upgrade notes
+- Patch bump from 0.5.24. Bump the gem. Hosts that copy `app/components/flat_pack/button/component.rb` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.25.
+- Menu rows without a leading slot look the same. Pass `with_leading` when the overflow or phone row should show that mark instead of `icon:`.
+
 ## [0.5.24] - 2026-12-22
 
 ### Fixed
