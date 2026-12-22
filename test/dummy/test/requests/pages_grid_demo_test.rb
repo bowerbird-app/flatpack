@@ -36,5 +36,13 @@ class PagesGridDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-grid__item"
     assert_includes response.body, "grid-cols-2"
     assert_includes response.body, "lg:grid-cols-4"
+    assert_includes response.body, "Same row height"
+    assert_includes response.body, "Own height"
+    assert_includes response.body, "items-start"
+    assert_includes response.body, "Featured cards"
+    assert_includes response.body, "fp-card--featured"
+    assert_includes response.body, "Photo cards"
+    assert_includes response.body, "fp-card--overlay"
+    assert_includes response.body, "--fp-card-aspect: 16 / 9"
   end
 end
