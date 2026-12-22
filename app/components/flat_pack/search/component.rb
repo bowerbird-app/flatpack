@@ -259,7 +259,7 @@ module FlatPack
             action: "flat-pack--search-input#clear",
             flat_pack__search_input_target: "clearButton"
           },
-          aria: {label: fp_t("search.clear")}) do
+          aria: {label: clear_button_label}) do
           render FlatPack::Shared::IconComponent.new(
             name: "x-mark",
             size: icon_size
@@ -315,7 +315,7 @@ module FlatPack
           class: collapsible_wrapper_classes,
           data: merge_data_attributes(data_attributes, {
             controller: classes("flat-pack--search-collapse", wrapper_controller_names),
-            action: "focusout->flat-pack--search-collapse#dismiss",
+            action: "focusout->flat-pack--search-collapse#dismiss flat-pack--search-input:close->flat-pack--search-collapse#close",
             flat_pack__search_collapse_collapsed_value: @collapse.collapsed?,
             fp_collapsed: @collapse.collapsed?.to_s,
             fp_grow: @collapse.grow.to_s,
@@ -357,9 +357,20 @@ module FlatPack
       end
 
       def search_input_controller_data
-        return {} unless @submit_on_clear
+        data = {}
+        data[:flat_pack__search_input_submit_on_clear_value] = true if @submit_on_clear
+        if @collapse.active?
+          data[:flat_pack__search_input_collapsible_value] = true
+          data[:flat_pack__search_input_clear_label_value] = fp_t("search.clear")
+          data[:flat_pack__search_input_close_label_value] = fp_t("search.close")
+        end
+        data
+      end
 
-        {flat_pack__search_input_submit_on_clear_value: true}
+      def clear_button_label
+        return fp_t("search.close") if @collapse.active? && !Collapse.occupied?(@value)
+
+        fp_t("search.clear")
       end
 
       def live_search_data
@@ -532,7 +543,7 @@ module FlatPack
           "text-[var(--search-icon-color)]",
           "transition-colors",
           "hover:text-[var(--search-input-text-color)]",
-          ("hidden" unless @value.present?)
+          ("hidden" unless @collapse.active? || @value.present?)
         )
       end
 

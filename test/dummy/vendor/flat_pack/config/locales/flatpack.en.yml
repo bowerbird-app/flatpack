@@ -279,6 +279,7 @@ en:
       placeholder: Search...
       no_results: No results found
       clear: Clear search
+      close: Close search
       searching: Searching...
       result_fallback: Result
     search_input:

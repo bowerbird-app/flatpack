@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.27] - 2026-12-22
+
+### Changed
+- Collapsible `FlatPack::Search::Component` keeps the X visible while the field is open. With text, the X still clears the query, keeps focus, and honors `submit_on_clear`. With an empty or whitespace-only query, the X closes the field and returns focus to the search button. The X `aria-label` is `Clear search` or `Close search` to match that action. Plain and modal Search still hide the X when the input is empty.
+
+### Upgrade notes
+- Patch bump from 0.5.26. Bump the gem. Hosts that copy `app/components/flat_pack/search/component.rb`, `app/javascript/flat_pack/controllers/search_input_controller.js`, `app/javascript/flat_pack/controllers/search_collapse_controller.js`, or `config/locales/flatpack.en.yml` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.27.
+- Open collapsible Search now shows the X on an empty field. Screen readers hear Close search until the user types. Hosts that hid or restyled that X while the query was blank should expect it to stay visible.
+
 ## [0.5.26] - 2026-12-22
 
 ### Fixed

@@ -262,6 +262,42 @@ module FlatPack
         assert_selector "div[data-fp-collapsed='false']"
         assert_selector "button[aria-expanded='true'][inert]"
         refute_selector "div.fp-search__field[inert]"
+        assert_selector "button[data-flat-pack--search-input-target='clearButton']:not(.hidden)[aria-label='Close search']"
+        assert_selector "div[data-flat-pack--search-input-collapsible-value='true'][data-flat-pack--search-input-clear-label-value='Clear search'][data-flat-pack--search-input-close-label-value='Close search']"
+        assert_selector "div[data-action*='flat-pack--search-input:close->flat-pack--search-collapse#close']"
+      end
+
+      def test_collapsible_empty_expanded_keeps_the_close_button_visible
+        render_inline(Component.new(collapsible: true, collapsed: false, id: "empty-open"))
+
+        assert_selector "button[data-flat-pack--search-input-target='clearButton']:not(.hidden)[aria-label='Close search']"
+        refute_selector "button.hidden[data-flat-pack--search-input-target='clearButton']"
+      end
+
+      def test_collapsible_with_text_labels_the_button_clear
+        render_inline(Component.new(collapsible: true, collapsed: false, value: "lamps", id: "filled-open"))
+
+        assert_selector "button[data-flat-pack--search-input-target='clearButton']:not(.hidden)[aria-label='Clear search']"
+      end
+
+      def test_collapsible_whitespace_labels_the_button_close
+        render_inline(Component.new(collapsible: true, collapsed: false, value: "  ", id: "spaces-open"))
+
+        assert_selector "button[data-flat-pack--search-input-target='clearButton']:not(.hidden)[aria-label='Close search']"
+      end
+
+      def test_plain_search_still_hides_the_clear_button_when_empty
+        render_inline(Component.new)
+
+        assert_selector "button.hidden[data-flat-pack--search-input-target='clearButton'][aria-label='Clear search']"
+        refute_selector "[data-flat-pack--search-input-collapsible-value]"
+      end
+
+      def test_modal_search_still_hides_the_clear_button_when_empty
+        render_inline(Component.new(modal: true, id: "phone-empty"))
+
+        assert_selector "#phone-empty-dialog button.hidden[data-flat-pack--search-input-target='clearButton'][aria-label='Clear search']"
+        refute_selector "#phone-empty-dialog [data-flat-pack--search-input-collapsible-value]"
       end
 
       def test_a_value_stays_open
