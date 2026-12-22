@@ -1094,6 +1094,39 @@ module FlatPack
         assert_includes html, "max-md:overflow-hidden"
       end
 
+      def test_menu_row_shows_the_leading_slot_instead_of_an_icon
+        component = Component.new(text: "Northwind", href: "/press-kits/northwind")
+        component.with_leading do
+          vc_test_controller.view_context.render(
+            FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false)
+          )
+        end
+        render_inline(component)
+
+        row = Nokogiri::HTML.fragment(component.menu_row)
+        link = row.at_css("a.fp-menu-row")
+        leading = link.at_css("span.fp-button__leading")
+        assert leading
+        assert_equal "true", leading["aria-hidden"]
+        assert_includes leading["class"], "w-5"
+        assert_includes leading["class"], "h-5"
+        assert_includes leading.text, "NW"
+        assert_equal "Northwind", link.xpath("./span")[1].text
+        assert_nil link.at_css("svg.fp-button-icon")
+      end
+
+      def test_menu_row_keeps_the_icon_when_there_is_no_leading_slot
+        component = Component.new(text: "Share", href: "/share", icon: :share, style: :secondary)
+        render_inline(component)
+
+        html = component.menu_row
+        row = Nokogiri::HTML.fragment(html)
+        link = row.at_css("a.fp-menu-row")
+        refute_includes html, "fp-button__leading"
+        assert_heroicon_html html, "share"
+        assert_equal "Share", link.at_css("span").text
+      end
+
       def test_invalid_round_raises
         [nil, :round, "true", 1].each do |round|
           error = assert_raises(ArgumentError) { Component.new(text: "Save", round: round) }

@@ -85,6 +85,16 @@
         <% end %>
       <% end %>
     </div>
+    <div id="leading-menu-row" class="mb-4 flex min-h-24 items-start">
+      <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, collapse: :menu) do |group| %>
+        <% northwind = FlatPack::Button::Component.new(text: "Northwind", style: :ghost, size: :sm) %>
+        <% northwind.with_leading do %>
+          <%= render FlatPack::Avatar::Component.new(initials: "NW", alt: "", show_tooltip: false) %>
+        <% end %>
+        <% group.button(northwind, overflow: true) %>
+        <% group.button(FlatPack::Button::Component.new(text: "Share", icon: :share, style: :ghost, size: :sm), overflow: true) %>
+      <% end %>
+    </div>
     <%= render FlatPack::CodeBlock::Component.new(
       code: CGI.unescapeHTML(<<~'CODE')
         &lt;%= render FlatPack::Button::Component.new(text: "Northwind", icon_only: :below_md, round: true, style: :ghost) do |button| %&gt;
