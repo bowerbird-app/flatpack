@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.29] - 2026-12-22
+
+### Changed
+- The shell top bar (`.fp-layout-top-nav`) paints fill and scrolled frost on a `::before` layer that extends `--top-nav-fade-height` (`18px`) below the bar and fades to transparent. The inset hairline from `--top-nav-border-color` is gone. Buttons, focus rings, and open menus stay unmasked on the bar itself. Default light stays fully transparent at scroll `0`. `prefers-reduced-transparency: reduce` still drops the blur. The fill still fades.
+
+### Upgrade notes
+- Patch bump from 0.5.28. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` or `app/assets/stylesheets/flat_pack/variables.css` by hand should take those files. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.29.
+- The top bar no longer draws `--top-nav-border-color`. Hosts that set that token for a hairline should drop the override or paint their own edge. Set `--top-nav-fade-height` to `0` to keep a hard bottom edge.
+
 ## [0.5.28] - 2026-12-22
 
 ### Fixed

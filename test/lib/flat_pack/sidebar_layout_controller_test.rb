@@ -70,10 +70,15 @@ module FlatPack
       assert_includes css, "right: calc(-0.25rem - 1px);"
       assert_includes css, "left: calc(-0.25rem - 1px);"
       assert_includes css, ".fp-layout-top-nav"
+      assert_includes css, ".fp-layout-top-nav::before"
       assert_includes css, "background-color: var(--top-nav-background-color);"
-      assert_includes css, "box-shadow: inset 0 -1px 0 var(--top-nav-border-color);"
-      assert_includes css, ".fp-layout-top-nav[data-scrolled=\"true\"]"
+      refute_includes css, "box-shadow: inset 0 -1px 0 var(--top-nav-border-color);"
+      assert_includes css, "bottom: calc(-1 * var(--top-nav-fade-height));"
+      assert_includes css, "mask-image: linear-gradient("
+      assert_includes css, ".fp-layout-top-nav[data-scrolled=\"true\"]::before"
       assert_includes css, "backdrop-filter: blur(var(--top-nav-backdrop-blur));"
+      refute_match(/\.fp-layout-top-nav\s*\{[^}]*mask-image/m, css)
+      refute_match(/\.fp-layout-top-nav\s*\{[^}]*overflow:\s*hidden/m, css)
       assert_includes css, "[data-flat-pack-content-scroll=\"behind\"]"
       assert_includes css, "padding-top: calc(var(--top-nav-height) + env(safe-area-inset-top, 0px));"
       assert_includes css, "scroll-padding-top: calc(var(--top-nav-height) + env(safe-area-inset-top, 0px));"
