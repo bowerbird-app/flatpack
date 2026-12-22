@@ -51,8 +51,9 @@ Rails.application.configure do
   # want to log everything, set the level to "debug".
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
-  # Use a different cache store in production.
-  # config.cache_store = :mem_cache_store
+  # Shared production cache on the SQLite cache database (Solid Cache).
+  # RecordingStudioUser rate limits need a store that every process can see.
+  config.cache_store = :solid_cache_store
 
   # Default to an in-process queue for single-service SQLite deployments.
   queue_adapter = ENV.fetch("ACTIVE_JOB_QUEUE_ADAPTER", "async").to_sym

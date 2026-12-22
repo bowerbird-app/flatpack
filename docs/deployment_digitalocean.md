@@ -6,7 +6,7 @@ This guide deploys the Rails demo app in `test/dummy` to DigitalOcean App Platfo
 
 - `test/dummy/config/puma.rb` starts the web process on the port App Platform provides.
 - `test/dummy/config/database.yml` uses Postgres. Production reads `DATABASE_URL` when that variable is set. A catalog-only deploy can omit it.
-- `test/dummy/config/environments/production.rb` serves precompiled assets, enables SSL, and defaults Active Job to `async` unless you explicitly opt into another adapter.
+- `test/dummy/config/environments/production.rb` serves precompiled assets, enables SSL, uses Solid Cache on a SQLite cache database, and defaults Active Job to `async` unless you explicitly opt into another adapter.
 - `test/dummy/.do/app.yaml` defines the web service. The checked-in spec binds Postgres and Redis because it also hosts studio, Admin, and MCP.
 - `test/dummy/Gemfile` and `test/dummy/Gemfile.lock` are deploy-safe and point at `test/dummy/vendor/flat_pack`.
 - `test/dummy/Gemfile.app_platform` and `test/dummy/Gemfile.app_platform.lock` mirror the same vendored source for manual deploy-specific Bundler use.
@@ -16,7 +16,7 @@ This guide deploys the Rails demo app in `test/dummy` to DigitalOcean App Platfo
 
 - One App Platform app
 - One managed Postgres database (`DATABASE_URL`) when you also host login, studio, Admin, MCP, or OAuth
-- One managed Redis cluster (`REDIS_URL`) when Action Cable or Sidekiq need it
+- One managed Redis cluster (`REDIS_URL`) when Action Cable or Sidekiq need it. Production `Rails.cache` uses Solid Cache on SQLite, so Redis is not required for cache or RecordingStudioUser rate limits
 - One custom domain if you want a stable public URL
 
 ## Required application secrets
@@ -96,7 +96,8 @@ The checked-in app spec also sets:
 
 - The public FlatPack catalog (`/` and most `/demo` pages) can render without managed Postgres. Collection editor, comments, chat, articles, draggable tables, movable cards, and `/users/sign_in` need Postgres to save and to sign in. Without it they render an in-memory or unavailable state instead of an empty 500.
 - `db:prepare` creates a new database, loads the schema, and seeds it. On a database that already exists it only migrates. The run command does not call `db:seed`. Seeding on every boot resets the demo admin password, site names, and OAuth rows, and a seed failure would stop Puma from booting.
-- Set `DATABASE_URL` to the managed Postgres URL before deploy. Do not rely on a SQLite file in the app container. The checked-in app spec binds Postgres because it hosts login, `/studio`, Admin, MCP, and OAuth.
+- Set `DATABASE_URL` to the managed Postgres URL before deploy. Do not rely on a SQLite file in the app container for the primary database. The checked-in app spec binds Postgres because it hosts login, `/studio`, Admin, MCP, and OAuth.
+- Production cache is Solid Cache on `storage/production_cache.sqlite3`. `db:prepare` creates that file and loads `db/cache_schema.rb`. The SQLite cache is local to the web instance and is enough for a single-service demo. Redis stays optional unless Action Cable or Sidekiq need it.
 - Seed once, from the dummy app root, when you mean to load demo rows and the sign-in user: `bundle exec rails db:seed`. `db:prepare` already does that the first time it creates the database. An optional App Platform pre-deploy job can run `bundle exec rails db:seed` instead of putting it in the run command. That job needs the owner's approval before it is added. Do not point either command at production unless you mean to.
 - Active Storage defaults to local disk, which is ephemeral on App Platform. Uploads do not persist across rebuilds unless you move them to Spaces or another external store.
 - Keep the demo on a single web service unless Postgres and Redis are shared external services.
