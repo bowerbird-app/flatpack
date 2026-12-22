@@ -276,8 +276,9 @@ module FlatPack
         end
       end
 
-      # Plain row for a collapsing button group. Label, href, and icon stay.
-      # Danger is red text. The wide control keeps id, class, and button chrome.
+      # Plain row for a collapsing button group. Label, href, and the leading
+      # mark stay. The leading slot replaces icon when present. Danger is red
+      # text. The wide control keeps id, class, and button chrome.
       def menu_row
         validate_slots!
 
@@ -352,6 +353,8 @@ module FlatPack
 
         if @loading
           content << render(FlatPack::Spinner::Component.new(size: icon_size, label: nil))
+        elsif leading?
+          content << render_menu_row_leading
         elsif @icon
           content << render_leading_icon
         end
@@ -456,6 +459,16 @@ module FlatPack
 
       def render_leading_slot
         content_tag(:span, leading, class: leading_classes, aria: {hidden: true})
+      end
+
+      # Menu rows sit next to Heroicon-sized items. Stretch the slot into that
+      # box so an Avatar does not dwarf the other rows.
+      def render_menu_row_leading
+        content_tag(:span, leading, class: menu_row_leading_classes, aria: {hidden: true})
+      end
+
+      def menu_row_leading_classes
+        "fp-button__leading inline-flex shrink-0 items-center justify-center #{FlatPack::Shared::IconComponent::SIZES.fetch(icon_size)}"
       end
 
       def leading_classes
