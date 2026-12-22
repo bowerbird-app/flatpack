@@ -46,6 +46,13 @@ export default class extends Controller {
     this.collapse()
   }
 
+  close() {
+    if (this.collapsedValue || this.occupied()) return
+
+    this.focusAfter = "toggle"
+    this.collapse()
+  }
+
   collapse() {
     if (this.collapsedValue || this.occupied()) {
       this.focusAfter = undefined
