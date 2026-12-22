@@ -7,14 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.24] - 2026-12-21
+## [0.5.25] - 2026-12-22
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.23. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.23 keeps the same components.
+- Patch bump from 0.5.24. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.24 keeps the same components.
+
+## [0.5.24] - 2026-12-22
+
+### Fixed
+- `FlatPack::Grid` with `align: :stretch` (the default) makes a lone `FlatPack::Card` inside `with_item` fill the row. A shorter card matches its siblings, and the footer sits on the bottom. `align: :start` and `align: :center` stay as they were. A cell with extra children, or a child that is not a card, keeps its own height. An overlay card with `aspect_ratio:` keeps that ratio. Featured cards fill the cell too, and the photo keeps its own size while the card is stacked.
+
+### Upgrade notes
+- Patch bump from 0.5.23. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` by hand should take that file. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.24.
+- `align: :start` and `align: :center` grids look the same. A stretched grid that wraps cards in `with_item` now equalizes those cards. Pass `align: :start` when a shorter card should stay short.
 
 ## [0.5.23] - 2026-12-21
 

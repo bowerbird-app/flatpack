@@ -38,7 +38,7 @@ Default block content is also accepted: each direct child is a grid item and is 
 | `cols: 2/3/6/12` | Fixed preset mappings defined in component constants. |
 | `cols: 4` | `grid-cols-1 md:grid-cols-2 lg:grid-cols-4`. One column below `md`. |
 | `gap: :sm/:md/:lg` | Applies `gap-[var(--stack-gap-sm)]`, `gap-[var(--stack-gap-md)]`, or `gap-[var(--stack-gap-lg)]`. Same presets as Stack and Cluster. |
-| `align: :start/:center/:stretch` | Applies `items-start`, `items-center`, or `items-stretch`. |
+| `align: :start/:center/:stretch` | Applies `items-start`, `items-center`, or `items-stretch`. `:stretch` is the default. |
 | `span: 2` on `cols: :auto` | `sm:col-span-2`. `:auto` is two columns from `sm`. |
 | `span: 2` on `cols: 2`, `3`, or `4` | `md:col-span-2`. Those presets are one column until `md`. |
 | `span_mode: :proportional` and `span: 2` on `cols: 4` | `col-span-1 lg:col-span-2`. Half of four columns at every width. |
@@ -49,6 +49,14 @@ Default block content is also accepted: each direct child is a grid item and is 
 `with_item` passes the column preset into the item. A hand-built `FlatPack::Grid::Item` without `columns:` emits no span class for a bare integer. Pass a hash, including `base:`, when that item should span without a preset.
 
 A span wider than the explicit columns at that breakpoint adds an implicit track sized `auto` (the cell's minimum content, not `1fr`). Later cells flow into that track, so the columns are unequal. `span: :full` is `grid-column: 1 / -1`. Those lines count only the explicit tracks, so the full cell does not cover the implicit one. Pass `base:` when a cell must span on a phone, and only when the preset already has that many base columns (`cols: 6` and `cols: 12` are `grid-cols-2` at base). A non-integer such as `2.5` raises `ArgumentError`.
+
+## Row height
+
+`align: :stretch` is the default. A card rendered straight in the grid already fills the row. `with_item` wraps that card in `.fp-grid__item`. The cell becomes a flex column, and a lone `.fp-card` grows to the row. `FlatPack::Card::Body` is `flex-1`, so the footer sits on the bottom.
+
+`align: :start` and `align: :center` leave the card at its own height.
+
+A cell that holds more than the card, or a cell that is not a card, keeps its own height. An overlay card with `aspect_ratio:` keeps that ratio. An overlay card without `aspect_ratio:` fills the row. Featured cards are not `flex flex-col` on the root. In a stretched cell the inner grid fills the card, and the footer still sits on the bottom. While that card is stacked, the extra height goes to the copy and the photo keeps its own size.
 
 ## Example
 
