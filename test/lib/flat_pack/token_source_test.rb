@@ -77,6 +77,7 @@ module FlatPack
       assert_match(/--hero-overlay-copy-padding-top:\s*calc\(var\(--top-nav-height\)/, root_block)
       assert_match(/--top-nav-height:\s*72px/, root_block)
       assert_match(/--top-nav-backdrop-blur:\s*16px/, root_block)
+      assert_match(/--top-nav-fade-height:\s*18px/, root_block)
       assert_match(/--carousel-media-background-color:\s*oklch\(0 0 0\)/, root_block)
       assert_match(/--carousel-lightbox-image-background-color:\s*rgb\(0 0 0 \/ 0\.2\)/, root_block)
       assert_match(/--badge-remove-hover-background-color:\s*var\(--chip-remove-hover-background-color\)/, root_block)

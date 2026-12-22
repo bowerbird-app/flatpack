@@ -840,6 +840,7 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --top-nav-item-active-icon-color: var(--surface-active-icon-color);
   --top-nav-height: 72px;
   --top-nav-backdrop-blur: 16px;
+  --top-nav-fade-height: 18px;
 
   --search-icon-color: var(--surface-muted-content-color);
   --search-input-background-color: var(--surface-background-color);

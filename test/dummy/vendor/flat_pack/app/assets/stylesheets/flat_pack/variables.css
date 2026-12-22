@@ -725,6 +725,7 @@
   --top-nav-item-active-icon-color: var(--top-nav-item-active-icon-color);
   --top-nav-height: var(--top-nav-height);
   --top-nav-backdrop-blur: var(--top-nav-backdrop-blur);
+  --top-nav-fade-height: var(--top-nav-fade-height);
   --search-icon-color: var(--search-icon-color);
   --search-input-background-color: var(--search-input-background-color);
   --search-input-border-color: var(--search-input-border-color);
@@ -1780,6 +1781,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --top-nav-item-active-icon-color: var(--surface-active-icon-color);
   --top-nav-height: 72px;
   --top-nav-backdrop-blur: 16px;
+  --top-nav-fade-height: 18px;
   --search-icon-color: var(--surface-muted-content-color);
   --search-input-background-color: var(--surface-background-color);
   --search-input-border-color: var(--surface-border-hover-color);
