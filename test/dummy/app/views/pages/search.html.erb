@@ -390,6 +390,20 @@
         ) %>
       <% end %>
     </div>
+    <div>
+      <p class="text-xs text-[var(--surface-muted-content-color)] mb-3">Open collapsible field. Clear keeps it open. Close puts the button back.</p>
+      <%= form_with url: demo_search_path, method: :get, html: {id: "collapse-submit-on-clear-form"} do %>
+        <%= render FlatPack::Search::Component.new(
+          collapsible: true,
+          collapsed: false,
+          name: "collapse_q",
+          value: params[:collapse_q],
+          submit_on_clear: true,
+          id: "collapse-submit-on-clear",
+          placeholder: "Find pages"
+        ) %>
+      <% end %>
+    </div>
   </div>
 
   <%= render FlatPack::CodeBlock::Component.new(

@@ -33,10 +33,17 @@ function fakeClassList() {
   }
 }
 
-function buildController({ value = 'lamps', submitOnClear = false, form = null } = {}) {
+function buildController({
+  value = 'lamps',
+  submitOnClear = false,
+  form = null,
+  collapsible = false
+} = {}) {
   const ControllerClass = loadController()
   const controller = new ControllerClass()
   const events = []
+  const dispatched = []
+  const attributes = { 'aria-label': collapsible && value.trim() === '' ? 'Close search' : 'Clear search' }
   const input = {
     value,
     focused: false,
@@ -48,15 +55,21 @@ function buildController({ value = 'lamps', submitOnClear = false, form = null }
     }
   }
   const clearButton = {
-    classList: fakeClassList()
+    classList: fakeClassList(),
+    setAttribute(name, next) { attributes[name] = String(next) },
+    getAttribute(name) { return attributes[name] ?? null }
   }
 
   controller.inputTarget = input
   controller.clearButtonTarget = clearButton
   controller.hasClearButtonTarget = true
   controller.submitOnClearValue = submitOnClear
+  controller.collapsibleValue = collapsible
+  controller.clearLabelValue = 'Clear search'
+  controller.closeLabelValue = 'Close search'
+  controller.dispatch = (name) => { dispatched.push(name) }
 
-  return { controller, input, clearButton, events }
+  return { controller, input, clearButton, events, dispatched }
 }
 
 test('clear empties the field, keeps focus, and dispatches input', () => {
@@ -108,4 +121,71 @@ test('emptying the field by hand does not submit', () => {
   controller.toggleClearButton()
 
   assert.equal(submitted, 0)
+})
+
+test('plain search still hides the clear button when the field is empty', () => {
+  const { controller, clearButton } = buildController({ value: '' })
+
+  controller.toggleClearButton()
+
+  assert.equal(clearButton.classList.contains('hidden'), true)
+})
+
+test('collapsible empty field keeps the close button visible', () => {
+  const { controller, clearButton } = buildController({ value: '', collapsible: true })
+
+  controller.toggleClearButton()
+
+  assert.equal(clearButton.classList.contains('hidden'), false)
+  assert.equal(clearButton.getAttribute('aria-label'), 'Close search')
+})
+
+test('collapsible close click asks the collapse controller to close', () => {
+  const { controller, input, events, dispatched } = buildController({ value: '', collapsible: true })
+
+  controller.clear({ preventDefault() {} })
+
+  assert.deepEqual(dispatched, ['close'])
+  assert.equal(input.value, '')
+  assert.equal(input.focused, false)
+  assert.equal(events.length, 0)
+})
+
+test('collapsible clear empties text, keeps the button, and switches the label', () => {
+  const { controller, input, clearButton, events, dispatched } = buildController({
+    value: 'lamps',
+    collapsible: true
+  })
+
+  controller.clear({ preventDefault() {} })
+
+  assert.deepEqual(dispatched, [])
+  assert.equal(input.value, '')
+  assert.equal(input.focused, true)
+  assert.equal(clearButton.classList.contains('hidden'), false)
+  assert.equal(clearButton.getAttribute('aria-label'), 'Close search')
+  assert.equal(events.length, 1)
+})
+
+test('collapsible whitespace counts as empty for close', () => {
+  const { controller, clearButton, dispatched } = buildController({
+    value: '   ',
+    collapsible: true
+  })
+
+  controller.toggleClearButton()
+  assert.equal(clearButton.classList.contains('hidden'), false)
+  assert.equal(clearButton.getAttribute('aria-label'), 'Close search')
+
+  controller.clear({ preventDefault() {} })
+  assert.deepEqual(dispatched, ['close'])
+})
+
+test('typing on a collapsible field switches the label to clear', () => {
+  const { controller, input, clearButton } = buildController({ value: '', collapsible: true })
+
+  input.value = 'lamps'
+  controller.toggleClearButton()
+
+  assert.equal(clearButton.getAttribute('aria-label'), 'Clear search')
 })

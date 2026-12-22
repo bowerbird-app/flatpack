@@ -224,3 +224,32 @@ test('connect opens a collapsed field that already has a value without focusing'
   assert.equal(controller.collapsedValue, false)
   assert.equal(input.focused, false)
 })
+
+test('close collapses an empty field and returns focus to the button', () => {
+  const { controller, toggle } = buildController({ collapsed: false, value: '' })
+
+  controller.close()
+
+  assert.equal(controller.collapsedValue, true)
+  assert.equal(toggle.focused, true)
+})
+
+test('close ignores a field that still has text', () => {
+  const { controller, toggle, input } = buildController({ collapsed: false, value: 'lamps' })
+
+  controller.close()
+
+  assert.equal(controller.collapsedValue, false)
+  assert.equal(toggle.focused, false)
+  assert.equal(input.value, 'lamps')
+})
+
+test('whitespace-only input can close', () => {
+  const { controller, toggle } = buildController({ collapsed: false, value: '   ' })
+
+  assert.equal(controller.occupied(), false)
+  controller.close()
+
+  assert.equal(controller.collapsedValue, true)
+  assert.equal(toggle.focused, true)
+})
