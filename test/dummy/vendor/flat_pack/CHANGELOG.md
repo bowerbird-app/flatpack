@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.28] - 2026-12-22
+
+### Fixed
+- A flush `FlatPack::Card` body (`padding: :none`) that is first or last in the card clips to the card's inner corner. Undivided list row hover no longer paints `--radius-sm` over `--card-radius`. The card stays `overflow-visible`. Divided-list corner rules from 0.5.5 stay in place.
+
+### Upgrade notes
+- Patch bump from 0.5.27. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` by hand should take that file. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.28.
+- Cards with a flush body clip edge-to-edge children to the inner corner. Dropdowns still leave the card.
+
 ## [0.5.27] - 2026-12-22
 
 ### Changed
