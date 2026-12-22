@@ -1552,6 +1552,37 @@
   aspect-ratio: var(--fp-card-aspect, auto);
 }
 
+/* The cell is a block, so items-stretch never reaches the card.
+   A lone card grows. An overlay with --fp-card-aspect keeps that ratio.
+   A stacked featured card gives the spare height to the copy, not the photo. */
+.grid.items-stretch > .fp-grid__item:has(> .fp-card:only-child) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.grid.items-stretch > .fp-grid__item > .fp-card:only-child:not(.fp-card--overlay) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.grid.items-stretch > .fp-grid__item > .fp-card--overlay:only-child:not([style*="--fp-card-aspect"]) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.grid.items-stretch > .fp-grid__item > .fp-card--featured:only-child > .fp-card__featured-grid {
+  height: 100%;
+}
+
+@container fp-card (max-width: 39.999rem) {
+  .grid.items-stretch > .fp-grid__item > .fp-card--featured:only-child > .fp-card__featured-grid:has(> .fp-card__featured-media) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 .fp-card__overlay-media {
   position: absolute;
   inset: 0;

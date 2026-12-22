@@ -376,6 +376,9 @@ module FlatPack
         featured = css[/\.grid\.items-stretch > \.fp-grid__item > \.fp-card--featured:only-child > \.fp-card__featured-grid \{.*?\n\}/m]
         assert_includes featured, "height: 100%;"
 
+        stacked = css[/\.grid\.items-stretch > \.fp-grid__item > \.fp-card--featured:only-child > \.fp-card__featured-grid:has\(> \.fp-card__featured-media\) \{.*?\n\}/m]
+        assert_includes stacked, "grid-template-rows: auto minmax(0, 1fr);"
+
         stretch_rules = [rules, card, overlay, featured].join("\n")
         refute_includes stretch_rules, "items-start"
         refute_includes stretch_rules, "items-center"
