@@ -294,6 +294,102 @@ module FlatPack
 
         assert_includes error.message, "Invalid span_mode"
       end
+
+      def test_stretch_passes_the_row_through_a_lone_card_and_leaves_other_cells_alone
+        short = card_html("Short", "One line.")
+        pair = card_html("Pair", "With a sibling.")
+
+        render_inline(Component.new(align: :stretch, cols: 3)) do |grid|
+          grid.with_item { short }
+          grid.with_item { "<span class=\"fp-control\">Go</span>".html_safe }
+          grid.with_item { "#{pair}<span>Also</span>".html_safe }
+        end
+
+        assert_selector "div.grid.items-stretch"
+        cells = page.all("div.fp-grid__item")
+        assert_equal ["fp-grid__item"] * 3, cells.map { |cell| cell[:class] }
+
+        lone = cells[0]
+        assert_equal "fp-card", lone.find("> .fp-card", match: :first)[:class].split.first
+        assert_equal 1, lone.all("> *").size
+        assert_selector ".fp-card > .flex-1", text: "One line."
+
+        control = cells[1]
+        assert_equal "Go", control.find("> .fp-control").text
+        refute_includes control[:class], "flex"
+
+        pair_cell = cells[2]
+        assert_equal 2, pair_cell.all("> *").size
+      end
+
+      def test_start_and_center_do_not_use_the_stretch_contract
+        short = card_html("Short", "One line.")
+
+        %i[start center].each do |align|
+          render_inline(Component.new(align: align, cols: 3)) do |grid|
+            grid.with_item { short }
+          end
+
+          classes = page.find("div.grid")[:class].split
+          assert_includes classes, "items-#{align}"
+          refute_includes classes, "items-stretch"
+          assert_equal "fp-grid__item", page.find("div.fp-grid__item")[:class]
+        end
+      end
+
+      def test_featured_and_overlay_cards_stay_direct_children_of_the_cell
+        featured_card = card_html("Featured", "Short copy.", variant: :featured)
+        framed_card = card_html("Photo", "On the picture.", variant: :overlay, aspect_ratio: "16/9")
+        open_card = card_html("Photo", "No frame.", variant: :overlay)
+
+        render_inline(Component.new(cols: 3)) do |grid|
+          grid.with_item { featured_card }
+          grid.with_item { framed_card }
+          grid.with_item { open_card }
+        end
+
+        featured = page.find(".fp-card--featured")
+        assert_selector ".fp-grid__item > .fp-card--featured > .fp-card__featured-grid"
+        refute_includes featured[:class], "flex-col"
+
+        framed = page.find(".fp-card--overlay", match: :first)
+        assert_includes framed[:style], "--fp-card-aspect"
+        open = page.all(".fp-card--overlay").last
+        refute_includes open[:style].to_s, "--fp-card-aspect"
+      end
+
+      def test_stretch_css_fills_a_lone_card_and_skips_the_other_cases
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        rules = css[/\.grid\.items-stretch > \.fp-grid__item:has\(> \.fp-card:only-child\) \{.*?\n\}/m]
+
+        assert_includes rules, "display: flex;"
+        assert_includes rules, "flex-direction: column;"
+        assert_includes rules, "min-width: 0;"
+
+        card = css[/\.grid\.items-stretch > \.fp-grid__item > \.fp-card:only-child:not\(\.fp-card--overlay\) \{.*?\n\}/m]
+        assert_includes card, "flex: 1 1 auto;"
+        assert_includes card, "min-width: 0;"
+
+        overlay = css[/\.grid\.items-stretch > \.fp-grid__item > \.fp-card--overlay:only-child:not\(\[style\*="--fp-card-aspect"\]\) \{.*?\n\}/m]
+        assert_includes overlay, "flex: 1 1 auto;"
+
+        featured = css[/\.grid\.items-stretch > \.fp-grid__item > \.fp-card--featured:only-child > \.fp-card__featured-grid \{.*?\n\}/m]
+        assert_includes featured, "height: 100%;"
+
+        stretch_rules = [rules, card, overlay, featured].join("\n")
+        refute_includes stretch_rules, "items-start"
+        refute_includes stretch_rules, "items-center"
+      end
+
+      private
+
+      def card_html(title, body, variant: :default, aspect_ratio: nil)
+        render_inline(FlatPack::Card::Component.new(border: :strong, variant: variant, aspect_ratio: aspect_ratio)) do |card|
+          card.title { title }
+          card.body { body }
+          card.footer { "Open" }
+        end.to_html.html_safe
+      end
     end
   end
 end
