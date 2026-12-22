@@ -1130,6 +1130,60 @@ module FlatPack
         refute_includes variables, "--card-inner-radius"
       end
 
+      def test_flush_body_css_clips_to_the_card_inner_corner
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        top = css[/\.fp-card > \[data-fp-card-padding\]:first-child \{\n.*?\n\}/m]
+        bottom = css[/\.fp-card > \[data-fp-card-padding\]:last-child \{\n.*?\n\}/m]
+
+        refute_nil top
+        refute_nil bottom
+        assert_includes top, "border-start-start-radius: max(0px, calc(var(--card-radius) - var(--card-border-width, 0px)));"
+        assert_includes top, "border-start-end-radius: max(0px, calc(var(--card-radius) - var(--card-border-width, 0px)));"
+        refute_includes top, "overflow"
+        assert_includes bottom, "border-end-start-radius: max(0px, calc(var(--card-radius) - var(--card-border-width, 0px)));"
+        assert_includes bottom, "border-end-end-radius: max(0px, calc(var(--card-radius) - var(--card-border-width, 0px)));"
+        assert_includes css, ".fp-card > [data-fp-card-padding]:first-child > .flat-pack-list.flat-pack-list-divided:first-child > :first-child"
+        assert_includes css, ".fp-card > [data-fp-card-padding]:last-child > .flat-pack-list.flat-pack-list-divided:last-child > :last-child"
+      end
+
+      def test_flush_body_clips_undivided_list_rows_and_keeps_the_card_overflow_visible
+        render_inline(Component.new(padding: :none)) do |card|
+          card.body(padding: :none) do
+            vc_test_controller.view_context.render(FlatPack::List::Component.new) do
+              [
+                FlatPack::List::Item.new(hover: true).with_content("First").render_in(vc_test_controller.view_context),
+                FlatPack::List::Item.new(hover: true).with_content("Last").render_in(vc_test_controller.view_context)
+              ].join.html_safe
+            end
+          end
+        end
+
+        card = page.find(".fp-card")
+        body = page.find(".fp-card > [data-fp-card-padding='none']")
+
+        assert_includes card[:class], "overflow-visible"
+        refute_includes card[:class], "overflow-hidden"
+        assert_includes body[:class], "overflow-hidden"
+        assert_equal "none", body["data-fp-card-padding"]
+        assert_selector ".fp-card > [data-fp-card-padding='none']:first-child:last-child > ul.flat-pack-list > li", text: "First"
+        assert_selector ".fp-card > [data-fp-card-padding='none']:first-child:last-child > ul.flat-pack-list > li", text: "Last"
+        refute_selector "ul.flat-pack-list-divided"
+        assert_includes page.find(".fp-card li", text: "First")[:class], "rounded-[var(--radius-sm)]"
+        assert_includes page.find(".fp-card li", text: "Last")[:class], "rounded-[var(--radius-sm)]"
+      end
+
+      def test_header_and_footer_do_not_publish_card_padding
+        render_inline(Component.new(padding: :none)) do |card|
+          card.header { "Head" }
+          card.body(padding: :none) { "Body" }
+          card.footer { "Foot" }
+        end
+
+        assert_selector ".fp-card > [data-fp-card-padding='none']", text: "Body", count: 1
+        refute_selector ".fp-card > :first-child[data-fp-card-padding]"
+        refute_selector ".fp-card > :last-child[data-fp-card-padding]"
+      end
+
       def test_default_variant_stays_a_stacked_flex_column
         render_inline(Component.new) { "Note" }
 
