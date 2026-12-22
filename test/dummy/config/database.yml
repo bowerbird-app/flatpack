@@ -29,8 +29,17 @@ test:
   database: <%= ENV.fetch("DB_NAME") { "flatpack_dummy_test" } %>
 
 # Prefer DATABASE_URL on App Platform / managed Postgres.
-# Rails merges DATABASE_URL over these values when present.
+# Rails merges DATABASE_URL over the primary connection when present.
+# The cache database stays on a local SQLite file so Solid Cache can run
+# without Redis. db:prepare loads db/cache_schema.rb into that file.
 production:
-  <<: *default
-  database: <%= ENV.fetch("DB_NAME") { "flatpack_dummy_production" } %>
-  url: <%= ENV["DATABASE_URL"] %>
+  primary:
+    <<: *default
+    database: <%= ENV.fetch("DB_NAME") { "flatpack_dummy_production" } %>
+    url: <%= ENV["DATABASE_URL"] %>
+  cache:
+    adapter: sqlite3
+    database: storage/production_cache.sqlite3
+    migrations_paths: db/cache_migrate
+    pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+    timeout: 5000

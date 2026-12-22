@@ -7,6 +7,8 @@ gem "propshaft", "~> 1.0"
 gem "sidekiq"
 gem "redis"
 gem "pg", "~> 1.1"
+gem "sqlite3", "~> 2.10"
+gem "solid_cache", "~> 1.0"
 gem "image_processing", "~> 1.2"
 
 # Recording Studio host stack (API + OAuth + MCP on the dummy demo).
