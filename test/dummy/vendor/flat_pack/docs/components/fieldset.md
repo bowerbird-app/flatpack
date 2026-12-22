@@ -26,6 +26,9 @@ Use Fieldset when several controls belong together, such as an address, a set of
 ## Variants
 None.
 
+## Layout
+The title is a full-width legend. A description, when present, sits under the title. The fields sit under that, and an error sits under the fields. Each of those blocks keeps a visible gap from the one above it.
+
 ## Example
 ```erb
 <%= render FlatPack::Fieldset::Component.new(

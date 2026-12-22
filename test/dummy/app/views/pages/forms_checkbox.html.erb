@@ -121,6 +121,34 @@
 </section>
 
 <section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Wrapped labels", anchor_link: true, subtitle: "The box stays on the first line when the label wraps or help sits under it.") %>
+
+  <%= render FlatPack::Card::Component.new(class: "max-w-xs") do |card| %>
+    <% card.body(class: "space-y-[var(--stack-gap-md)]") do %>
+      <%= render FlatPack::Checkbox::Component.new(
+        name: "wrap_sm",
+        label: "Send me a short note when a new clip is ready to review",
+        size: :sm,
+        help_text: "Small box, first line of the label."
+      ) %>
+      <%= render FlatPack::Checkbox::Component.new(
+        name: "wrap_md",
+        label: "Send me a short note when a new clip is ready to review",
+        size: :md,
+        help_text: "Medium box, first line of the label."
+      ) %>
+      <%= render FlatPack::Checkbox::Component.new(
+        name: "wrap_lg",
+        label: "Send me a short note when a new clip is ready to review",
+        size: :lg,
+        help_text: "Large box, first line of the label.",
+        error: "Confirm this choice."
+      ) %>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Sizes", anchor_link: true, subtitle: "sm, md (default), and lg share the Checkbox size map.") %>
 
   <%= render FlatPack::Card::Component.new do |card| %>

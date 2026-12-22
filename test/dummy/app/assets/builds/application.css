@@ -645,6 +645,9 @@
   .mt-\[12vh\] {
     margin-top: 12vh;
   }
+  .mt-\[calc\(\(1\.25rem-var\(--checkbox-size\)\)\/2\)\] {
+    margin-top: calc((1.25rem - var(--checkbox-size)) / 2);
+  }
   .mt-\[var\(--quote-cite-margin-top\)\] {
     margin-top: var(--quote-cite-margin-top);
   }

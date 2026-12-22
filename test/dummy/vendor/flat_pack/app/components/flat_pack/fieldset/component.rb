@@ -87,11 +87,11 @@ module FlatPack
       end
 
       def fields_classes
-        "clear-both mt-3 space-y-[var(--stack-gap-md)]"
+        "clear-both pt-3 space-y-[var(--stack-gap-md)]"
       end
 
       def help_text_classes
-        "clear-both mt-1 text-xs text-[var(--surface-muted-content-color)]"
+        "clear-both pt-1 text-xs text-[var(--surface-muted-content-color)]"
       end
 
       def error_classes

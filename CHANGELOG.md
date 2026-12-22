@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.26] - 2026-12-22
+
+### Fixed
+- `FlatPack::Fieldset::Component` keeps a visible gap between the legend and the description, or between the legend and the first field when there is no description. The cleared blocks use padding, so the gap is no longer swallowed behind the floated legend.
+- `FlatPack::Checkbox::Component` centers the box on the first line of the label at `:sm`, `:md`, and `:lg`. A wrapped label and `help_text:` keep that first-line alignment.
+
+### Upgrade notes
+- Patch bump from 0.5.25. Bump the gem. Hosts that copy `app/components/flat_pack/fieldset/component.rb` or `app/components/flat_pack/checkbox/component.rb` by hand should take those files. Rebuild Tailwind if the host scans gem templates, so `pt-1`, `pt-3`, and `mt-[calc((1.25rem-var(--checkbox-size))/2)]` are generated. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.26.
+- Fieldset titles keep a visible gap above the description or the first field. Checkbox boxes sit on the first line of the label at `:sm`, `:md`, and `:lg`.
+
 ## [0.5.25] - 2026-12-22
 
 ### Changed
