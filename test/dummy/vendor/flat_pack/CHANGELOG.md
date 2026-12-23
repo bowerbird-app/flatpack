@@ -7,11 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+
+## [0.5.37] - 2026-12-24
+
 ### Fixed
 - Navigable `FlatPack::Modal` screens no longer grow by the header-action or footer slot height during a Turbo Frame swap. Kit CSS hides `[data-fp-screen-header-actions]` and `[data-fp-screen-footer]` while they sit in `[data-flat-pack--navigable-target="frame"]`. `flat-pack--navigable` moves those slots into the dialog chrome before it shows the loaded screen. Standalone `FlatPack::Modal::Screen` renders outside a navigable frame are unchanged.
 
-### Changed
-- The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+### Upgrade notes
+- Patch bump from 0.5.36. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` or `app/javascript/flat_pack/controllers/navigable_controller.js` by hand should take those files. Do not rebuild Tailwind. Reload kit JS. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.37.
 
 ## [0.5.36] - 2026-12-24
 
