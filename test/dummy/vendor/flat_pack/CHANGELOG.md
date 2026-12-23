@@ -10,14 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.30] - 2026-12-22
+## [0.5.31] - 2026-12-23
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.29. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.29 keeps the same components.
+- Patch bump from 0.5.30. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.30 keeps the same components.
+
+## [0.5.30] - 2026-12-22
+
+### Added
+- `FlatPack::BrandIcons` ships twelve brand marks (`pinterest`, `facebook`, `instagram`, `x`, `linkedin`, `threads`, `tiktok`, `youtube`, `bluesky`, `whatsapp`, `reddit`, `github`) in `:outline`, `:solid`, `:mini`, and `:micro`. `FlatPack::Shared::IconComponent`, Button `icon:`, and the default Icon Picker catalog resolve those names. Outline marks use `currentColor` and `--icon-stroke-width`.
+
+### Changed
+- `github` draws the GitHub mark. It no longer aliases to `code-bracket-square`.
+
+### Upgrade notes
+- Patch bump from 0.5.29. Bump the gem. Hosts that copy `lib/flat_pack.rb`, `lib/flat_pack/brand_icons.rb`, `lib/flat_pack/brand_icons/paths.json`, `app/components/flat_pack/shared/icon_component.rb`, or `app/components/flat_pack/icon_picker/component.rb` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.30.
+- Pass `icon: "github"` (or `name: "github"`) to get the GitHub mark. Hosts that used `github` as a stand-in for a code glyph should switch to `code-bracket-square`.
 
 ## [0.5.29] - 2026-12-22
 

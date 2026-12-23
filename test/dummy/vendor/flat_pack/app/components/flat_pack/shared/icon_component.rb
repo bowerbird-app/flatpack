@@ -84,7 +84,6 @@ module FlatPack
         "align-left" => "bars-3-bottom-left",
         "align-center" => "bars-3",
         "align-right" => "bars-3-bottom-right",
-        "github" => "code-bracket-square",
         "keyboard" => "rectangle-group"
       }.freeze
 
@@ -134,10 +133,11 @@ module FlatPack
       end
 
       def registry_markup
-        inner = FlatPack::Heroicons.fetch(@variant, heroicon_name)
+        inner = FlatPack::Heroicons.fetch(@variant, heroicon_name) ||
+          FlatPack::BrandIcons.fetch(@variant, heroicon_name)
         return inner.html_safe if inner
 
-        message = %([FlatPack] Unknown heroicon: "#{heroicon_name}")
+        message = %([FlatPack] Unknown icon: "#{heroicon_name}")
         if Rails.env.development? || Rails.env.test?
           raise ArgumentError, message
         end

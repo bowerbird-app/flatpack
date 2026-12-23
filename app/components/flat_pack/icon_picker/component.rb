@@ -309,7 +309,7 @@ module FlatPack
         raise ArgumentError, "icons must be an Array of icon names" unless icons.nil? || icons.is_a?(Array)
         raise ArgumentError, "icons must include at least one name" if icons.is_a?(Array) && icons.empty?
 
-        source = icons.nil? ? FlatPack::Heroicons.names(@variant) : icons
+        source = icons.nil? ? catalog_names : icons
         source.map { |icon_name| canonical_name(icon_name) }.uniq
       end
 
@@ -325,6 +325,16 @@ module FlatPack
         FlatPack::Shared::IconComponent::NAME_MAP.fetch(raw, raw)
       end
 
+      def catalog_names
+        FlatPack::Heroicons.names(@variant) + FlatPack::BrandIcons.names(@variant)
+      end
+
+      def catalog_bank
+        FlatPack::Heroicons.banks.fetch(@variant.to_s).merge(
+          FlatPack::BrandIcons.banks.fetch(@variant.to_s)
+        )
+      end
+
       def validate!
         raise ArgumentError, "name is required" if @name.blank?
         unless VARIANTS.include?(@variant)
@@ -334,7 +344,7 @@ module FlatPack
           raise ArgumentError, "include_blank must be true, false, or a String"
         end
 
-        bank = FlatPack::Heroicons.banks.fetch(@variant.to_s)
+        bank = catalog_bank
         unknown = @names.reject { |icon_name| bank.key?(icon_name) }
         return if unknown.empty?
 

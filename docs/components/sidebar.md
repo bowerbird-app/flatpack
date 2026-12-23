@@ -29,7 +29,7 @@ Primary component (`FlatPack::Sidebar::Component`):
 |------|------|---------|----------|-------------|
 | `text` | String | — | Yes | Menu item text. |
 | `href` | String | — | Yes | Link destination URL. |
-| `icon` | Symbol or nil | `nil` | No | Heroicons v2 icon name. |
+| `icon` | Symbol or nil | `nil` | No | Heroicons v2 icon name, or a brand mark such as `github`. |
 | `active` | Boolean | `false` | No | Marks the item as the current page (`aria-current="page"`). |
 | `collapsed` | Boolean | `false` | No | Static icon-only markup: compact padding (`px-1`) and centered alignment (`justify-center`). A live rail does not add those classes. The menu CSS fades the label from the column attribute, or from the menu's own attribute. |
 | `badge` | String or nil | `nil` | No | Optional badge value rendered beside the label. |

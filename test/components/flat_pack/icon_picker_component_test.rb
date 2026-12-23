@@ -99,6 +99,8 @@ module FlatPack
         refute_nil template
         assert_includes template, 'data-icon-name="star"'
         assert_includes template, 'data-icon-name="arrow-right"'
+        assert_includes template, 'data-icon-name="github"'
+        assert_includes template, 'data-icon-name="instagram"'
         outside = rendered_content.sub(template, "")
         assert_equal 2, outside.scan("<svg").size
       end

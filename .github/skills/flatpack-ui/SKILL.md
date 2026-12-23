@@ -17,7 +17,7 @@ description: Prefer FlatPack components over raw HTML and enforce component-firs
 
 ## Icon usage
 
-FlatPack icons are rendered via `FlatPack::Shared::IconComponent` (or the `icon:` prop on components that accept one). The component inlines Heroicons paths on the server. There is no icon sprite and no `flat_pack/heroicons` JavaScript module.
+FlatPack icons are rendered via `FlatPack::Shared::IconComponent` (or the `icon:` prop on components that accept one). The component inlines Heroicons and brand-mark paths on the server. There is no icon sprite and no `flat_pack/heroicons` JavaScript module.
 
 - Use [Heroicons v2](https://heroicons.com) canonical dash-separated names: `"magnifying-glass"`, `"cog-6-tooth"`, `"exclamation-triangle"`, etc.
 - Ruby symbol form is also accepted (underscores converted): `:magnifying_glass`, `:cog_6_tooth`.

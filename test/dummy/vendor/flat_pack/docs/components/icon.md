@@ -1,6 +1,6 @@
 # Icon
 
-Draw a Heroicon in the page. The paths are in the HTML. The browser does not load an icon map.
+Draw a Heroicon or a brand mark in the page. The paths are in the HTML. The browser does not load an icon map.
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Show a small status, action, or direction glyph inside another component.
 
 ## When to use
 
-Use Icon when a component needs a Heroicon. Pass `icon:` on components that already accept it. Use the `fp-red-dot` class when the glyph needs an unread mark.
+Use Icon when a component needs a Heroicon or a brand mark. Pass `icon:` on components that already accept it. Use the `fp-red-dot` class when the glyph needs an unread mark.
 
 ## Class
 
@@ -18,7 +18,7 @@ Use Icon when a component needs a Heroicon. Pass `icon:` on components that alre
 
 | name | type | default | required | description |
 |---|---|---|---|---|
-| `name` | String or Symbol | none | yes | Heroicons 2.2.0 name, or a shorthand in `NAME_MAP` (`search` is `magnifying-glass`). Underscores become dashes. |
+| `name` | String or Symbol | none | yes | Heroicons 2.2.0 name, a brand mark (`github`, `instagram`, `x`), or a shorthand in `NAME_MAP` (`search` is `magnifying-glass`). Underscores become dashes. |
 | `size` | Symbol | `:md` | no | One of `:sm`, `:md`, `:lg`, `:xl`. |
 | `variant` | Symbol or nil | `FlatPack.configuration.default_icon_variant` (`:outline`) | no | One of `:outline`, `:solid`, `:mini`, `:micro`. |
 | `animate` | Symbol or nil | `nil` | no | Optional `flat-pack--svg-motion` preset. |
@@ -45,9 +45,10 @@ None.
 <%= render FlatPack::Shared::IconComponent.new(name: "magnifying-glass", size: :md) %>
 <%= render FlatPack::Shared::IconComponent.new(name: :search, class: "fp-red-dot") %>
 <%= render FlatPack::Shared::IconComponent.new(name: "star", variant: :solid) %>
+<%= render FlatPack::Shared::IconComponent.new(name: "github") %>
 ```
 
-An unknown name, after alias lookup, raises `ArgumentError` in development and test. In other environments it logs `[FlatPack] Unknown heroicon: "..."` and renders an empty SVG with the same size, viewBox, and variant attributes. An invalid size or variant raises in every environment.
+An unknown name, after alias lookup, raises `ArgumentError` in development and test. In other environments it logs `[FlatPack] Unknown icon: "..."` and renders an empty SVG with the same size, viewBox, and variant attributes. An invalid size or variant raises in every environment.
 
 Handle-heavy artwork (`magnifying-glass`, `magnifying-glass-plus`, `magnifying-glass-minus`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) gets `-translate-y-0.5` when `optical_nudge` is true (the default). That lift lines the glyph up with text. Omit the class with `optical_nudge: false` when the glyph sits alone, as `FlatPack::Button::Component` does for `icon_only: true` and `FlatPack::Search::Component` does for the field icon. Add other names to `OPTICAL_NUDGES` instead of per-component CSS.
 
@@ -60,5 +61,6 @@ The SVG is `aria-hidden="true"`. Name the control on the parent (button label, l
 ## Dependencies
 
 - `FlatPack::Heroicons` (`lib/flat_pack/heroicons/paths.json`), generated from Heroicons 2.2.0 (MIT) with `npm run build:heroicons`.
+- `FlatPack::BrandIcons` (`lib/flat_pack/brand_icons/paths.json`) for `pinterest`, `facebook`, `instagram`, `x`, `linkedin`, `threads`, `tiktok`, `youtube`, `bluesky`, `whatsapp`, `reddit`, and `github`. Each name has `:outline`, `:solid`, `:mini`, and `:micro`.
 - `flat-pack--svg-motion` when `animate` is set.
 - No `flat-pack--icon` controller. No `flat_pack/heroicons` pin.
