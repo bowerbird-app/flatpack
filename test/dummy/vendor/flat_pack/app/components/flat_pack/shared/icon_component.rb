@@ -134,7 +134,8 @@ module FlatPack
 
       def registry_markup
         inner = FlatPack::Heroicons.fetch(@variant, heroicon_name) ||
-          FlatPack::BrandIcons.fetch(@variant, heroicon_name)
+          FlatPack::BrandIcons.fetch(@variant, heroicon_name) ||
+          FlatPack::CustomIcons.fetch(@variant, heroicon_name)
         return inner.html_safe if inner
 
         message = %([FlatPack] Unknown icon: "#{heroicon_name}")

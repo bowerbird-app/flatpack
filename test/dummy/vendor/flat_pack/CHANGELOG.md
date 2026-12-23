@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `FlatPack::CustomIcons` ships four aspect-ratio frames (`aspect-tall`, `aspect-portrait`, `aspect-square`, `aspect-landscape`) in `:outline`, `:solid`, `:mini`, and `:micro`. `FlatPack::Shared::IconComponent`, Button `icon:`, and the default Icon Picker catalog resolve those names. Outline frames use `currentColor` and `--icon-stroke-width`. The `square` alias still maps to `rectangle-stack`.
+
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
