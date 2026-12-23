@@ -339,6 +339,13 @@
   --modal-body-color: var(--modal-body-color);
   --modal-close-icon-color: var(--modal-close-icon-color);
   --modal-close-icon-hover-color: var(--modal-close-icon-hover-color);
+  --modal-aside-surface-color: var(--modal-aside-surface-color);
+  --modal-aside-radius: var(--modal-aside-radius);
+  --modal-aside-padding: var(--modal-aside-padding);
+  --modal-aside-width: var(--modal-aside-width);
+  --modal-aside-width-narrow: var(--modal-aside-width-narrow);
+  --modal-aside-width-third: var(--modal-aside-width-third);
+  --modal-aside-width-half: var(--modal-aside-width-half);
   --drawer-backdrop-color: var(--drawer-backdrop-color);
   --drawer-surface-color: var(--drawer-surface-color);
   --drawer-border-color: var(--drawer-border-color);
@@ -767,6 +774,7 @@
   --card-radius: var(--card-radius);
   --menu-radius: var(--menu-radius);
   --modal-radius: var(--modal-radius);
+  --modal-aside-radius: var(--modal-aside-radius);
   --stack-gap-sm: var(--stack-gap-sm);
   --stack-gap-md: var(--stack-gap-md);
   --stack-gap-lg: var(--stack-gap-lg);
@@ -977,6 +985,11 @@
   --tabs-stacked-padding: var(--tabs-stacked-padding);
   --modal-padding: var(--modal-padding);
   --modal-padding-wide: var(--modal-padding-wide);
+  --modal-aside-padding: var(--modal-aside-padding);
+  --modal-aside-width: var(--modal-aside-width);
+  --modal-aside-width-narrow: var(--modal-aside-width-narrow);
+  --modal-aside-width-third: var(--modal-aside-width-third);
+  --modal-aside-width-half: var(--modal-aside-width-half);
   --drawer-padding: var(--drawer-padding);
   --drawer-padding-wide: var(--drawer-padding-wide);
   --badge-padding-x-xs: var(--badge-padding-x-xs);
@@ -1406,6 +1419,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --modal-body-color: var(--surface-content-color);
   --modal-close-icon-color: var(--surface-muted-content-color);
   --modal-close-icon-hover-color: var(--surface-content-color);
+  --modal-aside-surface-color: color-mix(in oklab, var(--surface-muted-background-color) 35%, var(--surface-background-color));
   --drawer-backdrop-color: var(--modal-backdrop-color);
   --drawer-surface-color: var(--modal-surface-color);
   --drawer-border-color: var(--modal-border-color);
@@ -2019,6 +2033,11 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --tabs-stacked-padding: round(nearest, calc(var(--space-2) * var(--density)), 1px);
   --modal-padding: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --modal-padding-wide: round(nearest, calc(var(--space-5) * var(--density)), 1px);
+  --modal-aside-padding: round(nearest, calc(var(--space-4) * var(--density)), 1px);
+  --modal-aside-width-narrow: 25%;
+  --modal-aside-width-third: 33.333%;
+  --modal-aside-width-half: 50%;
+  --modal-aside-width: var(--modal-aside-width-third);
   --drawer-padding: round(nearest, calc(var(--space-4) * var(--density)), 1px);
   --drawer-padding-wide: round(nearest, calc(var(--space-5) * var(--density)), 1px);
   --badge-padding-x-xs: 0.5rem;
@@ -2103,6 +2122,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --menu-radius: var(--radius-lg);
   --popover-radius: var(--menu-radius);
   --modal-radius: var(--radius-lg);
+  --modal-aside-radius: var(--radius-md);
   --alert-border-radius: var(--radius-lg);
   --toast-border-radius: var(--radius-lg);
   --chat-composer-radius: var(--radius-lg);
@@ -2260,6 +2280,7 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --menu-radius: var(--radius-xl);
   --popover-radius: var(--radius-xl);
   --modal-radius: var(--radius-xl);
+  --modal-aside-radius: var(--radius-lg);
   --alert-border-radius: var(--radius-xl);
   --toast-border-radius: var(--radius-xl);
   --backdrop-color: #2f2f2f;
