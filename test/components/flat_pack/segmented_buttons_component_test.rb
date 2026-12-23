@@ -235,9 +235,10 @@ module FlatPack
           group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true)
         end
 
+        html = normalize_svg(page.native.to_html)
         assert_selector "button svg", count: 2
-        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-square")
-        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-landscape")
+        assert_includes html, normalize_svg(FlatPack::CustomIcons.fetch("outline", "aspect-square"))
+        assert_includes html, normalize_svg(FlatPack::CustomIcons.fetch("outline", "aspect-landscape"))
         assert_selector "button[aria-label='Landscape']"
         assert_selector "button", text: "Square"
       end
@@ -250,9 +251,10 @@ module FlatPack
 
         assert_selector "div.fp-slide-indicator-list"
         assert_selector "span.fp-slide-indicator"
+        html = normalize_svg(page.native.to_html)
         assert_selector "button svg", count: 2
-        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-square")
-        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-landscape")
+        assert_includes html, normalize_svg(FlatPack::CustomIcons.fetch("outline", "aspect-square"))
+        assert_includes html, normalize_svg(FlatPack::CustomIcons.fetch("outline", "aspect-landscape"))
         assert_selector "button[aria-label='Landscape'][aria-pressed='false']"
         assert_selector "button[aria-pressed='true']", text: "Square"
       end
