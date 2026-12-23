@@ -21,7 +21,7 @@ Use Segmented Buttons for small mutually-related action sets such as view mode o
 ## Slots
 | name | type | required | description |
 |---|---|---|---|
-| `button` | slot | no | Creates a `FlatPack::Button::Component` via `text:`, `selected:`, and forwarded button args (`href:`, `type:`, Stimulus `data`, ARIA). `selected: true` uses the group `style`, or the neutral active surface when `style` is omitted. Other segments stay `:secondary`. A per-segment `style:` raises `ArgumentError`. With `indicator: :slide`, every segment stays a button and `selected: true` sets `aria-pressed="true"`. |
+| `button` | slot | no | Creates a `FlatPack::Button::Component` via `text:`, `selected:`, and forwarded button args (`href:`, `type:`, `icon:`, `icon_only:`, Stimulus `data`, ARIA). `text:` is required. For `icon_only: true`, `text:` becomes the accessible name. `selected: true` uses the group `style`, or the neutral active surface when `style` is omitted. Other segments stay `:secondary`. A per-segment `style:` raises `ArgumentError`. With `indicator: :slide`, every segment stays a button and `selected: true` sets `aria-pressed="true"`. |
 
 ## Variants
 - Selected segment uses the group `style`. Omit `style:` for the neutral active surface (`.fp-button-current` on a secondary button).
@@ -44,6 +44,15 @@ Use Segmented Buttons for small mutually-related action sets such as view mode o
   <% group.button(text: "Day", selected: true) %>
   <% group.button(text: "Week") %>
   <% group.button(text: "Month") %>
+<% end %>
+```
+
+Icon segments forward Button `icon:` and `icon_only:`. `text:` stays required. With `icon_only: true` it is the accessible name.
+
+```erb
+<%= render FlatPack::SegmentedButtons::Component.new do |group| %>
+  <% group.button(text: "Square", icon: "aspect-square", selected: true) %>
+  <% group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true) %>
 <% end %>
 ```
 
