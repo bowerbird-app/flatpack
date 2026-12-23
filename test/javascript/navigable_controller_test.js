@@ -459,6 +459,33 @@ test('a real frame visit shows the loader and hides it when the frame loads', ()
   assertScreenIdle(loading, frame, element)
 })
 
+test('onFrameLoad applies screen chrome before it hides the loader', () => {
+  const {controller, frame, footer, loading, element} = buildController()
+  const save = new FakeNode('button')
+  save.textContent = 'Save'
+  frame.appendChild(screenNode('Edit image', {footer: save}))
+  controller.showLoading()
+
+  const calls = []
+  const applyScreenChrome = controller.applyScreenChrome.bind(controller)
+  const hideLoading = controller.hideLoading.bind(controller)
+  controller.applyScreenChrome = () => {
+    calls.push('applyScreenChrome')
+    applyScreenChrome()
+  }
+  controller.hideLoading = () => {
+    calls.push('hideLoading')
+    hideLoading()
+  }
+
+  controller.onFrameLoad({target: frame})
+
+  assert.deepEqual(calls.slice(0, 2), ['applyScreenChrome', 'hideLoading'])
+  assert.equal(footer.hidden, false)
+  assert.equal(footer.children[0], save)
+  assertScreenIdle(loading, frame, element)
+})
+
 test('a frame-targeted form submission shows the loader', () => {
   const form = new FakeNode('form')
   const plain = buildController()
