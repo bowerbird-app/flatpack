@@ -326,13 +326,13 @@ module FlatPack
       end
 
       def catalog_names
-        FlatPack::Heroicons.names(@variant) + FlatPack::BrandIcons.names(@variant)
+        FlatPack::Heroicons.names(@variant) + FlatPack::BrandIcons.names(@variant) + FlatPack::CustomIcons.names(@variant)
       end
 
       def catalog_bank
-        FlatPack::Heroicons.banks.fetch(@variant.to_s).merge(
-          FlatPack::BrandIcons.banks.fetch(@variant.to_s)
-        )
+        FlatPack::Heroicons.banks.fetch(@variant.to_s)
+          .merge(FlatPack::BrandIcons.banks.fetch(@variant.to_s))
+          .merge(FlatPack::CustomIcons.banks.fetch(@variant.to_s))
       end
 
       def validate!

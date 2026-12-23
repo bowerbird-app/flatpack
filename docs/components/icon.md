@@ -1,6 +1,6 @@
 # Icon
 
-Draw a Heroicon or a brand mark in the page. The paths are in the HTML. The browser does not load an icon map.
+Draw a Heroicon, a brand mark, or a custom icon in the page. The paths are in the HTML. The browser does not load an icon map.
 
 ## Purpose
 
@@ -8,7 +8,7 @@ Show a small status, action, or direction glyph inside another component.
 
 ## When to use
 
-Use Icon when a component needs a Heroicon or a brand mark. Pass `icon:` on components that already accept it. Use the `fp-red-dot` class when the glyph needs an unread mark.
+Use Icon when a component needs a Heroicon, a brand mark, or a custom icon. Pass `icon:` on components that already accept it. Use the `fp-red-dot` class when the glyph needs an unread mark.
 
 ## Class
 
@@ -18,7 +18,7 @@ Use Icon when a component needs a Heroicon or a brand mark. Pass `icon:` on comp
 
 | name | type | default | required | description |
 |---|---|---|---|---|
-| `name` | String or Symbol | none | yes | Heroicons 2.2.0 name, a brand mark (`github`, `instagram`, `x`), or a shorthand in `NAME_MAP` (`search` is `magnifying-glass`). Underscores become dashes. |
+| `name` | String or Symbol | none | yes | Heroicons 2.2.0 name, a brand mark (`github`, `instagram`, `x`), a custom icon (`aspect-tall`, `aspect-portrait`, `aspect-square`, `aspect-landscape`), or a shorthand in `NAME_MAP` (`search` is `magnifying-glass`). Underscores become dashes. |
 | `size` | Symbol | `:md` | no | One of `:sm`, `:md`, `:lg`, `:xl`. |
 | `variant` | Symbol or nil | `FlatPack.configuration.default_icon_variant` (`:outline`) | no | One of `:outline`, `:solid`, `:mini`, `:micro`. |
 | `animate` | Symbol or nil | `nil` | no | Optional `flat-pack--svg-motion` preset. |
@@ -46,6 +46,7 @@ None.
 <%= render FlatPack::Shared::IconComponent.new(name: :search, class: "fp-red-dot") %>
 <%= render FlatPack::Shared::IconComponent.new(name: "star", variant: :solid) %>
 <%= render FlatPack::Shared::IconComponent.new(name: "github") %>
+<%= render FlatPack::Shared::IconComponent.new(name: "aspect-square") %>
 ```
 
 An unknown name, after alias lookup, raises `ArgumentError` in development and test. In other environments it logs `[FlatPack] Unknown icon: "..."` and renders an empty SVG with the same size, viewBox, and variant attributes. An invalid size or variant raises in every environment.
@@ -62,5 +63,6 @@ The SVG is `aria-hidden="true"`. Name the control on the parent (button label, l
 
 - `FlatPack::Heroicons` (`lib/flat_pack/heroicons/paths.json`), generated from Heroicons 2.2.0 (MIT) with `npm run build:heroicons`.
 - `FlatPack::BrandIcons` (`lib/flat_pack/brand_icons/paths.json`) for `pinterest`, `facebook`, `instagram`, `x`, `linkedin`, `threads`, `tiktok`, `youtube`, `bluesky`, `whatsapp`, `reddit`, and `github`. Each name has `:outline`, `:solid`, `:mini`, and `:micro`.
+- `FlatPack::CustomIcons` (`lib/flat_pack/custom_icons/paths.json`) for `aspect-tall`, `aspect-portrait`, `aspect-square`, and `aspect-landscape`. Each name has `:outline`, `:solid`, `:mini`, and `:micro`. `square` still maps to `rectangle-stack`.
 - `flat-pack--svg-motion` when `animate` is set.
 - No `flat-pack--icon` controller. No `flat_pack/heroicons` pin.

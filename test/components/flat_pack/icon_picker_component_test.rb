@@ -101,6 +101,10 @@ module FlatPack
         assert_includes template, 'data-icon-name="arrow-right"'
         assert_includes template, 'data-icon-name="github"'
         assert_includes template, 'data-icon-name="instagram"'
+        assert_includes template, 'data-icon-name="aspect-tall"'
+        assert_includes template, 'data-icon-name="aspect-portrait"'
+        assert_includes template, 'data-icon-name="aspect-square"'
+        assert_includes template, 'data-icon-name="aspect-landscape"'
         outside = rendered_content.sub(template, "")
         assert_equal 2, outside.scan("<svg").size
       end
