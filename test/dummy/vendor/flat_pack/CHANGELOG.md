@@ -10,14 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.34] - 2026-12-23
+## [0.5.35] - 2026-12-23
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.33. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.33 keeps the same components.
+- Patch bump from 0.5.34. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.34 keeps the same components.
+
+## [0.5.34] - 2026-12-23
+
+### Added
+- `FlatPack::Modal::Component` takes an optional `aside` slot, `aside_position:` (`:left` or `:right`), and `aside_width:` (`:narrow`, `:third`, or `:half`). From `md` the pane sits full-bleed on that side. `:third` is the default and uses `33.333%` of the dialog. `:narrow` is `25%`. `:half` is `50%`. Below `md` the header stays first, then the pane as a rounded inset, then the body and footer. `--modal-aside-surface-color`, `--modal-aside-radius`, `--modal-aside-padding`, `--modal-aside-width`, `--modal-aside-width-narrow`, `--modal-aside-width-third`, and `--modal-aside-width-half` style the pane. Omit `aside` and the dialog markup stays as it is.
+
+### Upgrade notes
+- Patch bump from 0.5.33. Bump the gem. Hosts that copy `app/components/flat_pack/modal/component.rb`, `app/assets/stylesheets/flat_pack/application.css`, or `app/assets/stylesheets/flat_pack/variables.css` by hand should take those files. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.34.
+- Existing Modal calls keep the same markup. Pass `aside` when the dialog should split. `aside_position: :right` puts the pane on the end. `aside_width: :half` widens the pane to half the dialog. Do not combine `aside` with `navigable: true` or `padding: :none`.
 
 ## [0.5.33] - 2026-12-23
 

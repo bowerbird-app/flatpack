@@ -29,6 +29,15 @@ class GalleryEditorDemoTest < ActionDispatch::IntegrationTest
     assert_select "#stool-modal .fp-modal__close--overlay"
     assert_select "#gallery-editor[data-controller='flat-pack--modal flat-pack--navigable']"
     refute_includes response.body, 'id="basic-modal" data-controller="flat-pack--modal flat-pack--navigable"'
+    assert_select "#aside-left-modal [data-aside-position=left]"
+    assert_select "#aside-left-modal [data-aside-width=third]"
+    assert_select "#aside-left-modal .flat-pack-modal__aside", text: /People with access/
+    assert_select "#aside-right-modal [data-aside-position=right]"
+    assert_select "#aside-right-modal .flat-pack-modal__aside", text: /Folder details/
+    assert_select "#aside-half-modal [data-aside-width=half]"
+    assert_select "#aside-half-modal .flat-pack-modal__aside", text: /People with access/
+    basic_dialog = css_select("#basic-modal [role=dialog]").first["class"]
+    refute_includes basic_dialog, "fp-modal--split"
   end
 
   test "gallery screen wraps the matching turbo-frame" do

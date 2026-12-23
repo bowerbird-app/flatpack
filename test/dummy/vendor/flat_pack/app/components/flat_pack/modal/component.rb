@@ -6,10 +6,12 @@ module FlatPack
       renders_one :header
       renders_one :body
       renders_one :footer
+      renders_one :aside
 
       undef_method :with_header, :with_header_content
       undef_method :with_body, :with_body_content
       undef_method :with_footer, :with_footer_content
+      undef_method :with_aside, :with_aside_content
 
       def header(*args, **kwargs, &block)
         return get_slot(:header) if args.empty? && kwargs.empty? && !block_given?
@@ -27,6 +29,12 @@ module FlatPack
         return get_slot(:footer) if args.empty? && kwargs.empty? && !block_given?
 
         set_slot(:footer, nil, *args, **kwargs, &block)
+      end
+
+      def aside(*args, **kwargs, &block)
+        return get_slot(:aside) if args.empty? && kwargs.empty? && !block_given?
+
+        set_slot(:aside, nil, *args, **kwargs, &block)
       end
 
       # Tailwind CSS scanning requires these classes to be present as string literals.
@@ -49,6 +57,8 @@ module FlatPack
       ORIGINS = %i[center trigger].freeze
       ALIGNS = %i[center start].freeze
       PADDINGS = %i[default none].freeze
+      ASIDE_POSITIONS = %i[left right].freeze
+      ASIDE_WIDTHS = %i[narrow third half].freeze
       EDGE_INSET_CLASSES = [
         "p-[var(--modal-padding)]",
         "sm:p-[var(--modal-padding-wide)]"
@@ -78,6 +88,8 @@ module FlatPack
         align: :center,
         body_class: nil,
         padding: :default,
+        aside_position: :left,
+        aside_width: :third,
         **system_arguments
       )
         super(**system_arguments)
@@ -97,6 +109,8 @@ module FlatPack
         @align = (align || :center).to_sym
         @body_class = body_class
         @padding = padding.respond_to?(:to_sym) ? padding.to_sym : padding
+        @aside_position = aside_position.respond_to?(:to_sym) ? aside_position.to_sym : aside_position
+        @aside_width = aside_width.respond_to?(:to_sym) ? aside_width.to_sym : aside_width
 
         validate_id!
         validate_size!
@@ -109,11 +123,14 @@ module FlatPack
         validate_origin!
         validate_align!
         validate_padding!
+        validate_aside_position!
+        validate_aside_width!
         validate_edge_title!
       end
 
       def call
         validate_navigable_slots! if navigable?
+        validate_aside_slots! if aside?
 
         content_tag(:div, **backdrop_attributes) do
           safe_join([render_frost, render_dialog])
@@ -259,6 +276,7 @@ module FlatPack
                 render_live_region,
                 render_edge_title,
                 render_header_section || render_close_button_row,
+                render_aside_content,
                 render_body_content,
                 render_footer_content
               ].compact)
@@ -281,9 +299,7 @@ module FlatPack
             modal: "true"
           },
           class: dialog_classes,
-          data: {
-            "flat-pack--modal-target": "dialog"
-          },
+          data: dialog_data_attributes,
           tabindex: -1
         }
 
@@ -291,12 +307,21 @@ module FlatPack
         attributes
       end
 
+      def dialog_data_attributes
+        data = {"flat-pack--modal-target": "dialog"}
+        if aside?
+          data[:aside_position] = @aside_position
+          data[:aside_width] = @aside_width
+        end
+        data
+      end
+
       def dialog_classes
         classes(
           "pointer-events-auto",
           "relative",
-          "flex",
-          "flex-col",
+          aside? ? "fp-modal--split" : "flex",
+          aside? ? nil : "flex-col",
           page_scroll? ? nil : "min-h-0",
           page_scroll? ? nil : "fp-modal-dialog-cap",
           "w-full",
@@ -304,7 +329,7 @@ module FlatPack
           sticky_footer? ? "fp-modal-page-sticky" : nil,
           (page_scroll? && !align_start?) ? "sm:my-auto" : nil,
           size_classes,
-          *(edge_to_edge? ? nil : EDGE_INSET_CLASSES),
+          *((edge_to_edge? || aside?) ? nil : EDGE_INSET_CLASSES),
           "bg-[var(--modal-surface-color)]",
           "rounded-[var(--modal-radius)]",
           "shadow-lg",
@@ -450,6 +475,21 @@ module FlatPack
         attributes[:tabindex] = -1
         attributes[:data] = {"flat-pack--navigable-target": "title"}
         attributes
+      end
+
+      def render_aside_content
+        return nil unless aside?
+
+        content_tag(:div, aside.to_s.html_safe, class: aside_classes)
+      end
+
+      def aside_classes
+        classes(
+          "flat-pack-modal__aside",
+          "min-h-0",
+          "text-sm",
+          "text-[var(--modal-body-color)]"
+        )
       end
 
       def render_body_content
@@ -710,6 +750,18 @@ module FlatPack
         raise ArgumentError, "Invalid padding: #{@padding.inspect}. Must be one of: #{PADDINGS.join(", ")}"
       end
 
+      def validate_aside_position!
+        return if ASIDE_POSITIONS.include?(@aside_position)
+
+        raise ArgumentError, "Invalid aside_position: #{@aside_position.inspect}. Must be one of: #{ASIDE_POSITIONS.join(", ")}"
+      end
+
+      def validate_aside_width!
+        return if ASIDE_WIDTHS.include?(@aside_width)
+
+        raise ArgumentError, "Invalid aside_width: #{@aside_width.inspect}. Must be one of: #{ASIDE_WIDTHS.join(", ")}"
+      end
+
       def validate_edge_title!
         return unless edge_to_edge?
         return if @title.present?
@@ -750,6 +802,15 @@ module FlatPack
         return unless header?
 
         raise ArgumentError, "header slot is not used when navigable: true; screens supply the title"
+      end
+
+      def validate_aside_slots!
+        if navigable?
+          raise ArgumentError, "aside slot cannot be used with navigable: true"
+        end
+        return unless edge_to_edge?
+
+        raise ArgumentError, "aside slot cannot be used with padding: :none"
       end
     end
   end
