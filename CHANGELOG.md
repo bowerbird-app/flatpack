@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.35] - 2026-12-23
+
+### Changed
+- `FlatPack::Modal::Screen` and `flat_pack_modal_screen` draw registered page nav at `:md` when `page_nav: true` and `styles:` is omitted. `:primary` and `:secondary` stay ghost. `:destructive` stays danger. `variant: :outlined`, `style: :default`, and `collapse: :menu` stay the defaults. `FlatPack::PageNavRoleStyles::GHOST`, `SOLID`, and `QUIET` stay `:sm`. `PIN` stays `:md`.
+
+### Upgrade notes
+- Patch bump from 0.5.34. Bump the gem. Hosts that copy `app/components/flat_pack/modal/screen.rb` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.35.
+- Existing `page_nav: true` screens that omit `styles:` now render medium header buttons, matching the modal close and back controls. Pass `styles: FlatPack::PageNavRoleStyles::GHOST` to keep the previous small ghost buttons. Explicit `styles:` maps are unchanged.
+
 ## [0.5.34] - 2026-12-23
 
 ### Added
