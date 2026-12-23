@@ -266,6 +266,23 @@ module FlatPack
         end
       end
 
+      def test_custom_icons_render_in_every_variant
+        %w[aspect-tall aspect-portrait aspect-square aspect-landscape].each do |name|
+          FlatPack::CustomIcons::VARIANTS.each do |variant|
+            render_inline(IconComponent.new(name: name, variant: variant.to_sym))
+            inner = FlatPack::CustomIcons.fetch(variant, name)
+            assert_includes rendered_content, inner, "#{variant} #{name}"
+          end
+        end
+      end
+
+      def test_square_alias_still_maps_to_rectangle_stack
+        render_inline(IconComponent.new(name: "square"))
+
+        assert_heroicon "rectangle-stack"
+        refute_includes rendered_content, FlatPack::CustomIcons.fetch("outline", "aspect-square")
+      end
+
       # --- Extra HTML attributes -----------------------------------------------
 
       def test_accepts_extra_class

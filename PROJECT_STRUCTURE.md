@@ -212,6 +212,8 @@ flat_pack/
 │   │   ├── heroicons/
 │   │   ├── brand_icons.rb
 │   │   ├── brand_icons/
+│   │   ├── custom_icons.rb
+│   │   ├── custom_icons/
 │   │   ├── engine.rb
 │   │   ├── install_contract.rb
 │   │   ├── install_verifier.rb

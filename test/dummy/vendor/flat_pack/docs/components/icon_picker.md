@@ -77,5 +77,5 @@ The panel uses `position: fixed` and the same placement helper as Popover. It fl
 - The open panel is `position: fixed` at `--z-drawer` (70), the same level as Drawer.
 - Stimulus controller: `flat-pack--icon-picker`.
 - `flat_pack/icon_picker`, `flat_pack/positioning`, and `flat_pack/click_outside`.
-- Heroicon paths from `FlatPack::Heroicons`. The default catalog also lists brand marks from `FlatPack::BrandIcons`.
+- Heroicon paths from `FlatPack::Heroicons`. The default catalog also lists brand marks from `FlatPack::BrandIcons` and custom icons from `FlatPack::CustomIcons`.
 - Copy keys under `flatpack.icon_picker.*`.
