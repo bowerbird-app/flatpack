@@ -1,6 +1,6 @@
 <%= render FlatPack::PageTitle::Component.new(
   title: "Icons",
-  subtitle: "Heroicons drawn on the server."
+  subtitle: "Heroicons and brand marks drawn on the server."
 ) %>
 
 <section class="mb-12">
@@ -16,6 +16,72 @@
       <%= render FlatPack::Shared::IconComponent.new(name: :search) %>
       <%= render FlatPack::Shared::IconComponent.new(name: "bell", class: "fp-red-dot") %>
       <%= render FlatPack::Shared::IconComponent.new(name: "arrow-left") %>
+    </div>
+  <% end %>
+</section>
+
+<% brand_icons = {
+  "pinterest" => "Pinterest",
+  "facebook" => "Facebook",
+  "instagram" => "Instagram",
+  "x" => "X",
+  "linkedin" => "LinkedIn",
+  "threads" => "Threads",
+  "tiktok" => "TikTok",
+  "youtube" => "YouTube",
+  "bluesky" => "Bluesky",
+  "whatsapp" => "WhatsApp",
+  "reddit" => "Reddit",
+  "github" => "GitHub"
+} %>
+
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Brand marks", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do %>
+    <div class="flex flex-col gap-8 text-(--surface-content-color)">
+      <% { outline: "Outline", solid: "Solid", mini: "Mini", micro: "Micro" }.each do |variant, label| %>
+        <div>
+          <%= render FlatPack::Text::Component.new(text: label, size: :sm, style: :muted) %>
+          <div class="mt-3 flex flex-wrap items-end gap-5">
+            <%= render FlatPack::Shared::IconComponent.new(name: "heart", variant: variant, size: :lg) %>
+            <%= render FlatPack::Shared::IconComponent.new(name: "bell", variant: variant, size: :lg) %>
+            <% brand_icons.each do |name, title| %>
+              <div class="flex flex-col items-center gap-2">
+                <div class="flex items-end gap-2">
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :sm) %>
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :md) %>
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :lg) %>
+                </div>
+                <%= render FlatPack::Text::Component.new(text: title, size: :xs, style: :muted) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Brand marks in buttons", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do %>
+    <div class="flex flex-wrap items-center gap-3">
+      <% brand_icons.each do |name, title| %>
+        <%= render FlatPack::Button::Component.new(text: title, icon: name, style: :secondary) %>
+      <% end %>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-3">
+      <% brand_icons.each do |name, title| %>
+        <%= render FlatPack::Button::Component.new(
+          text: title,
+          icon: name,
+          icon_variant: :solid,
+          style: :secondary,
+          icon_only: true
+        ) %>
+      <% end %>
     </div>
   <% end %>
 </section>

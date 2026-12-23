@@ -3,6 +3,7 @@
 require "flat_pack/version"
 require "flat_pack/phone_countries"
 require "flat_pack/heroicons"
+require "flat_pack/brand_icons"
 require "flat_pack/class_merger"
 require "flat_pack/copy"
 require "flat_pack/engine"
