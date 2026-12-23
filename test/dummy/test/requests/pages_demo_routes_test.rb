@@ -550,6 +550,10 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "data-fp-armed=\"true\""
     assert_includes response.body, "Harbour take"
     assert_includes response.body, "flat-pack--trash-button"
+    assert_includes response.body, "trash-outlined-light"
+    assert_includes response.body, "trash-outlined-dark"
+    assert_includes response.body, "fp-trash-button--menu"
+    assert_includes response.body, "data-turbo-frame=\"_top\""
   end
 
   test "buttons related demos render after theme tokens" do

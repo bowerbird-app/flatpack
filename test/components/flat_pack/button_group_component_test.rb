@@ -61,6 +61,36 @@ module FlatPack
         assert_equal "false", page.find(".fp-button-group-menu")["data-open"]
       end
 
+      def test_collapse_menu_uses_trash_button_menu_row
+        render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+          group.button(FlatPack::TrashButton::Component.new(
+            url: "/takes/1",
+            turbo_frame: "_top",
+            timeout: 0
+          ))
+        end
+
+        assert_selector ".fp-button-group-menu__row .fp-trash-button"
+        refute_selector ".fp-button-group-menu__row .fp-trash-button--menu"
+        assert_selector ".fp-button-group-menu__panel .fp-trash-button--menu[data-flat-pack-dropdown-keep-open='true']"
+        assert_selector ".fp-button-group-menu__panel button.fp-trash-button__arm.fp-menu-row", text: "Trash"
+        assert_selector ".fp-button-group-menu__panel form[data-turbo-frame='_top']"
+        assert_selector ".fp-button-group-menu__panel button.fp-trash-button__confirm-btn", text: "Confirm"
+        assert_selector ".fp-button-group-menu__panel button.fp-trash-button__cancel-btn"
+      end
+
+      def test_overflow_menu_uses_trash_button_menu_row
+        render_inline(Component.new(visible: 1)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Edit", style: :secondary))
+          group.button(FlatPack::TrashButton::Component.new(url: "/takes/1", timeout: 0))
+        end
+
+        assert_selector ".fp-button-group__overflow .fp-trash-button--menu"
+        assert_selector ".fp-button-group__overflow button.fp-trash-button__arm.fp-menu-row", text: "Trash"
+        refute_selector ".fp-button-group > .fp-trash-button--menu"
+      end
+
       def test_collapse_menu_wires_aria
         render_inline(Component.new(collapse: :menu)) do |group|
           group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))

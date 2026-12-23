@@ -40,6 +40,7 @@ export default class extends Controller {
 
   cancel(event) {
     event?.preventDefault()
+    event?.stopPropagation()
     this.disarm({ focus: true })
   }
 
@@ -207,6 +208,7 @@ export default class extends Controller {
     if (event.key !== "Escape") return
 
     event.preventDefault()
+    event.stopPropagation()
     this.disarm({ focus: true })
   }
 
