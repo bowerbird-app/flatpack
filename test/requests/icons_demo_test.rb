@@ -13,4 +13,15 @@ class IconsDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, FlatPack::Heroicons.fetch("outline", "heart")
     refute_includes response.body, FlatPack::Heroicons.fetch("outline", "code-bracket-square")
   end
+
+  test "the icons demo draws the custom aspect frames" do
+    get "/demo/icons"
+
+    assert_response :success
+    assert_includes response.body, "Aspect frames"
+    assert_includes response.body, FlatPack::CustomIcons.fetch("outline", "aspect-tall")
+    assert_includes response.body, FlatPack::CustomIcons.fetch("solid", "aspect-square")
+    assert_includes response.body, FlatPack::CustomIcons.fetch("mini", "aspect-portrait")
+    assert_includes response.body, FlatPack::CustomIcons.fetch("micro", "aspect-landscape")
+  end
 end

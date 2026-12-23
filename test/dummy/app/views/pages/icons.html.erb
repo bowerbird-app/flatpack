@@ -1,6 +1,6 @@
 <%= render FlatPack::PageTitle::Component.new(
   title: "Icons",
-  subtitle: "Heroicons and brand marks drawn on the server."
+  subtitle: "Heroicons, brand marks, and custom frames drawn on the server."
 ) %>
 
 <section class="mb-12">
@@ -81,6 +81,96 @@
           style: :secondary,
           icon_only: true
         ) %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<% custom_icons = {
+  "aspect-tall" => "Tall",
+  "aspect-portrait" => "Portrait",
+  "aspect-square" => "Square",
+  "aspect-landscape" => "Landscape"
+} %>
+
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Aspect frames", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do %>
+    <div class="flex flex-col gap-8 text-(--surface-content-color)">
+      <% { outline: "Outline", solid: "Solid", mini: "Mini", micro: "Micro" }.each do |variant, label| %>
+        <div>
+          <%= render FlatPack::Text::Component.new(text: label, size: :sm, style: :muted) %>
+          <div class="mt-3 flex flex-wrap items-center gap-5">
+            <div class="flex flex-col items-center gap-2">
+              <div class="flex items-center gap-2">
+                <%= render FlatPack::Shared::IconComponent.new(name: "stop", variant: variant, size: :lg) %>
+                <%= render FlatPack::Shared::IconComponent.new(name: "photo", variant: variant, size: :lg) %>
+              </div>
+              <%= render FlatPack::Text::Component.new(text: "Heroicons", size: :xs, style: :muted) %>
+            </div>
+            <% custom_icons.each do |name, title| %>
+              <div class="flex flex-col items-center gap-2">
+                <div class="flex items-center gap-2">
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :sm) %>
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :md) %>
+                  <%= render FlatPack::Shared::IconComponent.new(name: name, variant: variant, size: :lg) %>
+                </div>
+                <%= render FlatPack::Text::Component.new(text: title, size: :xs, style: :muted) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>
+
+<section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Aspect frames in a compact switcher", anchor_link: true) %>
+
+  <%= render FlatPack::Card::Component.new do %>
+    <div class="flex flex-col gap-4">
+      <% { outline: "Outline", solid: "Solid", mini: "Mini", micro: "Micro" }.each do |variant, label| %>
+        <div class="flex flex-wrap items-center gap-3">
+          <%= render FlatPack::Text::Component.new(text: label, size: :sm, style: :muted) %>
+          <%= render FlatPack::ButtonGroup::Component.new(
+            data: {
+              controller: "segmented-buttons-demo",
+              segmented_buttons_demo_active_style_value: "primary",
+              segmented_buttons_demo_inactive_style_value: "secondary",
+              segmented_buttons_demo_active_press_class_value: FlatPack::Button::StyleRegistry.press_class(:primary),
+              segmented_buttons_demo_inactive_press_class_value: FlatPack::Button::StyleRegistry.press_class(:secondary)
+            }
+          ) do |group| %>
+            <% custom_icons.each_with_index do |(name, title), index| %>
+              <% group.button(FlatPack::Button::Component.new(
+                icon: name,
+                icon_variant: variant,
+                icon_only: true,
+                style: index.zero? ? :primary : :secondary,
+                aria: {pressed: index.zero?, label: title},
+                data: {segmented_buttons_demo_target: "button", action: "segmented-buttons-demo#activate"}
+              )) %>
+            <% end %>
+            <% group.button(FlatPack::Button::Component.new(
+              icon: "stop",
+              icon_variant: variant,
+              icon_only: true,
+              style: :secondary,
+              aria: {pressed: false, label: "Stop"},
+              data: {segmented_buttons_demo_target: "button", action: "segmented-buttons-demo#activate"}
+            )) %>
+            <% group.button(FlatPack::Button::Component.new(
+              icon: "photo",
+              icon_variant: variant,
+              icon_only: true,
+              style: :secondary,
+              aria: {pressed: false, label: "Photo"},
+              data: {segmented_buttons_demo_target: "button", action: "segmented-buttons-demo#activate"}
+            )) %>
+          <% end %>
+        </div>
       <% end %>
     </div>
   <% end %>
