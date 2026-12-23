@@ -269,6 +269,10 @@
   --card-featured-copy-min: var(--card-featured-copy-min);
   --card-featured-copy-gap: var(--card-featured-copy-gap);
   --card-featured-copy-padding: var(--card-featured-copy-padding);
+  --card-horizontal-media-max: var(--card-horizontal-media-max);
+  --card-horizontal-copy-min: var(--card-horizontal-copy-min);
+  --card-horizontal-copy-gap: var(--card-horizontal-copy-gap);
+  --card-horizontal-copy-padding: var(--card-horizontal-copy-padding);
   --card-hover-subtle-background-color: var(--card-hover-subtle-background-color);
   --card-hover-strong-border-color: var(--card-hover-strong-border-color);
   --card-hover-strong-shadow: var(--card-hover-strong-shadow);
@@ -1277,6 +1281,10 @@ input.flat-pack-input[type="search"]::-ms-reveal {
   --card-featured-copy-min: 18rem;
   --card-featured-copy-gap: var(--space-5);
   --card-featured-copy-padding: var(--space-6);
+  --card-horizontal-media-max: 14rem;
+  --card-horizontal-copy-min: 11rem;
+  --card-horizontal-copy-gap: var(--space-3);
+  --card-horizontal-copy-padding: var(--space-4);
   --empty-state-padding-y-sm: round(nearest, calc(var(--space-6) * var(--density)), 1px);
   --empty-state-padding-x-sm: round(nearest, calc(var(--space-3) * var(--density)), 1px);
   --empty-state-padding-y-md: round(nearest, calc((var(--space-6) + var(--space-4)) * var(--density)), 1px);

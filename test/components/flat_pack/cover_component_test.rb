@@ -160,7 +160,7 @@ module FlatPack
         refute_includes css, "justify-content: center"
         assert_includes css, "--flat-pack-surface-fill, var(--surface-background-color)"
         assert_includes css, "border-start-start-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));"
-        assert_includes css, ".fp-card--body-center:not(.fp-card--featured):has(> .fp-cover) > .flex-1"
+        assert_includes css, ".fp-card--body-center:not(.fp-card--featured, .fp-card--horizontal):has(> .fp-cover) > .flex-1"
         assert_includes css, "text-align: center;"
         refute_includes css, ".fp-cover {\n  overflow: hidden"
       end

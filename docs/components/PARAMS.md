@@ -9,7 +9,7 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Color / semantic appearance | `style` | `:default`, `:primary`, `:success`, `:warning`, `:danger`, `:info`, and other visual schemes. Heading and Text ink is only `:default` (`--surface-content-color`), `:muted` (`--surface-muted-content-color`), or `:primary` (`--color-primary`). |
 | Card colour fill | `background` | Card and Card Stat. `:default`, `:none`, `:shaded`, `:brand`, `:brand_subtle`, `:gradient`. Not a raw colour. `:none` is transparent and inherits text. Card `shadow`, `border`, and `hover` are separate. |
 | Literal CSS colour | `color` | ColorSwatch fill and RadioGroup `variant: :swatches` option fill. Not semantic `style`. |
-| Structural / layout shape | `variant` | Layout or composition choices such as `:underline` vs `:pills`, `:centered` vs `:split`. Picker uses `:default` (panel chrome) and `:flush` (embedded, no chrome). Card uses `:default` (stacked), `:featured` (square cover beside copy), and `:overlay` (full-bleed photo behind the slots). |
+| Structural / layout shape | `variant` | Layout or composition choices such as `:underline` vs `:pills`, `:centered` vs `:split`. Picker uses `:default` (panel chrome) and `:flush` (embedded, no chrome). Card uses `:default` (stacked), `:featured` (square cover beside copy), `:horizontal` (compact square cover beside copy), and `:overlay` (full-bleed photo behind the slots). |
 | Navigation destination | `href` | User-facing links the visitor clicks to go somewhere |
 | Turbo Frame source | `src` | Navigable Modal (and later Drawer) lazy-load URL. Not a clickable `href`. Embed and Floating frame `src` are the iframe URL. Media `src` is the image URL. |
 | Data / form endpoint | `url` or `*_url` | Search, upload, reorder, form submit, and other non-navigation URLs. Button and TrashButton use `url` for the form action. |
@@ -195,7 +195,7 @@ Planned family docs live under `docs/components/billing*.md`. When implementing 
 
 ## Do not mix
 
-- Do not use `variant`, `type`, `theme`, or `scheme` for color. Use `style`. Card colour fill is `background`. Card shadow, border width, and hover are `shadow`, `border`, and `hover`. Card `variant` is `:default`, `:featured` (the cover layout), or `:overlay` (the photo behind the slots), not a colour. The overlay wash is `scrim:`. Do not pass Card `:featured` or `:overlay` to Hero. Hero overlay contrast uses `on`, because `style` is the HTML attribute on the section.
+- Do not use `variant`, `type`, `theme`, or `scheme` for color. Use `style`. Card colour fill is `background`. Card shadow, border width, and hover are `shadow`, `border`, and `hover`. Card `variant` is `:default`, `:featured` (the cover layout), `:horizontal` (the compact split), or `:overlay` (the photo behind the slots), not a colour. The overlay wash is `scrim:`. Do not pass Card `:featured` or `:overlay` to Hero. Hero overlay contrast uses `on`, because `style` is the HTML attribute on the section.
 - Do not use `url` for a clickable navigation destination. Use `href`. On Button, DropdownItem, and a Plan Picker item, do not pass `href` and `url` together. `href` navigates. `url` submits a form.
 - Do not pass Button, DropdownItem, or Plan Picker `params:` without `url:`. `params` is the hidden-field hash, not a grab-bag of component options. DropdownItem `method:` needs `url:`.
 - Do not use `label` for the visible string of a compact control. Use `text`. Copy Button is the exception: `text` is the clipboard string and `label` is the visible label.
