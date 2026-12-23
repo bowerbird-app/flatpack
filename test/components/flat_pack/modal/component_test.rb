@@ -780,6 +780,7 @@ module FlatPack
         assert_includes dialog[:class], "p-[var(--modal-padding)]"
         refute_includes dialog[:class], "fp-modal--split"
         assert_nil dialog["data-aside-position"]
+        assert_nil dialog["data-aside-width"]
         assert_no_selector ".flat-pack-modal__aside"
       end
 
@@ -795,6 +796,7 @@ module FlatPack
         refute_includes dialog[:class], "flex-col"
         refute_includes dialog[:class], "p-[var(--modal-padding)]"
         assert_equal "left", dialog["data-aside-position"]
+        assert_equal "third", dialog["data-aside-width"]
         assert_selector ".flat-pack-modal__aside", text: "People with access"
         assert_selector ".flat-pack-modal__header"
         assert_selector ".flat-pack-modal__body", text: "Invite someone by email."
@@ -825,6 +827,44 @@ module FlatPack
         end
 
         assert_equal "Invalid aside_position: :top. Must be one of: left, right", error.message
+      end
+
+      def test_aside_width_narrow_sets_the_split_width
+        render_inline(Component.new(id: "share-modal", title: "Share folder", aside_width: :narrow)) do |component|
+          component.aside { "People with access" }
+          component.body { "Invite someone by email." }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_equal "narrow", dialog["data-aside-width"]
+      end
+
+      def test_aside_width_third_is_the_default_split_width
+        render_inline(Component.new(id: "share-modal", title: "Share folder", aside_width: :third)) do |component|
+          component.aside { "People with access" }
+          component.body { "Invite someone by email." }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_equal "third", dialog["data-aside-width"]
+      end
+
+      def test_aside_width_half_sets_the_split_width
+        render_inline(Component.new(id: "share-modal", title: "Share folder", aside_width: :half)) do |component|
+          component.aside { "People with access" }
+          component.body { "Invite someone by email." }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_equal "half", dialog["data-aside-width"]
+      end
+
+      def test_invalid_aside_width_raises
+        error = assert_raises(ArgumentError) do
+          Component.new(id: "share-modal", title: "Share folder", aside_width: :wide)
+        end
+
+        assert_equal "Invalid aside_width: :wide. Must be one of: narrow, third, half", error.message
       end
 
       def test_aside_with_navigable_raises

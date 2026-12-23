@@ -32,6 +32,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
 | `padding` | Symbol | `:default` | no | `:default` or `:none`. `:default` keeps the dialog padding and the body's top padding. `:none` drops both so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay, so the media is clipped to the corners. Anything else raises `ArgumentError`. `title` is required with `:none`. |
 | `aside_position` | Symbol | `:left` | no | Side of the `aside` pane from the `md` breakpoint. `:left` or `:right`. Anything else raises `ArgumentError`. Ignored when the `aside` slot is empty. |
+| `aside_width` | Symbol | `:third` | no | Width of the `aside` pane from the `md` breakpoint. `:narrow` is `25%`, `:third` is `33.333%`, `:half` is `50%`. Anything else raises `ArgumentError`. Ignored when the `aside` slot is empty. Below `md` the pane stays a full-width inset. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
 
 ## Slots
@@ -49,7 +50,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 - Origin variants via `origin` (`:center`, `:trigger`).
 - Alignment variants via `align` (`:center`, `:start`).
 - Padding variants via `padding` (`:default`, `:none`).
-- Split layout via the `aside` slot and `aside_position` (`:left`, `:right`).
+- Split layout via the `aside` slot, `aside_position` (`:left`, `:right`), and `aside_width` (`:narrow`, `:third`, `:half`).
 
 ## Example
 ```erb
@@ -104,14 +105,15 @@ A picture or clip that should meet the corners. `padding: :none` drops the dialo
 <% end %>
 ```
 
-A side pane for people, filters, or a short summary. Omit `aside` and the dialog stays the stacked card. From `md` the pane runs to the top, bottom, and outer edge, clipped by `--modal-radius`. Below `md` the header stays first, then the pane sits as a rounded inset, then the body and footer. `--modal-aside-surface-color`, `--modal-aside-radius`, `--modal-aside-padding`, and `--modal-aside-width` style the pane.
+A side pane for people, filters, or a short summary. Omit `aside` and the dialog stays the stacked card. From `md` the pane runs to the top, bottom, and outer edge, clipped by `--modal-radius`. `aside_width: :third` is the default (`33.333%`). `:narrow` is `25%`. `:half` is `50%`. Below `md` the header stays first, then the pane sits as a rounded inset, then the body and footer. `--modal-aside-surface-color`, `--modal-aside-radius`, `--modal-aside-padding`, `--modal-aside-width`, `--modal-aside-width-narrow`, `--modal-aside-width-third`, and `--modal-aside-width-half` style the pane. A theme or host can still override `--modal-aside-width`.
 
 ```erb
 <%= render FlatPack::Modal::Component.new(
   id: "share-modal",
   title: "Share folder",
   size: :xl,
-  aside_position: :left
+  aside_position: :left,
+  aside_width: :third
 ) do |modal| %>
   <% modal.aside do %>
     <p class="text-sm">People with access</p>
@@ -123,6 +125,25 @@ A side pane for people, filters, or a short summary. Omit `aside` and the dialog
 
   <% modal.footer do %>
     <%= render FlatPack::Button::Component.new(text: "Done") %>
+  <% end %>
+<% end %>
+```
+
+`aside_width: :half` gives the pane half the dialog from `md`:
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "share-half-modal",
+  title: "Share folder",
+  size: :xl,
+  aside_width: :half
+) do |modal| %>
+  <% modal.aside do %>
+    <p class="text-sm">People with access</p>
+  <% end %>
+
+  <% modal.body do %>
+    <p class="text-sm">Invite someone by email.</p>
   <% end %>
 <% end %>
 ```

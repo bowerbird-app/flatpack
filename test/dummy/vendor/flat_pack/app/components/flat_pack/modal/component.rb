@@ -58,6 +58,7 @@ module FlatPack
       ALIGNS = %i[center start].freeze
       PADDINGS = %i[default none].freeze
       ASIDE_POSITIONS = %i[left right].freeze
+      ASIDE_WIDTHS = %i[narrow third half].freeze
       EDGE_INSET_CLASSES = [
         "p-[var(--modal-padding)]",
         "sm:p-[var(--modal-padding-wide)]"
@@ -88,6 +89,7 @@ module FlatPack
         body_class: nil,
         padding: :default,
         aside_position: :left,
+        aside_width: :third,
         **system_arguments
       )
         super(**system_arguments)
@@ -108,6 +110,7 @@ module FlatPack
         @body_class = body_class
         @padding = padding.respond_to?(:to_sym) ? padding.to_sym : padding
         @aside_position = aside_position.respond_to?(:to_sym) ? aside_position.to_sym : aside_position
+        @aside_width = aside_width.respond_to?(:to_sym) ? aside_width.to_sym : aside_width
 
         validate_id!
         validate_size!
@@ -121,6 +124,7 @@ module FlatPack
         validate_align!
         validate_padding!
         validate_aside_position!
+        validate_aside_width!
         validate_edge_title!
       end
 
@@ -305,7 +309,10 @@ module FlatPack
 
       def dialog_data_attributes
         data = {"flat-pack--modal-target": "dialog"}
-        data[:aside_position] = @aside_position if aside?
+        if aside?
+          data[:aside_position] = @aside_position
+          data[:aside_width] = @aside_width
+        end
         data
       end
 
@@ -747,6 +754,12 @@ module FlatPack
         return if ASIDE_POSITIONS.include?(@aside_position)
 
         raise ArgumentError, "Invalid aside_position: #{@aside_position.inspect}. Must be one of: #{ASIDE_POSITIONS.join(", ")}"
+      end
+
+      def validate_aside_width!
+        return if ASIDE_WIDTHS.include?(@aside_width)
+
+        raise ArgumentError, "Invalid aside_width: #{@aside_width.inspect}. Must be one of: #{ASIDE_WIDTHS.join(", ")}"
       end
 
       def validate_edge_title!

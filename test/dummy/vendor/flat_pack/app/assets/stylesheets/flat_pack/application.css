@@ -3019,6 +3019,14 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
 }
 
 @media (min-width: 768px) {
+  .fp-modal--split[data-aside-width="narrow"] {
+    --modal-aside-width: var(--modal-aside-width-narrow);
+  }
+
+  .fp-modal--split[data-aside-width="half"] {
+    --modal-aside-width: var(--modal-aside-width-half);
+  }
+
   .fp-modal--split {
     padding: 0;
     grid-template-rows: auto minmax(0, 1fr) auto;

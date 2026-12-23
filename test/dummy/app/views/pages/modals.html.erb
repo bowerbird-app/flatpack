@@ -921,7 +921,7 @@
   <%= render FlatPack::SectionTitle::Component.new(
     title: "Side pane",
     anchor_link: true,
-    subtitle: "A split dialog. The pane sits left or right on a wide screen, and stacks under the title on a phone."
+    subtitle: "A split dialog. The pane sits left or right on a wide screen, and stacks under the title on a phone. aside_width is :third by default, or :half."
   ) %>
   <div class="mb-4 flex flex-wrap gap-3">
     <%= render FlatPack::Button::Component.new(
@@ -934,12 +934,18 @@
       style: :secondary,
       data: {action: "click->flat-pack--modal#open", "modal-id": "aside-right-modal"}
     ) %>
+    <%= render FlatPack::Button::Component.new(
+      text: "Share, pane half",
+      style: :secondary,
+      data: {action: "click->flat-pack--modal#open", "modal-id": "aside-half-modal"}
+    ) %>
   </div>
 
   <%= render FlatPack::Modal::Component.new(
     id: "aside-left-modal",
     title: "Share folder",
-    size: :xl
+    size: :xl,
+    aside_width: :third
   ) do |modal| %>
     <% modal.aside do %>
       <p class="font-medium text-[var(--surface-content-color)]">People with access</p>
@@ -999,13 +1005,47 @@
     <% end %>
   <% end %>
 
+  <%= render FlatPack::Modal::Component.new(
+    id: "aside-half-modal",
+    title: "Share folder",
+    size: :xl,
+    aside_width: :half
+  ) do |modal| %>
+    <% modal.aside do %>
+      <p class="font-medium text-[var(--surface-content-color)]">People with access</p>
+      <ul class="mt-3 space-y-2 text-[var(--surface-muted-content-color)]">
+        <li>Alex Chen, owner</li>
+        <li>Samira Patel, can edit</li>
+        <li>Jonah Miles, can view</li>
+      </ul>
+    <% end %>
+    <% modal.body do %>
+      <p class="text-[var(--surface-content-color)]">
+        Invite someone by email. They get a link to this folder.
+      </p>
+    <% end %>
+    <% modal.footer do %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Cancel",
+        style: :secondary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Send invite",
+        style: :primary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+    <% end %>
+  <% end %>
+
   <%= render FlatPack::CodeBlock::Component.new(
     code: CGI.unescapeHTML(<<~'CODE')
       &lt;%= render FlatPack::Modal::Component.new(
         id: "share-modal",
         title: "Share folder",
         size: :xl,
-        aside_position: :left
+        aside_position: :left,
+        aside_width: :third
       ) do |modal| %&gt;
         &lt;% modal.aside do %&gt;
           People with access
@@ -1038,6 +1078,6 @@
       <%= render FlatPack::Link::Component.new(href: demo_page_nav_modal_path) do %>Packing list<% end %>.
     <% end %>
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Edge to edge:</strong> Pass <code>padding: :none</code> when a picture or clip should meet the corners.<% end %>
-    <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Side pane:</strong> Pass an <code>aside</code> slot. <code>aside_position</code> is <code>:left</code> or <code>:right</code>.<% end %>
+    <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Side pane:</strong> Pass an <code>aside</code> slot. <code>aside_position</code> is <code>:left</code> or <code>:right</code>. <code>aside_width</code> is <code>:narrow</code>, <code>:third</code>, or <code>:half</code>.<% end %>
   <% end %>
 </section>
