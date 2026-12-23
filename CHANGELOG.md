@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+
+## [0.5.38] - 2026-12-24
+
 ### Fixed
 - `FlatPack::SegmentedButtons::Component` renders each button slot through ViewComponent, so `icon:` and `icon_only: true` segments, including `FlatPack::CustomIcons` names such as `aspect-square`, paint their SVG in both the joined group and `indicator: :slide`.
 
-### Changed
-- The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+### Upgrade notes
+- Patch bump from 0.5.37. Bump the gem. Hosts that copy `app/components/flat_pack/segmented_buttons/component.rb` by hand should take that file. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.38.
+- Existing text-only SegmentedButtons keep the same markup. `icon:` and `icon_only: true` segments now paint SVG without a private `view_context` workaround.
 
 ## [0.5.37] - 2026-12-24
 
