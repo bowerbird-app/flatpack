@@ -10,14 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.37] - 2026-12-23
+## [0.5.38] - 2026-12-23
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.36. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.36 keeps the same components.
+- Patch bump from 0.5.37. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.37 keeps the same components.
+
+## [0.5.37] - 2026-12-24
+
+### Fixed
+- Navigable `FlatPack::Modal` screens no longer grow by the header-action or footer slot height during a Turbo Frame swap. Kit CSS hides `[data-fp-screen-header-actions]` and `[data-fp-screen-footer]` while they sit in `[data-flat-pack--navigable-target="frame"]`. `flat-pack--navigable` moves those slots into the dialog chrome before it shows the loaded screen. Standalone `FlatPack::Modal::Screen` renders outside a navigable frame are unchanged.
+
+### Upgrade notes
+- Patch bump from 0.5.36. Bump the gem. Hosts that copy `app/assets/stylesheets/flat_pack/application.css` or `app/javascript/flat_pack/controllers/navigable_controller.js` by hand should take those files. Do not rebuild Tailwind. Reload kit JS. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.37.
 
 ## [0.5.36] - 2026-12-24
 

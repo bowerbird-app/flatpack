@@ -284,6 +284,8 @@ A control that opens the dialog can set `data-modal-title` on the same element a
 
 While a screen loads, title and text skeletons sit over the body. A request with `X-Sec-Purpose: prefetch` does not show that skeleton. Hovering a link inside the frame is that request, and the current screen stays put. The skeleton shows for a frame visit and for a form aimed at the frame, then hides when the frame loads. If the frame request fails (missing frame, network, or non-2xx), an error state with **Try again** is shown. A prefetch failure does not show that error.
 
+`[data-fp-screen-header-actions]` and `[data-fp-screen-footer]` stay in the frame markup until `flat-pack--navigable` moves their children into the dialog header and footer. Kit CSS sets those slots to `display: none` while they are inside `[data-flat-pack--navigable-target="frame"]`, so the dialog does not grow by the slot height during the swap. A standalone `FlatPack::Modal::Screen` outside that frame still shows the slots in place.
+
 Navigation lives in `flat-pack--navigable`, attached next to `flat-pack--modal` only when `navigable: true`. Drawer can reuse that controller later. `header` and `body` slots are invalid with `navigable: true`; screens supply title, body, and actions.
 
 ## Open and close events
