@@ -217,7 +217,7 @@ test('cancel restores rest and focuses the trash button', async () => {
   controller.arm({ preventDefault() {}, stopPropagation() {} })
   await new Promise((resolve) => setTimeout(resolve, 0))
 
-  controller.cancel({ preventDefault() {} })
+  controller.cancel({ preventDefault() {}, stopPropagation() {} })
 
   assert.equal(controller.armedValue, false)
   assert.equal(arm.focused, true)
@@ -232,7 +232,7 @@ test('escape and outside pointer restore rest', async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
   arm.focused = false
 
-  ;[...listeners.keydown].forEach((handler) => handler({ key: 'Escape', preventDefault() {} }))
+  ;[...listeners.keydown].forEach((handler) => handler({ key: 'Escape', preventDefault() {}, stopPropagation() {} }))
   assert.equal(controller.armedValue, false)
   assert.equal(arm.focused, true)
 

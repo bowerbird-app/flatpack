@@ -76,6 +76,8 @@ module FlatPack
         assert_includes trash, "max-width: var(--fp-trash-button-size)"
         refute_includes trash, "scale("
         refute_includes trash, "transform:"
+        assert_includes trash, ".fp-trash-button--menu .fp-trash-button__arm:is(:hover, :focus-visible):not(:disabled)"
+        assert_includes trash, "color: var(--color-danger-background-color)"
       end
 
       def test_armed_starts_in_confirm_state
@@ -176,6 +178,121 @@ module FlatPack
         render_inline(Component.new(timeout: false))
 
         assert_selector ".fp-trash-button[data-flat-pack--trash-button-timeout-value='0']"
+      end
+
+      def test_style_applies_to_arm_and_cancel_and_keeps_confirm_danger
+        render_inline(Component.new(style: :ghost, text: "Trash"))
+
+        assert_selector "button.fp-trash-button__arm[data-fp-style='ghost']"
+        assert_selector "button.fp-trash-button__cancel-btn[data-fp-style='ghost']"
+        assert_selector "button.fp-trash-button__confirm-btn[data-fp-style='danger']"
+      end
+
+      def test_nil_style_is_default
+        render_inline(Component.new(style: nil))
+
+        assert_selector "button.fp-trash-button__arm[data-fp-style='default']"
+        assert_selector "button.fp-trash-button__cancel-btn[data-fp-style='default']"
+      end
+
+      def test_rejects_unknown_style
+        error = assert_raises(ArgumentError) { Component.new(style: :stacked) }
+        assert_equal FlatPack::Button::StyleRegistry.invalid_style_message(:stacked), error.message
+      end
+
+      def test_turbo_frame_top_lands_on_the_confirm_form
+        render_inline(Component.new(url: "/takes/1", turbo_frame: "_top"))
+
+        assert_selector "form.contents[data-turbo='true'][data-turbo-frame='_top']"
+        assert_selector "form.contents[data-flat-pack--trash-button-target='form']"
+      end
+
+      def test_form_data_merges_onto_the_confirm_form
+        render_inline(Component.new(
+          url: "/takes/1",
+          form_data: {turbo_frame: "screen", controller: "take-delete"}
+        ))
+
+        assert_selector "form.contents[data-turbo='true'][data-turbo-frame='screen'][data-controller='take-delete']"
+        assert_selector "form.contents[data-flat-pack--trash-button-target='form']"
+      end
+
+      def test_form_data_can_override_turbo
+        render_inline(Component.new(url: "/takes/1", form_data: {turbo: false}))
+
+        assert_selector "form.contents[data-turbo='false']"
+        assert_selector "form.contents[data-flat-pack--trash-button-target='form']"
+      end
+
+      def test_turbo_frame_wins_over_form_data_frame
+        render_inline(Component.new(
+          url: "/takes/1",
+          turbo_frame: "_top",
+          form_data: {turbo_frame: "screen"}
+        ))
+
+        assert_selector "form.contents[data-turbo-frame='_top']"
+        refute_selector "form.contents[data-turbo-frame='screen']"
+      end
+
+      def test_form_data_cannot_drop_the_stimulus_form_target
+        render_inline(Component.new(
+          url: "/takes/1",
+          form_data: {"flat-pack--trash-button-target": "other"}
+        ))
+
+        assert_selector "form.contents[data-flat-pack--trash-button-target='form']"
+      end
+
+      def test_nil_form_data_keeps_the_default_turbo_form
+        render_inline(Component.new(url: "/takes/1", form_data: nil))
+
+        assert_selector "form.contents[data-turbo='true']"
+        assert_selector "form.contents[data-flat-pack--trash-button-target='form']"
+      end
+
+      def test_rejects_form_data_that_is_not_a_hash
+        error = assert_raises(ArgumentError) { Component.new(form_data: "turbo") }
+        assert_match(/form_data must be a Hash or nil/, error.message)
+      end
+
+      def test_menu_row_is_a_full_width_two_step_row
+        component = Component.new(
+          url: "/takes/1",
+          turbo_frame: "_top",
+          form_data: {controller: "take-delete"},
+          id: "wide-trash"
+        )
+        render_inline(component)
+
+        html = component.menu_row
+        fragment = Nokogiri::HTML.fragment(html)
+
+        root = fragment.at_css(".fp-trash-button")
+        refute_nil root
+        assert_equal "true", root["data-fp-menu"]
+        assert_equal "true", root["data-flat-pack-dropdown-keep-open"]
+        assert_nil root["id"]
+        assert fragment.at_css("button.fp-trash-button__arm.fp-menu-row")
+        assert_includes fragment.at_css("button.fp-trash-button__arm").text, "Trash"
+        refute fragment.at_css("button.fp-trash-button__arm")["class"].to_s.include?("fp-hit-target")
+        form = fragment.at_css("form")
+        assert_equal "_top", form["data-turbo-frame"]
+        assert_equal "take-delete", form["data-controller"]
+        assert_equal "form", form["data-flat-pack--trash-button-target"]
+        assert fragment.at_css("button.fp-trash-button__confirm-btn[data-fp-style='danger']")
+        assert fragment.at_css("button.fp-trash-button__cancel-btn")
+        refute_includes html, "window.confirm"
+      end
+
+      def test_menu_row_does_not_change_the_wide_render
+        component = Component.new(id: "wide-trash")
+        render_inline(component)
+        component.menu_row
+
+        assert_selector "#wide-trash.fp-trash-button"
+        refute_selector ".fp-trash-button--menu"
+        assert_selector "button.fp-trash-button__arm.fp-hit-target"
       end
     end
   end

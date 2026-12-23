@@ -7,6 +7,7 @@ module FlatPack
       EXPANDS = %i[right left].freeze
       METHODS = %i[delete post put patch get].freeze
       DEFAULT_TIMEOUT = 4000
+      FORM_TARGET = "flat-pack--trash-button-target"
 
       def initialize(
         text: nil,
@@ -17,6 +18,9 @@ module FlatPack
         size: :md,
         timeout: DEFAULT_TIMEOUT,
         armed: false,
+        style: :default,
+        turbo_frame: nil,
+        form_data: {},
         **system_arguments
       )
         super(**system_arguments)
@@ -27,6 +31,9 @@ module FlatPack
         @size = size.to_sym
         @timeout = normalize_timeout(timeout)
         @armed = armed == true
+        @style = normalize_style!(style)
+        @turbo_frame = turbo_frame.to_s.presence
+        @form_data = normalize_form_data!(form_data)
 
         if url
           @url = FlatPack::AttributeSanitizer.sanitize_url(url)
@@ -41,21 +48,29 @@ module FlatPack
       end
 
       def call
-        content_tag(:div, **root_attributes) do
+        render_control(menu: false)
+      end
+
+      def menu_row
+        render_control(menu: true)
+      end
+
+      private
+
+      def render_control(menu:)
+        content_tag(:div, **root_attributes(menu: menu)) do
           safe_join([
-            render_primary,
+            render_primary(menu: menu),
             render_cancel_slot,
             render_live_region
           ])
         end
       end
 
-      private
-
-      def render_primary
+      def render_primary(menu:)
         content_tag(:div, class: "fp-trash-button__primary", data: {"flat-pack--trash-button-target": "primary"}) do
           safe_join([
-            content_tag(:div, **rest_attributes) { render_arm_button },
+            content_tag(:div, **rest_attributes) { render_arm_button(menu: menu) },
             content_tag(:div, **armed_attributes) { render_confirm_control }
           ])
         end
@@ -79,21 +94,25 @@ module FlatPack
         )
       end
 
-      def render_arm_button
+      def render_arm_button(menu:)
         render FlatPack::Button::Component.new(
           text: arm_text,
           icon: "trash",
-          icon_only: icon_only?,
+          icon_only: menu ? false : icon_only?,
           size: @size,
-          style: :default,
+          style: @style,
           type: "button",
-          class: "fp-trash-button__arm",
+          class: arm_classes(menu: menu),
           data: {
             action: "click->flat-pack--trash-button#arm",
             "flat-pack--trash-button-target": "arm"
           },
           aria: {expanded: @armed ? "true" : "false"}
         )
+      end
+
+      def arm_classes(menu:)
+        menu ? "fp-trash-button__arm fp-menu-row" : "fp-trash-button__arm"
       end
 
       def render_confirm_control
@@ -129,7 +148,7 @@ module FlatPack
           icon: "x-mark",
           icon_only: true,
           size: @size,
-          style: :default,
+          style: @style,
           type: "button",
           class: "fp-trash-button__cancel-btn",
           data: {
@@ -139,7 +158,7 @@ module FlatPack
         )
       end
 
-      def root_attributes
+      def root_attributes(menu:)
         attrs = merge_attributes(
           class: "fp-trash-button",
           role: "group",
@@ -156,7 +175,21 @@ module FlatPack
           }
         )
         attrs[:aria] = {label: arm_text}.merge(attrs[:aria] || {})
+        apply_menu_root!(attrs) if menu
         attrs
+      end
+
+      def apply_menu_root!(attrs)
+        attrs.delete(:id)
+        attrs.delete("id")
+        attrs[:class] = [attrs[:class], "fp-trash-button--menu"].compact.join(" ")
+        attrs[:data] = merge_data_attributes(
+          attrs[:data],
+          {
+            fp_menu: "true",
+            flat_pack_dropdown_keep_open: true
+          }
+        )
       end
 
       def rest_attributes
@@ -192,11 +225,20 @@ module FlatPack
           method: form_http_method,
           accept_charset: "UTF-8",
           class: "contents",
-          data: {
-            turbo: true,
-            "flat-pack--trash-button-target": "form"
-          }
+          data: form_data_attributes
         }
+      end
+
+      def form_data_attributes
+        data = {turbo: true}.merge(@form_data)
+        frame = @turbo_frame.presence || data[:turbo_frame].presence
+        data.delete(:turbo_frame)
+        data[:turbo_frame] = frame if frame.present?
+        data.delete(FORM_TARGET)
+        data.delete(:flat_pack__trash_button_target)
+        data.delete("flat_pack__trash_button_target")
+        data[FORM_TARGET] = "form"
+        data
       end
 
       def form_http_method
@@ -245,6 +287,26 @@ module FlatPack
         raise ArgumentError, "timeout must be a non-negative integer" if value.negative?
 
         value
+      end
+
+      def normalize_style!(style)
+        name = style.nil? ? :default : style.to_sym
+        return name if FlatPack::Button::StyleRegistry.known?(name)
+
+        raise ArgumentError, FlatPack::Button::StyleRegistry.invalid_style_message(name)
+      end
+
+      def normalize_form_data!(form_data)
+        return {} if form_data.nil?
+        raise ArgumentError, "form_data must be a Hash or nil" unless form_data.is_a?(Hash)
+
+        form_data.each_with_object({}) do |(key, value), memo|
+          memo[normalize_data_key(key)] = value
+        end
+      end
+
+      def normalize_data_key(key)
+        key.to_s.tr("-", "_").to_sym
       end
 
       def validate_size!
