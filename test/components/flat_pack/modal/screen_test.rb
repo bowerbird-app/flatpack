@@ -67,15 +67,16 @@ module FlatPack
         refute_includes omitted, "Share"
       end
 
-      def test_page_nav_defaults_to_ghost_sm_outlined_menu
+      def test_page_nav_defaults_to_ghost_md_outlined_menu
         view = register_share
         view.register_page_nav "Delete", "/delete", role: :destructive
         render_inline(Screen.new(modal_id: "weekender", title: "Weekender", page_nav: true)) { "List" }
 
         assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu[data-collapse-at='768']"
         assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu__row.fp-button-group--outlined[data-fp-style=default]"
-        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-sm", text: "Share"
-        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=danger].fp-control-size-sm", text: "Delete"
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-md", text: "Share"
+        assert_selector "[data-fp-screen-header-actions] a[data-fp-style=danger].fp-control-size-md", text: "Delete"
+        refute_selector "[data-fp-screen-header-actions] .fp-control-size-sm"
         assert_selector "[data-fp-screen-header-actions] .fp-button-group-menu__trigger[aria-label=Menu]"
         refute_selector "[data-fp-screen-header-actions] button[aria-label=Close]"
         assert_text "List"

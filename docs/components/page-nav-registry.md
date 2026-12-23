@@ -111,7 +111,7 @@ Delete sits under More. The phone menu still lists every registered item once.
 
 Page Layout uses `FlatPack::PageNavRoleStyles::SOLID` in that same kind of row.
 
-A navigable modal can place that same group in the dialog header. Pass `page_nav: true` to `flat_pack_modal_screen`. The screen defaults to `GHOST`, `variant: :outlined`, and `collapse: :menu`. Pass `styles:`, `style:`, and `variant:` to change the look. `page_nav_from` selects the bucket. See [Modal](modal.md).
+A navigable modal can place that same group in the dialog header. Pass `page_nav: true` to `flat_pack_modal_screen`. The screen defaults to ghost at `:md` for `:primary` and `:secondary`, and danger at `:md` for `:destructive`, with `variant: :outlined` and `collapse: :menu`. Pass `styles:`, `style:`, and `variant:` to change the look. `page_nav_from` selects the bucket. See [Modal](modal.md).
 
 Draw another bucket anywhere. This is the joined row from 768px up, and a menu below that. Each link is in the DOM once.
 
