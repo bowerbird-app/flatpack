@@ -917,6 +917,107 @@
   ) %>
 </section>
 
+<section class="mb-12" id="aside">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Side pane",
+    anchor_link: true,
+    subtitle: "A split dialog. The pane sits left or right on a wide screen, and stacks under the title on a phone."
+  ) %>
+  <div class="mb-4 flex flex-wrap gap-3">
+    <%= render FlatPack::Button::Component.new(
+      text: "Share, pane left",
+      style: :primary,
+      data: {action: "click->flat-pack--modal#open", "modal-id": "aside-left-modal"}
+    ) %>
+    <%= render FlatPack::Button::Component.new(
+      text: "Share, pane right",
+      style: :secondary,
+      data: {action: "click->flat-pack--modal#open", "modal-id": "aside-right-modal"}
+    ) %>
+  </div>
+
+  <%= render FlatPack::Modal::Component.new(
+    id: "aside-left-modal",
+    title: "Share folder",
+    size: :xl
+  ) do |modal| %>
+    <% modal.aside do %>
+      <p class="font-medium text-[var(--surface-content-color)]">People with access</p>
+      <ul class="mt-3 space-y-2 text-[var(--surface-muted-content-color)]">
+        <li>Alex Chen, owner</li>
+        <li>Samira Patel, can edit</li>
+        <li>Jonah Miles, can view</li>
+      </ul>
+    <% end %>
+    <% modal.body do %>
+      <p class="text-[var(--surface-content-color)]">
+        Invite someone by email. They get a link to this folder.
+      </p>
+    <% end %>
+    <% modal.footer do %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Cancel",
+        style: :secondary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Send invite",
+        style: :primary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::Modal::Component.new(
+    id: "aside-right-modal",
+    title: "Share folder",
+    size: :xl,
+    aside_position: :right
+  ) do |modal| %>
+    <% modal.aside do %>
+      <p class="font-medium text-[var(--surface-content-color)]">Folder details</p>
+      <p class="mt-3 text-[var(--surface-muted-content-color)]">
+        18 files. Last edit yesterday.
+      </p>
+    <% end %>
+    <% modal.body do %>
+      <p class="text-[var(--surface-content-color)]">
+        Invite someone by email. They get a link to this folder.
+      </p>
+    <% end %>
+    <% modal.footer do %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Cancel",
+        style: :secondary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+      <%= render FlatPack::Button::Component.new(
+        text: "Send invite",
+        style: :primary,
+        data: {action: "click->flat-pack--modal#close"}
+      ) %>
+    <% end %>
+  <% end %>
+
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Modal::Component.new(
+        id: "share-modal",
+        title: "Share folder",
+        size: :xl,
+        aside_position: :left
+      ) do |modal| %&gt;
+        &lt;% modal.aside do %&gt;
+          People with access
+        &lt;% end %&gt;
+        &lt;% modal.body do %&gt;
+          Invite someone by email.
+        &lt;% end %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <!-- Features -->
 <section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Features", anchor_link: true, subtitle: "Examples for Features.") %>
@@ -937,5 +1038,6 @@
       <%= render FlatPack::Link::Component.new(href: demo_page_nav_modal_path) do %>Packing list<% end %>.
     <% end %>
     <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Edge to edge:</strong> Pass <code>padding: :none</code> when a picture or clip should meet the corners.<% end %>
+    <%= render FlatPack::List::Item.new(class: "py-0 px-0") do %><strong>Side pane:</strong> Pass an <code>aside</code> slot. <code>aside_position</code> is <code>:left</code> or <code>:right</code>.<% end %>
   <% end %>
 </section>

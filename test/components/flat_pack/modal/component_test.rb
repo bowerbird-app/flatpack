@@ -44,6 +44,7 @@ module FlatPack
         refute_respond_to component, :with_header
         refute_respond_to component, :with_body
         refute_respond_to component, :with_footer
+        refute_respond_to component, :with_aside
       end
 
       def test_renders_modal_with_footer_slot
@@ -766,6 +767,90 @@ module FlatPack
         end
 
         assert_equal "title is required when padding: :none", error.message
+      end
+
+      def test_omitted_aside_keeps_the_stacked_dialog
+        render_inline(Component.new(id: "plain-modal", title: "Invite member")) do |component|
+          component.body { "Send access to a collaborator." }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_includes dialog[:class], "flex"
+        assert_includes dialog[:class], "flex-col"
+        assert_includes dialog[:class], "p-[var(--modal-padding)]"
+        refute_includes dialog[:class], "fp-modal--split"
+        assert_nil dialog["data-aside-position"]
+        assert_no_selector ".flat-pack-modal__aside"
+      end
+
+      def test_aside_slot_renders_a_split_dialog_on_the_left_by_default
+        render_inline(Component.new(id: "share-modal", title: "Share folder", size: :xl)) do |component|
+          component.aside { "People with access" }
+          component.body { "Invite someone by email." }
+          component.footer { "Done" }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_includes dialog[:class], "fp-modal--split"
+        refute_includes dialog[:class], "flex-col"
+        refute_includes dialog[:class], "p-[var(--modal-padding)]"
+        assert_equal "left", dialog["data-aside-position"]
+        assert_selector ".flat-pack-modal__aside", text: "People with access"
+        assert_selector ".flat-pack-modal__header"
+        assert_selector ".flat-pack-modal__body", text: "Invite someone by email."
+        html = page.native.to_html
+        header_at = html.index("flat-pack-modal__header")
+        aside_at = html.index("flat-pack-modal__aside")
+        body_at = html.index("flat-pack-modal__body")
+        footer_at = html.index("flat-pack-modal__footer")
+        assert header_at < aside_at
+        assert aside_at < body_at
+        assert body_at < footer_at
+      end
+
+      def test_aside_position_right_sets_the_split_side
+        render_inline(Component.new(id: "share-modal", title: "Share folder", aside_position: :right)) do |component|
+          component.aside { "Folder details" }
+          component.body { "Invite someone by email." }
+        end
+
+        dialog = page.find("[data-flat-pack--modal-target='dialog']")
+        assert_equal "right", dialog["data-aside-position"]
+        assert_selector ".flat-pack-modal__aside", text: "Folder details"
+      end
+
+      def test_invalid_aside_position_raises
+        error = assert_raises(ArgumentError) do
+          Component.new(id: "share-modal", title: "Share folder", aside_position: :top)
+        end
+
+        assert_equal "Invalid aside_position: :top. Must be one of: left, right", error.message
+      end
+
+      def test_aside_with_navigable_raises
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(
+            id: "gallery-editor",
+            title: "Gallery",
+            navigable: true,
+            src: "/demo/modals/gallery_editor"
+          )) do |component|
+            component.aside { "People with access" }
+          end
+        end
+
+        assert_equal "aside slot cannot be used with navigable: true", error.message
+      end
+
+      def test_aside_with_padding_none_raises
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
+            component.aside { "People with access" }
+            component.body { "Play the clip." }
+          end
+        end
+
+        assert_equal "aside slot cannot be used with padding: :none", error.message
       end
 
       def render_titled_modal_html(**options)

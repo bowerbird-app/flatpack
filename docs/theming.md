@@ -254,6 +254,7 @@ The shape scale lives on bare `:root`, same as `--space-*`. Component radii alia
 | `--chat-message-padding-x` | `1rem` | `0.875rem` (14px) |
 | `--chat-message-padding-y` | `0.5rem` | `0.625rem` (10px) |
 | `--card-radius`, `--menu-radius`, `--popover-radius`, `--modal-radius` | `--radius-lg` | `--radius-xl` |
+| `--modal-aside-radius` | `--radius-md` | `--radius-lg` |
 | `--alert-border-radius`, `--toast-border-radius` | `--radius-lg` | `--radius-xl` |
 
 Rounded sets `--sidebar-float-radius` to `--radius-xxxl` (2.5rem, 40px). The item highlight is `--radius-md` (0.5rem, 8px). The floating panel stays `--radius-xxxl`. Charcoal (no `data-theme`) keeps the floating rail at `--radius-lg`. Dark and ocean stay square.

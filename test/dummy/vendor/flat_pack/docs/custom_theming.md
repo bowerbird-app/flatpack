@@ -513,6 +513,7 @@ Do not copy decorative `--gradient-*` tokens unless this theme actually needs a 
   --modal-body-color: var(--surface-content-color);
   --modal-close-icon-color: var(--surface-muted-content-color);
   --modal-close-icon-hover-color: var(--surface-content-color);
+  --modal-aside-surface-color: color-mix(in oklab, var(--surface-muted-background-color) 35%, var(--surface-background-color));
   --drawer-backdrop-color: var(--modal-backdrop-color);
   --drawer-surface-color: var(--modal-surface-color);
   --drawer-border-color: var(--modal-border-color);

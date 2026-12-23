@@ -29,6 +29,8 @@ class PagesGalleryEditorDemoTest < ActionDispatch::IntegrationTest
     assert_select "#stool-modal .fp-modal__close--overlay"
     assert_select "#basic-modal:not([data-flat-pack--modal-origin-value])"
     assert_select "#gallery-editor[data-controller='flat-pack--modal flat-pack--navigable']"
+    assert_select "#aside-left-modal [data-aside-position=left]"
+    assert_select "#aside-right-modal [data-aside-position=right]"
     assert_select "#gallery-editor:not([data-flat-pack--modal-origin-value])"
     assert_includes response.body, "Grow from the button"
     assert_select "#origin-top-left[data-flat-pack--modal-origin-value='trigger']"

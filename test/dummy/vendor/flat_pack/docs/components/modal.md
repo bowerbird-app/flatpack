@@ -31,6 +31,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `align` | Symbol | `:center` | no | Dialog placement. `:center` is today’s top alignment on small screens and vertical centre from `sm`. `:start` keeps the dialog at the top on every viewport. Search modal uses `:start`. Anything else raises `ArgumentError`. |
 | `body_class` | String | `nil` | no | Extra classes merged onto `.flat-pack-modal__body`, after the default body classes. Merged with `FlatPack::ClassMerger` (`tailwind_merge`), so a padding utility replaces the default `pt-[var(--modal-padding)]`. `pt-0`, `py-0`, and `p-0` drop that default. A class that does not conflict, such as `gap-2`, keeps it. `nil` or blank leaves the markup unchanged. The root still uses `class:`. |
 | `padding` | Symbol | `:default` | no | `:default` or `:none`. `:default` keeps the dialog padding and the body's top padding. `:none` drops both so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay, so the media is clipped to the corners. Anything else raises `ArgumentError`. `title` is required with `:none`. |
+| `aside_position` | Symbol | `:left` | no | Side of the `aside` pane from the `md` breakpoint. `:left` or `:right`. Anything else raises `ArgumentError`. Ignored when the `aside` slot is empty. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
 
 ## Slots
@@ -39,6 +40,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `header` | method/slot | no | Provides custom header content (replaces title text area). |
 | `body` | method/slot | no | Provides main dialog body content. Scrolls inside the card when `scroll: :body`. A hidden bar is a named region ("Dialog") in the tab order. The width is `--pane-scrollbar-width`. A fade on `--pane-scroll-fade-size` marks the edge that has more content. The fade is a mask, so it turns off while a Popover inside the body is open. The menu can then paint past the card. |
 | `footer` | method/slot | no | Provides footer action row content. |
+| `aside` | method/slot | no | Optional side pane. Omit it and the dialog markup stays as it is. From `md` the pane sits full-bleed on the left or right. Below `md` it stacks under the header as a rounded inset. Cannot be used with `navigable: true` or `padding: :none`. |
 
 ## Variants
 - Size variants via `size`.
@@ -47,6 +49,7 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 - Origin variants via `origin` (`:center`, `:trigger`).
 - Alignment variants via `align` (`:center`, `:start`).
 - Padding variants via `padding` (`:default`, `:none`).
+- Split layout via the `aside` slot and `aside_position` (`:left`, `:right`).
 
 ## Example
 ```erb
@@ -97,6 +100,29 @@ A picture or clip that should meet the corners. `padding: :none` drops the dialo
       height: 850,
       radius: :none
     ) %>
+  <% end %>
+<% end %>
+```
+
+A side pane for people, filters, or a short summary. Omit `aside` and the dialog stays the stacked card. From `md` the pane runs to the top, bottom, and outer edge, clipped by `--modal-radius`. Below `md` the header stays first, then the pane sits as a rounded inset, then the body and footer. `--modal-aside-surface-color`, `--modal-aside-radius`, `--modal-aside-padding`, and `--modal-aside-width` style the pane.
+
+```erb
+<%= render FlatPack::Modal::Component.new(
+  id: "share-modal",
+  title: "Share folder",
+  size: :xl,
+  aside_position: :left
+) do |modal| %>
+  <% modal.aside do %>
+    <p class="text-sm">People with access</p>
+  <% end %>
+
+  <% modal.body do %>
+    <p class="text-sm">Invite someone by email.</p>
+  <% end %>
+
+  <% modal.footer do %>
+    <%= render FlatPack::Button::Component.new(text: "Done") %>
   <% end %>
 <% end %>
 ```
