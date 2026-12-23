@@ -104,6 +104,43 @@ class FileInputShowFileListTest < ActionDispatch::SystemTestCase
     FileUtils.rm_f(Rails.root.join("tmp/notes.pdf"))
   end
 
+  test "a long filename truncates inside the dropzone and keeps the remove button" do
+    visit "/demo/forms/file_input"
+    long_name = "Screenshot_2018-10-03_clare_cousins_(_clarecousins)_•_Instagram_photos_and_videos_438_548.png"
+    long_file = Rails.root.join("tmp", long_name)
+    FileUtils.mkdir_p(long_file.dirname)
+    File.write(long_file, "png")
+
+    within("[data-file-input-host='progress']") do
+      attach_file("documents", long_file.to_s, make_visible: true)
+      assert_selector "[data-flat-pack--file-input-target='fileList'] > div", count: 1
+      assert_selector "button"
+    end
+
+    metrics = page.evaluate_script(<<~JS)
+      (() => {
+        const dropzone = document.querySelector("[data-file-input-host='progress'] .flat-pack-file-input")
+        const row = dropzone.querySelector("[data-flat-pack--file-input-target='fileList'] > div")
+        const filename = Array.from(row.querySelectorAll("div")).find((node) => node.textContent === #{long_name.to_json})
+        const remove = row.querySelector("button")
+        const dropzoneBox = dropzone.getBoundingClientRect()
+        const rowBox = row.getBoundingClientRect()
+        const removeBox = remove.getBoundingClientRect()
+        return {
+          rowFitsDropzone: rowBox.right <= dropzoneBox.right + 1 && rowBox.left >= dropzoneBox.left - 1,
+          filenameTruncated: filename.scrollWidth > filename.clientWidth + 1,
+          removeVisible: removeBox.width >= 16 && removeBox.right <= dropzoneBox.right + 1
+        }
+      })()
+    JS
+
+    assert_equal true, metrics["rowFitsDropzone"]
+    assert_equal true, metrics["filenameTruncated"]
+    assert_equal true, metrics["removeVisible"]
+  ensure
+    FileUtils.rm_f(Rails.root.join("tmp", "Screenshot_2018-10-03_clare_cousins_(_clarecousins)_•_Instagram_photos_and_videos_438_548.png"))
+  end
+
   test "preview false keeps the file icon for an image" do
     visit "/demo/forms/file_input"
     page.execute_script(<<~JS)

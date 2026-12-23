@@ -10,14 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.32] - 2026-12-23
+## [0.5.33] - 2026-12-23
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.31. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.31 keeps the same components.
+- Patch bump from 0.5.32. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.32 keeps the same components.
+
+## [0.5.32] - 2026-12-23
+
+### Fixed
+- `FlatPack::FileInput::Component` keeps a long filename inside the dropzone. The name truncates with an ellipsis. The remove button stays full size.
+
+### Upgrade notes
+- Patch bump from 0.5.31. Bump the gem. Hosts that copy `app/components/flat_pack/file_input/component.rb` or `app/javascript/flat_pack/controllers/file_input_controller.js` by hand should take those files. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet, so `min-w-0`, `max-w-full`, and `shrink-0` stay in the CSS. Reload kit JavaScript. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.32.
+- Existing FileInput calls keep the same Ruby API. A dropzone list row now stays within the dashed border when the filename is wider than the field.
 
 ## [0.5.31] - 2026-12-23
 

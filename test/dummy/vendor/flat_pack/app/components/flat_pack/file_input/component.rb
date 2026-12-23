@@ -9,7 +9,7 @@ module FlatPack
       # "border-[var(--surface-border-color)]" "bg-[var(--surface-background-color)]"
       # "text-[var(--surface-content-color)]" "text-[var(--surface-muted-content-color)]"
       # "flex" "flex-col" "items-center" "items-start" "gap-2" "gap-4"
-      # "sm:flex-row" "sm:items-start" "min-w-0" "flex-1" "w-full" "max-w-xs" "shrink-0"
+      # "sm:flex-row" "sm:items-start" "min-w-0" "flex-1" "w-full" "max-w-xs" "max-w-full" "shrink-0"
       # "sr-only" "text-center" "text-left"
 
       VARIANTS = %i[dropzone button].freeze
@@ -140,7 +140,7 @@ module FlatPack
       end
 
       def render_dropzone_content
-        content_tag(:div, class: "text-center") do
+        content_tag(:div, class: "w-full min-w-0 text-center") do
           safe_join([
             render_upload_icon,
             render_dropzone_text,
@@ -182,7 +182,7 @@ module FlatPack
 
         content_tag(:div, "", {
           data: {flat_pack__file_input_target: "fileList"},
-          class: "mt-4 space-y-2 hidden"
+          class: "mt-4 w-full min-w-0 text-left space-y-2 hidden"
         })
       end
 
@@ -320,7 +320,7 @@ module FlatPack
         base_classes = [
           "flat-pack-file-input",
           "flex flex-col items-center",
-          "w-full",
+          "w-full min-w-0",
           "rounded-[var(--radius-lg)]",
           "border border-dashed",
           "bg-[var(--surface-background-color)]",
