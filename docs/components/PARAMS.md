@@ -93,7 +93,9 @@ Use these names whenever a component exposes a shared concept. Prefer an existin
 | Form action | `url` | `FlatPack::Button::Component`, `FlatPack::Button::DropdownItem::Component`, and `FlatPack::TrashButton::Component`. The form `action`. Same allowlist as `href`. Not a navigation destination. On a menu item the submit button keeps the menu-item classes and `role="menuitem"`. |
 | Form verb | `method` | On Button, link mode passes it to `link_to`. Form mode (`url:`) defaults to `:post`. DropdownItem `method:` is form-only and raises without `url:`. TrashButton defaults to `:delete`. Verbs: `:get`, `:post`, `:put`, `:patch`, `:delete`. |
 | Form hidden fields | `params` | `FlatPack::Button::Component` and `FlatPack::Button::DropdownItem::Component` with `url:`. A Hash rendered as hidden inputs. Nested hashes use `name[key]`. Arrays use `name[]`. |
-| Form Turbo | `turbo` | `FlatPack::Button::Component` and `FlatPack::Button::DropdownItem::Component` with `url:`. `true` (default) or `false`. Sets `data-turbo` on the form, the same flag TrashButton hard-codes. |
+| Form Turbo | `turbo` | `FlatPack::Button::Component` and `FlatPack::Button::DropdownItem::Component` with `url:`. `true` (default) or `false`. Sets `data-turbo` on the form. TrashButton keeps `turbo: true` unless `form_data` overrides it. |
+| Confirm form frame | `turbo_frame` | `FlatPack::TrashButton::Component`. Sets `data-turbo-frame` on the confirm form. `"_top"` leaves a surrounding Turbo Frame, including Modal Screen. |
+| Confirm form data | `form_data` | `FlatPack::TrashButton::Component`. Hash of extra `data` attributes on the confirm form. `nil` is the same as `{}`. |
 | Clamped label tooltip | `title` | On Button, the full label for the HTML `title` tooltip when `lines` clamps the visible text. Elsewhere, `title` stays a section heading. |
 | Key/value term | `key` | `FlatPack::List::Item` when the list `layout` is `:key_value`. The `<dt>` text. The block is the value. |
 | Key column size | `key_width` | List `:key_value` only. `:fit` (widest key) or a CSS length such as `"10rem"`. |

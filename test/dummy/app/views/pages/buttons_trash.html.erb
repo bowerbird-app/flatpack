@@ -87,6 +87,112 @@
   ) %>
 </section>
 
+<section class="mb-12" id="trash-outlined">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "In an outlined group",
+    anchor_link: true,
+    subtitle: "Ghost trash sits with the other quiet actions. Arm it. Confirm stays danger."
+  ) %>
+  <div class="flex flex-col gap-8 mb-4">
+    <div id="trash-outlined-light" class="rounded-[var(--radius-lg)] bg-[var(--surface-page-background-color)] p-6">
+      <p class="text-sm text-[var(--surface-muted-content-color)] mb-3">Light</p>
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-col gap-2">
+          <p class="text-xs text-[var(--surface-muted-content-color)]">Rest</p>
+          <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined) do |group| %>
+            <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::TrashButton::Component.new(style: :ghost, size: :sm, timeout: 0, url: demo_buttons_trash_item_path(1))) %>
+          <% end %>
+        </div>
+        <div class="flex flex-col gap-2">
+          <p class="text-xs text-[var(--surface-muted-content-color)]">Armed</p>
+          <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined) do |group| %>
+            <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::TrashButton::Component.new(style: :ghost, size: :sm, armed: true, timeout: 0, url: demo_buttons_trash_item_path(1))) %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div id="trash-outlined-dark" data-theme="dark" class="rounded-[var(--radius-lg)] bg-[var(--surface-page-background-color)] p-6 text-[var(--surface-content-color)]">
+      <p class="text-sm text-[var(--surface-muted-content-color)] mb-3">Dark</p>
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-col gap-2">
+          <p class="text-xs text-[var(--surface-muted-content-color)]">Rest</p>
+          <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined) do |group| %>
+            <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::TrashButton::Component.new(style: :ghost, size: :sm, timeout: 0, url: demo_buttons_trash_item_path(1))) %>
+          <% end %>
+        </div>
+        <div class="flex flex-col gap-2">
+          <p class="text-xs text-[var(--surface-muted-content-color)]">Armed</p>
+          <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined) do |group| %>
+            <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+            <% group.button(FlatPack::TrashButton::Component.new(style: :ghost, size: :sm, armed: true, timeout: 0, url: demo_buttons_trash_item_path(1))) %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::ButtonGroup::Component.new(variant: :outlined) do |group| %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %&gt;
+        &lt;% group.button(FlatPack::TrashButton::Component.new(style: :ghost, size: :sm, url: take_path(@take))) %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
+<section class="mb-12" id="trash-menu">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "In a menu",
+    anchor_link: true,
+    subtitle: "Open More. Trash still asks once. Confirm and Cancel stay in the row."
+  ) %>
+  <div class="flex flex-col gap-8 mb-4">
+    <div id="trash-overflow" class="flex min-h-72 items-start">
+      <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, visible: 2) do |group| %>
+        <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+        <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+        <% group.button(FlatPack::TrashButton::Component.new(
+          style: :ghost,
+          size: :sm,
+          timeout: 0,
+          url: demo_buttons_trash_item_path(1),
+          turbo_frame: "_top",
+          form_data: {turbo_action: "replace"}
+        )) %>
+      <% end %>
+    </div>
+    <div id="trash-collapse-menu" class="flex min-h-72 items-start">
+      <%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, collapse: :menu, collapse_at: 768) do |group| %>
+        <% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %>
+        <% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %>
+        <% group.button(FlatPack::TrashButton::Component.new(
+          style: :ghost,
+          size: :sm,
+          timeout: 0,
+          url: demo_buttons_trash_item_path(1),
+          turbo_frame: "_top"
+        )) %>
+      <% end %>
+    </div>
+  </div>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::ButtonGroup::Component.new(variant: :outlined, visible: 2) do |group| %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Edit", style: :ghost, size: :sm)) %&gt;
+        &lt;% group.button(FlatPack::Button::Component.new(text: "Share", style: :ghost, size: :sm)) %&gt;
+        &lt;% group.button(FlatPack::TrashButton::Component.new(url: take_path(@take), turbo_frame: "_top")) %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
 <section class="mb-12" id="trash-table">
   <%= render FlatPack::SectionTitle::Component.new(title: "In a row", anchor_link: true, subtitle: "Expand left so the row does not jump right.") %>
   <%= render FlatPack::Table::Component.new(data: @tracks) do |table| %>
