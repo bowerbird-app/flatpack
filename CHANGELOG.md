@@ -10,14 +10,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.33] - 2026-12-23
+## [0.5.34] - 2026-12-23
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.32. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.32 keeps the same components.
+- Patch bump from 0.5.33. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.33 keeps the same components.
+
+## [0.5.33] - 2026-12-23
+
+### Added
+- `FlatPack::Card::Component` takes `variant: :horizontal`. The card uses the same slots as `:featured`. Square media sits beside the copy once the card is `24rem` wide. Below that the card stacks. Title size stays on the heading scale. `--card-horizontal-media-max`, `--card-horizontal-copy-min`, `--card-horizontal-copy-gap`, and `--card-horizontal-copy-padding` size the split.
+
+### Upgrade notes
+- Patch bump from 0.5.32. Bump the gem. Hosts that copy `app/components/flat_pack/card/component.rb`, `app/assets/stylesheets/flat_pack/application.css`, or `app/assets/stylesheets/flat_pack/variables.css` by hand should take those files. Rebuild Tailwind if the host serves a compiled copy of the kit stylesheet. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.33.
+- Existing `:default`, `:featured`, and `:overlay` cards keep the same markup. Pass `variant: :horizontal` for a compact side-by-side card. Put those cards in `FlatPack::Grid::Component` with `cols: 2` when the cell is wide enough to split.
 
 ## [0.5.32] - 2026-12-23
 

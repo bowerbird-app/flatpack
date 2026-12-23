@@ -780,6 +780,10 @@ class PagesDemoRoutesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "fp-card--body-end"
     assert_includes response.body, "body_align: :center"
     assert_includes response.body, "Harbour stool"
+    assert_includes response.body, "fp-card--horizontal"
+    assert_includes response.body, "data-fp-card-variant=\"horizontal\""
+    assert_includes response.body, "variant: :horizontal"
+    assert_includes response.body, "Side by side"
   end
 
   test "cards media demo renders media gallery example" do

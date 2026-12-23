@@ -384,7 +384,7 @@ module FlatPack
       payload = FlatPack::ComponentCatalog.show("Card::Component")
       variant = parameter_named(payload, "variant")
 
-      assert_equal %w[default featured overlay], variant.fetch(:enum)
+      assert_equal %w[default featured horizontal overlay], variant.fetch(:enum)
       assert_equal "default", variant.fetch(:default)
     end
 
