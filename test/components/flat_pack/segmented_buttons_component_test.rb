@@ -228,6 +228,34 @@ module FlatPack
 
         assert_equal "Invalid indicator: bounce. Must be :slide", error.message
       end
+
+      def test_icon_segments_render_svg_in_standard_mode
+        render_inline(Component.new) do |group|
+          group.button(text: "Square", icon: "aspect-square", selected: true)
+          group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true)
+        end
+
+        assert_selector "button svg", count: 2
+        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-square")
+        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-landscape")
+        assert_selector "button[aria-label='Landscape']"
+        assert_selector "button", text: "Square"
+      end
+
+      def test_icon_segments_render_svg_in_sliding_indicator_mode
+        render_inline(Component.new(indicator: :slide)) do |group|
+          group.button(text: "Square", icon: "aspect-square", selected: true)
+          group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true)
+        end
+
+        assert_selector "div.fp-slide-indicator-list"
+        assert_selector "span.fp-slide-indicator"
+        assert_selector "button svg", count: 2
+        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-square")
+        assert_includes page.native.to_html, FlatPack::CustomIcons.fetch("outline", "aspect-landscape")
+        assert_selector "button[aria-label='Landscape'][aria-pressed='false']"
+        assert_selector "button[aria-pressed='true']", text: "Square"
+      end
     end
   end
 end
