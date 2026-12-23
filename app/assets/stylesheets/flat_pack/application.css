@@ -2945,6 +2945,13 @@ html:has([data-flat-pack-layout-scroll="page"] [data-flat-pack-content-scroll="b
   overflow: hidden;
 }
 
+/* Screen slots stay in the frame until moveSlot. visibility:hidden still
+ * reserves their height, so keep them out of layout until they leave. */
+[data-flat-pack--navigable-target="frame"] [data-fp-screen-header-actions],
+[data-flat-pack--navigable-target="frame"] [data-fp-screen-footer] {
+  display: none;
+}
+
 .fp-modal-sticky-footer {
   position: sticky;
   bottom: 0;
