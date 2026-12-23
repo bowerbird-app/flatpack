@@ -456,7 +456,7 @@ module FlatPack
         assert_includes dropzone_classes, "w-full"
         assert_includes dropzone_classes, "items-center"
 
-        wrapper = dropzone.find(":scope > div.text-center", visible: :all)
+        wrapper = dropzone.find("div.text-center", visible: :all)
         wrapper_classes = wrapper[:class].split
         assert_includes wrapper_classes, "w-full"
         assert_includes wrapper_classes, "min-w-0"
