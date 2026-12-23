@@ -248,6 +248,24 @@ module FlatPack
         assert_heroicon "academic-cap"
       end
 
+      def test_github_renders_the_brand_mark
+        render_inline(IconComponent.new(name: "github"))
+
+        inner = FlatPack::BrandIcons.fetch("outline", "github")
+        assert_includes rendered_content, inner
+        refute_heroicon "code-bracket-square"
+      end
+
+      def test_brand_icons_render_in_every_variant
+        %w[pinterest facebook instagram x linkedin threads tiktok youtube bluesky whatsapp reddit github].each do |name|
+          FlatPack::BrandIcons::VARIANTS.each do |variant|
+            render_inline(IconComponent.new(name: name, variant: variant.to_sym))
+            inner = FlatPack::BrandIcons.fetch(variant, name)
+            assert_includes rendered_content, inner, "#{variant} #{name}"
+          end
+        end
+      end
+
       # --- Extra HTML attributes -----------------------------------------------
 
       def test_accepts_extra_class
@@ -295,7 +313,7 @@ module FlatPack
           render_inline(IconComponent.new(name: "not-a-real-icon"))
         end
 
-        assert_includes warnings.join, '[FlatPack] Unknown heroicon: "not-a-real-icon"'
+        assert_includes warnings.join, '[FlatPack] Unknown icon: "not-a-real-icon"'
         assert_selector "svg.w-5.h-5[viewbox='0 0 24 24'][fill='none'][stroke='currentColor']"
         refute_selector "svg path"
       end

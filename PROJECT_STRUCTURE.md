@@ -210,6 +210,8 @@ flat_pack/
 │   │   ├── attribute_sanitizer.rb
 │   │   ├── heroicons.rb
 │   │   ├── heroicons/
+│   │   ├── brand_icons.rb
+│   │   ├── brand_icons/
 │   │   ├── engine.rb
 │   │   ├── install_contract.rb
 │   │   ├── install_verifier.rb

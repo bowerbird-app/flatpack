@@ -201,7 +201,7 @@ The kit does not ship `--gradient-1` … `--gradient-4` or `.fp-gradient-*`. Nam
 --icon-stroke-width: 1.5
 ```
 
-Outline Heroicons follow `--icon-stroke-width`. Solid, mini, and micro variants are fills and ignore it. TipTap bold/italic/underline/strike stay `2.5` so the 14px glyphs still read. Button spinner rings stay `4`. Empty-state optional icons use `IconComponent`.
+Outline Heroicons and brand marks follow `--icon-stroke-width`. Solid, mini, and micro variants are fills and ignore it. TipTap bold/italic/underline/strike stay `2.5` so the 14px glyphs still read. Button spinner rings stay `4`. Empty-state optional icons use `IconComponent`.
 
 `IconComponent` optically nudges handle-heavy artwork (`magnifying-glass`, `paper-airplane`, `pencil`, `pencil-square`, `arrow-up-tray`, `arrow-down-tray`) with `-translate-y-0.5` when text sits beside the glyph. `optical_nudge: false` skips it. Icon-only buttons do that so the glyph stays centred. Add names to `OPTICAL_NUDGES` instead of per-component CSS.
 
