@@ -20,8 +20,9 @@ class PageNavModalDemoTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#weekender-modal-screen"
     assert_select "[data-fp-screen][data-title='Weekender']"
     assert_select "[data-fp-screen-header-actions] .fp-button-group--outlined[data-fp-style=default]"
-    assert_select "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-sm", text: "Share"
-    assert_select "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-sm", text: "Pack"
+    assert_select "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-md", text: "Share"
+    assert_select "[data-fp-screen-header-actions] a[data-fp-style=ghost].fp-control-size-md", text: "Pack"
+    assert_select "[data-fp-screen-header-actions] .fp-control-size-sm", count: 0
     assert_includes response.body, "fp-button-group-menu"
     assert_includes response.body, 'data-fp-nav="push"'
     refute_includes response.body, "recordable"
