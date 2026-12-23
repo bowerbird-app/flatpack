@@ -158,10 +158,10 @@ export default class extends Controller {
   onFrameLoad(event) {
     if (!this.isOurFrame(event.target)) return
 
+    this.applyScreenChrome()
     this.hideLoading()
     this.hideError()
     this.currentUrl = (this.hasFrameTarget && this.frameTarget.getAttribute("src")) || this.currentUrl
-    this.applyScreenChrome()
     this.focusAfterLoad()
     this.pendingAction = null
     this.clickedSelector = null

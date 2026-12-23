@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Navigable `FlatPack::Modal` screens no longer grow by the header-action or footer slot height during a Turbo Frame swap. Kit CSS hides `[data-fp-screen-header-actions]` and `[data-fp-screen-footer]` while they sit in `[data-flat-pack--navigable-target="frame"]`. `flat-pack--navigable` moves those slots into the dialog chrome before it shows the loaded screen. Standalone `FlatPack::Modal::Screen` renders outside a navigable frame are unchanged.
+
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
