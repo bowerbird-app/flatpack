@@ -43,7 +43,7 @@ module FlatPack
 
       def call
         content_tag(:div, **group_attributes) do
-          safe_join(slide_nodes + buttons.map(&:call))
+          safe_join(slide_nodes + buttons.map { |button| render(button) })
         end
       end
 

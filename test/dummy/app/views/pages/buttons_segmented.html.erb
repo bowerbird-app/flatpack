@@ -104,6 +104,35 @@
 </section>
 
 <section class="mb-12">
+  <%= render FlatPack::SectionTitle::Component.new(title: "Icons", anchor_link: true, subtitle: "Icon and icon-only segments. Landscape is icon-only.") %>
+  <div class="space-y-6 mb-4">
+    <div>
+      <p class="text-sm text-[var(--surface-muted-content-color)] mb-2">Joined</p>
+      <%= render FlatPack::SegmentedButtons::Component.new(
+        style: :default,
+        data: {
+          controller: "segmented-buttons-demo",
+          segmented_buttons_demo_active_style_value: "default",
+          segmented_buttons_demo_inactive_style_value: "secondary",
+          segmented_buttons_demo_active_press_class_value: FlatPack::Button::StyleRegistry.press_class(:default),
+          segmented_buttons_demo_inactive_press_class_value: FlatPack::Button::StyleRegistry.press_class(:secondary)
+        }
+      ) do |group| %>
+        <% group.button(text: "Square", icon: "aspect-square", selected: true, aria: { pressed: true }, data: { segmented_buttons_demo_target: "button", action: "segmented-buttons-demo#activate" }) %>
+        <% group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true, aria: { pressed: false }, data: { segmented_buttons_demo_target: "button", action: "segmented-buttons-demo#activate" }) %>
+      <% end %>
+    </div>
+    <div>
+      <p class="text-sm text-[var(--surface-muted-content-color)] mb-2">Sliding</p>
+      <%= render FlatPack::SegmentedButtons::Component.new(indicator: :slide) do |group| %>
+        <% group.button(text: "Square", icon: "aspect-square", selected: true) %>
+        <% group.button(text: "Landscape", icon: "aspect-landscape", icon_only: true) %>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<section class="mb-12">
   <%= render FlatPack::SectionTitle::Component.new(title: "Sizes", anchor_link: true, subtitle: "Group size: forwards into each button. Pass size: on a button to override.") %>
   <div class="space-y-4 mb-4">
     <div>
