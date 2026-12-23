@@ -11,7 +11,7 @@
   <%= render FlatPack::SectionTitle::Component.new(title: "Overview", anchor_link: true) %>
   <p class="text-[var(--surface-muted-content-color)] mb-6">
     Cards combine media, header, badge, title, body, and footer slots. Background is the colour. Shadow, border, and hover are separate.
-    Featured is the large cover. Overlay puts the photo behind the words. Explore colour, slots, media, and composed examples below.
+    Featured is the large cover. Horizontal is the compact split. Overlay puts the photo behind the words. Explore colour, slots, media, and composed examples below.
   </p>
 
   <%= render FlatPack::Grid::Component.new(cols: 2, gap: :md) do %>
@@ -128,6 +128,140 @@
         &lt;% card.title(prefix: "Press kit: ") { "Spring launch" } %&gt;
         &lt;% card.body { ... } %&gt;
         &lt;% card.footer { ... } %&gt;
+      &lt;% end %&gt;
+    CODE
+  ) %>
+</section>
+
+<section class="mb-12" id="horizontal-split">
+  <%= render FlatPack::SectionTitle::Component.new(
+    title: "Side by side",
+    anchor_link: true,
+    subtitle: "A featured cover, then compact cards in two columns."
+  ) %>
+  <p class="text-sm text-[var(--surface-muted-content-color)] mb-6">
+    Horizontal splits when the card is at least 24rem wide. Two columns on a desktop stay side by side. A phone stacks the photo above the words, with share on the photo.
+  </p>
+  <%= render FlatPack::Stack::Component.new(gap: :lg) do %>
+    <%= render FlatPack::Card::Component.new(
+      variant: :featured,
+      padding: :none,
+      inset: :md,
+      radius: :xxxl,
+      shadow: :md,
+      border: :none
+    ) do |card| %>
+      <% card.media do |media| %>
+        <%= media.image(
+          src: "/images/hero-stool.jpg",
+          alt: "Harbour stool on a pale floor",
+          width: 800,
+          height: 800,
+          radius: :card_inner
+        ) %>
+      <% end %>
+      <% card.badge do %>
+        <%= render FlatPack::Badge::Component.new(text: "Northlight", style: :info, size: :xs) %>
+      <% end %>
+      <% card.title { "Harbour stool" } %>
+      <% card.body do %>
+        <div>
+          <p class="text-sm text-[var(--surface-muted-content-color)]">Release date</p>
+          <p>3 Sep 2026</p>
+        </div>
+      <% end %>
+      <% card.footer do %>
+        <%= render FlatPack::Button::Component.new(text: "Download kit", style: :primary, size: :md) %>
+      <% end %>
+    <% end %>
+
+    <%= render FlatPack::Grid::Component.new(cols: 2, gap: :md) do %>
+      <%= render FlatPack::Card::Component.new(
+        variant: :horizontal,
+        padding: :none,
+        inset: :sm,
+        radius: :xxl,
+        shadow: :sm,
+        border: :none,
+        hover: :subtle
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(
+            src: "/images/hero-packaging.jpg",
+            alt: "Folded paper packaging",
+            width: 800,
+            height: 800,
+            radius: :card_inner
+          ) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Button::Component.new(icon: "share", icon_only: true, style: :secondary, size: :sm, round: true, aria: { label: "Share packaging" }) %>
+        <% end %>
+        <% card.badge do %>
+          <%= render FlatPack::Badge::Component.new(text: "Studio", style: :info, size: :xs) %>
+        <% end %>
+        <% card.title { "Paper kit" } %>
+        <% card.body do %>
+          <div>
+            <p class="text-sm text-[var(--surface-muted-content-color)]">Ships from</p>
+            <p>Melbourne</p>
+          </div>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Button::Component.new(text: "Open kit", style: :secondary, size: :sm) %>
+        <% end %>
+      <% end %>
+
+      <%= render FlatPack::Card::Component.new(
+        variant: :horizontal,
+        padding: :none,
+        inset: :sm,
+        radius: :xxl,
+        shadow: :sm,
+        border: :none,
+        hover: :subtle
+      ) do |card| %>
+        <% card.media do |media| %>
+          <%= media.image(
+            src: "/images/hero-subscription-box.webp",
+            alt: "Open subscription box",
+            width: 800,
+            height: 800,
+            radius: :card_inner
+          ) %>
+        <% end %>
+        <% card.header do %>
+          <%= render FlatPack::Button::Component.new(icon: "share", icon_only: true, style: :secondary, size: :sm, round: true, aria: { label: "Share box" }) %>
+        <% end %>
+        <% card.badge do %>
+          <%= render FlatPack::Badge::Component.new(text: "Monthly", style: :info, size: :xs) %>
+        <% end %>
+        <% card.title { "Studio box" } %>
+        <% card.body do %>
+          <div>
+            <p class="text-sm text-[var(--surface-muted-content-color)]">Next send</p>
+            <p>12 Oct 2026</p>
+          </div>
+        <% end %>
+        <% card.footer do %>
+          <%= render FlatPack::Button::Component.new(text: "See contents", style: :secondary, size: :sm) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render FlatPack::CodeBlock::Component.new(
+    code: CGI.unescapeHTML(<<~'CODE')
+      &lt;%= render FlatPack::Card::Component.new(variant: :featured, padding: :none, inset: :md) do |card| %&gt;
+        &lt;% card.media { ... } %&gt;
+        &lt;% card.title { "Harbour stool" } %&gt;
+      &lt;% end %&gt;
+      &lt;%= render FlatPack::Grid::Component.new(cols: 2, gap: :md) do %&gt;
+        &lt;%= render FlatPack::Card::Component.new(variant: :horizontal, padding: :none, inset: :sm) do |card| %&gt;
+          &lt;% card.media { ... } %&gt;
+          &lt;% card.title { "Paper kit" } %&gt;
+          &lt;% card.body { ... } %&gt;
+          &lt;% card.footer { ... } %&gt;
+        &lt;% end %&gt;
       &lt;% end %&gt;
     CODE
   ) %>

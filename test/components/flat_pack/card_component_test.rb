@@ -1663,6 +1663,123 @@ module FlatPack
         assert_selector "[data-fp-card-part='footer'] button", text: "Contact"
         assert_selector "[data-fp-card-part='footer'] button", text: "Download kit"
       end
+
+      def test_horizontal_variant_uses_split_layout_parts
+        render_inline(Component.new(variant: :horizontal, padding: :none, inset: :md, radius: :xxl, shadow: :md, border: :none, hover: :subtle, clickable: true, href: "/kits/harbour")) do |card|
+          card.media { "<img src='/images/hero-stool.jpg' alt='Cover'>".html_safe }
+          card.header { "<button type='button'>Share</button>".html_safe }
+          card.badge { "Northlight" }
+          card.title { "Harbour stool" }
+          card.body { "<p>Release date</p><p>3 Sep 2026</p>".html_safe }
+          card.footer { "<button type='button'>Open kit</button>".html_safe }
+        end
+
+        html = page.native.to_html
+        card = page.find(".fp-card")
+        classes = card[:class].to_s.split
+        assert_includes classes, "fp-card--horizontal"
+        refute_includes classes, "fp-card--featured"
+        refute_includes classes, "flex-col"
+        assert_equal "horizontal", card["data-fp-card-variant"]
+        assert_equal "a", card.tag_name
+        assert_equal "/kits/harbour", card["href"]
+        assert_selector "[data-fp-card-part='media']"
+        assert_selector "[data-fp-card-part='copy']"
+        assert_selector "[data-fp-card-part='header']", text: "Share"
+        assert_selector "[data-fp-card-part='badge']", text: "Northlight"
+        assert_selector "h2.fp-heading.fp-card__title", text: "Harbour stool"
+        assert_selector "[data-fp-card-part='body']", text: "Release date"
+        assert_selector "[data-fp-card-part='footer']", text: "Open kit"
+        assert_includes html, "aspect-square"
+        assert_includes html, "fp-card__cover"
+        assert_includes html, "fp-card__horizontal-grid"
+        refute_includes html, "fp-card__featured-grid"
+        refute_includes html, "border-b"
+        refute_includes html, "border-t"
+      end
+
+      def test_horizontal_defaults_media_to_square_without_slot_padding
+        render_inline(Component.new(variant: :horizontal, padding: :lg)) do |card|
+          card.media do |media|
+            media.image(src: "/images/hero-stool.jpg", alt: "Cover", width: 800, height: 800)
+          end
+        end
+
+        media = page.find("[data-fp-card-part='media'] > *")
+        refute_includes media[:class].to_s, "p-[var(--card-padding-lg)]"
+        assert_includes page.native.to_html, "aspect-square"
+        refute_includes page.find("img[alt='Cover']")[:class], "h-auto"
+      end
+
+      def test_horizontal_without_media_still_renders_copy
+        render_inline(Component.new(variant: :horizontal)) do |card|
+          card.title { "Notes" }
+          card.body { "Copy" }
+        end
+
+        assert_selector ".fp-card--horizontal"
+        assert_selector ".fp-card__horizontal-copy", text: "Notes"
+        refute_selector "[data-fp-card-part='media']"
+      end
+
+      def test_horizontal_keeps_featured_and_default_markup_apart
+        render_inline(Component.new(variant: :featured)) do |card|
+          card.title { "Cover" }
+        end
+        featured = page.native.to_html
+        assert_includes featured, "fp-card--featured"
+        refute_includes featured, "fp-card--horizontal"
+
+        render_inline(Component.new) do |card|
+          card.title { "Stacked" }
+        end
+        stacked = page.native.to_html
+        refute_includes stacked, "fp-card--horizontal"
+        refute_includes stacked, "data-fp-card-variant"
+      end
+
+      def test_center_body_align_adds_the_horizontal_modifier
+        render_inline(Component.new(variant: :horizontal, body_align: :center)) do |card|
+          card.title { "Harbour stool" }
+          card.body { "Short" }
+        end
+
+        classes = page.find(".fp-card")[:class].to_s.split
+        assert_includes classes, "fp-card--body-center"
+        assert_selector ".fp-card__horizontal-main"
+      end
+
+      def test_horizontal_css_splits_at_24rem_and_keeps_heading_title
+        css = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/application.css").read
+        variables = FlatPack::Engine.root.join("app/assets/stylesheets/flat_pack/variables.css").read
+
+        assert_match(
+          /@layer components \{\s*:where\(\.fp-card--horizontal\) \{\s*container-type: inline-size;\s*container-name: fp-card;/m,
+          css
+        )
+        assert_includes css, "@container fp-card (min-width: 24rem)"
+        assert_includes css, "minmax(var(--card-horizontal-copy-min), 1fr)"
+        assert_includes css, "min(40%, var(--card-horizontal-media-max))"
+        assert_includes css, "gap: var(--card-horizontal-copy-gap);"
+        assert_includes css, "padding: var(--card-horizontal-copy-padding);"
+        refute_match(/:where\(\.fp-card--horizontal\) \{[^}]*--card-title-size:\s*var\(--text-4xl\)/m, css)
+        assert_match(
+          /@layer components \{\s*:where\(\.fp-card--horizontal \[data-fp-card-part="header"\]\) \{\s*position: absolute;/m,
+          css
+        )
+        assert_match(
+          /@container fp-card \(min-width: 24rem\) \{.*?@layer components \{\s*:where\(\.fp-card--horizontal \[data-fp-card-part="header"\]\) \{\s*position: static;\s*width: 100%;/m,
+          css
+        )
+        assert_includes css, "@container fp-card (min-width: 40rem)"
+        assert_includes css, "--card-title-size: var(--text-4xl);"
+        assert_includes variables, "--card-horizontal-media-max: var(--card-horizontal-media-max);"
+        assert_includes variables, "--card-horizontal-media-max: 14rem;"
+        assert_includes variables, "--card-horizontal-copy-min: var(--card-horizontal-copy-min);"
+        assert_includes variables, "--card-horizontal-copy-min: 11rem;"
+        assert_includes variables, "--card-horizontal-copy-gap: var(--space-3);"
+        assert_includes variables, "--card-horizontal-copy-padding: var(--space-4);"
+      end
     end
   end
 end

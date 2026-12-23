@@ -1520,29 +1520,33 @@
   margin-block-start: auto;
 }
 
-.fp-card--body-center .fp-card__featured-main {
+.fp-card--body-center .fp-card__featured-main,
+.fp-card--body-center .fp-card__horizontal-main {
   margin-block: auto;
 }
 
-.fp-card--body-end .fp-card__featured-main {
+.fp-card--body-end .fp-card__featured-main,
+.fp-card--body-end .fp-card__horizontal-main {
   margin-block-start: auto;
 }
 
 .fp-card--body-center.fp-card--featured [data-fp-card-part="footer"],
-.fp-card--body-end.fp-card--featured [data-fp-card-part="footer"] {
+.fp-card--body-end.fp-card--featured [data-fp-card-part="footer"],
+.fp-card--body-center.fp-card--horizontal [data-fp-card-part="footer"],
+.fp-card--body-end.fp-card--horizontal [data-fp-card-part="footer"] {
   margin-block-start: 0;
 }
 
-.fp-card--body-center:not(.fp-card--featured) > .flex-1,
-.fp-card--body-end:not(.fp-card--featured) > .flex-1 {
+.fp-card--body-center:not(.fp-card--featured, .fp-card--horizontal) > .flex-1,
+.fp-card--body-end:not(.fp-card--featured, .fp-card--horizontal) > .flex-1 {
   flex-grow: 0;
 }
 
-.fp-card--body-center:not(.fp-card--featured) > .flex-1 {
+.fp-card--body-center:not(.fp-card--featured, .fp-card--horizontal) > .flex-1 {
   margin-block: auto;
 }
 
-.fp-card--body-end:not(.fp-card--featured) > .flex-1 {
+.fp-card--body-end:not(.fp-card--featured, .fp-card--horizontal) > .flex-1 {
   margin-block-start: auto;
 }
 
@@ -1579,6 +1583,16 @@
 
 @container fp-card (max-width: 39.999rem) {
   .grid.items-stretch > .fp-grid__item > .fp-card--featured:only-child > .fp-card__featured-grid:has(> .fp-card__featured-media) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+.grid.items-stretch > .fp-grid__item > .fp-card--horizontal:only-child > .fp-card__horizontal-grid {
+  height: 100%;
+}
+
+@container fp-card (max-width: 23.999rem) {
+  .grid.items-stretch > .fp-grid__item > .fp-card--horizontal:only-child > .fp-card__horizontal-grid:has(> .fp-card__horizontal-media) {
     grid-template-rows: auto minmax(0, 1fr);
   }
 }
@@ -1823,11 +1837,11 @@
   border-end-end-radius: max(0px, calc(var(--card-radius) - var(--card-border-width)));
 }
 
-.fp-card--body-center:not(.fp-card--featured):has(> .fp-cover) > .flex-1 {
+.fp-card--body-center:not(.fp-card--featured, .fp-card--horizontal):has(> .fp-cover) > .flex-1 {
   text-align: center;
 }
 
-.fp-card--body-end:not(.fp-card--featured):has(> .fp-cover) > .flex-1 {
+.fp-card--body-end:not(.fp-card--featured, .fp-card--horizontal):has(> .fp-cover) > .flex-1 {
   text-align: end;
 }
 
@@ -1880,6 +1894,162 @@
   }
 
   :where(.fp-card--featured [data-fp-card-part="footer"] > * > *) {
+    flex: 0 1 auto;
+  }
+}
+
+/* Horizontal: same split slots as featured, sized for a 2-column grid cell.
+ * The card is the container. Side by side starts at 24rem so a ~460-620px
+ * cell stays split, and a phone stacks. Title stays on the heading scale.
+ * Header sits on the photo while stacked, then in the copy column once split.
+ */
+@layer components {
+  :where(.fp-card--horizontal) {
+    container-type: inline-size;
+    container-name: fp-card;
+    position: relative;
+  }
+}
+
+.fp-card__horizontal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.fp-card__horizontal-media {
+  min-width: 0;
+  padding-block: var(--card-inset);
+  padding-inline: var(--card-inset);
+}
+
+@layer base {
+  :where(.fp-card__horizontal-media) .fp-overlay,
+  :where(.fp-card__horizontal-media) .fp-media__frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  :where(.fp-card__horizontal-media) .fp-media__image {
+    width: 100%;
+    height: var(--card-media-image-height, 100%);
+    object-fit: cover;
+  }
+}
+
+:where(.fp-card__horizontal-media img) {
+  width: 100%;
+  object-fit: cover;
+}
+
+.fp-card__horizontal-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.fp-card__horizontal-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-body-gap);
+  min-width: 0;
+}
+
+.fp-card__horizontal-identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+:where(.fp-card--horizontal) {
+  --card-title-color: var(--surface-content-color);
+  --card-media-image-height: 100%;
+  --card-body-gap: var(--space-3);
+}
+
+@layer components {
+  :where(.fp-card--horizontal [data-fp-card-part="header"]) {
+    position: absolute;
+    top: calc(var(--card-inset) + var(--overlay-edge-offset, 8px));
+    inset-inline-end: calc(var(--card-inset) + var(--overlay-edge-offset, 8px));
+    z-index: 1;
+    width: auto;
+  }
+}
+
+:where(.fp-card--horizontal [data-fp-card-part="header"] > *) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  width: auto;
+}
+
+:where(.fp-card--horizontal [data-fp-card-part="body"] > *) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-body-gap);
+}
+
+.fp-card--horizontal [data-fp-card-part="footer"] {
+  width: 100%;
+  margin-block-start: auto;
+}
+
+:where(.fp-card--horizontal [data-fp-card-part="footer"] > *) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+:where(.fp-card--horizontal [data-fp-card-part="footer"] > * > *) {
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: 0;
+}
+
+@container fp-card (min-width: 24rem) {
+  .fp-card__horizontal-grid {
+    grid-template-columns: min(40%, var(--card-horizontal-media-max)) minmax(var(--card-horizontal-copy-min), 1fr);
+    align-items: stretch;
+  }
+
+  @layer components {
+    :where(.fp-card--horizontal [data-fp-card-part="header"]) {
+      position: static;
+      width: 100%;
+    }
+  }
+
+  :where(.fp-card--horizontal [data-fp-card-part="header"] > *) {
+    width: 100%;
+  }
+
+  .fp-card__horizontal-media {
+    align-self: start;
+    height: auto;
+    padding-inline-end: 0;
+  }
+
+  .fp-card__horizontal-copy {
+    gap: var(--card-horizontal-copy-gap);
+    padding: var(--card-horizontal-copy-padding);
+    height: 100%;
+  }
+
+  :where(.fp-card--horizontal [data-fp-card-part="footer"] > *) {
+    justify-content: flex-end;
+  }
+
+  :where(.fp-card--horizontal [data-fp-card-part="footer"] > * > *) {
     flex: 0 1 auto;
   }
 }

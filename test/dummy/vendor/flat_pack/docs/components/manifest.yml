@@ -178,10 +178,15 @@ components:
       - "radius: :xxl"
       - "radius: :xxxl"
       - "variant: :featured"
+      - "variant: :horizontal"
     tokens:
       - --card-body-gap
       - --card-featured-copy-min
       - --card-featured-media-max
+      - --card-horizontal-copy-gap
+      - --card-horizontal-copy-min
+      - --card-horizontal-copy-padding
+      - --card-horizontal-media-max
       - --card-inset
       - --card-inner-radius
       - --card-media-image-height
@@ -194,6 +199,7 @@ components:
     classes:
       - fp-card
       - fp-card--featured
+      - fp-card--horizontal
       - fp-card-inner-radius
     status: documented
 

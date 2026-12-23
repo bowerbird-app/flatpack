@@ -3,7 +3,7 @@
 module FlatPack
   module Card
     class Component < FlatPack::BaseComponent
-      VARIANTS = %i[default featured overlay].freeze
+      VARIANTS = %i[default featured horizontal overlay].freeze
       BODY_ALIGNS = %i[start center end].freeze
       SCRIMS = %i[none edges top bottom].freeze
       FRAMES = %i[none sm md lg].freeze
@@ -219,7 +219,7 @@ module FlatPack
       private
 
       def render_card_content
-        return render_featured_content if featured?
+        return render_split_content if split?
         return render_overlay_content if overlay?
 
         safe_join([
@@ -234,10 +234,10 @@ module FlatPack
         ].compact)
       end
 
-      def render_featured_content
-        copy = featured_copy
+      def render_split_content
+        copy = split_copy
         parts = [
-          (featured_media if media?),
+          (split_media if media?),
           copy
         ].compact
 
@@ -246,47 +246,51 @@ module FlatPack
         grid = if parts.empty?
           nil
         else
-          content_tag(:div, safe_join(parts), class: "fp-card__featured-grid")
+          content_tag(:div, safe_join(parts), class: split_class("grid"))
         end
         return grid unless cover?
 
         safe_join([cover, grid].compact)
       end
 
-      def featured_media
-        content_tag(:div, media, class: "fp-card__featured-media", data: {fp_card_part: "media"})
+      def split_media
+        content_tag(:div, media, class: split_class("media"), data: {fp_card_part: "media"})
       end
 
-      def featured_copy
+      def split_copy
         inner = safe_join([
           (wrap_part("header", header) if header?),
-          featured_main,
+          split_main,
           (wrap_part("footer", footer) if footer?),
-          (content unless featured_slot_content?)
+          (content unless split_slot_content?)
         ].compact)
         return if inner.blank?
 
-        content_tag(:div, inner, class: "fp-card__featured-copy", data: {fp_card_part: "copy"})
+        content_tag(:div, inner, class: split_class("copy"), data: {fp_card_part: "copy"})
       end
 
-      def featured_main
+      def split_main
         cluster = safe_join([
-          featured_identity,
+          split_identity,
           (wrap_part("body", body) if body?)
         ].compact)
         return if cluster.blank?
 
-        content_tag(:div, cluster, class: "fp-card__featured-main", data: {fp_card_part: "main"})
+        content_tag(:div, cluster, class: split_class("main"), data: {fp_card_part: "main"})
       end
 
-      def featured_identity
+      def split_identity
         identity = safe_join([
           (wrap_part("badge", badge) if badge?),
           (wrap_part("title", title) if title?)
         ].compact)
         return if identity.blank?
 
-        content_tag(:div, identity, class: "fp-card__featured-identity", data: {fp_card_part: "identity"})
+        content_tag(:div, identity, class: split_class("identity"), data: {fp_card_part: "identity"})
+      end
+
+      def split_class(part)
+        "fp-card__#{@variant}-#{part}"
       end
 
       def wrap_part(name, node, pad: false)
@@ -342,11 +346,19 @@ module FlatPack
         @variant == :featured
       end
 
+      def horizontal?
+        @variant == :horizontal
+      end
+
+      def split?
+        featured? || horizontal?
+      end
+
       def overlay?
         @variant == :overlay
       end
 
-      def featured_slot_content?
+      def split_slot_content?
         cover? || media? || header? || badge? || title? || body? || footer?
       end
 
@@ -366,12 +378,13 @@ module FlatPack
         classes(
           "fp-card",
           ("fp-card--featured" if featured?),
+          ("fp-card--horizontal" if horizontal?),
           ("fp-card--overlay" if overlay?),
           (body_align_modifier_class unless body_align_start?),
           "rounded-[var(--card-radius)]",
           overflow_class,
-          ("flex" unless featured?),
-          ("flex-col" unless featured?),
+          ("flex" unless split?),
+          ("flex-col" unless split?),
           "text-[var(--surface-content-color)]",
           background_classes,
           shadow_classes,
@@ -428,7 +441,7 @@ module FlatPack
       end
 
       def default_media_arguments
-        return {padding: :none, aspect_ratio: "1/1", cover: true, class: "fp-card__cover"} if featured?
+        return {padding: :none, aspect_ratio: "1/1", cover: true, class: "fp-card__cover"} if split?
         return {padding: :none, cover: true} if overlay?
 
         {padding: @padding}
@@ -443,13 +456,13 @@ module FlatPack
       end
 
       def body_slot_arguments(args)
-        return args unless featured?
+        return args unless split?
 
         {padding: :none}.merge(args)
       end
 
       def chrome_arguments
-        return {padding: :none, divider: false} if featured?
+        return {padding: :none, divider: false} if split?
         return {divider: false} if overlay?
 
         {}
@@ -510,7 +523,7 @@ module FlatPack
       def card_data
         data = {background: @background.to_s, fp_card_padding: @padding.to_s}
         data[:fp_card_inset] = @inset.to_s if @inset
-        data[:fp_card_variant] = @variant.to_s if featured? || overlay?
+        data[:fp_card_variant] = @variant.to_s if split? || overlay?
         data[:fp_card_scrim] = @scrim.to_s if overlay?
         data[:fp_card_frame] = @frame.to_s if overlay? && @frame != :none
         data
