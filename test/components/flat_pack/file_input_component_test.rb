@@ -446,6 +446,28 @@ module FlatPack
 
         assert_match(/text, style are only for variant: :button/, error.message)
       end
+
+      def test_dropzone_file_list_can_shrink_below_the_filename_width
+        render_inline(Component.new(name: "document"))
+
+        dropzone = page.find("div.flat-pack-file-input")
+        dropzone_classes = dropzone[:class].split
+        assert_includes dropzone_classes, "min-w-0"
+        assert_includes dropzone_classes, "w-full"
+        assert_includes dropzone_classes, "items-center"
+
+        wrapper = dropzone.find("div.text-center", visible: :all)
+        wrapper_classes = wrapper[:class].split
+        assert_includes wrapper_classes, "w-full"
+        assert_includes wrapper_classes, "min-w-0"
+        assert_includes wrapper_classes, "text-center"
+
+        list = dropzone.find("[data-flat-pack--file-input-target='fileList']", visible: :all)
+        list_classes = list[:class].split
+        assert_includes list_classes, "w-full"
+        assert_includes list_classes, "min-w-0"
+        assert_includes list_classes, "text-left"
+      end
     end
   end
 end

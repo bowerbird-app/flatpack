@@ -312,6 +312,26 @@ test("an empty selection dispatches an empty file list", () => {
   assert.equal(events[0].detail.files.length, 0)
 })
 
+test("a file row can shrink so a long name truncates and the remove button stays full size", () => {
+  const {controller, input, fileList} = build()
+  const longName = "Screenshot_2018-10-03_clare_cousins_(_clarecousins)_•_Instagram_photos_and_videos_438_548.png"
+  input.files = [{name: longName, size: 72, type: "image/png"}]
+
+  controller.handleFiles({target: input})
+
+  const row = fileList.children[0]
+  assert.match(row.className, /\bw-full\b/)
+  assert.match(row.className, /\bmin-w-0\b/)
+  assert.match(row.className, /\bmax-w-full\b/)
+
+  const nodes = walk(row)
+  const filename = nodes.find((node) => node.textContent === longName)
+  assert.match(filename.className, /\btruncate\b/)
+
+  const remove = nodes.find((node) => node.tagName === "button")
+  assert.match(remove.className, /\bshrink-0\b/)
+})
+
 test("preview puts an image thumbnail in the row and leaves a pdf on the file icon", () => {
   const {controller, events, input, fileList, urls} = build({previewValue: true})
   const image = {name: "cover.png", size: 2048, type: "image/png"}

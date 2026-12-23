@@ -85,7 +85,7 @@ Use the dropzone when the person should drag files onto the page. Use the button
 
 Choosing files or dropping them dispatches `flat-pack:file-input:change` on the controller element. It bubbles. The payload is `detail: { files }`. `files` is an array of `File`. The same event fires for both variants on every selection, including an empty selection, a remove from the dropzone list, and a dropzone with `show_file_list: false`. A host that draws its own queue listens for that event.
 
-The dropzone list is one row per file: name, size, and a remove button. With `preview: true`, an image file uses a 40px square thumbnail in the icon slot (`object-cover`, the same corner radius as the row). A non-image keeps the file icon. `preview: false` keeps the icon for images too. Choosing a new set, or removing a row, revokes that thumbnail's object URL.
+The dropzone list is one row per file: name, size, and a remove button. A name that is wider than the dropzone truncates with an ellipsis. The row stays inside the dashed border, and the remove button keeps its size. With `preview: true`, an image file uses a 40px square thumbnail in the icon slot (`object-cover`, the same corner radius as the row). A non-image keeps the file icon. `preview: false` keeps the icon for images too. Choosing a new set, or removing a row, revokes that thumbnail's object URL.
 
 `max_files` keeps the first N of the raw selection, then the size check runs. The kept files are what the event and the dropzone list use. A status message says only the first file, or the first N files, were kept. The message clears when a later selection is within the cap, and when a file is removed from the list.
 

@@ -145,7 +145,7 @@ export default class extends Controller {
 
   createFileItem(file, index) {
     const div = document.createElement("div")
-    div.className = "flex items-center justify-between p-3 bg-[var(--surface-background-color)] border border-[var(--surface-border-color)] rounded-[var(--radius-md)]"
+    div.className = "flex items-center justify-between w-full min-w-0 max-w-full p-3 bg-[var(--surface-background-color)] border border-[var(--surface-border-color)] rounded-[var(--radius-md)]"
 
     const fileInfo = document.createElement("div")
     fileInfo.className = "flex items-center flex-1 min-w-0"
@@ -195,7 +195,7 @@ export default class extends Controller {
   createRemoveButton(index) {
     const button = document.createElement("button")
     button.type = "button"
-    button.className = "text-[var(--surface-muted-content-color)] hover:text-[var(--color-warning-border)] transition-colors"
+    button.className = "shrink-0 text-[var(--surface-muted-content-color)] hover:text-[var(--color-warning-border)] transition-colors"
     button.innerHTML = `
       <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12" />
