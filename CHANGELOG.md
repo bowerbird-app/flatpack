@@ -13,6 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.36] - 2026-12-24
+
+### Added
+- `FlatPack::CustomIcons` ships four aspect-ratio frames (`aspect-tall`, `aspect-portrait`, `aspect-square`, `aspect-landscape`) in `:outline`, `:solid`, `:mini`, and `:micro`. `FlatPack::Shared::IconComponent`, Button `icon:`, and the default Icon Picker catalog resolve those names. Outline frames use `currentColor` and `--icon-stroke-width`. The `square` alias still maps to `rectangle-stack`.
+
+### Upgrade notes
+- Patch bump from 0.5.35. Bump the gem. Hosts that copy `lib/flat_pack.rb`, `lib/flat_pack/custom_icons.rb`, `lib/flat_pack/custom_icons/paths.json`, `app/components/flat_pack/shared/icon_component.rb`, or `app/components/flat_pack/icon_picker/component.rb` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.36.
+- Existing icon calls keep the same markup. Pass `aspect-tall`, `aspect-portrait`, `aspect-square`, or `aspect-landscape` for the new frames. `square` still maps to `rectangle-stack`.
+
 ## [0.5.35] - 2026-12-23
 
 ### Changed
