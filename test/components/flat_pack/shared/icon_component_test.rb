@@ -266,6 +266,63 @@ module FlatPack
         end
       end
 
+      def test_color_false_keeps_the_monochrome_brand_markup
+        render_inline(IconComponent.new(name: "facebook", variant: :solid, color: false))
+
+        assert_includes rendered_content, FlatPack::BrandIcons.fetch("solid", "facebook")
+        refute_includes rendered_content, "#0866FF"
+        assert_selector "svg[fill='currentColor']"
+      end
+
+      def test_color_true_renders_brand_fills_and_a_24_viewbox
+        render_inline(IconComponent.new(name: "facebook", color: true, variant: :mini))
+
+        assert_includes rendered_content, "#0866FF"
+        assert_includes rendered_content, 'fill="#FFFFFF"'
+        render_inline(IconComponent.new(name: "pinterest", color: true))
+        assert_includes rendered_content, 'fill="#FFFFFF"'
+        render_inline(IconComponent.new(name: "linkedin", color: true))
+        assert_includes rendered_content, 'fill="#FFFFFF"'
+        assert_selector "svg[viewbox='0 0 24 24'][fill='none']"
+        refute_includes rendered_content, FlatPack::BrandIcons.fetch("mini", "facebook")
+      end
+
+      def test_color_true_adapts_current_color_marks
+        %w[x threads github tiktok].each do |name|
+          render_inline(IconComponent.new(name: name, color: true))
+          assert_includes rendered_content, 'fill="currentColor"', name
+        end
+      end
+
+      def test_color_true_gives_instagram_unique_gradient_ids
+        render_inline(IconComponent.new(name: "instagram", color: true))
+        first = rendered_content
+        render_inline(IconComponent.new(name: "instagram", color: true))
+        second = rendered_content
+
+        first_id = first[/id="(fp-instagram-[^"]+)"/, 1]
+        second_id = second[/id="(fp-instagram-[^"]+)"/, 1]
+        assert_predicate first_id, :present?
+        refute_equal first_id, second_id
+        refute_includes first, FlatPack::BrandIcons::GRADIENT_TOKEN
+      end
+
+      def test_color_true_raises_for_a_non_brand_icon
+        error = assert_raises(ArgumentError) do
+          IconComponent.new(name: "heart", color: true)
+        end
+
+        assert_match(/brand marks/, error.message)
+      end
+
+      def test_invalid_color_raises
+        error = assert_raises(ArgumentError) do
+          IconComponent.new(name: "github", color: :yes)
+        end
+
+        assert_match(/color/, error.message)
+      end
+
       def test_custom_icons_render_in_every_variant
         %w[aspect-tall aspect-portrait aspect-square aspect-landscape].each do |name|
           FlatPack::CustomIcons::VARIANTS.each do |variant|

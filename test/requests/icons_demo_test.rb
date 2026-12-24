@@ -10,6 +10,11 @@ class IconsDemoTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Brand marks"
     assert_includes response.body, FlatPack::BrandIcons.fetch("outline", "github")
     assert_includes response.body, FlatPack::BrandIcons.fetch("solid", "instagram")
+    assert_includes response.body, "Color brand icons"
+    assert_includes response.body, "#0866FF"
+    assert_includes response.body, "#E60023"
+    instagram_ids = response.body.scan(/id="(fp-instagram-[^"]+)"/).flatten
+    assert_operator instagram_ids.uniq.size, :>=, 2
     assert_includes response.body, FlatPack::Heroicons.fetch("outline", "heart")
     refute_includes response.body, FlatPack::Heroicons.fetch("outline", "code-bracket-square")
   end
