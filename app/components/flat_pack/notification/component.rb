@@ -107,6 +107,7 @@ module FlatPack
         render FlatPack::Popover::Component.new(
           trigger_id: @trigger_id,
           placement: @placement,
+          close_on_navigate: true,
           id: @popover_id,
           class: "w-80 max-w-[calc(100vw-2rem)] !p-0 overflow-hidden"
         ) do |popover|

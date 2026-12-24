@@ -89,6 +89,11 @@ function mount({
     offsetHeight: panel.height,
     getBoundingClientRect() { return this.rect },
     setAttribute() {},
+    getAttribute() { return null },
+    addEventListener() {},
+    removeEventListener() {},
+    contains() { return false },
+    querySelectorAll() { return [] },
     classList: { add() {}, remove() {}, contains() { return false } }
   }
   function ResizeObserver(callback) {

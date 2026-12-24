@@ -137,6 +137,7 @@ Timestamps are rendered using `FlatPack::Timestamp::Component` with `shorten_tim
 - The unread count is included in the button accessible label.
 - The visual badge is hidden from assistive technology.
 - The popover can be dismissed using Escape through `FlatPack::Popover::Component`.
+- The notification popover sets `close_on_navigate: true`. A click on a notification link, a nested rollup child link, or **See all notifications** hides the panel immediately. A rollup parent toggle is a `<button>`, so the panel stays open while that group expands.
 - Timestamps render semantic `<time>` elements through `FlatPack::Timestamp::Component`.
 
 ## Dependencies
