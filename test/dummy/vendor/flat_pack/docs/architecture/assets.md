@@ -147,6 +147,7 @@ pin "flat_pack/svg_markup", to: "flat_pack/svg_markup.js", preload: false
 This means:
 - No SVG sprite partial is required in the host layout.
 - Icons support `:outline`, `:solid`, `:mini`, and `:micro` variants.
+- Brand marks also support opt-in `color: true` on `FlatPack::Shared::IconComponent`. That path reads the `color` bank in `lib/flat_pack/brand_icons/paths.json`. Default calls stay monochrome.
 - Outline stroke is `--icon-stroke-width` (default `1.5`, the Heroicons outline weight), set on the SVG. Filled variants omit `stroke`. Kit CSS reapplies the token on `svg[stroke-width="var(--icon-stroke-width, 1.5)"]`.
 - Host apps can set a global default with `FlatPack.configure { |config| config.default_icon_variant = :outline }`.
 - Icon names follow [Heroicons v2](https://heroicons.com) canonical names (e.g. `magnifying-glass`, `cog-6-tooth`, `exclamation-triangle`). Brand marks use `pinterest`, `facebook`, `instagram`, `x`, `linkedin`, `threads`, `tiktok`, `youtube`, `bluesky`, `whatsapp`, `reddit`, and `github`. Custom icons use `aspect-tall`, `aspect-portrait`, `aspect-square`, and `aspect-landscape`. A set of legacy shorthand aliases (e.g. `search`, `settings`, `alert`) are mapped internally for backward compatibility. `github` is the GitHub mark, not `code-bracket-square`. `square` still maps to `rectangle-stack`.

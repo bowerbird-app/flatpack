@@ -87,11 +87,12 @@ module FlatPack
         "keyboard" => "rectangle-group"
       }.freeze
 
-      def initialize(name:, size: :md, variant: nil, animate: nil, trigger: :hover, optical_nudge: true, **system_arguments)
+      def initialize(name:, size: :md, variant: nil, color: false, animate: nil, trigger: :hover, optical_nudge: true, **system_arguments)
         super(**system_arguments)
         @name = name
         @size = size.to_sym
         @variant = normalize_variant(variant)
+        @color = color
         @animate = animate&.to_sym
         @trigger = trigger.to_sym
         @optical_nudge = optical_nudge
@@ -99,6 +100,7 @@ module FlatPack
         validate_size!
         validate_motion!
         validate_optical_nudge!
+        validate_color!
       end
 
       def call
@@ -111,7 +113,7 @@ module FlatPack
         merge_attributes(
           class: icon_classes,
           xmlns: "http://www.w3.org/2000/svg",
-          viewBox: VIEWBOXES.fetch(@variant),
+          viewBox: color? ? "0 0 24 24" : VIEWBOXES.fetch(@variant),
           aria: {hidden: "true"},
           data: icon_data,
           **presentation_attributes
@@ -119,6 +121,7 @@ module FlatPack
       end
 
       def presentation_attributes
+        return {fill: "none"} if color?
         return {fill: "currentColor"} unless @variant == :outline
 
         {
@@ -133,9 +136,13 @@ module FlatPack
       end
 
       def registry_markup
-        inner = FlatPack::Heroicons.fetch(@variant, heroicon_name) ||
-          FlatPack::BrandIcons.fetch(@variant, heroicon_name) ||
-          FlatPack::CustomIcons.fetch(@variant, heroicon_name)
+        inner = if color?
+          FlatPack::BrandIcons.color_markup(heroicon_name)
+        else
+          FlatPack::Heroicons.fetch(@variant, heroicon_name) ||
+            FlatPack::BrandIcons.fetch(@variant, heroicon_name) ||
+            FlatPack::CustomIcons.fetch(@variant, heroicon_name)
+        end
         return inner.html_safe if inner
 
         message = %([FlatPack] Unknown icon: "#{heroicon_name}")
@@ -179,6 +186,20 @@ module FlatPack
         return if @optical_nudge == true || @optical_nudge == false
 
         raise ArgumentError, "Invalid optical_nudge: #{@optical_nudge.inspect}. Must be true or false."
+      end
+
+      def validate_color!
+        unless @color == true || @color == false
+          raise ArgumentError, "Invalid color: #{@color.inspect}. Must be true or false."
+        end
+        return unless color?
+        return if FlatPack::BrandIcons.color?(heroicon_name)
+
+        raise ArgumentError, "color: true is only valid for brand marks. #{heroicon_name.inspect} is not a brand mark."
+      end
+
+      def color?
+        @color == true
       end
 
       def directional_class

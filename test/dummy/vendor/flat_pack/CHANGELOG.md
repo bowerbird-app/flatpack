@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `FlatPack::Shared::IconComponent` accepts `color: true` for the twelve `FlatPack::BrandIcons` marks. Default `outline`, `solid`, `mini`, and `micro` output is unchanged. `x`, `threads`, `github`, and the TikTok note follow `currentColor`. Instagram gradient ids are unique per render. Pinterest, Facebook, LinkedIn, YouTube, WhatsApp, and Reddit paint a white backing behind inner cutouts so the marks stay readable on dark surfaces.
+
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+
+### Upgrade notes
+- Existing icon calls keep the same markup. Pass `color: true` on `FlatPack::Shared::IconComponent` to draw a brand mark in brand colors. Heroicons and custom icons raise `ArgumentError` when `color` is true.
 
 ## [0.5.38] - 2026-12-24
 
