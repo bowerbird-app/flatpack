@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `FlatPack::Popover::Component` accepts `close_on_navigate:` (`false` by default). `true` hides the panel immediately when a plain left-click follows an `a[href]` inside it. `FlatPack::Notification::Component` turns that on, so a notification row, a rollup child, or **See all notifications** closes the popover while the next page loads.
+
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
+
+### Upgrade notes
+- Hosts that copy `app/components/flat_pack/popover/component.rb`, `app/components/flat_pack/notification/component.rb`, or `app/javascript/flat_pack/controllers/popover_controller.js` by hand should take those files. Reload kit JS. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- Existing popovers keep `close_on_navigate: false`. Pass `close_on_navigate: true` only when a link inside the panel should hide it before navigation.
 
 ## [0.5.39] - 2026-12-24
 

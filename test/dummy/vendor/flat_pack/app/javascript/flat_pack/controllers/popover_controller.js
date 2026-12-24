@@ -15,11 +15,11 @@ export default class extends Controller {
   static values = {
     triggerId: String,
     placement: { type: String, default: "bottom" },
-    gap: { type: Number, default: PANEL_GAP }
+    gap: { type: Number, default: PANEL_GAP },
+    closeOnNavigate: { type: Boolean, default: false }
   }
 
   connect() {
-    this.isOpen = false
     this.hideTimeout = null
     this.layoutCollapseListening = false
     this.triggerResize = null
@@ -28,6 +28,8 @@ export default class extends Controller {
 
     this.handleTriggerClick = this.handleTriggerClick.bind(this)
     this.handleEscape = this.handleEscape.bind(this)
+    this.handleNavigateClick = this.handleNavigateClick.bind(this)
+    this.handleCacheReset = this.handleCacheReset.bind(this)
     this.outsideClick = onClickOutside(document, () => this.close(), {
       capture: true,
       roots: () => [this.trigger, this.element],
@@ -39,12 +41,28 @@ export default class extends Controller {
     })
 
     this.setupTrigger()
+    this.element.addEventListener("click", this.handleNavigateClick)
+    document.addEventListener("turbo:before-cache", this.handleCacheReset)
+    window.addEventListener("pagehide", this.handleCacheReset)
+
+    this.isOpen = this.panelLooksOpen()
+    if (this.isOpen) {
+      this.trigger?.setAttribute("aria-expanded", "true")
+      this.addListeners()
+    }
   }
 
   disconnect() {
     this.clearHideTimeout()
     this.removeTriggerListener()
     this.removeListeners()
+    this.element.removeEventListener("click", this.handleNavigateClick)
+    document.removeEventListener("turbo:before-cache", this.handleCacheReset)
+    window.removeEventListener("pagehide", this.handleCacheReset)
+  }
+
+  panelLooksOpen() {
+    return this.element.getAttribute?.("aria-hidden") === "false" && !this.element.classList.contains("hidden")
   }
 
   setupTrigger() {
@@ -129,11 +147,21 @@ export default class extends Controller {
     this.addListeners()
   }
 
-  close() {
+  close({ immediate = false } = {}) {
     this.isOpen = false
     this.removeListeners()
     this.trigger?.setAttribute("aria-expanded", "false")
     this.clearHideTimeout()
+
+    if (immediate) {
+      this.element.classList.add("hidden")
+      this.element.setAttribute("aria-hidden", "true")
+      this.element.style.transition = ""
+      this.element.style.opacity = ""
+      this.element.style.transform = ""
+      this.element.style.transformOrigin = ""
+      return
+    }
 
     this.element.style.transition = motionTransition(
       ["opacity", "transform"],
@@ -147,6 +175,63 @@ export default class extends Controller {
       this.element.classList.add("hidden")
       this.element.setAttribute("aria-hidden", "true")
     }, motionDuration("base"))
+  }
+
+  handleNavigateClick(event) {
+    if (!this.closeOnNavigateValue || !this.isOpen) return
+    if (event.defaultPrevented) return
+    if (event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const start = event.target?.closest ? event.target : event.target?.parentElement
+    if (!start?.closest) return
+
+    const button = start.closest("button")
+    if (button && this.element.contains(button)) return
+
+    const link = start.closest("a[href]")
+    if (!link || !this.element.contains(link)) return
+    if (this.ignoreNavigateLink(link)) return
+
+    this.close({ immediate: true })
+  }
+
+  ignoreNavigateLink(link) {
+    const target = (link.getAttribute("target") || "").trim().toLowerCase()
+    if (target && target !== "_self") return true
+    if (link.hasAttribute("download")) return true
+    if (this.samePageAnchor(link)) return true
+    if (this.turboFrameInside(link)) return true
+    return false
+  }
+
+  samePageAnchor(link) {
+    const raw = link.getAttribute("href") || ""
+    if (raw.startsWith("#")) return true
+
+    try {
+      const url = new URL(link.href || raw, window.location.href)
+      const here = window.location
+      return url.origin === here.origin &&
+        url.pathname === here.pathname &&
+        url.search === here.search &&
+        url.hash !== "" &&
+        url.hash !== here.hash
+    } catch {
+      return false
+    }
+  }
+
+  turboFrameInside(link) {
+    const frameId = link.getAttribute("data-turbo-frame")
+    if (!frameId) return false
+
+    return Array.from(this.element.querySelectorAll("turbo-frame")).some((frame) => frame.id === frameId)
+  }
+
+  handleCacheReset() {
+    if (!this.isOpen && !this.hideTimeout) return
+    this.close({ immediate: true })
   }
 
   handleEscape(event) {

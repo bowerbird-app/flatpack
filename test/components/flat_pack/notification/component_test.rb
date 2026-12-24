@@ -101,6 +101,12 @@ module FlatPack
         assert_selector "div[data-flat-pack--popover-placement-value='left']"
       end
 
+      def test_popover_closes_on_navigate
+        render_inline(Component.new(trigger_id: "notification-trigger", see_all_href: "/notifications"))
+
+        assert_selector "div[data-flat-pack--popover-close-on-navigate-value='true']"
+      end
+
       def test_popover_includes_custom_width_and_padding_classes
         render_inline(Component.new(trigger_id: "notification-trigger", see_all_href: "/notifications"))
 
