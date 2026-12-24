@@ -10,14 +10,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
-## [0.5.41] - 2026-12-24
+## [0.5.42] - 2026-12-24
 
 ### Added
 - Cloud Agent builds install Ruby 3.3.14, PostgreSQL 16, and Redis 7, then boot the Rails 8 dummy on port 3000.
 
 ### Upgrade notes
-- Patch bump from 0.5.40. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
-- The change is the Cloud Agent environment. A host app on 0.5.40 keeps the same components.
+- Patch bump from 0.5.41. Bump the gem. Hosts do not take new component files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`.
+- The change is the Cloud Agent environment. A host app on 0.5.41 keeps the same components.
+
+## [0.5.41] - 2026-12-24
+
+### Added
+- `FlatPack::Modal::Component` accepts `page_nav: true` and draws the request's page nav registrations in the dialog header, before Close. `FlatPack::Modal::PageNav` is the shared builder for that group and for `FlatPack::Modal::Screen`.
+- `FlatPack::CopyButton::Component#menu_row` renders a flat `.fp-menu-row` copy control for collapsing button-group menus.
+
+### Changed
+- Modal header titles use `min-w-0 flex-1` in both inline and navigable modes. Header actions share `.fp-modal__header-actions` so Close-line alignment and the ghost menu trigger apply in both modes.
+
+### Upgrade notes
+- Patch bump from 0.5.40. Bump the gem. Hosts that copy `app/components/flat_pack/modal/page_nav.rb`, `app/components/flat_pack/modal/component.rb`, `app/components/flat_pack/modal/screen.rb`, `app/components/flat_pack/copy_button/component.rb`, or `app/assets/stylesheets/flat_pack/application.css` by hand should take those files. Reload kit CSS. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.41.
+- Existing dialogs keep `page_nav: false`. Pass `page_nav: true` on a non-navigable `FlatPack::Modal::Component` to draw the request's page nav in the header. Register a `FlatPack::CopyButton::Component` with `style: :ghost, size: :md` when it belongs in that header.
 
 ## [0.5.40] - 2026-12-24
 

@@ -54,12 +54,35 @@ module FlatPack
         end
       end
 
+      # Flat row for a collapsing button group. Clipboard behaviour stays.
+      # The wide control keeps id, class, and button chrome.
+      def menu_row
+        content_tag(:span, **menu_row_host_attributes) do
+          safe_join([render_menu_row_button, render_live_region])
+        end
+      end
+
       private
 
       def render_button
         content_tag(:button, **button_attributes) do
           safe_join([render_icons, render_label].compact)
         end
+      end
+
+      def render_menu_row_button
+        content_tag(:button, **menu_row_button_attributes) do
+          safe_join([render_icons, render_menu_row_label])
+        end
+      end
+
+      def render_menu_row_label
+        content_tag(
+          :span,
+          idle_name,
+          aria: {hidden: "true"},
+          data: {flat_pack__clipboard_target: "label"}
+        )
       end
 
       def render_icons
@@ -104,6 +127,30 @@ module FlatPack
           class: "inline-flex",
           data: clipboard_data
         )
+      end
+
+      def menu_row_host_attributes
+        attributes = {
+          class: "flex w-full",
+          data: merge_data_attributes(data_attributes, clipboard_data),
+          aria: aria_attributes.presence
+        }.merge(html_attributes.except(:id, "id"))
+        attributes.compact
+      end
+
+      def menu_row_button_attributes
+        {
+          type: @type,
+          class: "fp-menu-row fp-copy-button",
+          disabled: @disabled,
+          data: {
+            action: "click->flat-pack--clipboard#copy",
+            flat_pack__clipboard_target: "button",
+            fp_style: ((@style == :danger) ? "danger" : nil),
+            fp_clipboard_state: "idle"
+          }.compact,
+          aria: {label: idle_name}
+        }.compact
       end
 
       def button_attributes
