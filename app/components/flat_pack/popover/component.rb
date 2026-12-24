@@ -40,6 +40,7 @@ module FlatPack
         placement: :bottom,
         gap: PANEL_GAP,
         max_height: nil,
+        close_on_navigate: false,
         **system_arguments
       )
         super(**system_arguments)
@@ -47,10 +48,12 @@ module FlatPack
         @placement = placement.to_sym
         @gap = gap
         @max_height = normalize_max_height(max_height)
+        @close_on_navigate = close_on_navigate
 
         validate_trigger_id!
         validate_placement!
         validate_gap!
+        validate_close_on_navigate!
       end
 
       def call
@@ -78,7 +81,8 @@ module FlatPack
             controller: "flat-pack--popover",
             "flat-pack--popover-trigger-id-value": @trigger_id,
             "flat-pack--popover-placement-value": @placement,
-            "flat-pack--popover-gap-value": @gap
+            "flat-pack--popover-gap-value": @gap,
+            "flat-pack--popover-close-on-navigate-value": @close_on_navigate
           },
           aria: {
             hidden: "true"
@@ -127,6 +131,12 @@ module FlatPack
         return if @gap.is_a?(Integer) && @gap >= 0
 
         raise ArgumentError, "gap: must be a non-negative Integer."
+      end
+
+      def validate_close_on_navigate!
+        return if @close_on_navigate == true || @close_on_navigate == false
+
+        raise ArgumentError, "close_on_navigate must be true or false"
       end
 
       def normalize_max_height(max_height)

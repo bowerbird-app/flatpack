@@ -63,6 +63,28 @@ module FlatPack
 
         assert_equal "max_height: must be a CSS length such as \"24rem\". Percent is not allowed.", error.message
       end
+
+      def test_close_on_navigate_defaults_to_false
+        render_inline(Component.new(trigger_id: "account-trigger")) do |popover|
+          popover.popover_content { "Popover body" }
+        end
+
+        assert_selector "[data-flat-pack--popover-close-on-navigate-value='false']"
+      end
+
+      def test_close_on_navigate_true_emits_the_stimulus_value
+        render_inline(Component.new(trigger_id: "account-trigger", close_on_navigate: true)) do |popover|
+          popover.popover_content { "Popover body" }
+        end
+
+        assert_selector "[data-flat-pack--popover-close-on-navigate-value='true']"
+      end
+
+      def test_close_on_navigate_rejects_a_non_boolean
+        error = assert_raises(ArgumentError) { Component.new(trigger_id: "account-trigger", close_on_navigate: "true") }
+
+        assert_equal "close_on_navigate must be true or false", error.message
+      end
     end
   end
 end
