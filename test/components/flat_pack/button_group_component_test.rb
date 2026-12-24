@@ -61,6 +61,27 @@ module FlatPack
         assert_equal "false", page.find(".fp-button-group-menu")["data-open"]
       end
 
+      def test_collapse_menu_uses_copy_button_menu_row
+        render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
+          group.button(FlatPack::CopyButton::Component.new(
+            text: "https://example.com/invite",
+            label: "Copy link",
+            style: :ghost,
+            size: :md,
+            id: "copy-invite"
+          ))
+        end
+
+        assert_selector ".fp-button-group-menu__row #copy-invite button.fp-copy-button", text: "Copy link"
+        refute_selector ".fp-button-group-menu__row .fp-menu-row"
+        assert_selector ".fp-button-group-menu__panel button.fp-menu-row.fp-copy-button", text: "Copy link"
+        refute_selector ".fp-button-group-menu__panel #copy-invite"
+        refute_selector ".fp-button-group-menu__panel .fp-button"
+        ids = page.all("[id]", visible: :all).map { |node| node[:id] }
+        assert_equal ids.uniq, ids
+      end
+
       def test_collapse_menu_uses_trash_button_menu_row
         render_inline(Component.new(collapse: :menu, menu_label: "More")) do |group|
           group.button(FlatPack::Button::Component.new(text: "Rename", style: :secondary))
@@ -78,6 +99,20 @@ module FlatPack
         assert_selector ".fp-button-group-menu__panel form[data-turbo-frame='_top']"
         assert_selector ".fp-button-group-menu__panel button.fp-trash-button__confirm-btn", text: "Confirm"
         assert_selector ".fp-button-group-menu__panel button.fp-trash-button__cancel-btn"
+      end
+
+      def test_overflow_menu_uses_copy_button_menu_row
+        render_inline(Component.new(visible: 1)) do |group|
+          group.button(FlatPack::Button::Component.new(text: "Edit", style: :secondary))
+          group.button(FlatPack::CopyButton::Component.new(
+            text: "https://example.com/invite",
+            label: "Copy link",
+            id: "copy-invite"
+          ))
+        end
+
+        assert_selector ".fp-button-group__overflow button.fp-menu-row.fp-copy-button", text: "Copy link", visible: :all
+        refute_selector ".fp-button-group__overflow #copy-invite"
       end
 
       def test_overflow_menu_uses_trash_button_menu_row

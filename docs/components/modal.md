@@ -10,7 +10,8 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 - Primary: `FlatPack::Modal::Component`
 
 ## Related classes
-- `FlatPack::Modal::Screen` — turbo-frame wrapper for a navigable screen. Helper: `flat_pack_modal_screen`.
+- `FlatPack::Modal::Screen` is the turbo-frame wrapper for a navigable screen. Helper: `flat_pack_modal_screen`.
+- `FlatPack::Modal::PageNav` draws the shared header group for a dialog and a screen.
 
 ## Props
 | name | type | default | required | description |
@@ -33,6 +34,11 @@ Use Modal for confirmation flows, forms, and detailed contextual content that sh
 | `padding` | Symbol | `:default` | no | `:default` or `:none`. `:default` keeps the dialog padding and the body's top padding. `:none` drops both so a picture or clip can meet the rounded edge. `rounded-[var(--modal-radius)]` and `overflow-hidden` stay, so the media is clipped to the corners. Anything else raises `ArgumentError`. `title` is required with `:none`. |
 | `aside_position` | Symbol | `:left` | no | Side of the `aside` pane from the `md` breakpoint. `:left` or `:right`. Anything else raises `ArgumentError`. Ignored when the `aside` slot is empty. |
 | `aside_width` | Symbol | `:third` | no | Width of the `aside` pane from the `md` breakpoint. `:narrow` is `25%`, `:third` is `33.333%`, `:half` is `50%`. Anything else raises `ArgumentError`. Ignored when the `aside` slot is empty. Below `md` the pane stays a full-width inset. |
+| `page_nav` | Boolean | `false` | no | Opt-in header actions from the page nav registry. Off keeps today's markup. `true` with `navigable: true` raises `ArgumentError`. Navigable dialogs take `page_nav` on each `Modal::Screen`. |
+| `page_nav_from` | Symbol, String | `:default` | no | Registry bucket. Same default as `Modal::Screen`. |
+| `styles` | Hash, nil | `nil` | no | Role style map for registered links. Omit it for ghost at `:md`, and danger at `:md` for `:destructive`. |
+| `style` | Symbol, nil | `nil` | no | Outlined group style. Omit it for `:default`. |
+| `variant` | Symbol, nil | `nil` | no | `:outlined` or `:joined`. Omit it for `:outlined`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes on the modal root. `data-controller` and `data-action` tokens join the modal's own controller and actions. |
 
 ## Slots
@@ -219,6 +225,21 @@ Navigable screens (opt-in). Default calls are unchanged. The body becomes a Turb
     href: photographer_path,
     data: {fp_nav: "push"}
   ) %>
+<% end %>
+```
+
+On a dialog that is not navigable, `page_nav: true` draws that request's registrations into `.fp-modal__header-actions`, before Close. An empty bucket renders nothing. The title column uses `min-w-0 flex-1` in both modes so a header with actions does not shrink-wrap. Register a `CopyButton` with `style: :ghost, size: :md` when it belongs in that header. The group does not restyle a caller-supplied component.
+
+```erb
+<% register_page_nav component: FlatPack::CopyButton::Component.new(text: folder_url, label: "Copy link", style: :ghost, size: :md), role: :secondary %>
+<% register_page_nav "Invite", invite_folder_path, role: :primary, icon: :plus %>
+<%= render FlatPack::Modal::Component.new(id: "share-folder", title: "Share folder", page_nav: true, size: :"2xl", scroll: :page, aside_width: :half) do |modal| %>
+  <% modal.aside do %>
+    <p>People with access</p>
+  <% end %>
+  <% modal.body do %>
+    <p>Invite someone by email.</p>
+  <% end %>
 <% end %>
 ```
 

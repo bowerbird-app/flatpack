@@ -9,7 +9,8 @@ module FlatPack
       rule = css[/\/\* Secondary fill is a pale block beside the ghost close control\. \*\/.*?\.fp-button-group-menu__trigger:focus-visible \{[^}]+\}/m]
 
       assert rule
-      assert_includes rule, ".flat-pack-modal__header [data-flat-pack--navigable-target=\"headerActions\"] .fp-button-group-menu__trigger"
+      assert_includes rule, ".flat-pack-modal__header .fp-modal__header-actions .fp-button-group-menu__trigger"
+      refute_includes rule, "data-flat-pack--navigable-target"
       assert_includes rule, "--button-secondary-background-color: transparent;"
       assert_includes rule, "--button-secondary-text-color: var(--surface-muted-content-color);"
       assert_includes rule, "--button-secondary-hover-background-color: transparent;"

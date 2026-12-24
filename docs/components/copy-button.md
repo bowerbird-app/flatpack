@@ -32,6 +32,7 @@ None.
 - Sizes `:sm`, `:md`, `:lg`
 - Button styles
 - Idle, Copied (same button style, check icon, “Copied” label), and error (danger tokens). An empty source uses the same error chrome with the “Nothing to copy” label.
+- `menu_row` is the collapsing button-group row. It keeps clipboard behaviour and drops `id` and the class override so the wide button can keep them.
 
 ## Example
 ```erb

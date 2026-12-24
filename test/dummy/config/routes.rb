@@ -196,6 +196,7 @@ Rails.application.routes.draw do
   patch "demo/modals/note", to: "modal_notes#update"
   get "demo/modals/note/broken", to: "modal_notes#broken", as: :demo_modal_note_broken
   get "demo/modals/page_nav", to: "page_nav_modal#show", as: :demo_page_nav_modal
+  get "demo/modals/header_nav", to: "page_nav_modal#header", as: :demo_modal_header_nav
   get "demo/modals/page_nav/list", to: "page_nav_modal#list", as: :demo_page_nav_modal_list
   get "demo/modals/page_nav/kit", to: "page_nav_modal#kit", as: :demo_page_nav_modal_kit
   get "demo/modals/page_nav/packed", to: "page_nav_modal#packed", as: :demo_page_nav_modal_packed

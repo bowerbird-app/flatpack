@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `FlatPack::Modal::Component` accepts `page_nav: true` and draws the request's page nav registrations in the dialog header, before Close. `FlatPack::Modal::PageNav` is the shared builder for that group and for `FlatPack::Modal::Screen`.
+- `FlatPack::CopyButton::Component#menu_row` renders a flat `.fp-menu-row` copy control for collapsing button-group menus.
+
 ### Changed
+- Modal header titles use `min-w-0 flex-1` in both inline and navigable modes. Header actions share `.fp-modal__header-actions` so Close-line alignment and the ghost menu trigger apply in both modes.
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
 ## [0.5.40] - 2026-12-24

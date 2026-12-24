@@ -83,6 +83,49 @@ module FlatPack
         assert_raises(ArgumentError) { Component.new(text: "x", size: :xl) }
         assert_raises(ArgumentError) { Component.new(text: "x", timeout: -1) }
       end
+
+      def test_menu_row_is_a_flat_full_width_copy_control
+        component = Component.new(text: "sk_live_123", id: "copy-key", class: "mt-2", label: "Copy key")
+        wide = render_inline(component).to_html
+        row = Nokogiri::HTML.fragment(component.menu_row)
+
+        assert_includes wide, 'id="copy-key"'
+        assert_includes wide, "mt-2"
+        assert_nil row.at_css("#copy-key")
+        refute_includes row.at_css("span")["class"].to_s, "mt-2"
+        assert_equal "flex w-full", row.at_css("span")["class"]
+        assert_equal "flat-pack--clipboard", row.at_css("span")["data-controller"]
+        button = row.at_css("button")
+        assert_includes button["class"], "fp-menu-row"
+        assert_includes button["class"], "fp-copy-button"
+        refute_includes button["class"].to_s, "fp-button"
+        assert_equal "idle", button["data-fp-clipboard-state"]
+        assert_equal "Copy key", button["aria-label"]
+        assert row.at_css("[data-icon='idle']")
+        assert row.at_css("[data-icon='copied']")
+        assert row.at_css("[data-icon='error']")
+        assert_equal "Copy key", row.at_css("[data-flat-pack--clipboard-target='label']").text
+        assert row.at_css("[data-flat-pack--clipboard-target='live'][aria-live='polite']")
+      end
+
+      def test_menu_row_does_not_change_the_wide_render
+        component = Component.new(text: "sk_live_123", id: "copy-key")
+        before = render_inline(component).to_html
+        component.menu_row
+        after = render_inline(Component.new(text: "sk_live_123", id: "copy-key")).to_html
+
+        assert_equal before, after
+        assert_includes before, "fp-button"
+        refute_includes before, "fp-menu-row"
+      end
+
+      def test_menu_row_keeps_danger_text_token
+        component = Component.new(text: "secret", style: :danger)
+        render_inline(component)
+        row = Nokogiri::HTML.fragment(component.menu_row)
+
+        assert_equal "danger", row.at_css("button")["data-fp-style"]
+      end
     end
   end
 end

@@ -65,12 +65,6 @@ module FlatPack
 
       private
 
-      DEFAULT_PAGE_NAV_STYLES = {
-        primary: {style: :ghost, size: :md}.freeze,
-        secondary: {style: :ghost, size: :md}.freeze,
-        destructive: {style: :danger, size: :md}.freeze
-      }.freeze
-
       def frame_id
         FlatPack::Modal::Component.screen_frame_id(@modal_id)
       end
@@ -106,12 +100,12 @@ module FlatPack
       def page_nav_group
         return unless @page_nav
 
-        helpers.page_nav_button_group(
-          styles: @styles || DEFAULT_PAGE_NAV_STYLES,
+        PageNav.button_group(
+          helpers,
           from: @page_nav_from,
-          variant: @variant || :outlined,
-          style: @style || :default,
-          collapse: :menu
+          styles: @styles,
+          style: @style,
+          variant: @variant
         )
       end
 
