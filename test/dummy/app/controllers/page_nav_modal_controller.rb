@@ -6,6 +6,9 @@ class PageNavModalController < ApplicationController
   def show
   end
 
+  def header
+  end
+
   def list
     render layout: false
   end

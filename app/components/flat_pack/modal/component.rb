@@ -90,6 +90,11 @@ module FlatPack
         padding: :default,
         aside_position: :left,
         aside_width: :third,
+        page_nav: false,
+        page_nav_from: PageNavRegistry::DEFAULT_BUCKET,
+        styles: nil,
+        style: nil,
+        variant: nil,
         **system_arguments
       )
         super(**system_arguments)
@@ -111,6 +116,11 @@ module FlatPack
         @padding = padding.respond_to?(:to_sym) ? padding.to_sym : padding
         @aside_position = aside_position.respond_to?(:to_sym) ? aside_position.to_sym : aside_position
         @aside_width = aside_width.respond_to?(:to_sym) ? aside_width.to_sym : aside_width
+        @page_nav = page_nav
+        @page_nav_from = page_nav_from
+        @styles = styles
+        @style = style
+        @variant = variant
 
         validate_id!
         validate_size!
@@ -126,6 +136,7 @@ module FlatPack
         validate_aside_position!
         validate_aside_width!
         validate_edge_title!
+        validate_page_nav!
       end
 
       def call
@@ -399,6 +410,12 @@ module FlatPack
               render_header_actions,
               render_close_button
             ])
+          elsif page_nav_group
+            safe_join([
+              render_header_content,
+              render_header_actions,
+              render_close_button
+            ])
           else
             safe_join([
               render_header_content,
@@ -430,7 +447,28 @@ module FlatPack
       end
 
       def render_header_actions
-        content_tag(:div, nil, class: "shrink-0 flex items-center gap-2", data: {"flat-pack--navigable-target": "headerActions"})
+        if navigable?
+          content_tag(:div, nil, class: header_actions_classes, data: {"flat-pack--navigable-target": "headerActions"})
+        else
+          content_tag(:div, page_nav_group, class: header_actions_classes)
+        end
+      end
+
+      def header_actions_classes
+        "fp-modal__header-actions shrink-0 flex items-center gap-2"
+      end
+
+      def page_nav_group
+        return unless @page_nav
+        return if navigable?
+
+        @page_nav_group ||= PageNav.button_group(
+          helpers,
+          from: @page_nav_from,
+          styles: @styles,
+          style: @style,
+          variant: @variant
+        )
       end
 
       def render_live_region
@@ -639,7 +677,7 @@ module FlatPack
       end
 
       def header_classes
-        navigable? ? "min-w-0 flex-1" : "min-w-0"
+        "min-w-0 flex-1"
       end
 
       def body_classes
@@ -773,6 +811,16 @@ module FlatPack
         unless [true, false].include?(@navigable)
           raise ArgumentError, "navigable must be true or false"
         end
+      end
+
+      def validate_page_nav!
+        unless [true, false].include?(@page_nav)
+          raise ArgumentError, "page_nav must be true or false"
+        end
+
+        return unless @page_nav && navigable?
+
+        raise ArgumentError, "page_nav is only valid when navigable: false; screens supply page_nav"
       end
 
       def validate_src!

@@ -4189,15 +4189,15 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   display: contents;
 }
 
-/* Screen actions share Close's line. Empty stays untouched so a header with no actions does not grow. */
-.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"]:not(:empty) {
+/* Header actions share Close's line. Empty stays untouched so a header with no actions does not grow. */
+.flat-pack-modal__header .fp-modal__header-actions:not(:empty) {
   align-self: flex-start;
   min-height: var(--hit-target-min);
   margin-top: calc((var(--hit-target-min) - (var(--text-lg) * var(--leading-normal))) / -2);
 }
 
 /* Secondary fill is a pale block beside the ghost close control. */
-.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger {
+.flat-pack-modal__header .fp-modal__header-actions .fp-button-group-menu__trigger {
   --button-secondary-background-color: transparent;
   --button-secondary-hover-background-color: transparent;
   --button-secondary-text-color: var(--surface-muted-content-color);
@@ -4210,15 +4210,15 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   background-color: transparent;
 }
 
-.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:hover:not(:disabled),
-.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:active:not(:disabled) {
+.flat-pack-modal__header .fp-modal__header-actions .fp-button-group-menu__trigger:hover:not(:disabled),
+.flat-pack-modal__header .fp-modal__header-actions .fp-button-group-menu__trigger:active:not(:disabled) {
   color: var(--surface-content-color);
   background-color: transparent;
   box-shadow: none;
   transform: none;
 }
 
-.flat-pack-modal__header [data-flat-pack--navigable-target="headerActions"] .fp-button-group-menu__trigger:focus-visible {
+.flat-pack-modal__header .fp-modal__header-actions .fp-button-group-menu__trigger:focus-visible {
   --tw-ring-shadow: 0 0 transparent;
   --tw-ring-offset-shadow: 0 0 transparent;
   box-shadow: inset 0 0 0 2px var(--color-primary);
@@ -4863,6 +4863,10 @@ ol.flat-pack-list > li > a.flat-pack-list-item-link > .flat-pack-list-item-icon 
   --fp-button-hover-background: var(--button-danger-hover-background-color);
   --fp-button-text: var(--button-danger-text-color);
   --fp-button-border: var(--button-danger-border-color);
+}
+
+.fp-menu-row.fp-copy-button[data-fp-clipboard-state="error"] {
+  color: var(--color-danger-background-color);
 }
 
 .flat-pack-collection-editor {

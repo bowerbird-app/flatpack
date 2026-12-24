@@ -1,0 +1,54 @@
+<% register_page_nav(
+  component: FlatPack::CopyButton::Component.new(
+    text: "https://example.com/folder",
+    label: "Copy link",
+    style: :ghost,
+    size: :md,
+    id: "copy-folder-link",
+    timeout: 0
+  ),
+  role: :secondary
+) %>
+<% register_page_nav "Invite", "#invite", role: :primary, icon: :plus %>
+
+<%= render FlatPack::PageTitle::Component.new(
+  title: "Share a folder",
+  subtitle: "Copy and Invite sit in the dialog header, beside Close."
+) %>
+
+<%= render FlatPack::Stack::Component.new(gap: :md) do %>
+  <%= render FlatPack::Text::Component.new(
+    text: "Open the folder. On a wide screen the header keeps Copy link and Invite. On a phone they collapse into Menu.",
+    style: :muted
+  ) %>
+  <%= render FlatPack::Button::Component.new(
+    id: "open-folder",
+    text: "Open the folder",
+    style: :primary,
+    data: {action: "click->flat-pack--modal#open", "modal-id": "folder-modal"}
+  ) %>
+<% end %>
+
+<%= render FlatPack::Modal::Component.new(
+  id: "folder-modal",
+  title: "Share folder",
+  size: :"2xl",
+  scroll: :page,
+  aside_position: :left,
+  aside_width: :half,
+  page_nav: true
+) do |modal| %>
+  <% modal.aside do %>
+    <p class="font-medium text-[var(--surface-content-color)]">People with access</p>
+    <ul class="mt-3 space-y-2 text-[var(--surface-muted-content-color)]">
+      <li>Alex Chen, owner</li>
+      <li>Samira Patel, can edit</li>
+      <li>Jonah Miles, can view</li>
+    </ul>
+  <% end %>
+  <% modal.body do %>
+    <p class="text-[var(--surface-content-color)]">
+      Invite someone by email. They get a link to this folder.
+    </p>
+  <% end %>
+<% end %>

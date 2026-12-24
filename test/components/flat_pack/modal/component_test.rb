@@ -128,6 +128,7 @@ module FlatPack
         assert_includes children[0][:class], "fp-modal__back"
         assert_selector ".flat-pack-modal__header > :nth-child(2) h2", text: "Gallery", visible: :all
         assert_equal "headerActions", children[2]["data-flat-pack--navigable-target"]
+        assert_includes children[2][:class], "fp-modal__header-actions"
         assert_includes children[3][:class], "fp-modal__close"
         refute_includes children[3][:class], "fp-modal__back"
         assert_selector ".flat-pack-modal__header > :nth-child(4) button[aria-label='Close']", visible: :all
@@ -882,6 +883,182 @@ module FlatPack
         assert_equal "aside slot cannot be used with navigable: true", error.message
       end
 
+      def test_header_title_grows_in_inline_and_navigable_modes
+        render_inline(Component.new(id: "my-modal", title: "Confirm Action")) do |component|
+          component.body { "Are you sure?" }
+        end
+        inline_class = page.find(".flat-pack-modal__header > div", match: :first)[:class]
+        assert_includes inline_class, "min-w-0"
+        assert_includes inline_class, "flex-1"
+
+        render_inline(Component.new(id: "gallery-editor", title: "Gallery", navigable: true, src: "/demo/modals/gallery_editor"))
+        navigable_class = page.find(".flat-pack-modal__header > :nth-child(2)")[:class]
+        assert_includes navigable_class, "min-w-0"
+        assert_includes navigable_class, "flex-1"
+      end
+
+      def test_page_nav_off_keeps_the_inline_header
+        register_share
+        render_inline(Component.new(id: "share-modal", title: "Share folder")) do |component|
+          component.body { "People with access" }
+        end
+
+        refute_selector ".fp-modal__header-actions"
+        refute_selector ".fp-button-group-menu"
+        refute_selector "a", text: "Share"
+        children = page.all(".flat-pack-modal__header > *", visible: :all)
+        assert_equal 2, children.size
+      end
+
+      def test_omitted_page_nav_matches_the_flag_off
+        register_share
+        render_inline(Component.new(id: "share-modal", title: "Share folder")) do |component|
+          component.body { "People with access" }
+        end
+        omitted = page.native.to_html.dup
+
+        render_inline(Component.new(
+          id: "share-modal",
+          title: "Share folder",
+          page_nav: false,
+          styles: PageNavRoleStyles::SOLID,
+          style: :primary,
+          variant: :joined
+        )) do |component|
+          component.body { "People with access" }
+        end
+
+        assert_equal omitted, page.native.to_html
+      end
+
+      def test_page_nav_draws_the_registered_group_before_close
+        view = register_share
+        view.register_page_nav(
+          component: FlatPack::CopyButton::Component.new(
+            text: "https://example.com/folder",
+            label: "Copy link",
+            style: :ghost,
+            size: :md,
+            id: "copy-folder"
+          ),
+          role: :secondary
+        )
+        render_inline(Component.new(id: "share-modal", title: "Share folder", page_nav: true)) do |component|
+          component.body { "People with access" }
+        end
+
+        children = page.all(".flat-pack-modal__header > *", visible: :all)
+        assert_equal 3, children.size
+        assert_includes children[1][:class], "fp-modal__header-actions"
+        refute children[1]["data-flat-pack--navigable-target"]
+        assert_includes children[2][:class], "fp-modal__close"
+        assert_selector ".fp-modal__header-actions .fp-button-group-menu[data-collapse-at='768']"
+        assert_selector ".fp-modal__header-actions .fp-button-group--outlined[data-fp-style=default]"
+        assert_selector ".fp-modal__header-actions a[data-fp-style=ghost].fp-control-size-md", text: "Share"
+        assert_selector ".fp-modal__header-actions button.fp-copy-button", text: "Copy link"
+        assert_selector ".fp-modal__header-actions .fp-button-group-menu__panel button.fp-menu-row.fp-copy-button", text: "Copy link"
+        refute_selector ".fp-modal__header-actions .fp-button-group-menu__panel #copy-folder"
+        assert_selector "#copy-folder"
+      end
+
+      def test_page_nav_works_with_a_split_modal_and_a_header_slot
+        register_share
+        render_inline(Component.new(
+          id: "share-modal",
+          title: "Share folder",
+          page_nav: true,
+          aside_position: :left,
+          aside_width: :half,
+          scroll: :page,
+          size: :"2xl"
+        )) do |component|
+          component.header { "Folder access" }
+          component.aside { "People with access" }
+          component.body { "Invite someone." }
+        end
+
+        assert_selector ".fp-modal--split"
+        assert_selector ".flat-pack-modal__header", text: "Folder access"
+        assert_selector ".fp-modal__header-actions a", text: "Share"
+        assert_selector ".flat-pack-modal__aside", text: "People with access"
+      end
+
+      def test_page_nav_forwards_styles_and_variant
+        register_share
+        render_inline(Component.new(
+          id: "share-modal",
+          title: "Share folder",
+          page_nav: true,
+          styles: PageNavRoleStyles::SOLID,
+          variant: :joined
+        )) do |component|
+          component.body { "People with access" }
+        end
+
+        assert_selector ".fp-modal__header-actions a[data-fp-style=primary].fp-control-size-sm", text: "Share"
+        refute_selector ".fp-button-group--outlined"
+      end
+
+      def test_page_nav_from_reads_that_bucket_only
+        view = register_share
+        view.register_page_nav "Notes", "/notes", role: :secondary, into: :notes
+        render_inline(Component.new(
+          id: "share-modal",
+          title: "Share folder",
+          page_nav: true,
+          page_nav_from: :notes
+        )) do |component|
+          component.body { "People with access" }
+        end
+
+        assert_selector "a[data-fp-style=ghost]", text: "Notes"
+        refute_selector "a", text: "Share"
+      end
+
+      def test_empty_page_nav_bucket_does_not_emit_a_header_actions_wrapper
+        clear_page_nav
+        render_inline(Component.new(id: "share-modal", title: "Share folder", page_nav: true)) do |component|
+          component.body { "People with access" }
+        end
+
+        refute_selector ".fp-modal__header-actions"
+        refute_selector ".fp-button-group"
+        children = page.all(".flat-pack-modal__header > *", visible: :all)
+        assert_equal 2, children.size
+      end
+
+      def test_page_nav_must_be_boolean
+        error = assert_raises(ArgumentError) { Component.new(id: "share-modal", title: "Share folder", page_nav: "yes") }
+        assert_equal "page_nav must be true or false", error.message
+      end
+
+      def test_page_nav_true_is_rejected_on_a_navigable_modal
+        error = assert_raises(ArgumentError) do
+          Component.new(
+            id: "gallery-editor",
+            title: "Gallery",
+            navigable: true,
+            src: "/demo/modals/gallery_editor",
+            page_nav: true
+          )
+        end
+        assert_equal "page_nav is only valid when navigable: false; screens supply page_nav", error.message
+      end
+
+      def test_page_nav_true_rejects_a_blank_bucket
+        error = assert_raises(ArgumentError) do
+          render_inline(Component.new(
+            id: "share-modal",
+            title: "Share folder",
+            page_nav: true,
+            page_nav_from: ""
+          )) do |component|
+            component.body { "People with access" }
+          end
+        end
+        assert_equal "page nav bucket needs a name", error.message
+      end
+
       def test_aside_with_padding_none_raises
         error = assert_raises(ArgumentError) do
           render_inline(Component.new(id: "clip-modal", title: "Launch trailer", padding: :none)) do |component|
@@ -892,6 +1069,19 @@ module FlatPack
 
         assert_equal "aside slot cannot be used with padding: :none", error.message
       end
+
+      def register_share
+        view = clear_page_nav
+        view.register_page_nav "Share", "/share", role: :primary, icon: :share
+        view
+      end
+      private :register_share
+
+      def clear_page_nav
+        vc_test_controller.request.env.delete(PageNavRegistryHelper::REQUEST_KEY)
+        vc_test_controller.view_context
+      end
+      private :clear_page_nav
 
       def render_titled_modal_html(**options)
         render_inline(Component.new(id: "my-modal", title: "Invite member", **options)) do |component|
