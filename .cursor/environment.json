@@ -1,4 +1,28 @@
 {
   "name": "flatpack",
-  "install": "true"
+  "baseInstall": "bash /agent/repos/flatpack/.cursor/cloud-agent-base-install.sh",
+  "install": "bash /agent/repos/flatpack/.cursor/cloud-agent-install.sh",
+  "start": "bash /agent/repos/flatpack/.cursor/cloud-agent-start.sh",
+  "ports": [
+    { "name": "dummy", "port": 3000 }
+  ],
+  "repositoryDependencies": [
+    "github.com/bowerbird-app/RecordingStudio",
+    "github.com/bowerbird-app/RecordingStudio_Internationalization",
+    "github.com/bowerbird-app/RecordingStudio_MCP",
+    "github.com/bowerbird-app/RecordingStudio_Oauth",
+    "github.com/bowerbird-app/RecordingStudio_accessible",
+    "github.com/bowerbird-app/RecordingStudio_admin",
+    "github.com/bowerbird-app/RecordingStudio_api",
+    "github.com/bowerbird-app/RecordingStudio_attachable",
+    "github.com/bowerbird-app/RecordingStudio_cache",
+    "github.com/bowerbird-app/RecordingStudio_icons",
+    "github.com/bowerbird-app/RecordingStudio_logs",
+    "github.com/bowerbird-app/RecordingStudio_metrics",
+    "github.com/bowerbird-app/RecordingStudio_moveable",
+    "github.com/bowerbird-app/RecordingStudio_root_switchable",
+    "github.com/bowerbird-app/RecordingStudio_site_settings",
+    "github.com/bowerbird-app/RecordingStudio_trashable",
+    "github.com/bowerbird-app/RecordingStudio_users"
+  ]
 }
