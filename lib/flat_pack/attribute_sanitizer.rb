@@ -178,6 +178,26 @@ module FlatPack
         nil
       end
 
+      # Validates a srcset attribute. Each candidate URL is checked with
+      # sanitize_url. The original string is returned when every URL is safe,
+      # so commas inside a URL (query strings, transform paths) stay intact.
+      # Returns nil when the value is blank or any candidate URL is unsafe.
+      #
+      # @param srcset [String] The srcset value to validate
+      # @return [String, nil] The original srcset if every URL is valid, nil otherwise
+      def sanitize_srcset(srcset)
+        return nil if srcset.nil?
+
+        value = srcset.to_s.strip
+        return nil if value.empty?
+
+        urls = srcset_candidate_urls(value)
+        return nil if urls.empty?
+        return nil unless urls.all? { |url| sanitize_url(url) }
+
+        value
+      end
+
       # Validates and sanitizes a href attribute specifically
       # Raises an error if the URL is unsafe
       #
@@ -190,6 +210,46 @@ module FlatPack
           raise ArgumentError, "Unsafe URL detected: #{href}. Only http, https, mailto, tel protocols and relative URLs are allowed."
         end
         sanitized
+      end
+
+      private
+
+      # HTML srcset parsing: a candidate URL is a run of non-whitespace.
+      # Trailing commas on that run separate candidates. Commas inside the
+      # URL stay in the URL because they are not followed by whitespace.
+      def srcset_candidate_urls(srcset)
+        input = srcset
+        position = 0
+        length = input.length
+        urls = []
+
+        loop do
+          position += 1 while position < length && srcset_separator?(input[position])
+          break if position >= length
+
+          start = position
+          position += 1 while position < length && !ascii_whitespace?(input[position])
+          url = input[start...position]
+
+          if url.end_with?(",")
+            url = url.sub(/,+\z/, "")
+            urls << url unless url.empty?
+            next
+          end
+
+          urls << url unless url.empty?
+          position += 1 while position < length && input[position] != ","
+        end
+
+        urls
+      end
+
+      def srcset_separator?(char)
+        ascii_whitespace?(char) || char == ","
+      end
+
+      def ascii_whitespace?(char)
+        char == " " || char == "\t" || char == "\n" || char == "\f" || char == "\r"
       end
     end
   end

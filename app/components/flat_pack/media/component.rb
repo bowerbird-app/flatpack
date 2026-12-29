@@ -39,7 +39,18 @@ module FlatPack
 
       renders_many :items, Item
 
-      def initialize(src:, alt:, width:, height:, radius: nil, cover: false, **system_arguments)
+      def initialize(
+        src:,
+        alt:,
+        width:,
+        height:,
+        radius: nil,
+        cover: false,
+        priority: false,
+        srcset: nil,
+        sizes: nil,
+        **system_arguments
+      )
         if system_arguments.key?(:href) || system_arguments.key?(:caption)
           raise ArgumentError, "Media does not take href or caption. Wrap a link in the host and put the filename beside the image."
         end
@@ -52,8 +63,12 @@ module FlatPack
 
         @radius = radius&.to_sym
         @cover = cover
+        @priority = priority
+        @srcset = optional_srcset!(srcset)
+        @sizes = optional_html_string!(sizes, :sizes)
 
         validate_cover!
+        validate_priority!
         validate_src!(src)
         validate_alt!
         validate_radius!
@@ -91,16 +106,21 @@ module FlatPack
       end
 
       def image_tag_html
-        tag.img(
+        attributes = {
           src: @src,
           alt: @alt,
           width: @width,
           height: @height,
-          loading: "lazy",
+          loading: (@priority ? "eager" : "lazy"),
           decoding: "async",
           class: image_classes,
           style: "aspect-ratio: #{@width} / #{@height}"
-        )
+        }
+        attributes[:fetchpriority] = "high" if @priority
+        attributes[:srcset] = @srcset if @srcset
+        attributes[:sizes] = @sizes if @sizes
+
+        tag.img(**attributes)
       end
 
       def image_classes
@@ -118,6 +138,31 @@ module FlatPack
         return if @cover == true || @cover == false
 
         raise ArgumentError, "Invalid cover: #{@cover.inspect}. Must be true or false."
+      end
+
+      def validate_priority!
+        return if @priority == true || @priority == false
+
+        raise ArgumentError, "Invalid priority: #{@priority.inspect}. Must be true or false."
+      end
+
+      def optional_srcset!(srcset)
+        return nil if srcset.nil?
+        raise ArgumentError, "srcset must be a String" unless srcset.is_a?(String)
+        return nil if srcset.strip.empty?
+
+        sanitized = FlatPack::AttributeSanitizer.sanitize_srcset(srcset)
+        return sanitized if sanitized
+
+        raise ArgumentError, "Invalid srcset: #{srcset.inspect}. Each candidate must be an http(s) or relative URL."
+      end
+
+      def optional_html_string!(value, name)
+        return nil if value.nil?
+        raise ArgumentError, "#{name} must be a String" unless value.is_a?(String)
+
+        stripped = value.strip
+        stripped.empty? ? nil : stripped
       end
 
       def validate_radius!

@@ -194,6 +194,32 @@ module FlatPack
       assert_nil AttributeSanitizer.sanitize_css_grid_track("repeat(2, 1fr)")
     end
 
+    test "sanitize_srcset keeps width and density candidate lists" do
+      width_srcset = "/harbour-400.jpg 400w, /harbour-800.jpg 800w"
+      density_srcset = "/harbour.jpg 1x, /harbour@2x.jpg 2x"
+
+      assert_equal width_srcset, AttributeSanitizer.sanitize_srcset(width_srcset)
+      assert_equal density_srcset, AttributeSanitizer.sanitize_srcset(density_srcset)
+    end
+
+    test "sanitize_srcset keeps commas inside candidate URLs" do
+      srcset = "https://cdn.example/img?w=400,fit=crop 400w, https://cdn.example/img?w=800,fit=crop 800w"
+
+      assert_equal srcset, AttributeSanitizer.sanitize_srcset(srcset)
+    end
+
+    test "sanitize_srcset returns nil for blank values" do
+      assert_nil AttributeSanitizer.sanitize_srcset(nil)
+      assert_nil AttributeSanitizer.sanitize_srcset("")
+      assert_nil AttributeSanitizer.sanitize_srcset("  ")
+    end
+
+    test "sanitize_srcset rejects unsafe candidate URLs" do
+      assert_nil AttributeSanitizer.sanitize_srcset("/ok.jpg 1x, javascript:alert(1) 2x")
+      assert_nil AttributeSanitizer.sanitize_srcset("javascript:alert(1), /ok.jpg")
+      assert_nil AttributeSanitizer.sanitize_srcset("data:image/svg+xml,<svg></svg> 1x")
+    end
+
     test "validate_href! returns sanitized href for safe URLs" do
       url = "https://example.com"
       assert_equal url, AttributeSanitizer.validate_href!(url)

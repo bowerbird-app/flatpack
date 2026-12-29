@@ -22,6 +22,9 @@ Link wrapping is the host's job. Do not put a button inside that link. To open a
 | `height` | Integer |  | yes | Positive pixel height. Same rules as `width`. |
 | `radius` | Symbol |  | no | Omit it and the frame uses `--media-radius` from the theme (it follows `--card-radius`). `:none`, `:xs`, `:sm`, `:md`, `:lg`, and `:xl` set `--media-radius` on the frame to `0` or the matching `--radius-*` token. `:card_inner` sets `fp-card-inner-radius` on the frame, so the corner is `max(0, card radius − card inset)`. Any other value raises `ArgumentError`. |
 | `cover` | Boolean | `false` | no | `true` omits `h-auto` so a featured card's cover height can apply. `false` keeps `h-auto`, and the `width` and `height` attributes do not lock the used height. Anything else raises `ArgumentError`. A featured card's media slot sets this when the block calls `image`. |
+| `priority` | Boolean | `false` | no | `true` sets `loading="eager"` and `fetchpriority="high"` on the `<img>` for an LCP candidate. `false` keeps `loading="lazy"` and omits `fetchpriority`. Anything else raises `ArgumentError`. |
+| `srcset` | String | `nil` | no | Optional `srcset` on the `<img>`. Width (`400w`) and density (`2x`) candidates are allowed. Commas inside a candidate URL stay in that URL. Omit the attribute when `nil` or blank. Each candidate URL must be `http(s)` or relative. An unsafe URL or a non-string raises `ArgumentError`. |
+| `sizes` | String | `nil` | no | Optional `sizes` on the `<img>`, typically paired with a width `srcset`. Omit the attribute when `nil` or blank. A non-string raises `ArgumentError`. |
 | `**system_arguments` | Hash | `{}` | no | HTML attributes merged into the overlay root. There is no `style`, colour, or theme prop. |
 
 There is no `href`. Wrap the component in a link when the photo should navigate.
@@ -95,11 +98,11 @@ A button on the photo. The host leaves this one unlinked:
 ## Theming
 `--media-radius` follows `--card-radius` (default `--radius-lg`). `--media-outline-color` is a 12% mix of `--surface-content-color`. Set either token on `:root` or a named `[data-theme~="…"]` block. Omit `radius:` and there is no prop that resets those tokens.
 
-The frame paints the fill, the hairline, and the radius. The `<img>` is the bitmap. It uses `loading="lazy"` and `decoding="async"`. `width` and `height` write `aspect-ratio` so the box is reserved before the file arrives.
+The frame paints the fill, the hairline, and the radius. The `<img>` is the bitmap. It uses `loading="lazy"` and `decoding="async"` unless `priority: true`, which sets `loading="eager"` and `fetchpriority="high"`. Pass `srcset` and `sizes` when the host has more than one file. `width` and `height` write `aspect-ratio` so the box is reserved before the file arrives.
 
 Inside a padded card, `radius: :card_inner` reads `--card-inner-radius`. On the default theme that length is 0 for sm, md, and lg, because the padding is at least the card radius. Outside a card the same option is square, because the card did not set the variable.
 
-A shape step such as `radius: :lg` does not follow the card. It sets `--media-radius` to `--radius-lg` on the frame. The frame already clips with `overflow: hidden` and `border-radius: var(--media-radius)`, so the photo and any layer inside the frame share that corner. Overlay items stay outside the frame. `FlatPack::Card::Media` `image` forwards `radius:` with no extra argument.
+A shape step such as `radius: :lg` does not follow the card. It sets `--media-radius` to `--radius-lg` on the frame. The frame already clips with `overflow: hidden` and `border-radius: var(--media-radius)`, so the photo and any layer inside the frame share that corner. Overlay items stay outside the frame. `FlatPack::Card::Media` `image` forwards `radius:` and the other Media kwargs with no extra argument.
 
 ## Accessibility
 `alt` is required. Use `""` only when nearby text already names the image. Overlay items do not name the image. A button in an item needs its own label. Do not wrap a button in the same link as the image. `group-hover/media:` is visual only. The control must still be reachable by keyboard, and it stays visible when the pointer cannot hover.

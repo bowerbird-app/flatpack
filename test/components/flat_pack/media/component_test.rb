@@ -34,6 +34,132 @@ module FlatPack
         refute_includes page.find("img.fp-media__image")[:class], "outline"
         refute_includes page.find("img.fp-media__image")[:class], "bg-[var(--surface-muted-background-color)]"
         refute_selector "a"
+        image = page.find("img.fp-media__image")
+        refute image[:fetchpriority]
+        refute image[:srcset]
+        refute image[:sizes]
+      end
+
+      def test_priority_false_keeps_lazy_loading
+        render_inline(Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, priority: false))
+
+        image = page.find("img.fp-media__image")
+        assert_equal "lazy", image[:loading]
+        refute image[:fetchpriority]
+      end
+
+      def test_priority_true_loads_eagerly_with_high_fetchpriority
+        render_inline(Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, priority: true))
+
+        image = page.find("img.fp-media__image")
+        assert_equal "eager", image[:loading]
+        assert_equal "high", image[:fetchpriority]
+        assert_equal "async", image[:decoding]
+      end
+
+      def test_rejects_a_non_boolean_priority
+        error = assert_raises(ArgumentError) do
+          Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, priority: :high)
+        end
+
+        assert_match(/Invalid priority/, error.message)
+      end
+
+      def test_srcset_and_sizes_render_when_provided
+        srcset = "/harbour-400.jpg 400w, /harbour-800.jpg 800w"
+        render_inline(Component.new(
+          src: "/harbour-800.jpg",
+          alt: "Harbour",
+          width: 800,
+          height: 600,
+          srcset: srcset,
+          sizes: "(max-width: 600px) 100vw, 800px"
+        ))
+
+        image = page.find("img.fp-media__image")
+        assert_equal srcset, image[:srcset]
+        assert_equal "(max-width: 600px) 100vw, 800px", image[:sizes]
+      end
+
+      def test_srcset_keeps_density_descriptors_and_commas_in_urls
+        srcset = "https://cdn.example/img?w=400,fit=crop 1x, https://cdn.example/img?w=800,fit=crop 2x"
+        render_inline(Component.new(src: "https://cdn.example/img?w=800,fit=crop", alt: "Harbour", width: 800, height: 600, srcset: srcset))
+
+        assert_equal srcset, page.find("img.fp-media__image")[:srcset]
+      end
+
+      def test_srcset_and_sizes_are_omitted_when_nil_or_blank
+        render_inline(Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, srcset: nil, sizes: nil))
+        image = page.find("img.fp-media__image")
+        refute image[:srcset]
+        refute image[:sizes]
+
+        render_inline(Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, srcset: "  ", sizes: ""))
+        image = page.find("img.fp-media__image")
+        refute image[:srcset]
+        refute image[:sizes]
+      end
+
+      def test_rejects_non_string_srcset_or_sizes
+        error = assert_raises(ArgumentError) do
+          Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, srcset: ["/a.jpg"])
+        end
+        assert_match(/srcset must be a String/, error.message)
+
+        error = assert_raises(ArgumentError) do
+          Component.new(src: "/a.jpg", alt: "Harbour", width: 80, height: 80, sizes: 800)
+        end
+        assert_match(/sizes must be a String/, error.message)
+      end
+
+      def test_rejects_unsafe_srcset_urls
+        error = assert_raises(ArgumentError) do
+          Component.new(
+            src: "/a.jpg",
+            alt: "Harbour",
+            width: 80,
+            height: 80,
+            srcset: "/ok.jpg 400w, javascript:alert(1) 800w"
+          )
+        end
+        assert_match(/Invalid srcset/, error.message)
+
+        error = assert_raises(ArgumentError) do
+          Component.new(
+            src: "/a.jpg",
+            alt: "Harbour",
+            width: 80,
+            height: 80,
+            srcset: "javascript:alert(1) 1x, /ok.jpg 2x"
+          )
+        end
+        assert_match(/Invalid srcset/, error.message)
+      end
+
+      def test_priority_srcset_and_sizes_combine_with_cover_radius_and_items
+        srcset = "/harbour-400.jpg 400w, /harbour-800.jpg 800w"
+        render_inline(Component.new(
+          src: "/harbour-800.jpg",
+          alt: "Harbour",
+          width: 800,
+          height: 600,
+          radius: :lg,
+          cover: true,
+          priority: true,
+          srcset: srcset,
+          sizes: "100vw"
+        )) do |media|
+          media.with_item(placement: :bottom_left, inset: :sm) { "Save" }
+        end
+
+        image = page.find("img.fp-media__image")
+        assert_equal "eager", image[:loading]
+        assert_equal "high", image[:fetchpriority]
+        assert_equal srcset, image[:srcset]
+        assert_equal "100vw", image[:sizes]
+        refute_includes image[:class], "h-auto"
+        assert_selector "div.fp-media__frame.fp-media-radius-lg"
+        assert_selector "[data-fp-placement='bottom_left']", text: "Save"
       end
 
       def test_forwards_items_to_overlay

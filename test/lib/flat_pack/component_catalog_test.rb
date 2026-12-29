@@ -202,6 +202,15 @@ module FlatPack
       assert alt.fetch(:required)
       assert parameter_named(payload, "width").fetch(:required)
       assert parameter_named(payload, "height").fetch(:required)
+      priority = parameter_named(payload, "priority")
+      srcset = parameter_named(payload, "srcset")
+      sizes = parameter_named(payload, "sizes")
+      refute priority.fetch(:required)
+      refute srcset.fetch(:required)
+      refute sizes.fetch(:required)
+      assert_equal false, priority.fetch(:default)
+      assert_nil srcset.fetch(:default)
+      assert_nil sizes.fetch(:default)
       assert_includes payload.fetch(:slots), {name: "items", collection: true}
       assert_includes payload.fetch(:examples).first.fetch(:erb), "FlatPack::Media::Component"
       refute FlatPack::ComponentCatalog.show("Masonry::Image")

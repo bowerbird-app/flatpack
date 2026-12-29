@@ -32,7 +32,7 @@ Use Empty State when a surface is blank and the person can act: create the first
 |---|---|---|---|
 | `item` | slot | no | One action. Repeat it. The items render in a Collection using `layout`. |
 | `visual` | slot | no | Freeform markup above the title. A narrow child, such as an icon, is centred. A child with `w-full` still fills the row. Not cropped. Replaces `icon`. |
-| `media` | method | no | Fills that same visual with one `FlatPack::Media::Component` (`src`, `alt`, `width`, `height`). The image keeps that aspect ratio and is capped by `width:`. Not a second slot. Replaces `icon`. |
+| `media` | method | no | Fills that same visual with one `FlatPack::Media::Component` (`src`, `alt`, `width`, `height`, and optional Media props such as `priority`, `srcset`, and `sizes`). The image keeps that aspect ratio and is capped by `width:`. Not a second slot. Replaces `icon`. |
 
 Pass `visual` or `media`, not both.
 

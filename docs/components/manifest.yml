@@ -637,6 +637,9 @@ components:
     args:
       - "radius: :card_inner"
       - "cover: true"
+      - "priority: true"
+      - "srcset"
+      - "sizes"
     classes:
       - fp-media__frame
       - fp-card-inner-radius
