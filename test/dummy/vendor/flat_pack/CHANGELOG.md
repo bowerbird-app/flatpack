@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The Rails 8 dummy production cache uses Solid Cache on a SQLite cache database, so App Platform can boot RecordingStudioUser rate limits without Redis.
 
+## [0.5.42] - 2026-12-29
+
+### Added
+- `FlatPack::Media::Component` accepts optional `priority:`, `srcset:`, and `sizes:`. Default rendering is unchanged: `loading="lazy"` and no `fetchpriority`, `srcset`, or `sizes`. `priority: true` sets `loading="eager"` and `fetchpriority="high"`. `srcset` and `sizes` write those `<img>` attributes when present. Candidate URLs in `srcset` use the same allowlist as `src`. `FlatPack::Card::Media` `image` and EmptyState `media` already forward those kwargs.
+
+### Upgrade notes
+- Patch bump from 0.5.41. Bump the gem. Hosts that copy `app/components/flat_pack/media/component.rb` or `lib/flat_pack/attribute_sanitizer.rb` by hand should take those files. Do not rebuild Tailwind. Do not rerun `flat_pack:install`. Do not publish this version to RubyGems. `docs/ai/install_contract.json` now reports 0.5.42.
+- Existing Media keeps lazy loading. Pass `priority: true` on the LCP image. Pass `srcset:` and `sizes:` when the host has more than one file. Invalid `priority`, a non-string `srcset` or `sizes`, or an unsafe `srcset` URL raises `ArgumentError`.
+
 ## [0.5.41] - 2026-12-24
 
 ### Added
